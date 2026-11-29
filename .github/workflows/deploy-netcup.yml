@@ -160,7 +160,9 @@ jobs:
                   hostname=os.environ['NETCUP_HOST'].strip(),
                   port=port,
                   username=os.environ['NETCUP_USER'],
-                  password=os.environ['NETCUP_SSH_KEY'],
+                  pkey=paramiko.Ed25519Key.from_private_key(
+                      io.StringIO(os.environ['NETCUP_SSH_KEY']),
+                      password=os.environ.get('NETCUP_KEY_PASSPHRASE') or None),
                   look_for_keys=False,
                   allow_agent=False,
                   timeout=25,
