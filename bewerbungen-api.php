@@ -351,6 +351,28 @@ try {
     }
 
     loggedIn($db);
+    if ($action === 'save_address') {
+        $id = (string)($body['id'] ?? '');
+        $address = $body['address'] ?? null;
+        if (!is_array($address)) fail('Anschrift fehlt.');
+        $patch = [];
+        foreach (['company'=>160,'street'=>200,'postal'=>20,'city'=>120,'recipient'=>200] as $key=>$limit) {
+            $value = field($address,$key,$limit);
+            if ($key !== 'recipient' && $value === '') fail('Anschrift unvollständig.');
+            $patch[$key === 'city' ? 'postCity' : $key] = $value;
+        }
+        $db->beginTransaction();
+        try {
+            $q = $db->prepare('SELECT payload FROM entries WHERE id=?');
+            $q->execute([$id]); $raw=$q->fetchColumn(); $q->closeCursor();
+            if ($raw === false) { $db->rollBack(); fail('Betrieb nicht gefunden.',404); }
+            $item = array_replace(json_decode($raw,true,512,JSON_THROW_ON_ERROR),$patch);
+            $q = $db->prepare('UPDATE entries SET payload=?,updated_at=? WHERE id=?');
+            $q->execute([json_encode($item,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),gmdate('c'),$id]);
+            $db->commit();
+        } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+        ready($db);
+    }
     if ($action === 'save') {
         if (!is_array($body['item'] ?? null)) fail('Eintrag fehlt.');
         $item = validatedItem($body['item']);
