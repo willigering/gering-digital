@@ -217,7 +217,7 @@ function createComposer(){
     '<label>Straße und Hausnummer<input id="gdm-address-street" required maxlength="200"></label>',
     '<div class="gdm-two"><label>Postleitzahl<input id="gdm-address-postal" required maxlength="20"></label>',
     '<label>Ort<input id="gdm-address-city" required maxlength="200"></label></div>',
-    '<small>Aus der Firmenkartei übernommen. Änderungen gelten für diese Bewerbung.</small></fieldset>',
+    '<small>Aus der Firmenkartei übernommen. Änderungen kannst du dauerhaft speichern.</small><button type="button" class="button secondary small" id="gdm-save-address">Anschrift in Kartei speichern</button></fieldset>',
     '<label>Empfänger-E-Mail<input id="gdm-to" type="email" required placeholder="bewerbung@firma.de"></label>',
     '<label>Betreff<input id="gdm-subject" required maxlength="250"></label>',
     '<p class="gdm-small">Anrede im PDF: Sehr geehrte Damen und Herren,</p>',
@@ -247,8 +247,19 @@ function createComposer(){
   ["gdm-to","gdm-subject","gdm-message","gdm-attach-cv","gdm-other-pdfs",...addressKeys.map(k=>"gdm-address-"+k)].forEach(k=>{
     $(k).addEventListener("input",invalidate);$(k).addEventListener("change",invalidate);
   });
+  $("gdm-save-address").addEventListener("click",saveAddress);
   $("gdm-preview").addEventListener("click",preview);
   $("gdm-send").addEventListener("click",send);
+}
+async function saveAddress(){
+  const id=selected, a=addressFields();
+  if(!a.company||!a.street||!a.postal||!a.city){alert("Bitte die vollständige Postanschrift eingeben.");return}
+  const btn=$("gdm-save-address");btn.disabled=true;
+  try{
+    const res=await fetch("bewerbungen-api.php?action=save_address",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({csrf:app.csrf(),id,address:a})});
+    const result=await res.json();if(!res.ok||result.error)throw new Error(result.error||"Speichern fehlgeschlagen.");
+    await app.reload();if(selected===id)$("gdm-composer-state").textContent="Anschrift dauerhaft in der Kartei gespeichert.";
+  }catch(err){alert(err.message)}finally{btn.disabled=false}
 }
 function signature(){
   const f=fields();
@@ -271,7 +282,7 @@ function choose(){
   $("gdm-to").value=c.email||"";
   $("gdm-subject").value=mapTokens(cfg.subjectTemplate,c);
   $("gdm-message").value=mapTokens(cfg.mailBody,c);
-  const address={company:c.company,recipient:c.recipient||c.contact||"",street:c.street,
+  const address={company:c.company,recipient:c.recipient||c.contact||"Personalabteilung",street:c.street,
     postal:c.postal,city:c.postCity||c.city};
   addressKeys.forEach(k=>{$("gdm-address-"+k).value=address[k]||""});
   $("gdm-attach-cv").checked=false;$("gdm-attach-cv").disabled=true;$("gdm-other-pdfs").value="";
