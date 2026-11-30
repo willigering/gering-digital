@@ -158,7 +158,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     if(screenshots)await page.screenshot({path:path.join(screenshots,'homepage-v3-'+width+'.png'),fullPage:true});
     await page.goto(base+'/deskrecall/');
     assert.equal(new URL(page.url()).pathname,'/deskcontrol/','Existing DeskRecall URLs redirect');
-    assert.equal(await page.locator('h1').innerText(),'Desk\nControl');
+    assert.equal(await page.locator('h1').textContent(),'Desk Control');
     assert.equal(await page.locator('#download').getAttribute('href'),
       'https://github.com/willigering/DeskRecall/releases/download/v2.0.0/DeskControl-2.0.0-portable-win-x64.zip');
     const logo=page.getByRole('link',{name:'Desk-Control-Logo vergrößern'});
@@ -168,7 +168,9 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await preview.locator('img').evaluate(img=>img.complete && img.naturalWidth),1280);
     await preview.getByRole('button',{name:'Vorschau schließen'}).click();
     assert.equal(await preview.isVisible(),false,'Logo preview closes');
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Product page fits its viewport');
+    await page.waitForFunction(()=>!document.documentElement.classList.contains('sl-preview-open'));
+    const productWidth=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
+    assert.ok(productWidth[0]<=productWidth[1],`Product page fits its viewport (${productWidth.join('/')})`);
     if(screenshots && [390,1440].includes(width))await page.screenshot({path:path.join(screenshots,'desk-control-'+width+'.png'),fullPage:true});
     assert.deepEqual(errors,[],'JS errors at '+width+': '+errors.join(' / '));
     await context.close();
