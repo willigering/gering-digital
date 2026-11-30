@@ -22,6 +22,29 @@ vm.runInNewContext(fs.readFileSync('bewerbungen-five-page.js','utf8'),{window,Te
   for(const i of [0,2,3,4])assert.equal(String(doc.getPage(i).node.get(PDFName.of('Contents'))),String(untouched.getPage(i).node.get(PDFName.of('Contents'))));
  }
  await assert.rejects(()=>window.GDMFivePage.make(original,{...input,street:''}),/unvollständig/);
+ // Native Word PDFs use literal text, upright matrices and WinAnsi Calibri.
+ const nativeDoc=await PDFDocument.create();
+ for(let i=0;i<5;i++)nativeDoc.addPage([595.32,841.92]);
+ const nativePage=nativeDoc.getPage(1),key=PDFName.of;
+ nativePage.node.set(key('Resources'),nativeDoc.context.obj({Font:{F1:{Type:'Font',Subtype:'TrueType',BaseFont:'BCDEEE+Calibri',Encoding:'WinAnsiEncoding'}}}));
+ const nativeRows=[673.66,659.14,644.62,630.1,615.7];
+ const addressBlock=(x,y,text)=>`BT\n/F1 11.04 Tf\n1 0 0 1 ${x} ${y} Tm\n0.349 g\n[(${text})] TJ\nET`;
+ const nativeSource=nativeRows.map((y,i)=>addressBlock(70.944,y,'OLD_ADDRESS_'+i)+addressBlock(260,y,' ')).join('\n')+
+ '\n'+addressBlock(70.944,470,'ORIGINAL_BODY_AND_SIGNATURE')+'\n'+addressBlock(500,572,'12.11.2026');
+ nativePage.node.set(key('Contents'),nativeDoc.context.register(nativeDoc.context.flateStream(nativeSource)));
+ const nativeBytes=await nativeDoc.save({useObjectStreams:false});
+ const nativeBlob=await window.GDMFivePage.make(nativeBytes,{...input,company:'Müller & Söhne'});
+ const nativeResult=await PDFDocument.load(await nativeBlob.arrayBuffer());
+ const changed=decode(nativeResult);
+ assert(!changed.includes('OLD_ADDRESS_'),'Old address operators are removed, including trailing text fragments');
+ assert(changed.includes('/GDMAddress 11.04 Tf'));
+ assert(changed.includes('4E6575657220576567203132'),'New street is written into the native PDF');
+ assert(changed.includes(addressBlock(70.944,470,'ORIGINAL_BODY_AND_SIGNATURE')),'Original body/signature text operators are unchanged');
+ assert(changed.includes(addressBlock(500,572,'12.11.2026')),'Original date is unchanged');
+ for(const i of [0,2,3,4])assert.equal(String(nativeResult.getPage(i).node.get(key('Contents'))),String(nativeDoc.getPage(i).node.get(key('Contents'))));
+ await assert.rejects(()=>window.GDMFivePage.make(nativeBytes,{...input,street:''}),/unvollständig/);
+ await assert.rejects(()=>window.GDMFivePage.make(nativeBytes,{...input,company:'X'.repeat(300)}),/zu lang/);
+ console.log('Native Word original: address-only replacement, unchanged date/body/signature and five pages OK');
  // Recover a complete original previously uploaded under the CV slot.
  const ui=fs.readFileSync('bewerbungen-mail-ui.js','utf8');
  const loader=ui.slice(ui.indexOf('async function storedMap('),ui.indexOf('async function preview(){'));

@@ -11,6 +11,59 @@ const RIGHT=740.266667;
 const FONT_SIZE=14.720600;
 const LAYOUT_ERROR="Diese PDF entspricht nicht der fünfseitigen Originalbewerbung. Bitte die vollständige Original-PDF hochladen.";
 
+// Native Word-export layout of the user's Stadtwerke original. Only address
+// text operators are replaced; the original body, date and signature are untouched.
+async function nativeAddress(doc,page,ref,source,input){
+  const {PDFName,StandardFonts}=window.PDFLib;
+  const font=page.node.Resources()?.lookup(PDFName.of("Font"))?.lookup(PDFName.of("F1"));
+  if(String(font?.get(PDFName.of("Encoding")))!=="/WinAnsiEncoding"||
+      !/Calibri/.test(String(font?.get(PDFName.of("BaseFont")))))return null;
+  const baselines=[673.66,659.14,644.62,630.1,615.7];
+  const clean=value=>String(value??"").normalize("NFC").replace(/\s+/g," ").trim();
+  if(![input.company,input.street,input.postal,input.city].every(clean))throw new Error("Die Firmenanschrift ist unvollständig.");
+  const rows=[clean(input.company),clean(input.recipient),clean(input.street),"",clean(input.postal)+" "+clean(input.city)];
+  const matches=[...source.matchAll(/BT\b[\s\S]*?\bET/g)].map(m=>{
+    const tm=m[0].match(/1\s+0\s+0\s+1\s+([\d.]+)\s+([\d.]+)\s+Tm/);
+    const y=tm?Number(tm[2]):NaN;
+    return {offset:m.index,block:m[0],x:tm?Number(tm[1]):NaN,index:baselines.findIndex(b=>Math.abs(b-y)<0.02)};
+  }).filter(m=>m.index>=0);
+  if(!matches.length)return null;
+  // Require the complete known address block and refuse unexpected geometry.
+  const seen=new Set();
+  for(const m of matches){
+    if(m.x<70.94||m.x>553||!/\/F1\s+11\.04\s+Tf/.test(m.block))return null;
+    if(Math.abs(m.x-70.944)<0.02)seen.add(m.index);
+  }
+  if(seen.size!==baselines.length)return null;
+  const addressFont=await doc.embedFont(StandardFonts.Helvetica);
+  const encoded=rows.map(text=>{
+    try{
+      if(addressFont.widthOfTextAtSize(text,11.04)>484)throw new Error("width");
+      return addressFont.encodeText(text).toString();
+    }catch(error){
+      if(error.message==="width")throw new Error("Eine Zeile der Firmenanschrift ist zu lang für das Originalanschreiben.");
+      throw new Error("Die Firmenanschrift enthält ein nicht unterstütztes Zeichen. Bitte die Schreibweise anpassen.");
+    }
+  });
+  // Give page 2 its own resource dictionaries before adding the address font.
+  const resources=page.node.Resources().clone();
+  const fonts=resources.lookup(PDFName.of("Font")).clone();
+  fonts.set(PDFName.of("GDMAddress"),addressFont.ref);
+  resources.set(PDFName.of("Font"),fonts);page.node.set(PDFName.of("Resources"),resources);
+  const offsets=new Map(matches.map(m=>[m.offset,m.index]));
+  const inserted=new Set();
+  const updated=source.replace(/BT\b[\s\S]*?\bET/g,(block,offset)=>{
+    if(!offsets.has(offset))return block;
+    const index=offsets.get(offset);
+    if(inserted.has(index))return "";
+    inserted.add(index);
+    return `BT\n/GDMAddress 11.04 Tf\n1 0 0 1 70.944 ${baselines[index]} Tm\n0.349 g\n${encoded[index]} Tj\nET`;
+  });
+  // Binary-safe encoding also preserves accented characters in untouched literals.
+  doc.context.assign(ref,doc.context.flateStream(updated));
+  return new Blob([await doc.save({useObjectStreams:false,updateFieldAppearances:false})],{type:"application/pdf"});
+}
+
 async function make(originalBytes,{company,recipient,street,postal,city,date}){
   if(!window.PDFLib)throw new Error("Der lokale PDF-Editor konnte nicht geladen werden. Bitte die Seite neu laden.");
   const {PDFDocument,PDFName,PDFRawStream,PDFRef,PDFArray,decodePDFRawStream}=window.PDFLib;
@@ -28,10 +81,16 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
       pages.some((other,i)=>i!==1&&contentRefs(other).includes(ref))){
     throw new Error(LAYOUT_ERROR);
   }
-  const decode=stream=>new TextDecoder("iso-8859-1").decode(decodePDFRawStream(stream).decode());
+  const decode=stream=>{
+    const bytes=decodePDFRawStream(stream).decode();let text="";
+    for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return text;
+  };
   const stream=doc.context.lookup(ref);
   if(!(stream instanceof PDFRawStream))throw new Error(LAYOUT_ERROR);
   const source=decode(stream);
+  const native=await nativeAddress(doc,page,ref,source,{company,recipient,street,postal,city});
+  if(native)return native;
   if(!/^[\x09\x0a\x0d\x20-\x7e]*$/.test(source))throw new Error(LAYOUT_ERROR);
   const font=page.node.Resources()?.lookup(key("Font"))?.lookup(key("F1"));
   const unicode=font?.lookup(key("ToUnicode"));
