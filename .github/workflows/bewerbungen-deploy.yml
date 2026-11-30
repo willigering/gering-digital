@@ -3,7 +3,11 @@ name: Bewerbungsseite prüfen und auf STRATO deployen
 on:
   pull_request:
     paths:
-      - 'bewerbungen-api.php'
+      - 'b.html'
+      - 'bewerbungen-*.js'
+      - 'bewerbungen-*.php'
+      - 'bewerbungen-*.css'
+      - 'tests/bewerbungen_*.cjs'
       - 'tests/bewerbungen_addresses_test.php'
       - '.github/workflows/bewerbungen-deploy.yml'
   push:
