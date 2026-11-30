@@ -47,6 +47,15 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 @media(min-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1500px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #pendingStat{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}#pendingStat .num{color:#f0ad64}#pendingStat:hover,#pendingStat:focus-visible,#pendingStat[aria-pressed="true"]{border-color:#f0ad64;outline-offset:3px}#kpiYes{color:#89e8ae}#rejectedStat{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}#rejectedStat .num{color:#e69b9b}#rejectedStat:hover,#rejectedStat:focus-visible,#rejectedStat[aria-pressed="true"]{border-color:#e69b9b;outline-offset:3px}
 </style>
+<style>
+/* Firmenkartei als zentrierter Dialog statt seitlicher Schublade */
+.drawer{left:50%;right:auto;top:50%;bottom:auto;width:min(760px,calc(100% - 32px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border:1px solid #e8b84a66;border-radius:20px;box-shadow:0 24px 100px #000b;transform:translate(-50%,-48%) scale(.98);opacity:0;visibility:hidden;pointer-events:none;transition:transform .2s ease,opacity .2s ease,visibility .2s}
+.drawer.open{transform:translate(-50%,-50%) scale(1);opacity:1;visibility:visible;pointer-events:auto}
+.drawer-head,.drawer-bottom{flex-shrink:0}.editor-form{min-height:0;overflow:auto;overscroll-behavior:contain}
+body:has(.drawer.open){overflow:hidden}
+@media(max-width:600px){.drawer{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:14px}.drawer-bottom{padding:12px 14px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
 </head>
 <body>
 <div class="application-backdrop" id="applicationBackdrop" aria-hidden="true"></div>
