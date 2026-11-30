@@ -157,9 +157,54 @@ function importNovemberListings(PDO $db): void
     }
 }
 
+function completeKnownAddresses(PDO $db): void
+{
+    $migration = '2026-11-30-verified-addresses-v1';
+    $db->exec('CREATE TABLE IF NOT EXISTS entry_migrations (id TEXT PRIMARY KEY)');
+    $db->beginTransaction();
+    try {
+        $claim = $db->prepare('INSERT OR IGNORE INTO entry_migrations (id) VALUES (?)');
+        $claim->execute([$migration]);
+        if (!$claim->rowCount()) { $db->commit(); return; }
+        $known = [
+            ['ludwigweinrich','herford','Diebrocker Straße 17','32051','Herford','https://www.weinrich-schokolade.de/impressum'],
+            ['netzwerklippe','detmold','Braunenbrucher Weg 18','32758','Detmold','https://www.netzwerk-lippe.de/kontakt/'],
+            ['tricept','detmold','Hohler Weg 26','32760','Detmold','https://tricept.de/service/impressum'],
+            ['gsrventiltechnik','vlotho','Im Meisenfeld 1','32602','Vlotho-Exter','https://www.ventiltechnik.de/impressum/'],
+            ['technischehochschuleostwestfalenlippe','lemgo','Campusallee 12','32657','Lemgo','https://www.th-owl.de/skim/kontakt/'],
+            ['stockmeier','bielefeld','Am Stadtholz 37','33609','Bielefeld','https://www.stockmeier.com/de/stockmeier-chemie/impressum/'],
+            ['comrce','remote','Arolser Str. 10','34477','Twistetal','https://www.comrce.io/rechtliches/impressum'],
+        ];
+        $save = $db->prepare('UPDATE entries SET payload=? WHERE id=?');
+        foreach (allItems($db) as $item) {
+            $name = preg_replace('/[^a-z0-9]/', '', strtolower($item['company'] ?? ''));
+            $city = strtolower(trim($item['city'] ?? ''));
+            foreach ($known as [$key,$location,$street,$postal,$postCity,$source]) {
+                if (strpos($name,$key) !== 0 || $city !== $location) continue;
+                if ((!empty($item['street']) && strcasecmp(trim($item['street']),$street)!==0) ||
+                    (!empty($item['postal']) && trim($item['postal'])!==$postal) ||
+                    (!empty($item['postCity']) && strcasecmp(trim($item['postCity']),$postCity)!==0)) break;
+                $changed = false;
+                foreach (['street'=>$street,'postal'=>$postal,'postCity'=>$postCity] as $field=>$value) {
+                    if (empty($item[$field])) { $item[$field]=$value; $changed=true; }
+                }
+                if ($changed) {
+                    $note = 'Postanschrift geprüft: '.$source;
+                    $old = trim($item['contactInfo'] ?? '');
+                    if (mb_strlen($old.' '.$note,'UTF-8') <= 500) $item['contactInfo']=trim($old.' '.$note);
+                    $save->execute([json_encode($item,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),$item['id']]);
+                }
+                break;
+            }
+        }
+        $db->commit();
+    } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+}
+
 function ready(PDO $db): void
 {
     importNovemberListings($db);
+    completeKnownAddresses($db);
     respond(['mode' => 'ready', 'items' => allItems($db)]);
 }
 function input(): array
