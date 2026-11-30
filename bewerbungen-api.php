@@ -167,7 +167,7 @@ function completeKnownAddresses(PDO $db): void
         $claim->execute([$migration]);
         if (!$claim->rowCount()) { $db->commit(); return; }
         $known = [
-            ['hereweare','lage','Im Seelenkamp 15','32791','Lage','https://www.hereweare.de/impressum'],
+            ['hereweare','lage','Im Seelenkamp 15','32791','Lage','https://www.hereweare.de/kontakt.html'],
             ['bauvista','lage','Triftenstraße 115','32791','Lage','https://www.bauvista.de/'],
             ['ihklippe','detmold','Leonardo-da-Vinci-Weg 2','32760','Detmold','https://www.ihk.de/lippe-detmold/impressum-4258448'],
             ['industrieundhandelskammerlippe','detmold','Leonardo-da-Vinci-Weg 2','32760','Detmold','https://www.ihk.de/lippe-detmold/impressum-4258448'],
