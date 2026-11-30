@@ -17,42 +17,49 @@ function catalog_sync(PDO $db): void {
         'download',
         'windows',
     ]);
-    catalog_sync_app($db, 'catalog_sync_deskrecall', 'DeskRecall', [
-        'Mit Desk Recall legst du einmalig fest, welche Anwendungen auf welchem virtuellen Desktop gestartet werden sollen. Bei jedem Windows-Start stellt die App deine persönliche Arbeitsumgebung automatisch wieder her.',
+    catalog_sync_app($db, 'catalog_sync_desk_control', 'Desk Control', [
+        'Virtuelle Desktops unter Windows 11 verwalten. Speichere deine Zuordnungen als Profil und verteile offene Fenster mit einem Klick.',
         'https://github.com/willigering/DeskRecall/releases/latest',
         '',
         'https://github.com/willigering/DeskRecall',
-        '/deskrecall/',
-        'assets/uploads/deskrecall.png',
+        '/deskcontrol/',
+        'assets/uploads/desk-control.png',
         1,
         0,
         'download',
         'windows',
-    ]);
+    ], '/deskrecall/');
 }
 
 /**
  * Insert one named catalogue row if the sync flag is unset and no row of that name exists.
- * Never overwrites an existing row. Sets the flag afterwards so later deploys stay put.
+ * An optional legacy detail URL migrates an existing row once. Sets the flag afterwards so later deploys stay put.
  *
  * @param list<string|int> $fields short_description, play_url, apple_url, source_url, details_url, icon, published, sort_order, status, category
  */
-function catalog_sync_app(PDO $db, string $flagKey, string $name, array $fields): void {
+function catalog_sync_app(PDO $db, string $flagKey, string $name, array $fields, ?string $previousDetailsUrl = null): void {
     $flag = $db->prepare('SELECT value FROM settings WHERE key=?');
     $flag->execute([$flagKey]);
     if ((string)$flag->fetchColumn() === '1') {
         return;
     }
 
-    $existing = $db->prepare('SELECT id FROM apps WHERE name = ?');
-    $existing->execute([$name]);
-    if (!$existing->fetchColumn()) {
-        $insert = $db->prepare(
-            'INSERT INTO apps(name, short_description, play_url, apple_url, source_url, details_url, icon, published, sort_order, status, category)
-             VALUES(?,?,?,?,?,?,?,?,?,?,?)'
+    // Rebrand the existing catalogue row so its visibility, order and ID are preserved.
+    if ($previousDetailsUrl !== null) {
+        $rename = $db->prepare(
+            'UPDATE apps SET name=?, short_description=?, play_url=?, source_url=?, details_url=?, icon=?, category=?
+             WHERE id=(SELECT id FROM apps WHERE details_url=? AND source_url=? ORDER BY id LIMIT 1)
+             AND NOT EXISTS(SELECT 1 FROM apps WHERE name=?)'
         );
-        $insert->execute(array_merge([$name], $fields));
+        $rename->execute([$name, $fields[0], $fields[1], $fields[3], $fields[4], $fields[5], $fields[9],
+                          $previousDetailsUrl, $fields[3], $name]);
     }
+
+    $insert = $db->prepare(
+        'INSERT INTO apps(name, short_description, play_url, apple_url, source_url, details_url, icon, published, sort_order, status, category)
+         SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM apps WHERE name=?)'
+    );
+    $insert->execute(array_merge([$name], $fields, [$name]));
 
     $db->prepare("INSERT INTO settings(key,value) VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value='1'")->execute([$flagKey]);
 }
