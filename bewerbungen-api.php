@@ -159,7 +159,7 @@ function importNovemberListings(PDO $db): void
 
 function completeKnownAddresses(PDO $db): void
 {
-    $migration = '2026-11-30-verified-addresses-v1';
+    $migration = '2026-11-30-verified-addresses-v2';
     $db->exec('CREATE TABLE IF NOT EXISTS entry_migrations (id TEXT PRIMARY KEY)');
     $db->beginTransaction();
     try {
@@ -167,6 +167,12 @@ function completeKnownAddresses(PDO $db): void
         $claim->execute([$migration]);
         if (!$claim->rowCount()) { $db->commit(); return; }
         $known = [
+            ['hereweare','lage','Im Seelenkamp 15','32791','Lage','https://www.hereweare.de/kontakt.html'],
+            ['bauvista','lage','Triftenstraße 115','32791','Lage','https://www.bauvista.de/'],
+            ['ihklippe','detmold','Leonardo-da-Vinci-Weg 2','32760','Detmold','https://www.ihk.de/lippe-detmold/impressum-4258448'],
+            ['industrieundhandelskammerlippe','detmold','Leonardo-da-Vinci-Weg 2','32760','Detmold','https://www.ihk.de/lippe-detmold/impressum-4258448'],
+            ['jowat','detmold','Ernst-Hilker-Straße 10-14','32758','Detmold','https://www.jowat.com/de-DE/unternehmen/jowat-ein-ueberblick/'],
+            ['medianetx','detmold','Spreckenburgstraße 10','32760','Detmold','https://medianetx.de/impressum/'],
             ['ludwigweinrich','herford','Diebrocker Straße 17','32051','Herford','https://www.weinrich-schokolade.de/impressum'],
             ['netzwerklippe','detmold','Braunenbrucher Weg 18','32758','Detmold','https://www.netzwerk-lippe.de/kontakt/'],
             ['tricept','detmold','Hohler Weg 26','32760','Detmold','https://tricept.de/service/impressum'],
