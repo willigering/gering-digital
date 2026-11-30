@@ -101,9 +101,9 @@ require_once __DIR__ . '/lib.php';
         </section>
 
         <section class="legal-block legal-block-wide" id="deskrecall">
-          <div class="legal-label">WINDOWS-APP · DESKRECALL</div>
-          <h2>DeskRecall: lokale Daten und Updates</h2>
-          <p><strong>Lokale Daten:</strong> DeskRecall speichert Sitzungsdaten, Profile, Programmregeln und den Verlauf ausschließlich lokal auf deinem Gerät – je nach Einrichtung im Programmordner oder unter %LOCALAPPDATA%\DeskRecall. Es findet keine Telemetrie statt, es gibt keine Registrierung, und es werden keine Daten an Gering Digital übermittelt. Inhalte, Passwörter oder Cookies aus anderen Anwendungen, insbesondere aus Browsern, werden nicht ausgelesen.</p>
+          <div class="legal-label">WINDOWS-APP · DESK CONTROL</div>
+          <h2>Desk Control – lokale Daten und Updates</h2>
+          <p><strong>Lokale Daten:</strong> Desk Control speichert Sitzungsdaten, Profile, Programmregeln und den Verlauf ausschließlich lokal auf deinem Gerät – je nach Einrichtung im Programmordner oder unter %LOCALAPPDATA%\DeskRecall. Es findet keine Telemetrie statt, es gibt keine Registrierung, und es werden keine Daten an Gering Digital übermittelt. Inhalte, Passwörter oder Cookies aus anderen Anwendungen, insbesondere aus Browsern, werden nicht ausgelesen.</p>
           <p style="margin-top:12px"><strong>Updateprüfung:</strong> Wenn die Updatefunktion aktiviert ist, ruft die Anwendung bei GitHub die Informationen zum neuesten Release ab. Dabei erhält GitHub technisch bedingt insbesondere die IP-Adresse und Verbindungsinformationen; eine Datenverarbeitung in den USA ist möglich (siehe auch „Externe Links“). Ein Update wird erst nach deiner Bestätigung heruntergeladen und installiert. Du kannst die Updateprüfung in den App-Einstellungen deaktivieren. Informationen zur Verarbeitung durch GitHub findest du in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub-Datenschutzerklärung</a>.</p>
         </section>
 

@@ -112,14 +112,14 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const rect=preview.getBoundingClientRect();
       return rect.width/rect.height;
     }));
-    assert.equal(landscape.length,6,'DeskRecall and SharpLab share the landscape Windows portal frame with the other wide projects');
+    assert.equal(landscape.length,6,'Desk Control and SharpLab share the landscape Windows portal frame with the other wide projects');
     assert.ok(landscape.every(ratio=>Math.abs(ratio-16/9)<.035),'All six preview frames are 16:9');
     assert.equal(await page.locator('#apps .sharplab-portal-card .project-preview-wide').count(),1,'SharpLab uses the same wide 16:9 preview frame');
-    const desk=page.locator('#apps .deskrecall-portal-card');
-    assert.equal(await desk.count(),1,'One DeskRecall portal');
+    const desk=page.locator('#apps .desk-control-portal-card');
+    assert.equal(await desk.count(),1,'One Desk Control portal');
     assert.equal(await desk.getAttribute('data-category'),'windows');
-    assert.equal(await desk.locator('a.html-card-link').getAttribute('href'),'/deskrecall/');
-    assert.equal(await desk.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/deskrecall-page-preview.svg');
+    assert.equal(await desk.locator('a.html-card-link').getAttribute('href'),'/deskcontrol/');
+    assert.equal(await desk.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/desk-control-preview.webp');
     const perlenwahnFit=await page.locator('a.html-card-link[href="/perlenwahn/"] + .project-preview-wide > .html-preview-image')
       .evaluate(image=>getComputedStyle(image).objectFit);
     assert.equal(perlenwahnFit,'contain','Perlenwahn preview must keep its entire headline, cat and CTA visible');
@@ -156,6 +156,22 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       await pause(100);
     }
     if(screenshots)await page.screenshot({path:path.join(screenshots,'homepage-v3-'+width+'.png'),fullPage:true});
+    await page.goto(base+'/deskrecall/');
+    assert.equal(new URL(page.url()).pathname,'/deskcontrol/','Existing DeskRecall URLs redirect');
+    assert.equal(await page.locator('h1').textContent(),'Desk Control');
+    assert.equal(await page.locator('#download').getAttribute('href'),
+      'https://github.com/willigering/DeskRecall/releases/download/v2.0.0/DeskControl-2.0.0-portable-win-x64.zip');
+    const logo=page.getByRole('link',{name:'Desk-Control-Logo vergrößern'});
+    await logo.click();
+    const preview=page.getByRole('dialog',{name:'Desk Control · Logo'});
+    assert.ok(await preview.isVisible(),'Logo preview opens');
+    assert.equal(await preview.locator('img').evaluate(img=>img.complete && img.naturalWidth),1280);
+    await preview.getByRole('button',{name:'Vorschau schließen'}).click();
+    assert.equal(await preview.isVisible(),false,'Logo preview closes');
+    await page.waitForFunction(()=>!document.documentElement.classList.contains('sl-preview-open'));
+    const productWidth=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
+    assert.ok(productWidth[0]<=productWidth[1],`Product page fits its viewport (${productWidth.join('/')})`);
+    if(screenshots && [390,1440].includes(width))await page.screenshot({path:path.join(screenshots,'desk-control-'+width+'.png'),fullPage:true});
     assert.deepEqual(errors,[],'JS errors at '+width+': '+errors.join(' / '));
     await context.close();
   }
