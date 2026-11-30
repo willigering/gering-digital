@@ -243,7 +243,7 @@ function createComposer(){
   $("gdm-close").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.hidden)close()});
-  $("gdm-company").addEventListener("change",()=>{selected=$("gdm-company").value;choose()});
+  $("gdm-company").addEventListener("change",()=>{selected=$("gdm-company").value;choose();autoPreview()});
   ["gdm-to","gdm-subject","gdm-message","gdm-attach-cv","gdm-other-pdfs",...addressKeys.map(k=>"gdm-address-"+k)].forEach(k=>{
     $(k).addEventListener("input",invalidate);$(k).addEventListener("change",invalidate);
   });
@@ -286,10 +286,12 @@ async function open(company){
     .sort((a,b)=>(a.distanceKm==null?9999:a.distanceKm)-(b.distanceKm==null?9999:b.distanceKm));
   if(!r.length){alert("Keine Betriebe ohne Bewerbung vorhanden. Füge einen neuen Betrieb hinzu oder prüfe die Statusangaben in deiner Kartei.");return}
   $("gdm-company").innerHTML=r.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.company)+' · '+esc(x.city||"")+'</option>').join("");
-  selected=company&&r.some(x=>String(x.id)===String(company))?company:r[0].id;
+  if(company&&!r.some(x=>String(x.id)===String(company))){alert("Dieser Betrieb ist nicht für eine neue Bewerbung vorgesehen.");return}
+  selected=company||r[0].id;
   $("gdm-company").value=selected;choose();
-  $("gdm-overlay").hidden=false;document.body.classList.add("gdm-lock");$("gdm-to").focus();
+  $("gdm-overlay").hidden=false;document.body.classList.add("gdm-lock");$("gdm-to").focus();autoPreview();
 }
+function autoPreview(){if(hasOriginal&&addressFields().company&&addressFields().street&&addressFields().postal&&addressFields().city){preview()}}
 function close(){
   $("gdm-overlay").hidden=true;document.body.classList.remove("gdm-lock");invalidate();
 }
@@ -353,23 +355,25 @@ async function send(){
 }
 function augmentRows(){
   document.querySelectorAll(".data-table tbody tr[data-edit]").forEach(tr=>{
+    const company=row(tr.dataset.edit);if(!company||!["nicht_beworben","vorbereitet"].includes(company.status))return;
     const td=tr.querySelector(".td-action");
     if(!td||td.querySelector("[data-gdm-mail]"))return;
     const button=document.createElement("button");button.type="button";button.className="row-action gdm-mail-row";
-    button.dataset.gdmMail=tr.dataset.edit;button.textContent="✉";button.title="Bewerbung an diese Firma schreiben";
+    button.dataset.gdmMail=tr.dataset.edit;button.textContent="Jetzt bewerben";button.title="Bewerbung an diese Firma schreiben";button.style.width="auto";button.style.padding="0 9px";button.style.whiteSpace="nowrap";
     td.insertBefore(button,td.firstChild);
   });
   document.querySelectorAll(".mobile-card[data-edit]").forEach(card=>{
+    const company=row(card.dataset.edit);if(!company||!["nicht_beworben","vorbereitet"].includes(company.status))return;
     if(card.querySelector("[data-gdm-mail]"))return;
     const button=document.createElement("button");button.type="button";button.className="row-action gdm-mail-row";
-    button.dataset.gdmMail=card.dataset.edit;button.textContent="✉";button.title="Bewerbung an diese Firma schreiben";
+    button.dataset.gdmMail=card.dataset.edit;button.textContent="Jetzt bewerben";button.title="Bewerbung an diese Firma schreiben";button.style.width="auto";button.style.padding="0 9px";button.style.whiteSpace="nowrap";
     card.querySelector(".mobile-card-top").appendChild(button);
   });
 }
 function initialize(){
   createSettings();createComposer();
   const top=document.createElement("button");top.type="button";
-  top.className="button secondary gdm-top-button";top.innerHTML="✉ <span>Bewerbung schreiben</span>";
+  top.className="button secondary gdm-top-button";top.innerHTML="✉ <span>Jetzt bewerben</span>";
   $("newTop").parentNode.insertBefore(top,$("newTop"));
   top.addEventListener("click",()=>open());
   // Capture: original table-row handler would otherwise open company editor.
