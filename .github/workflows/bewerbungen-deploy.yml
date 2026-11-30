@@ -1,6 +1,11 @@
 name: Bewerbungsseite prüfen und auf STRATO deployen
 
 on:
+  pull_request:
+    paths:
+      - 'bewerbungen-api.php'
+      - 'tests/bewerbungen_addresses_test.php'
+      - '.github/workflows/bewerbungen-deploy.yml'
   push:
     branches: [main]
     paths:
@@ -50,12 +55,14 @@ jobs:
           php -l homework-export.php
           node --check assets/homework-workbook.js
           node --check assets/homework.js
+          php tests/bewerbungen_addresses_test.php
           php tests/bewerbungen_mail_test.php
           php tests/homework_smoke.php
       - name: Test HomeWork login, chunk upload, reload, status and return link over HTTP
         run: python3 tests/homework_integration.py
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: verify
     uses: ./.github/workflows/deploy-strato.yml
     secrets: inherit
