@@ -39,7 +39,7 @@ assert(mailLib.includes("is_uploaded_file($tmp)")&&mailLib.includes("gdm_save_as
   "Uploaded PDFs stored in authenticated private SQLite, never on public server paths");
 assert(mailUi.includes('gdm-template-input')&&mailUi.includes('gdm-original-input'),
   "Original application and template import controls exist");
-assert(mailUi.includes('API+"?action=original"')&&mailUi.includes("approvedBlob"),
+assert(mailUi.includes('API+"?action="+source')&&mailUi.includes("approvedBlob"),
   "Fetch the original privately and attach only the reviewed output");
 
 const rootHtaccess=fs.readFileSync(".htaccess","utf8");
