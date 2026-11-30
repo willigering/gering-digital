@@ -1,5 +1,5 @@
 /* Reuse the SharpLab portal structure, with Desk Control’s silver and muted violet palette. */
-.deskcontrol-page{--sl-green:#c7b7e1;--sl-green-dim:#5b496e;background:radial-gradient(ellipse at 80% 6%,#25202e 0%,transparent 42%),var(--bg);}
+.deskcontrol-page{overflow-x:clip;--sl-green:#c7b7e1;--sl-green-dim:#5b496e;background:radial-gradient(ellipse at 80% 6%,#25202e 0%,transparent 42%),var(--bg);}
 .deskcontrol-page .primary-action{color:#151121}
 .deskcontrol-page .primary-action:hover{background:#c3afff;color:#151121}
 .deskcontrol-page .sl-runtime-action{background:#221936;color:#c9b8ff;border-color:#a98bfa88}
@@ -16,9 +16,9 @@
 
 @media(min-width:901px){.deskcontrol-page .steps{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:900px){
-    .deskcontrol-page .sl-facts-grid{grid-template-columns:minmax(0,1fr);}
+    .deskcontrol-page .sl-facts-grid,.deskcontrol-page .sl-scan-grid{grid-template-columns:minmax(0,1fr);}
 }
 @media(max-width:360px){
-    .deskcontrol-page .sl-facts h2{font-size:22px;}
-    .deskcontrol-page .sl-runtime-action{max-width:100%;}
+    .deskcontrol-page .sl-facts h2{font-size:22px;overflow-wrap:anywhere;}
+    .deskcontrol-page .sl-runtime-action{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 }
