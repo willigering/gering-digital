@@ -146,8 +146,7 @@ async function run(){
    
    assert.equal(await page.locator("#gdm-to").inputValue(),"lemgo@example.org","Mail recipient follows uncontacted company");
    assert.equal(await page.locator("#gdm-subject").inputValue(),"Praktikum bei Musterfirma Lemgo");
-   assert.equal(await page.locator("#gdm-send").isDisabled(),true,"Cannot send without preview");
-   await page.locator("#gdm-preview").click();
+   // Mit vollständiger Adresse startet die Vorschau beim Öffnen automatisch; erst danach ist Senden möglich.
    await page.waitForFunction(()=>!document.querySelector("#gdm-send").disabled);
    assert.equal(calls.preview,0,"Five-page PDF preview is created locally, not as a separate one-page server PDF");
    assert.equal(originalRequests,1,"Preview requests the private original PDF");
