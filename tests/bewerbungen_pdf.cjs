@@ -22,5 +22,24 @@ vm.runInNewContext(fs.readFileSync('bewerbungen-five-page.js','utf8'),{window,Te
   for(const i of [0,2,3,4])assert.equal(String(doc.getPage(i).node.get(PDFName.of('Contents'))),String(untouched.getPage(i).node.get(PDFName.of('Contents'))));
  }
  await assert.rejects(()=>window.GDMFivePage.make(original,{...input,street:''}),/unvollständig/);
+ // Recover a complete original previously uploaded under the CV slot.
+ const ui=fs.readFileSync('bewerbungen-mail-ui.js','utf8');
+ const loader=ui.slice(ui.indexOf('async function storedMap('),ui.indexOf('async function preview(){'));
+ const requests=[];
+ const context={window,API:'private-mail',documentSources:['original','cv','template'],fetch:async url=>{
+  requests.push(url);
+  return url.endsWith('original')?{ok:false,status:404}:{ok:true,arrayBuffer:async()=>original};
+ }};
+ vm.createContext(context);vm.runInContext(loader,context);
+ const recovered=await context.storedMap(input);
+ assert.equal((await PDFDocument.load(await recovered.arrayBuffer())).getPageCount(),5);
+ assert.deepEqual(requests,['private-mail?action=original','private-mail?action=cv']);
+ context.documentSources=['cv'];
+ const single=await PDFDocument.create();single.addPage();const invalid=await single.save();
+ context.fetch=async()=>({ok:true,arrayBuffer:async()=>invalid});
+ await assert.rejects(()=>context.storedMap(input),/hinterlegten Unterlagen wurden gefunden/);
+ context.fetch=async()=>({ok:false,status:401});
+ await assert.rejects(()=>context.storedMap(input),/Sitzung/);
+ console.log('Stored-map recovery: legacy CV slot, invalid PDFs and expired sessions OK');
  console.log('PDF: edited address, missing-glyph fallback, five pages and validation OK');
 })().catch(e=>{console.error(e);process.exit(1)});

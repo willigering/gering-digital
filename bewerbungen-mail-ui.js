@@ -6,6 +6,7 @@ if(!app)return;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const API="bewerbungen-mail.php";
+let documentSources=[];
 let cfg=null, hasSmtp=false, hasCv=false, cvFilename="", hasOriginal=false, originalFilename="", hasTemplate=false, templateFilename="", selected="",pdfUrl="",approved="",approvedHash="",approvedBlob=null,log=[];
 const row=id=>app.rows().find(r=>String(r.id)===String(id));
 const now=()=>new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date());
@@ -32,6 +33,7 @@ async function refreshMail(){
   const d=await r.json().catch(()=>({error:"Serverantwort fehlerhaft"}));
   if(!r.ok||d.error)throw new Error(d.error||"Anmeldung notwendig");
   cfg=d.config;hasSmtp=!!d.smtpConfigured;hasCv=!!d.cvStored;cvFilename=d.cvFilename||"";hasOriginal=!!d.originalStored;originalFilename=d.originalFilename||"";hasTemplate=!!d.templateStored;templateFilename=d.templateFilename||"";log=d.history||[];
+  documentSources=[hasOriginal&&"original",hasCv&&"cv",hasTemplate&&"template"].filter(Boolean);
   refreshSettings();
 }
 function ready(){if(app.mode()==="ready")return true;alert("Bitte erst im geschützten Bewerbungskompass anmelden. Der SMTP-Versand ist nur online möglich.");return false}
@@ -223,7 +225,7 @@ function createComposer(){
     '<p class="gdm-small">Anrede im PDF: Sehr geehrte Damen und Herren,</p>',
     '<label>E-Mail-Begleittext<textarea id="gdm-message" rows="7" maxlength="6000" required></textarea></label>',
     '<div class="gdm-attachments"><strong>Anhänge</strong>',
-    '<div><span class="gdm-file-icon">PDF</span><span><strong>Bewerbungsmappe.pdf · 5 Seiten</strong><small>Nur Seite 2 wird für den Betrieb beschriftet. Deckblatt, Lebenslauf, Arbeitszeugnis und Unterschrift bleiben unverändert.</small></span></div>',
+    '<div><span class="gdm-file-icon">PDF</span><span><strong id="gdm-map-attachment">Bewerbungsmappe.pdf · Prüfung ausstehend</strong><small>Nur Seite 2 wird für den Betrieb beschriftet. Deckblatt, Lebenslauf, Arbeitszeugnis und Unterschrift bleiben unverändert.</small></span></div>',
     '<label class="gdm-check" id="gdm-cv-choice"><input type="checkbox" id="gdm-attach-cv"><span>Lebenslauf und Zeugnisse sind bereits in der Mappe enthalten</span></label>',
     '<label>Weitere PDFs (optional, höchstens 3 Dateien / insgesamt 8 MB)',
     '<input id="gdm-other-pdfs" type="file" accept=".pdf,application/pdf" multiple></label></div>',
@@ -286,7 +288,8 @@ function choose(){
     postal:c.postal,city:c.postCity||c.city};
   addressKeys.forEach(k=>{$("gdm-address-"+k).value=address[k]||""});
   $("gdm-attach-cv").checked=false;$("gdm-attach-cv").disabled=true;$("gdm-other-pdfs").value="";
-  invalidate();$("gdm-composer-state").textContent=hasOriginal?
+  $("gdm-map-attachment").textContent="Gespeicherte Unterlagen · Prüfung ausstehend";
+  invalidate();$("gdm-composer-state").textContent=documentSources.length?
     "Die Vorschau übernimmt das Anschreiben aus deiner fünfseitigen Originalbewerbung.":
     "Bitte unter Daten & Sicherung → Meine Unterlagen die vollständige Original-PDF hinterlegen.";
 }
@@ -302,29 +305,41 @@ async function open(company){
   $("gdm-company").value=selected;choose();
   $("gdm-overlay").hidden=false;document.body.classList.add("gdm-lock");$("gdm-to").focus();autoPreview();
 }
-function autoPreview(){if(hasOriginal&&addressFields().company&&addressFields().street&&addressFields().postal&&addressFields().city){preview()}}
+function autoPreview(){if(documentSources.length&&addressFields().company&&addressFields().street&&addressFields().postal&&addressFields().city){preview()}}
 function close(){
   $("gdm-overlay").hidden=true;document.body.classList.remove("gdm-lock");invalidate();
 }
+async function storedMap(address){
+  // Older uploads used the CV slot, even for the complete application.
+  // Validate with the same strict original-layout editor before offering to send.
+  let lastError;
+  for(const source of documentSources){
+    const response=await fetch(API+"?action="+source,{credentials:"same-origin",cache:"no-store"});
+    if(!response.ok){
+      if(response.status===404)continue;
+      throw new Error("Die gespeicherte PDF konnte nicht geladen werden. Bitte Sitzung und Verbindung prüfen.");
+    }
+    const bytes=await response.arrayBuffer();
+    try{return await window.GDMFivePage.make(bytes,address)}
+    catch(error){lastError=error}
+  }
+  throw new Error("Die hinterlegten Unterlagen wurden gefunden, aber die fünfseitige Mappe konnte nicht vorbereitet werden. "+(lastError?.message||"Bitte die gespeicherten Unterlagen prüfen."));
+}
 async function preview(){
   if(!$("gdm-compose-form").reportValidity())return;
-  if(!hasOriginal){alert("Bitte unter Daten & Sicherung → Meine Unterlagen zuerst die vollständige Original-PDF hochladen.");return}
+  if(!documentSources.length){alert("Es wurde keine gespeicherte PDF gefunden. Bitte unter Daten & Sicherung → Meine Unterlagen prüfen.");return}
   const c=row(selected);if(!c)return;
   const initialSignature=signature();
   $("gdm-preview").disabled=true;$("gdm-composer-state").textContent="Originalmappe wird vorbereitet …";
   try{
-    const original=await fetch(API+"?action=original",{credentials:"same-origin",cache:"no-store"});
-    if(!original.ok)throw new Error("Die gespeicherte Original-PDF konnte nicht geladen werden.");
-    const bytes=await original.arrayBuffer();
-    const blob=await window.GDMFivePage.make(bytes,{
-      ...addressFields(),date:now()
-    });
+    const blob=await storedMap({...addressFields(),date:now()});
     if(blob.size<100||blob.size>10*1024*1024)throw new Error("Ungültige Bewerbungsmappe.");
     const buffer=await blob.arrayBuffer();
     const digest=await crypto.subtle.digest("SHA-256",buffer);
     const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
     if(signature()!==initialSignature)throw new Error("Während der Vorschau wurden Eingaben geändert. Bitte erneut erstellen.");
     invalidate();
+    $("gdm-map-attachment").textContent="Bewerbungsmappe.pdf · 5 Seiten geprüft";
     approvedBlob=blob;pdfUrl=URL.createObjectURL(blob);
     $("gdm-pdf-frame").src=pdfUrl+"#page=2";
     $("gdm-pdf-frame").hidden=false;$("gdm-pdf-placeholder").hidden=true;

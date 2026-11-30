@@ -142,7 +142,7 @@ try{
         // The previewed PDF must be the exact bytes sent. In five-page mode
         // it was created locally from the private original.
         if($fullMap){
-            if(!gdasset($db,'original'))throw new InvalidArgumentException('Die fünfseitige Originalbewerbung fehlt.');
+            if(!gdasset($db,'original')&&!gdasset($db,'cv')&&!gdasset($db,'template'))throw new InvalidArgumentException('Die fünfseitige Originalbewerbung fehlt.');
             if(empty($_FILES['map'])||!is_array($_FILES['map']))throw new InvalidArgumentException('Bitte die geprüfte fünfseitige PDF mitsenden.');
             $map=gdm_uploaded_pdf($_FILES['map'],10*1024*1024);
             if(preg_match_all('~/Type\s*/Page\b(?!s)~',$map['bytes'])!==5){
