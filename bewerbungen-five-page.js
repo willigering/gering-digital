@@ -21,7 +21,7 @@ async function nativeAddress(doc,page,ref,source,input){
   const baselines=[673.66,659.14,644.62,630.1,615.7];
   const clean=value=>String(value??"").normalize("NFC").replace(/\s+/g," ").trim();
   if(![input.company,input.street,input.postal,input.city].every(clean))throw new Error("Die Firmenanschrift ist unvollständig.");
-  const rows=[clean(input.company),clean(input.recipient),clean(input.street),"",clean(input.postal)+" "+clean(input.city)];
+  const fields=[clean(input.company),clean(input.recipient),clean(input.street),clean(input.postal)+" "+clean(input.city)].filter(Boolean);
   const matches=[...source.matchAll(/BT\b[\s\S]*?\bET/g)].map(m=>{
     const tm=m[0].match(/1\s+0\s+0\s+1\s+([\d.]+)\s+([\d.]+)\s+Tm/);
     const y=tm?Number(tm[2]):NaN;
@@ -36,15 +36,24 @@ async function nativeAddress(doc,page,ref,source,input){
   }
   if(seen.size!==baselines.length)return null;
   const addressFont=await doc.embedFont(StandardFonts.Helvetica);
-  const encoded=rows.map(text=>{
-    try{
-      if(addressFont.widthOfTextAtSize(text,11.04)>484)throw new Error("width");
-      return addressFont.encodeText(text).toString();
-    }catch(error){
-      if(error.message==="width")throw new Error("Eine Zeile der Firmenanschrift ist zu lang für das Originalanschreiben.");
+  const width=text=>{
+    try{return addressFont.widthOfTextAtSize(text,11.04)}catch{
       throw new Error("Die Firmenanschrift enthält ein nicht unterstütztes Zeichen. Bitte die Schreibweise anpassen.");
     }
-  });
+  };
+  const rows=[];
+  for(const field of fields){
+    let line="";
+    for(const word of field.split(" ")){
+      if(width(word)>484)throw new Error("Ein Wort der Firmenanschrift ist zu lang. Bitte die Schreibweise kürzen.");
+      const next=line?line+" "+word:word;
+      if(width(next)>484){rows.push(line);line=word}else line=next;
+    }
+    rows.push(line);
+  }
+  if(rows.length>baselines.length)throw new Error("Die Firmenanschrift braucht mehr als fünf Zeilen. Bitte Firma oder Abteilung kürzen.");
+  while(rows.length<baselines.length)rows.push("");
+  const encoded=rows.map(text=>addressFont.encodeText(text).toString());
   // Give page 2 its own resource dictionaries before adding the address font.
   const resources=page.node.Resources().clone();
   const fonts=resources.lookup(PDFName.of("Font")).clone();
@@ -163,3 +172,4 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
 }
 window.GDMFivePage={make};
 })();
+
