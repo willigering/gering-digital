@@ -87,7 +87,7 @@ async function run(){
        assert(/expectedPdfHash[\s\S]{0,300}[a-f0-9]{64}/.test(body),"Exact preview PDF hash forwarded");
        assert(body.includes('"useFivePage":true'),"Five-page mode requested");
        assert(body.includes("Neuer Weg 12"),"Edited address forwarded to server validation");
-       assert(body.includes("Bewerbungsmappe.pdf"),"Whole five-page map attached");
+       assert(body.includes("Bewerbungsmappe_Willi_Gering.pdf"),"Whole five-page map attached");
        assert(body.includes("lemgo@example.org"),"Correct recipient forwarded");
        send(200,{sent:true,message:"SMTP accepted"});return;
      }
