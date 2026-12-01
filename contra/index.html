@@ -63,13 +63,15 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 CV.addEventListener('pointerdown',()=>audioInit());
+for(const ev of['pointerdown','touchstart','click','mousedown'])addEventListener(ev,()=>audioInit(),{capture:true,passive:true});
+addEventListener('gamepadconnected',()=>audioInit());
 const KB=[
   {l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],s:['KeyJ'],j:['KeyK','Space'],lk:['KeyL','ShiftLeft']},
   {l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],s:['Comma','Numpad1','KeyN'],j:['Period','Numpad2','KeyB'],lk:['ShiftRight','Minus','Numpad3']}
 ];
 function anyK(a){for(const c of a)if(keys[c])return true;return false;}
 let pads=[];
-function pollPads(){pads=[];try{const g=navigator.getGamepads?navigator.getGamepads():[];for(const p of g)if(p&&p.connected)pads.push(p);}catch(e){}}
+function pollPads(){pads=[];try{const g=navigator.getGamepads?navigator.getGamepads():[];for(const p of g)if(p&&p.connected)pads.push(p);}catch(e){}if(musEl&&musEl.paused&&pads.some(p=>p.buttons.some(b=>b&&b.pressed)))audioInit();}
 function padState(p){
   const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),ax=p.axes[0]||0,ay=p.axes[1]||0;
   return{l:ax<-.4||b(14),r:ax>.4||b(15),u:ay<-.45||b(12),d:ay>.45||b(13),s:b(2)||b(1)||b(5)||b(7),j:b(0)||b(6),lk:b(4),st:b(9)};
@@ -95,6 +97,7 @@ function menuInput(){
 }
 
 /* ---------------- Audio ---------------- */
+const VERSION='1.2.0';
 let AC=null,master=null,sfxG=null,muted=false,noiseBuf=null;
 function audioInit(){
   resumeMusic();
@@ -1964,6 +1967,8 @@ function drawTitle(){
   if(top.length){T('TOP SOLO',480,420,10,'#ff8080','center');top.forEach((h,i)=>T((i+1)+'. '+h.tag.padEnd(8,' ')+' '+String(h.score).padStart(7,'0'),480,440+i*18,10,i?'#ccc':'#ffd040','center'));}
   T('1P: WASD  K/LEERTASTE SPRINGEN  J SCHIESSEN  L STEHEN+ZIELEN     2P: PFEILE  . SPRINGEN  , SCHIESSEN  SHIFT-R STEHEN',480,512,7,'#aaa','center');
   T('GAMEPAD WIRD UNTERSTUETZT  ·  ESC MENUE  ·  M TON',480,528,8,'#777','center');
+  T('V'+VERSION,944,528,8,'#777','right');
+  if(musEl&&musEl.paused&&!muted&&(t>>5)&1)T('TASTE DRUECKEN FUER MUSIK',480,60,10,'#ffd040','center');
 }
 function drawName(){
   X.fillStyle='rgba(0,0,0,.78)';X.fillRect(0,0,960,540);
@@ -2019,6 +2024,7 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 HS.init();
+playMusic('title');
 requestAnimationFrame(loop);
 </script>
 </body>
