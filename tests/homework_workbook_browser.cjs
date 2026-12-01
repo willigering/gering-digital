@@ -15,6 +15,7 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/ht
    await page.route('**/homework-api.php?*',async route=>{
     const action=new URL(route.request().url()).searchParams.get('action');const body=route.request().postDataJSON()||{};
     let status=200,result={ok:true,csrf:'test-token',fields,revision};
+    if(action==='grade'){assert.ok(body.task.context);assert.ok(body.task.answers.length);result={ok:true,csrf:'test-token',result:{assessable:true,earned:8,maximum:10,explanation:'Schrittweise Erklärung <script>unsafe</script>',correction:'Vollständige Musterlösung',rubric:'8 von 10 Punkten'}};}
     if(action==='save-workbook'){
      if(body.revision!==revision){status=409;result={error:'Konflikt'};}
      else{fields=body.fields;revision++;result={ok:true,csrf:'test-token',revision};}
@@ -22,6 +23,13 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/ht
     await route.fulfill({status,json:result});
    });
    await page.goto(base);await page.waitForTimeout(350);
+   assert.equal(await page.getByRole('button',{name:'Auswerten',exact:true}).count(),4);
+   await page.getByRole('button',{name:'Alles auswerten',exact:true}).click();
+   await page.waitForFunction(()=>document.querySelector('.hw-grading-footer p').textContent.includes('32 / 40'));
+   assert.ok((await page.locator('.hw-grading-footer').innerText()).includes('3 – befriedigend'));
+   assert.equal(await page.locator('.hw-grade-result script').count(),0,'AI output must remain text');
+   await page.locator('#antwort').fill('Geänderte Antwort');
+   assert.ok((await page.locator('.hw-grade-result').first().innerText()).includes('erneut auswerten'));
    const answer=Array.from({length:100},(_,i)=>'Antwortzeile '+i+' mit Umlauten äöü und vollständigem Text.').join('\n');
    await page.locator('#antwort').fill(answer);await page.locator('#check').check();await page.locator('#wahl').selectOption('b');await page.locator('#notizen').fill('Eigene Notizen');
    await page.getByRole('button',{name:'Jetzt speichern'}).click();

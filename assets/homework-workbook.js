@@ -150,6 +150,77 @@
  }
  window.addEventListener('beforeprint',printAnswers);
  window.addEventListener('afterprint',()=>{document.querySelectorAll('.hw-answer-print').forEach(el=>el.remove());document.querySelectorAll('[data-hw-print]').forEach(el=>delete el.dataset.hwPrint);});
+ // Shared grading UI: originals and stored answer IDs remain untouched.
+ const grading=new Map();let gradingBusy=false;
+ const gradeFooter=node('section');gradeFooter.dataset.hwUi='';gradeFooter.className='hw-grading-footer';
+ const gradeAll=node('button','Alles auswerten');gradeAll.type='button';
+ const gradeSummary=node('p','KI-Übungsbewertung nach IHK-Notenschlüssel. Aufgaben und Antworten werden zur Auswertung an OpenAI gesendet.');gradeSummary.setAttribute('role','status');
+ gradeFooter.append(gradeAll,gradeSummary);
+ function taskGroups(){
+  const groups=new Map();
+  for(const field of fields()){
+   if(field.el.closest('.hw-cloze-legacy'))continue;
+   const container=field.el.closest('[data-task],.question,.task,.exercise,.aufgabe,.q,.card,fieldset,article,section')||field.el.closest('label')||field.el.parentElement;
+   if(!groups.has(container))groups.set(container,[]);groups.get(container).push(field);
+  }
+  return groups;
+ }
+ function taskPayload(container,items){
+  const clone=container.cloneNode(true);clone.querySelectorAll('[data-hw-ui],script,style,.hw-cloze-legacy').forEach(el=>el.remove());
+  // Include input positions for cloze sentences and omit editable answer text from context.
+  clone.querySelectorAll(selector).forEach((el,i)=>el.replaceWith(document.createTextNode(' [Antwortfeld '+(i+1)+'] ')));
+  return {title:document.title,heading:document.querySelector('h1')?.textContent||'',context:clone.textContent.trim(),answers:items.map(({el,key},i)=>({key,position:i+1,label:el.getAttribute('aria-label')||el.labels?.[0]?.textContent||el.name||'',type:el.type||el.tagName,value:el.matches('[type="checkbox"],[type="radio"]')?{option:el.value,checked:el.checked}:el.tagName==='SELECT'?[...el.selectedOptions].map(o=>o.textContent):el.isContentEditable?el.textContent:el.value}))};
+ }
+ function summary(){
+  let earned=0,maximum=0,count=0,unclear=0;
+  for(const entry of grading.values())if(entry.result){if(entry.result.assessable){earned+=Number(entry.result.earned);maximum+=Number(entry.result.maximum);count++;}else unclear++;}
+  if(!maximum){gradeSummary.textContent='Noch keine bewertbaren Ergebnisse.'+(unclear?' '+unclear+' Aufgaben benötigen Klärung.':'');return;}
+  const percent=earned/maximum*100;
+  const note=percent>=92?'1 – sehr gut':percent>=81?'2 – gut':percent>=67?'3 – befriedigend':percent>=50?'4 – ausreichend':percent>=30?'5 – mangelhaft':'6 – ungenügend';
+  gradeSummary.textContent=`${count} von ${grading.size} Aufgaben bewertet: ${earned} / ${maximum} Punkte (${percent.toFixed(1)} %), Note ${note}.`+(count===grading.size?' Gesamtbewertung.':' Teilbewertung; ungeklärte oder noch nicht bewertete Aufgaben fehlen.')+' KI-Übungsbewertung.';
+ }
+ async function gradeTask(container,entry){
+  const items=taskGroups().get(container);if(!items?.length)return;
+  const payload=taskPayload(container,items),snapshot=JSON.stringify(payload);
+  if(payload.context.length>24000||JSON.stringify(payload).length>60000)throw Error('Aufgabe zu umfangreich. Bitte in kleinere Aufgaben unterteilen.');
+  entry.output.textContent='Wird ausgewertet …';entry.result=null;
+  try{
+   const response=await request('grade',{id:config.id,task:payload});
+   if(JSON.stringify(taskPayload(container,taskGroups().get(container)||[]))!==snapshot)throw Error('Antwort wurde geändert. Bitte erneut auswerten.');
+   const result=response.result;if(!result)throw Error('Keine Bewertung erhalten.');
+   entry.result=result;entry.output.replaceChildren();
+   entry.output.append(node('h3',result.assessable?`${result.earned} / ${result.maximum} Punkte`:'Klärung erforderlich'));
+   for(const [label,key] of [['Erklärung','explanation'],['Musterlösung','correction'],['Punkteverteilung','rubric']]){entry.output.append(node('h4',label),node('p',result[key]));}
+  }catch(error){entry.result=null;entry.output.textContent=error.message;throw error;}
+  finally{summary();}
+ }
+ async function runGrades(entries){
+  if(gradingBusy)return;if(!loaded||blocked){gradeSummary.textContent='Bitte Arbeitsblatt vollständig laden bzw. neu anmelden.';return;}
+  gradingBusy=true;gradeAll.disabled=true;for(const entry of grading.values())entry.button.disabled=true;
+  try{await flush();for(const [container,entry] of entries){try{await gradeTask(container,entry);}catch(error){gradeSummary.textContent=error.message;break;}}}
+  catch(error){gradeSummary.textContent=error.message;}
+  finally{gradingBusy=false;gradeAll.disabled=false;for(const entry of grading.values())entry.button.disabled=false;}
+ }
+ function addGrading(){
+  if(config.standalone)return;
+  for(const [container] of taskGroups()){
+   if(grading.has(container))continue;
+   const panel=node('div');panel.dataset.hwUi='';panel.className='hw-grading';
+   const button=node('button','Auswerten');button.type='button';button.disabled=gradingBusy;
+   const output=node('div');output.className='hw-grade-result';output.setAttribute('aria-live','polite');
+   const entry={button,output,result:null};grading.set(container,entry);panel.append(button,output);container.append(panel);
+   button.addEventListener('click',()=>runGrades([[container,entry]]));
+  }
+  for(const [container] of grading)if(!container.isConnected)grading.delete(container);
+  if(grading.size&&!gradeFooter.isConnected)document.body.append(gradeFooter);
+ }
+ gradeAll.addEventListener('click',()=>runGrades([...grading.entries()]));
+ document.addEventListener('input',invalidateGrade);document.addEventListener('change',invalidateGrade);
+ function invalidateGrade(event){for(const [container,entry] of grading)if(container.contains(event.target)&&!event.target.closest('[data-hw-ui]')&&entry.result){entry.result=null;entry.output.textContent='Antwort geändert – bitte erneut auswerten.';summary();}}
+ addGrading();
+ const gradeObserver=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('[data-hw-ui]')))addGrading();});
+ if(!config.standalone)gradeObserver.observe(document.body,{childList:true,subtree:true});
+
  async function init(){
   if(config.standalone&&!config.blank){try{const cached=localStorage.getItem('homework-export:'+config.id+':'+config.exportToken);if(cached)stored=JSON.parse(cached);}catch(_){}}
   restore(stored,!!config.blank);
