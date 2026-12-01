@@ -165,11 +165,15 @@
   }
   return groups;
  }
+ function fieldLabel(el){
+  const label=el.labels?.[0];if(!label)return el.getAttribute('aria-label')||el.name||'';
+  const clone=label.cloneNode(true);clone.querySelectorAll('[data-hw-ui],script,style').forEach(n=>n.remove());return el.getAttribute('aria-label')||clone.textContent.trim();
+ }
  function taskPayload(container,items){
   const clone=container.cloneNode(true);clone.querySelectorAll('[data-hw-ui],script,style,.hw-cloze-legacy').forEach(el=>el.remove());
   // Include input positions for cloze sentences and omit editable answer text from context.
   clone.querySelectorAll(selector).forEach((el,i)=>el.replaceWith(document.createTextNode(' [Antwortfeld '+(i+1)+'] ')));
-  return {title:document.title,heading:document.querySelector('h1')?.textContent||'',context:clone.textContent.trim(),answers:items.map(({el,key},i)=>({key,position:i+1,label:el.getAttribute('aria-label')||el.labels?.[0]?.textContent||el.name||'',type:el.type||el.tagName,options:el.tagName==='SELECT'?[...el.options].map(o=>({value:o.value,label:o.textContent})):undefined,value:el.matches('[type="checkbox"],[type="radio"]')?{option:el.value,checked:el.checked}:el.tagName==='SELECT'?[...el.selectedOptions].map(o=>o.textContent):el.isContentEditable?el.textContent:el.value}))};
+  return {title:document.title,heading:document.querySelector('h1')?.textContent||'',context:clone.textContent.trim(),answers:items.map(({el,key},i)=>({key,position:i+1,label:fieldLabel(el),type:el.type||el.tagName,options:el.tagName==='SELECT'?[...el.options].map(o=>({value:o.value,label:o.textContent})):undefined,value:el.matches('[type="checkbox"],[type="radio"]')?{option:el.value,checked:el.checked}:el.tagName==='SELECT'?[...el.selectedOptions].map(o=>o.textContent):el.isContentEditable?el.textContent:el.value}))};
  }
  function summary(){
   let earned=0,maximum=0,count=0,unclear=0;
