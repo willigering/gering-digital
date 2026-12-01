@@ -225,14 +225,14 @@ function createComposer(){
     '<p class="gdm-small">Anrede im PDF: Sehr geehrte Damen und Herren,</p>',
     '<label>E-Mail-Begleittext<textarea id="gdm-message" rows="7" maxlength="6000" required></textarea></label>',
     '<div class="gdm-attachments"><strong>Anhänge</strong>',
-    '<div><span class="gdm-file-icon">PDF</span><span><strong id="gdm-map-attachment">Bewerbungsmappe.pdf · Prüfung ausstehend</strong><small>Nur Seite 2 wird für den Betrieb beschriftet. Deckblatt, Lebenslauf, Arbeitszeugnis und Unterschrift bleiben unverändert.</small></span></div>',
+    '<div><span class="gdm-file-icon">PDF</span><span><strong id="gdm-map-attachment">Bewerbungsmappe_Willi_Gering.pdf · Prüfung ausstehend</strong><small>Nur Seite 2 wird für den Betrieb beschriftet. Deckblatt, Lebenslauf, Arbeitszeugnis und Unterschrift bleiben unverändert.</small></span></div>',
     '<label class="gdm-check" id="gdm-cv-choice"><input type="checkbox" id="gdm-attach-cv"><span>Lebenslauf und Zeugnisse sind bereits in der Mappe enthalten</span></label>',
     '<label>Weitere PDFs (optional, höchstens 3 Dateien / insgesamt 8 MB)',
     '<input id="gdm-other-pdfs" type="file" accept=".pdf,application/pdf" multiple></label></div>',
     '<p class="gdm-small">Die Anschrift kannst du oben anpassen. Erstelle nach jeder Änderung eine neue Vorschau.</p>',
     '</form><div class="gdm-pdf-wrap">',
     '<div class="gdm-pdf-head"><div><strong>Vollständige Bewerbungsmappe · 5 Seiten</strong><small>Auf Seite 2 werden Firmenanschrift, Datum und Anrede eingesetzt. Alle Seiten vor dem Versand prüfen.</small></div>',
-    '<div class="gdm-pdf-actions"><button class="button secondary small" type="button" id="gdm-edit-address">Anschrift korrigieren</button><a class="button secondary small" href="#" id="gdm-pdf-download" download="Bewerbungsmappe.pdf" hidden>↓ PDF</a></div></div>',
+    '<div class="gdm-pdf-actions"><button class="button secondary small" type="button" id="gdm-edit-address">Anschrift korrigieren</button><a class="button secondary small" href="#" id="gdm-pdf-download" download="Bewerbungsmappe_Willi_Gering.pdf" hidden>↓ PDF</a></div></div>',
     '<div id="gdm-pdf-placeholder" class="gdm-preview-empty"><span>▤</span><strong>PDF-Vorschau</strong>',
     '<p>Klicke auf „Vorschau erstellen“, um das Anschreiben mit Firmenanschrift zu prüfen.</p></div>',
     '<iframe title="Anschreiben PDF-Vorschau" id="gdm-pdf-frame" hidden></iframe></div></div>',
@@ -346,7 +346,7 @@ async function preview(){
     const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
     if(signature()!==initialSignature)throw new Error("Während der Vorschau wurden Eingaben geändert. Bitte erneut erstellen.");
     invalidate();
-    $("gdm-map-attachment").textContent="Bewerbungsmappe.pdf · 5 Seiten geprüft";
+    $("gdm-map-attachment").textContent="Bewerbungsmappe_Willi_Gering.pdf · 5 Seiten geprüft";
     approvedBlob=blob;pdfUrl=URL.createObjectURL(blob);
     $("gdm-pdf-frame").src=pdfUrl+"#page=2";
     $("gdm-pdf-frame").hidden=false;$("gdm-pdf-placeholder").hidden=true;
@@ -364,7 +364,7 @@ async function send(){
   const count=$("gdm-other-pdfs").files.length;
   if(count>3){alert("Maximal drei zusätzliche PDF-Dateien.");return}
   if(!confirm("Bewerbung wirklich absenden?\n\nVon: willi.gering@mail.de\nAn: "+f.to+"\nBetrieb: "+c.company+
-    "\n\nAnlagen: Bewerbungsmappe.pdf (5 Seiten)"+
+    "\n\nAnlagen: Bewerbungsmappe_Willi_Gering.pdf (5 Seiten)"+
     (count?" + "+count+" zusätzliche PDFs":"")+
     "\n\nHast du die Anschrift und das fertige PDF geprüft?"))return;
   $("gdm-send").disabled=true;$("gdm-preview").disabled=true;
@@ -373,7 +373,7 @@ async function send(){
     window.crypto.randomUUID().replace(/-/g,""):
     "send"+Date.now().toString(36)+Math.random().toString(36).slice(2);
   const files=Array.from($("gdm-other-pdfs").files).map(file=>["extra[]",file]);
-  files.push(["map",new File([approvedBlob],"Bewerbungsmappe.pdf",{type:"application/pdf"})]);
+  files.push(["map",new File([approvedBlob],"Bewerbungsmappe_Willi_Gering.pdf",{type:"application/pdf"})]);
   try{
     const r=await post("send",Object.assign({sendId:identifier,expectedPdfHash:approvedHash,useFivePage:true,attachCv:false},f),files);
     if(!r.sent)throw new Error("SMTP-Annahme nicht bestätigt.");
