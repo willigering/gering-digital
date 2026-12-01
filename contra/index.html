@@ -64,26 +64,26 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 CV.addEventListener('pointerdown',()=>audioInit());
 const KB=[
-  {l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],s:['KeyJ'],j:['KeyK','Space','KeyW']},
-  {l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],s:['Comma','Numpad1','KeyN'],j:['Period','Numpad2','KeyB','ArrowUp']}
+  {l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],s:['KeyJ'],j:['KeyK','Space'],lk:['KeyL','ShiftLeft']},
+  {l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],s:['Comma','Numpad1','KeyN'],j:['Period','Numpad2','KeyB'],lk:['ShiftRight','Minus','Numpad3']}
 ];
 function anyK(a){for(const c of a)if(keys[c])return true;return false;}
 let pads=[];
 function pollPads(){pads=[];try{const g=navigator.getGamepads?navigator.getGamepads():[];for(const p of g)if(p&&p.connected)pads.push(p);}catch(e){}}
 function padState(p){
   const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),ax=p.axes[0]||0,ay=p.axes[1]||0;
-  return{l:ax<-.4||b(14),r:ax>.4||b(15),u:ay<-.45||b(12),d:ay>.45||b(13),s:b(2)||b(1)||b(5)||b(7),j:b(0)||b(4)||b(6),st:b(9)};
+  return{l:ax<-.4||b(14),r:ax>.4||b(15),u:ay<-.45||b(12),d:ay>.45||b(13),s:b(2)||b(1)||b(5)||b(7),j:b(0)||b(6),lk:b(4),st:b(9)};
 }
 function inp(id){
   if(NET.mode==='host'&&id===1)return NET.rin;
-  if(menuOpen)return{l:0,r:0,u:0,d:0,s:0,j:0,st:0};
+  if(menuOpen)return{l:0,r:0,u:0,d:0,s:0,j:0,lk:0,st:0};
   const local=coop&&!NET.mode;
-  const o={l:0,r:0,u:0,d:0,s:0,j:0,st:0};
+  const o={l:0,r:0,u:0,d:0,s:0,j:0,lk:0,st:0};
   const sets=local?[KB[id]]:[KB[0],KB[1]];
-  for(const k of sets)for(const n of['l','r','u','d','s','j'])if(anyK(k[n]))o[n]=1;
+  for(const k of sets)for(const n of['l','r','u','d','s','j','lk'])if(anyK(k[n]))o[n]=1;
   const list=local?(pads[id]?[pads[id]]:[]):pads;
   for(const p of list){const s=padState(p);for(const n in o)if(s[n])o[n]=1;}
-  if(TOUCH.on&&(!local||id===0))for(const n of['l','r','u','d','s','j'])if(TOUCH[n])o[n]=1;
+  if(TOUCH.on&&(!local||id===0))for(const n of['l','r','u','d','s','j','lk'])if(TOUCH[n])o[n]=1;
   return o;
 }
 let mPrev={u:1,d:1,a:1};
@@ -468,7 +468,7 @@ function fire(p){
   else if(w==='S'){const fan=lv>=3?[-.45,-.3,-.15,0,.15,.3,.45]:[-.32,-.16,0,.16,.32],sp=lv>=2?3.6:3.1;
     for(const o of fan){const a=Math.atan2(ay,ax)+o;B(Math.cos(a)*sp,Math.sin(a)*sp,{k:'s',life:62,lv});}p.cd=lv>=2?12:15;SFX.spread();shellP(p);}
   else if(w==='L'){B(ax*6.5,ay*6.5,{k:'l',dmg:1+lv,pierce:new Set(),life:60,lv});p.cd=lv>=3?11:13;SFX.laser();}
-  else if(w==='F'){B(ax*2.6,ay*2.6,{k:'f',dmg:2+lv,life:110,bx:m.x,by:m.y,lv,ph:0});if(lv>=3)B(ax*2.6,ay*2.6,{k:'f',dmg:2+lv,life:110,bx:m.x,by:m.y,lv,ph:Math.PI});p.cd=16;SFX.fire();}
+  else if(w==='F'){B(ax*2.6,ay*2.6,{k:'f',dmg:2+lv,life:110,bx:m.x,by:m.y,lv,ph:0,low:p.prone});if(lv>=3)B(ax*2.6,ay*2.6,{k:'f',dmg:2+lv,life:110,bx:m.x,by:m.y,lv,ph:Math.PI,low:p.prone});p.cd=16;SFX.fire();}
 }
 function muzSmoke(p){const m=muzzle(p);if(Math.random()<.5)parts.push({k:'smoke',x:m.x,y:m.y,vx:p.ax*.3,vy:-.25,life:20,max:30,r:1.5});}
 function shellP(p){muzSmoke(p);rec(['s',r2(p.x),r2(p.y),p.face]);parts.push({k:'shell',x:p.x,y:p.y-15,vx:-p.face*rnd(.5,1.2),vy:rnd(-2.2,-1.2),life:45,max:45});}
@@ -497,9 +497,10 @@ function updPlayer(p){
   if(!p.alive)return;
   if(p.inv>0)p.inv--;if(p.shield>0)p.shield--;if(p.cd>0)p.cd--;if(p.mz>0)p.mz--;
   const h=(i.r?1:0)-(i.l?1:0);if(h)p.face=h;
+  const lock=!!i.lk&&p.onG; // Stehen bleiben und frei zielen
   p.prone=p.onG&&!!i.d&&!h;
   if(p.onG&&p.plat&&p.plat.mover)p.x+=p.plat.dx;
-  p.vx=p.prone?0:h*SPD;p.x+=p.vx;
+  p.vx=(p.prone||lock)?0:h*SPD;p.x+=p.vx;p.lock=lock;
   if(jp)p.jbuf=7;else if(p.jbuf>0)p.jbuf--;
   if(p.onG)p.coyote=6;else if(p.coyote>0)p.coyote--;
   if(p.jbuf>0){
@@ -553,11 +554,11 @@ function hitE(e,x,y){return x>e.x-e.w/2-1&&x<e.x+e.w/2+1&&y>e.y-e.h-1&&y<e.y+1;}
 function updPB(){
   for(const b of pb){
     b.t++;b.life--;
-    if(b.k==='f'){b.bx+=b.vx;b.by+=b.vy;const l=Math.hypot(b.vx,b.vy)||1,s=Math.sin(b.t*.35+(b.ph||0))*6;b.x=b.bx+(-b.vy/l)*s;b.y=b.by+(b.vx/l)*s;
+    if(b.k==='f'){b.bx+=b.vx;b.by+=b.vy;const l=Math.hypot(b.vx,b.vy)||1;let s=Math.sin(b.t*.35+(b.ph||0))*6;if(b.low)s=-Math.abs(s)*(b.vx<0?-1:1);b.x=b.bx+(-b.vy/l)*s;b.y=b.by+(b.vx/l)*s;
       if(b.t%2===0)parts.push({k:'fire',x:b.x,y:b.y,vx:rnd(-.2,.2),vy:rnd(-.3,0),life:10,max:16,r:2});}
     else{b.x+=b.vx;b.y+=b.vy;}
     if(b.life<=0||b.x<cam-10||b.x>cam+SW+10||b.y<-10||b.y>SH+10){b.dead=1;continue;}
-    if(b.k!=='l'&&b.y>topAt(b.x)+2){b.dead=1;spark(b.x,b.y-2,3);continue;}
+    if(b.k!=='l'&&(b.k==='f'?b.by:b.y)>topAt(b.k==='f'?b.bx:b.x)+2){b.dead=1;spark(b.x,b.y-2,3);continue;}
     const pts=(b.k==='l'||b.k==='m')?[[b.x,b.y],[b.x-b.vx/2,b.y-b.vy/2]]:[[b.x,b.y]];
     outer:for(const e of enemies){
       if(e.dead||e.ghost)continue;if(b.pierce&&b.pierce.has(e))continue;
@@ -1062,7 +1063,7 @@ function toName(kind){menuOpen=false;paused=false;if(NET.mode==='host'&&NET.peer
    alle Spieldaten direkt zwischen den Browsern. Der Lobby-Ersteller ist Host: Sein
    Browser rechnet das Spiel und schickt dem Gast Zustandsbilder und Effekte. */
 const NET={mode:null,ui:'list',list:[],sel:0,msg:'',msgGood:false,lobby:null,link:null,peer:null,
-  rin:{l:0,r:0,u:0,d:0,s:0,j:0,st:0},lastQ:-1,seq:0,busy:false,listT:0,pollT:0,ents:new Map(),name:'',rows:[]};
+  rin:{l:0,r:0,u:0,d:0,s:0,j:0,lk:0,st:0},lastQ:-1,seq:0,busy:false,listT:0,pollT:0,ents:new Map(),name:'',rows:[]};
 try{NET.name=String(localStorage.getItem('iv_name')||'').toUpperCase().replace(/[^A-Z0-9\-]/g,'').slice(0,10);}catch(e){}
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
 let iceReady=null;
@@ -1132,7 +1133,7 @@ async function onOffer(from,sdp){
 }
 function hostOnMsg(m){
   if(!m||typeof m!=='object')return;
-  if(m.t==='i'){const b=m.b|0,o=NET.rin;o.l=b&1;o.r=b&2;o.u=b&4;o.d=b&8;o.s=b&16;o.j=b&32;}
+  if(m.t==='i'){const b=m.b|0,o=NET.rin;o.l=b&1;o.r=b&2;o.u=b&4;o.d=b&8;o.s=b&16;o.j=b&32;o.lk=b&64;}
   else if(m.t==='join'&&state==='online'&&NET.ui==='wait'&&NET.peer&&!NET.peer.ok){
     NET.peer.ok=true;NET.guestName=cleanName(m.name)||'P2';closeLobby();
     coop=true;gameMode='k';players=[newPlayer(0),newPlayer(1)];frameN=0;audioInit();loadStage(1);
@@ -1269,14 +1270,14 @@ function applySnap(s){
     if(lvl.mid.on&&!wasOn)playMusic('boss');if(lvl.mid.done&&!wasDone&&!bossActive)playMusic(stage);}
 }
 function localIn(){
-  const o={l:0,r:0,u:0,d:0,s:0,j:0};
-  for(const k of KB)for(const n of['l','r','u','d','s','j'])if(anyK(k[n]))o[n]=1;
+  const o={l:0,r:0,u:0,d:0,s:0,j:0,lk:0};
+  for(const k of KB)for(const n of['l','r','u','d','s','j','lk'])if(anyK(k[n]))o[n]=1;
   for(const p of pads){const q=padState(p);for(const n in o)if(q[n])o[n]=1;}
-  if(TOUCH.on)for(const n of['l','r','u','d','s','j'])if(TOUCH[n])o[n]=1;
+  if(TOUCH.on)for(const n of['l','r','u','d','s','j','lk'])if(TOUCH[n])o[n]=1;
   return o;
 }
 function updGuest(){
-  const o=menuOpen?{}:localIn(),b=(o.l?1:0)|(o.r?2:0)|(o.u?4:0)|(o.d?8:0)|(o.s?16:0)|(o.j?32:0);
+  const o=menuOpen?{}:localIn(),b=(o.l?1:0)|(o.r?2:0)|(o.u?4:0)|(o.d?8:0)|(o.s?16:0)|(o.j?32:0)|(o.lk?64:0);
   netSend({t:'i',b},true);if(b!==NET.lastB||titleT%15===0)netSend({t:'i',b});NET.lastB=b;titleT++;
   if(state!=='play'&&state!=='clear'&&state!=='cont')return;
   frameN++;
@@ -1400,15 +1401,16 @@ function button(cx,cy,label,fn){X.font='12px '+FONT;const w=Math.max(120,label.l
   X.fillStyle='rgba(255,255,255,.1)';X.fillRect(cx-w/2,cy-22,w,32);X.fillStyle='#d02020';X.fillRect(cx-w/2,cy-22,3,32);
   T(label,cx,cy,12,'#fff','center');hit(cx-w/2,cy-24,cx+w/2,cy+12,fn);}
 function cvPos(cx,cy){const r=CV.getBoundingClientRect();return{x:(cx-r.left)/r.width*960,y:(cy-r.top)/r.height*540};}
-const TOUCH={on:false,l:0,r:0,u:0,d:0,s:0,j:0,sx:0,sy:0};
-const TC={pad:{x:130,y:405,r:80},jump:{x:878,y:412,r:50},shoot:{x:762,y:462,r:50},menu:{x:930,y:88,r:22}};
+const TOUCH={on:false,l:0,r:0,u:0,d:0,s:0,j:0,lk:0,sx:0,sy:0};
+const TC={pad:{x:130,y:405,r:80},jump:{x:878,y:412,r:50},shoot:{x:762,y:462,r:50},lock:{x:900,y:300,r:34},menu:{x:930,y:88,r:22}};
 function touchUpdate(list){
-  const t={l:0,r:0,u:0,d:0,s:0,j:0};let sx=0,sy=0;
+  const t={l:0,r:0,u:0,d:0,s:0,j:0,lk:0};let sx=0,sy=0;
   for(const tc of list){
     const p=cvPos(tc.clientX,tc.clientY),dx=p.x-TC.pad.x,dy=p.y-TC.pad.y,dist=Math.hypot(dx,dy);
     if(p.x<480&&p.y>140){sx=dx;sy=dy;if(dist>16){const o=Math.round(Math.atan2(dy,dx)/(Math.PI/4)),ca=Math.cos(o*Math.PI/4),sa=Math.sin(o*Math.PI/4);
       if(ca>.3)t.r=1;if(ca<-.3)t.l=1;if(sa>.3)t.d=1;if(sa<-.3)t.u=1;}continue;}
     if(Math.hypot(p.x-TC.jump.x,p.y-TC.jump.y)<TC.jump.r*1.3){t.j=1;continue;}
+    if(Math.hypot(p.x-TC.lock.x,p.y-TC.lock.y)<TC.lock.r*1.3){t.lk=1;continue;}
     if(p.x>=480&&p.y>140)t.s=1;
   }
   Object.assign(TOUCH,t);TOUCH.sx=sx;TOUCH.sy=sy;
@@ -1428,7 +1430,7 @@ function drawTouch(){
   X.save();X.globalAlpha=.35;X.fillStyle='#000';X.beginPath();X.arc(TC.pad.x,TC.pad.y,TC.pad.r,0,7);X.fill();
   X.globalAlpha=.5;X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(TC.pad.x,TC.pad.y,TC.pad.r,0,7);X.stroke();
   const k=Math.min(1,TC.pad.r*.6/(Math.hypot(TOUCH.sx,TOUCH.sy)||1));X.globalAlpha=.6;X.fillStyle='#fff';X.beginPath();X.arc(TC.pad.x+TOUCH.sx*k,TC.pad.y+TOUCH.sy*k,28,0,7);X.fill();
-  for(const [b,lab,on,col] of [[TC.jump,'SPRUNG',TOUCH.j,'#7fe8ff'],[TC.shoot,'FEUER',TOUCH.s,'#ff6a5a']]){
+  for(const [b,lab,on,col] of [[TC.jump,'SPRUNG',TOUCH.j,'#7fe8ff'],[TC.shoot,'FEUER',TOUCH.s,'#ff6a5a'],[TC.lock,'ZIELEN',TOUCH.lk,'#ffd040']]){
     X.globalAlpha=on?.7:.4;X.fillStyle=col;X.beginPath();X.arc(b.x,b.y,b.r,0,7);X.fill();X.globalAlpha=.9;T(lab,b.x,b.y+5,10,'#fff','center');}
   X.globalAlpha=.6;X.fillStyle='#000';X.beginPath();X.arc(TC.menu.x,TC.menu.y,TC.menu.r,0,7);X.fill();X.fillStyle='#fff';X.fillRect(TC.menu.x-7,TC.menu.y-8,5,16);X.fillRect(TC.menu.x+2,TC.menu.y-8,5,16);
   X.restore();
@@ -1960,7 +1962,7 @@ function drawTitle(){
   }
   const top=HS.top('s').slice(0,3);
   if(top.length){T('TOP SOLO',480,420,10,'#ff8080','center');top.forEach((h,i)=>T((i+1)+'. '+h.tag.padEnd(8,' ')+' '+String(h.score).padStart(7,'0'),480,440+i*18,10,i?'#ccc':'#ffd040','center'));}
-  T('1P: A/D LAUFEN  W/K/LEERTASTE SPRINGEN (W HALTEN = HOCH ZIELEN)  J SCHIESSEN     2P: PFEILE  ./PFEIL HOCH SPRINGEN  , SCHIESSEN',480,512,7,'#aaa','center');
+  T('1P: WASD  K/LEERTASTE SPRINGEN  J SCHIESSEN  L STEHEN+ZIELEN     2P: PFEILE  . SPRINGEN  , SCHIESSEN  SHIFT-R STEHEN',480,512,7,'#aaa','center');
   T('GAMEPAD WIRD UNTERSTUETZT  ·  ESC MENUE  ·  M TON',480,528,8,'#777','center');
 }
 function drawName(){
