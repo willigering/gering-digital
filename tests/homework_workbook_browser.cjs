@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 const js=fs.readFileSync(path.join(root,'assets/homework-workbook.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'assets/homework-workbook.css'),'utf8');
 function markup(config){return '<!doctype html><html><head><title>Arbeitsblatt Test</title><style>'+css+'</style></head><body><h1>Aufgaben</h1><label>Antwort<textarea id="antwort"></textarea></label><label><input type="checkbox" id="check">Auswahl</label><label>Wahl<select id="wahl"><option value="">Auswählen</option><option value="b">Antwort B</option></select></label><div id="notizen" contenteditable="true">Notizen</div><script id="hw-workbook-config" type="application/json">'+JSON.stringify(config).replace(/</g,'\\u003c')+'</script><script id="hw-workbook-runtime">'+js+'</script></body></html>';}
-const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end(markup({id:'hw-test-worksheet',fields:{},revision:0,standalone:false,blank:false}));});
+const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(markup({id:'hw-test-worksheet',fields:{},revision:0,standalone:false,blank:false}));});
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
@@ -43,7 +43,7 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/ht
    assert.ok((await page.locator('.hw-answer-print').first().innerText()).includes('Antwortzeile 99'),'Long answer must print without textarea clipping');
    await page.emulateMedia({media:'screen'});
    // Standalone blank exports clear all interactive answers, including existing defaults.
-   await page.route('**/blank-export',route=>route.fulfill({contentType:'text/html',body:markup({id:'hw-test-worksheet',fields:{},revision:0,standalone:true,blank:true,exportToken:'test-export'})}));
+   await page.route('**/blank-export',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:markup({id:'hw-test-worksheet',fields:{},revision:0,standalone:true,blank:true,exportToken:'test-export'})}));
    await page.goto(base+'/blank-export');await page.waitForTimeout(350);
    assert.equal(await page.locator('#antwort').inputValue(),'');assert.equal(await page.locator('#check').isChecked(),false);assert.equal(await page.locator('#notizen').innerText(),'');
    assert.deepEqual(errors,[]);await page.close();
@@ -58,7 +58,7 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/ht
   });
   const fixture=markup({id:'cloze',fields:{},revision:0}).replace('<h1>Aufgaben</h1>',
    '<h1>Ethernet Lückentext</h1><p class="intro">Alt</p><section class="question"><h2>1 Ethernet ist ein ____ Netzwerk.</h2><div class="question-text">1 Ethernet ist ein ____ Netzwerk.</div><label for="answer-1">Deine Antwort</label><textarea id="answer-1"></textarea></section><section class="question"><h2>2 Der Frame hat ____________</h2><div class="question-text">Byte.\n3Die Adresse ist ____.\nWortliste: MAC • 6</div><label for="answer-2">Deine Antwort</label><textarea id="answer-2"></textarea></section>');
-  await page.route('**/cloze',route=>route.fulfill({contentType:'text/html',body:fixture}));
+  await page.route('**/cloze',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:fixture}));
   await page.goto(base+'/cloze');await page.waitForFunction(()=>document.querySelector('#answer-1').value==='Alte Notiz');
   assert.equal(await page.locator('.hw-cloze-gap').count(),3);
   assert.equal((await page.locator('.hw-cloze-text').first().innerText()).replace(/\s+/g,' '),'1 Ethernet ist ein Netzwerk.');
