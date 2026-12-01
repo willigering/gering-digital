@@ -123,7 +123,7 @@ if (in_array($action, ['poll', 'signal', 'close'], true) && preg_match('/^[A-Z]{
     hj_out(['err' => 'Ungültiger Lobby-Code.'], 400);
 }
 
-// Globale Bestenliste: je Name der beste Punktestand. Eigene Datei, exklusiv gesperrt.
+// Globale Bestenliste, getrennt nach Solo (s) und Koop (k): je Name der beste Punktestand.
 if ($action === 'top' || $action === 'score') {
     $sdir = __DIR__ . '/data';
     if (!is_dir($sdir)) {
@@ -152,6 +152,7 @@ if ($action === 'top' || $action === 'score') {
         }
         $score = (int) ($in['score'] ?? 0);
         $stage = max(1, min(3, (int) ($in['stage'] ?? 1)));
+        $mode = ($in['m'] ?? 's') === 'k' ? 'k' : 's';
         foreach ($rl as $k => $t) {
             if ($now - (int) $t > 600) {
                 unset($rl[$k]);
@@ -163,9 +164,10 @@ if ($action === 'top' || $action === 'score') {
             $res['err'] = 'Bitte kurz warten.';
         } else {
             $rl[$pid] = $now;
-            $cur = isset($list[$tag]) && is_array($list[$tag]) ? $list[$tag] : null;
+            $key = $mode . ':' . $tag;
+            $cur = isset($list[$key]) && is_array($list[$key]) ? $list[$key] : null;
             if ($cur === null || $score > (int) ($cur['s'] ?? 0)) {
-                $list[$tag] = ['n' => $tag, 's' => $score, 'st' => $stage, 't' => $now];
+                $list[$key] = ['n' => $tag, 's' => $score, 'st' => $stage, 'm' => $mode, 't' => $now];
             }
             $changed = true;
             $res['ok'] = true;
@@ -184,9 +186,12 @@ if ($action === 'top' || $action === 'score') {
     }
     flock($sf, LOCK_UN);
     fclose($sf);
-    $top = [];
-    foreach (array_slice(array_values($list), 0, 10) as $e) {
-        $top[] = ['tag' => (string) ($e['n'] ?? ''), 'score' => (int) ($e['s'] ?? 0), 'stage' => (int) ($e['st'] ?? 1)];
+    $top = ['s' => [], 'k' => []];
+    foreach ($list as $e) {
+        $m = (($e['m'] ?? 's') === 'k') ? 'k' : 's';
+        if (count($top[$m]) < 10) {
+            $top[$m][] = ['tag' => (string) ($e['n'] ?? ''), 'score' => (int) ($e['s'] ?? 0), 'stage' => (int) ($e['st'] ?? 1)];
+        }
     }
     $res['top'] = $top;
     hj_out($res);
