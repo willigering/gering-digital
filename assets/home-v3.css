@@ -527,3 +527,34 @@ body{
 /* Desk Control: identical Windows portal frame, with its own artwork. */
 #apps .gdv3-project-grid .desk-control-portal-card .project-preview-wide{background:#19181e;}
 #apps .gdv3-project-grid .desk-control-portal-card .project-preview-wide>.desk-control-cover{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;border-radius:0;box-shadow:none;}
+
+/* Desk Control carries the app's lilac accent into the catalog. */
+#apps .gdv3-project-grid .desk-control-portal-card{
+  --gold:#ceb5ff;--gold2:#e4d6ff;
+  border-color:#a98bfa80;
+  background:linear-gradient(155deg,#30253f 0%,#211c30 48%,#151421 100%)!important;
+}
+#apps .gdv3-project-grid .desk-control-portal-card:hover,
+#apps .gdv3-project-grid .desk-control-portal-card:focus-within{
+  border-color:#c7afff!important;
+  box-shadow:0 12px 36px #160e2b55,0 0 24px #a98bfa24;
+}
+#apps .gdv3-project-grid .desk-control-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#292036;
+  border-bottom:1px solid #a98bfa55;
+}
+#apps .gdv3-project-grid .desk-control-portal-card .project-preview-wide::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  background:linear-gradient(135deg,#bd9cff30,#9063e818);
+  pointer-events:none;
+}
+#apps .gdv3-project-grid .desk-control-portal-card h3{color:#e2d4ff;}
+#apps .gdv3-project-grid .desk-control-portal-card .category-badge{
+  color:#d5c1ff;border-color:#a98bfa70;background:#a98bfa18;
+}
+#apps .gdv3-project-grid .desk-control-portal-card .html-card-cta,
+#apps .gdv3-project-grid .desk-control-portal-card .project-read-more{color:#ceb5ff;}

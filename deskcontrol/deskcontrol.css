@@ -22,3 +22,47 @@
     .deskcontrol-page .sl-facts h2{font-size:22px;overflow-wrap:anywhere;}
     .deskcontrol-page .sl-runtime-action{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 }
+
+/* Match the widget's lilac surfaces and remove inherited gold accents. */
+.deskcontrol-page{
+  --sl-green:#b99af5;
+  --sl-green-dim:#665080;
+  --gold:#cdb5ff;
+  --gold2:#e4d6ff;
+  --line:#a98bfa50;
+  background:radial-gradient(ellipse at 80% 6%,#45325288 0%,transparent 48%),#111018;
+}
+.deskcontrol-page .ambient-1{background:#a98bfa;opacity:.12;}
+.deskcontrol-page .kicker,.deskcontrol-page .eyebrow{color:#c1acd9;}
+.deskcontrol-page .hero{border-color:#a98bfa50;}
+.deskcontrol-page .primary-action{
+  background:linear-gradient(110deg,#bd9df8,#9270e3);
+  border-color:#c4a8ff;
+  color:#191323;
+}
+.deskcontrol-page .primary-action:hover{background:#cfb7ff;box-shadow:0 8px 26px #a98bfa30;}
+.deskcontrol-page .portable-action{
+  color:#e4d6ff;background:#352845;border-color:#a98bfa80;
+}
+.deskcontrol-page .portable-action:hover{background:#49355f;box-shadow:0 8px 24px #a98bfa24;}
+.deskcontrol-page .secondary-action,.deskcontrol-page .sl-back-button{
+  background:#211c2c;color:#eee6fc;border-color:#a98bfa55;
+}
+.deskcontrol-page .secondary-action:hover,.deskcontrol-page .sl-back-button:hover{background:#352845;border-color:#c1a0fa;}
+.deskcontrol-page .step,.deskcontrol-page .sl-scan-card{
+  border-color:#a98bfa55;
+  background:linear-gradient(145deg,#352841cc,#201b2dcc);
+}
+.deskcontrol-page .step h3,.deskcontrol-page .sl-scan-card h3{color:#e1d1ff;}
+.deskcontrol-page .hero-art-wrap{
+  border-color:#b99af599;
+  box-shadow:0 28px 60px #0006,0 0 38px #a98bfa20;
+  isolation:isolate;
+}
+.deskcontrol-page .hero-art-wrap::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg,#bd9cff30,#9063e818);
+  pointer-events:none;
+}
+.deskcontrol-page .sl-hash code{color:#e0ceff;}
+.deskcontrol-page a:focus-visible,.deskcontrol-page button:focus-visible{outline-color:#d6bfff;}
