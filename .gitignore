@@ -21,3 +21,6 @@ speed/data/
 # Lokale Raumliste von „Du kranst mich mal“ (PHP-Testserver)
 myground/data/
 oitc/data/
+
+# Lobbys des Online-Koops von IRON VIPER (PHP-Testserver)
+contra/data/
