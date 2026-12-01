@@ -219,7 +219,7 @@ function createComposer(){
     '<label>Straße und Hausnummer<input id="gdm-address-street" required maxlength="200"></label>',
     '<div class="gdm-two"><label>Postleitzahl<input id="gdm-address-postal" required maxlength="20"></label>',
     '<label>Ort<input id="gdm-address-city" required maxlength="200"></label></div>',
-    '<small>Aus der Firmenkartei übernommen. Änderungen kannst du dauerhaft speichern.</small><button type="button" class="button secondary small" id="gdm-save-address">Anschrift in Kartei speichern</button></fieldset>',
+    '<small>Jederzeit korrigierbar. Für spätere Bewerbungen kannst du die Anschrift dauerhaft in der Kartei speichern.</small><button type="button" class="button secondary small" id="gdm-save-address">Anschrift dauerhaft speichern</button></fieldset>',
     '<label>Empfänger-E-Mail<input id="gdm-to" type="email" required placeholder="bewerbung@firma.de"></label>',
     '<label>Betreff<input id="gdm-subject" required maxlength="250"></label>',
     '<p class="gdm-small">Anrede im PDF: Sehr geehrte Damen und Herren,</p>',
@@ -232,7 +232,7 @@ function createComposer(){
     '<p class="gdm-small">Die Anschrift kannst du oben anpassen. Erstelle nach jeder Änderung eine neue Vorschau.</p>',
     '</form><div class="gdm-pdf-wrap">',
     '<div class="gdm-pdf-head"><div><strong>Vollständige Bewerbungsmappe · 5 Seiten</strong><small>Auf Seite 2 werden Firmenanschrift, Datum und Anrede eingesetzt. Alle Seiten vor dem Versand prüfen.</small></div>',
-    '<a class="button secondary small" href="#" id="gdm-pdf-download" download="Bewerbungsmappe.pdf" hidden>↓ PDF</a></div>',
+    '<div class="gdm-pdf-actions"><button class="button secondary small" type="button" id="gdm-edit-address">Anschrift korrigieren</button><a class="button secondary small" href="#" id="gdm-pdf-download" download="Bewerbungsmappe.pdf" hidden>↓ PDF</a></div></div>',
     '<div id="gdm-pdf-placeholder" class="gdm-preview-empty"><span>▤</span><strong>PDF-Vorschau</strong>',
     '<p>Klicke auf „Vorschau erstellen“, um das Anschreiben mit Firmenanschrift zu prüfen.</p></div>',
     '<iframe title="Anschreiben PDF-Vorschau" id="gdm-pdf-frame" hidden></iframe></div></div>',
@@ -250,6 +250,11 @@ function createComposer(){
     $(k).addEventListener("input",invalidate);$(k).addEventListener("change",invalidate);
   });
   $("gdm-save-address").addEventListener("click",saveAddress);
+  $("gdm-edit-address").addEventListener("click",()=>{
+    $("gdm-address-company").focus();
+    $("gdm-address").scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+    $("gdm-composer-state").textContent="Anschrift korrigieren und anschließend die PDF-Vorschau aktualisieren. Dauerhafte Änderungen über „Anschrift dauerhaft speichern“ übernehmen.";
+  });
   $("gdm-preview").addEventListener("click",preview);
   $("gdm-send").addEventListener("click",send);
 }
@@ -274,10 +279,12 @@ function fields(){
     mailBody:$("gdm-message").value.trim(),attachCv:$("gdm-attach-cv").checked};
 }
 function invalidate(){
+  const hadPreview=!!approvedBlob;
   approved="";approvedHash="";approvedBlob=null;$("gdm-send").disabled=true;
   $("gdm-pdf-frame").hidden=true;$("gdm-pdf-frame").src="about:blank";
   $("gdm-pdf-download").hidden=true;$("gdm-pdf-placeholder").hidden=false;
   if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=""}
+  if(hadPreview)$("gdm-composer-state").textContent="Eingaben geändert. Bitte mit „Vorschau erstellen“ die PDF aktualisieren; danach ist der Versand wieder möglich.";
 }
 function choose(){
   const c=row(selected);if(!c||!cfg)return;
@@ -414,3 +421,4 @@ function initialize(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialize,{once:true});
 else initialize();
 })();
+

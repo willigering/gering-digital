@@ -53,6 +53,14 @@ async function run(){
      res.end(JSON.stringify(body));
    };
    if(url.pathname==="/bewerbungen-api.php"){
+     if(url.searchParams.get("action")==="save_address"){
+       const chunks=[];for await(const chunk of req)chunks.push(chunk);
+       const body=JSON.parse(Buffer.concat(chunks).toString("utf8"));
+       assert.equal(body.csrf,"ci-csrf-token");
+       const item=companies.find(c=>c.id===body.id);assert(item);
+       Object.assign(item,{company:body.address.company,recipient:body.address.recipient,street:body.address.street,postal:body.address.postal,postCity:body.address.city});
+       calls.savedAddresses=(calls.savedAddresses||0)+1;
+     }
      send(200,{mode:"ready",csrf:"ci-csrf-token",items:companies});return;
    }
    if(url.pathname==="/bewerbungen-mail.php"){
@@ -164,6 +172,8 @@ async function run(){
    assert.deepEqual(rows.slice(0,4),["Musterfirma Lemgo","Personal","Kirchweg 8","32657 Lemgo"]);
    assert.match(rows[4],/^\d{2}\.\d{2}\.\d{4}$/);
    assert.equal(rows[5],"Sehr geehrte Damen und Herren,");
+   await page.locator("#gdm-edit-address").click();
+   assert.equal(await page.locator("#gdm-address-company").evaluate(el=>el===document.activeElement),true,'Correction button focuses the address fields');
    await page.locator("#gdm-address-street").fill("Neuer Weg 12");
    assert.equal(await page.locator("#gdm-send").isDisabled(),true,"Address edits invalidate reviewed PDF");
    await page.locator("#gdm-preview").click();
@@ -173,6 +183,16 @@ async function run(){
    const editedStream=Buffer.from(decodePDFRawStream(editedPdf.getPage(1).node.lookup(PDFName.of("Contents"))).decode()).toString("ascii");
    assert(editedStream.toLowerCase().includes(Buffer.from("Neuer Weg 12","utf16le").swap16().toString("hex")),"Edited address is written into PDF");
    assert.equal(companies[2].street,"Kirchweg 8","Company record remains unchanged");
+   await page.locator("#gdm-edit-address").click();
+   await page.locator("#gdm-address-street").fill("Zwischenstand 7");
+   assert.equal(await page.locator("#gdm-send").isDisabled(),true,'Every later correction requires a new PDF');
+   assert.match(await page.locator("#gdm-composer-state").textContent(),/Eingaben geändert/);
+   await page.locator("#gdm-address-street").fill("Neuer Weg 12");
+   await page.locator("#gdm-save-address").click();
+   await page.waitForFunction(()=>document.querySelector("#gdm-composer-state").textContent.includes("dauerhaft in der Kartei gespeichert"));
+   assert.equal(calls.savedAddresses,1,'Address correction can be permanently saved');
+   assert.equal(companies[2].street,"Neuer Weg 12");
+   assert.equal(companies[2].status,"nicht_beworben",'Saving the address preserves application status');
    await page.locator("#gdm-subject").fill("Geänderter E-Mail-Betreff.");
    assert.equal(await page.locator("#gdm-send").isDisabled(),true,"Editing invalidates preview");
    await page.locator("#gdm-preview").click();
@@ -226,7 +246,9 @@ async function run(){
    assert.equal(await mobile.locator("#logoutTop").isVisible(),true,"Logout visible on mobile");
    await mobile.locator(".mobile-card[data-edit='betrieb-lemgo'] [data-gdm-mail]").click();
    await mobile.waitForSelector("#gdm-overlay:not([hidden])");
-   assert.match(await mobile.locator("#gdm-address-street").inputValue(),/Kirchweg 8/);
+   assert.match(await mobile.locator("#gdm-address-street").inputValue(),/Neuer Weg 12/,'Saved correction is reused on the next visit');
+   await mobile.locator("#gdm-edit-address").click();
+   assert.equal(await mobile.locator("#gdm-address-company").evaluate(el=>el===document.activeElement),true,'Correction remains accessible on mobile');
    await mobile.close();
    console.log("Bewerbungskompass e-mail composer: desktop/mobile, PDF preview gate, company address, send & settings OK.");
  } finally {
@@ -234,3 +256,4 @@ async function run(){
  }
 }
 run().catch(err=>{console.error(err);process.exit(1)});
+

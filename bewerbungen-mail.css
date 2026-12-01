@@ -59,3 +59,9 @@
 .gdm-legacy-files{margin:18px 0;padding:12px 15px;border:1px solid #ffffff26;border-radius:8px;background:#09131c8f}
 .gdm-legacy-files summary{color:#a9bcbf;cursor:pointer;font-size:12px;font-weight:750}
 .gdm-legacy-files[open] summary{margin-bottom:15px}
+
+
+/* Keep correction controls accessible beside the PDF on narrow screens. */
+.gdm-pdf-head{flex-wrap:wrap}
+.gdm-pdf-head>div:first-child{flex:1;min-width:180px}
+.gdm-pdf-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}

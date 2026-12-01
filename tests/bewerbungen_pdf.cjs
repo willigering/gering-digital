@@ -44,6 +44,16 @@ vm.runInNewContext(fs.readFileSync('bewerbungen-five-page.js','utf8'),{window,Te
  for(const i of [0,2,3,4])assert.equal(String(nativeResult.getPage(i).node.get(key('Contents'))),String(nativeDoc.getPage(i).node.get(key('Contents'))));
  await assert.rejects(()=>window.GDMFivePage.make(nativeBytes,{...input,street:''}),/unvollständig/);
  await assert.rejects(()=>window.GDMFivePage.make(nativeBytes,{...input,company:'X'.repeat(300)}),/zu lang/);
+ const addressRows=text=>[...text.matchAll(/1 0 0 1 70\.944 ([\d.]+) Tm\n0\.349 g\n<([A-F0-9]*)> Tj/g)].filter(m=>m[2]).map(m=>({y:Number(m[1]),text:Buffer.from(m[2],'hex').toString('latin1')}));
+ assert.deepEqual(addressRows(changed).map(r=>r.y),[673.66,659.14,644.62,630.1],"Four compact address lines, no gap before postal city");
+ const noContact=await PDFDocument.load(await (await window.GDMFivePage.make(nativeBytes,{...input,recipient:''})).arrayBuffer());
+ assert.deepEqual(addressRows(decode(noContact)).map(r=>r.y),[673.66,659.14,644.62],"Empty contact consumes no address line");
+ const wrapped=await PDFDocument.load(await (await window.GDMFivePage.make(nativeBytes,{...input,company:Array(15).fill('Beispiel').join(' ')})).arrayBuffer());
+ const wrappedRows=addressRows(decode(wrapped));assert.equal(wrappedRows.length,5,'Long company name wraps within five address lines');
+ assert.equal(wrappedRows.slice(0,2).map(r=>r.text).join(' '),Array(15).fill('Beispiel').join(' '));
+ await assert.rejects(()=>window.GDMFivePage.make(nativeBytes,{...input,company:Array(200).fill('Beispiel').join(' ')}),/mehr als fünf/);
+ const corrected=await PDFDocument.load(await (await window.GDMFivePage.make(nativeBytes,{...input,street:'Korrigierter Weg 42'})).arrayBuffer());
+ assert(addressRows(decode(corrected)).some(r=>r.text==='Korrigierter Weg 42'),'Subsequent correction reaches regenerated PDF');
  console.log('Native Word original: address-only replacement, unchanged date/body/signature and five pages OK');
  // Recover a complete original previously uploaded under the CV slot.
  const ui=fs.readFileSync('bewerbungen-mail-ui.js','utf8');
@@ -66,3 +76,4 @@ vm.runInNewContext(fs.readFileSync('bewerbungen-five-page.js','utf8'),{window,Te
  console.log('Stored-map recovery: legacy CV slot, invalid PDFs and expired sessions OK');
  console.log('PDF: edited address, missing-glyph fallback, five pages and validation OK');
 })().catch(e=>{console.error(e);process.exit(1)});
+
