@@ -166,7 +166,7 @@ try{
         if(!filter_var($doc['to'],FILTER_VALIDATE_EMAIL))throw new InvalidArgumentException('Empfänger-Adresse fehlt.');
         $pass=gdm_decrypt($db);
         if(!$pass)throw new InvalidArgumentException('Bitte das SMTP-Passwort unter E-Mail-Einstellungen hinterlegen.');
-        $files=[['filename'=>$fullMap?'Bewerbungsmappe.pdf':'Anschreiben.pdf','bytes'=>$doc['pdf']]];
+        $files=[['filename'=>$fullMap?'Bewerbungsmappe_Willi_Gering.pdf':'Anschreiben.pdf','bytes'=>$doc['pdf']]];
         $cv=gdcv($db);
         // The five-page map already contains the original CV and both reference pages.
         if(!$fullMap && $cv && !empty($body['attachCv']))$files[]=['filename'=>(string)$cv['filename'],'bytes'=>$cv['file']];
