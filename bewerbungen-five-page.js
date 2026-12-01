@@ -129,8 +129,11 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
   const address=[clean(company),clean(recipient),clean(street),[clean(postal),clean(city)].join(" ")].filter(Boolean);
   if(![company,street,postal,city].every(value=>clean(value)))throw new Error("Die Firmenanschrift ist unvollständig.");
   if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date))throw new Error("Das Datum muss im Format TT.MM.JJJJ vorliegen.");
+  const hasFifthAddressRow=/1 0 0\.000000 -1 94\.559998 301\.600006 Tm/.test(source);
+  const dateRow=hasFifthAddressRow?359.679993:DATE_ROW;
   const rows=new Map(ADDRESS_ROWS.map((y,i)=>[y,address[i]||""]));
-  rows.set(DATE_ROW,date);
+  if(hasFifthAddressRow)rows.set(301.600006,"");
+  rows.set(dateRow,date);
   rows.set(SALUTATION_ROW,SALUTATION);
 
   // Subset fonts in exported PDFs may omit letters needed by another company.
@@ -145,7 +148,7 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
   const updated=source.replace(pattern,(match,prefix,x,y)=>{
     const baseline=Number(y);
     if(!rows.has(baseline))return match;
-    if(replaced.has(baseline)||(baseline!==DATE_ROW&&Number(x)!==LEFT))throw new Error(LAYOUT_ERROR);
+    if(replaced.has(baseline)||(baseline!==dateRow&&Number(x)!==LEFT))throw new Error(LAYOUT_ERROR);
     replaced.add(baseline);
     const text=rows.get(baseline);
     let hex="",width=0;
@@ -160,7 +163,7 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
       catch{throw new Error("Die Firmenanschrift enthält ein nicht unterstütztes Zeichen. Bitte die Schreibweise im Adressfeld anpassen.");}
     }
     if(width>RIGHT-LEFT)throw new Error("Eine Zeile der Firmenanschrift ist zu lang für das Originalanschreiben.");
-    const start=baseline===DATE_ROW?(RIGHT-width).toFixed(6):x;
+    const start=baseline===dateRow?(RIGHT-width).toFixed(6):x;
     return (fallback?prefix.replace("/F1 ","/GDMAddress "):prefix)+start+" "+y+" Tm\n<"+hex+"> Tj";
   });
   if(replaced.size!==rows.size)throw new Error(LAYOUT_ERROR);
