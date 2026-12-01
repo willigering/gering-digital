@@ -16,7 +16,7 @@ new vm.Script(fivePage,{filename:"bewerbungen-five-page.js"});
 for(const action of ["template","upload-template","remove-template"]){
   assert(mailPhp.includes("'"+action+"'"),"Missing five-page template action: "+action);
 }
-assert(mailPhp.includes("'Bewerbungsmappe.pdf'"),"Five-page map must be sent as one file");
+assert(mailPhp.includes("'Bewerbungsmappe_Willi_Gering.pdf'"),"Five-page map must be sent as one file");
 assert(mailPhp.includes("expectedPdfHash"),"Reviewed PDF SHA-256 must match uploaded five-page bytes");
 assert(mailPhp.includes("preg_match_all('~/Type"),"Five-page output page-count must be verified");
 assert(mailLib.includes("GD_Bewerbung_Seite2_Leer_V1")||mailPhp.includes("GD_Bewerbung_Seite2_Leer_V1"),
