@@ -14,6 +14,9 @@ const HJ_LOBBY_TTL = 25;     // Sekunden ohne Lebenszeichen des Hosts
 const HJ_MSG_TTL = 40;       // Sekunden, die eine Signalnachricht abholbar bleibt
 const HJ_MAX_MSGS = 24;      // wartende Signalnachrichten je Lobby
 const HJ_MAX_SDP = 12000;    // Zeichen je Verbindungsbeschreibung
+const IV_MAX_SCORE = 2000000; // plausibles Maximum für einen kompletten Durchlauf
+const IV_MAX_NAMES = 300;     // Einträge in der Bestenliste
+const IV_SCORE_GAP = 15;      // Sekunden zwischen zwei Meldungen eines Browsers
 const HJ_GUARD = "<?php http_response_code(403); exit; ?>\n";
 
 function hj_out(array $data, int $code = 200): void
@@ -58,7 +61,7 @@ if (!is_array($in)) {
     hj_out(['err' => 'Ungültige Anfrage.'], 400);
 }
 $action = isset($_GET['a']) && is_string($_GET['a']) ? $_GET['a'] : '';
-if (!in_array($action, ['list', 'create', 'poll', 'signal', 'close', 'ice'], true)) {
+if (!in_array($action, ['list', 'create', 'poll', 'signal', 'close', 'ice', 'top', 'score'], true)) {
     hj_out(['err' => 'Unbekannte Aktion.'], 400);
 }
 
@@ -118,6 +121,80 @@ if ($action === 'ice') {
 $id = isset($in['id']) && is_string($in['id']) ? strtoupper($in['id']) : '';
 if (in_array($action, ['poll', 'signal', 'close'], true) && preg_match('/^[A-Z]{4}$/', $id) !== 1) {
     hj_out(['err' => 'Ungültiger Lobby-Code.'], 400);
+}
+
+// Globale Bestenliste, getrennt nach Solo (s) und Koop (k): je Name der beste Punktestand.
+if ($action === 'top' || $action === 'score') {
+    $sdir = __DIR__ . '/data';
+    if (!is_dir($sdir)) {
+        @mkdir($sdir, 0700, true);
+    }
+    if (!is_file($sdir . '/.htaccess')) {
+        @file_put_contents($sdir . '/.htaccess', "Require all denied\n");
+    }
+    $sf = @fopen($sdir . '/scores.php', 'c+');
+    if ($sf === false || !flock($sf, LOCK_EX)) {
+        hj_out(['err' => 'Bestenliste nicht verfügbar.'], 500);
+    }
+    $stxt = (string) stream_get_contents($sf);
+    $snl = strpos($stxt, "\n");
+    $hs = $snl === false ? null : json_decode(substr($stxt, $snl + 1), true);
+    $list = is_array($hs) && isset($hs['p']) && is_array($hs['p']) ? $hs['p'] : [];
+    $rl = is_array($hs) && isset($hs['rl']) && is_array($hs['rl']) ? $hs['rl'] : [];
+    $now = time();
+    $changed = false;
+    $res = [];
+    if ($action === 'score') {
+        $tag = strtoupper(is_string($in['tag'] ?? null) ? $in['tag'] : '');
+        $tag = substr((string) preg_replace('/[^A-Z0-9\-]/', '', $tag), 0, 10);
+        if ($tag === '') {
+            $tag = 'VIPER';
+        }
+        $score = (int) ($in['score'] ?? 0);
+        $stage = max(1, min(3, (int) ($in['stage'] ?? 1)));
+        $mode = ($in['m'] ?? 's') === 'k' ? 'k' : 's';
+        foreach ($rl as $k => $t) {
+            if ($now - (int) $t > 600) {
+                unset($rl[$k]);
+            }
+        }
+        if ($score <= 0 || $score > IV_MAX_SCORE) {
+            $res['err'] = 'Ungültiger Punktestand.';
+        } elseif ($now - (int) ($rl[$pid] ?? 0) < IV_SCORE_GAP) {
+            $res['err'] = 'Bitte kurz warten.';
+        } else {
+            $rl[$pid] = $now;
+            $key = $mode . ':' . $tag;
+            $cur = isset($list[$key]) && is_array($list[$key]) ? $list[$key] : null;
+            if ($cur === null || $score > (int) ($cur['s'] ?? 0)) {
+                $list[$key] = ['n' => $tag, 's' => $score, 'st' => $stage, 'm' => $mode, 't' => $now];
+            }
+            $changed = true;
+            $res['ok'] = true;
+        }
+    }
+    uasort($list, static function ($a, $b): int { return ((int) ($b['s'] ?? 0)) <=> ((int) ($a['s'] ?? 0)); });
+    if (count($list) > IV_MAX_NAMES) {
+        $list = array_slice($list, 0, IV_MAX_NAMES, true);
+        $changed = true;
+    }
+    if ($changed) {
+        ftruncate($sf, 0);
+        rewind($sf);
+        fwrite($sf, HJ_GUARD . json_encode(['p' => $list, 'rl' => $rl], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        fflush($sf);
+    }
+    flock($sf, LOCK_UN);
+    fclose($sf);
+    $top = ['s' => [], 'k' => []];
+    foreach ($list as $e) {
+        $m = (($e['m'] ?? 's') === 'k') ? 'k' : 's';
+        if (count($top[$m]) < 10) {
+            $top[$m][] = ['tag' => (string) ($e['n'] ?? ''), 'score' => (int) ($e['s'] ?? 0), 'stage' => (int) ($e['st'] ?? 1)];
+        }
+    }
+    $res['top'] = $top;
+    hj_out($res);
 }
 
 // Speicher: eine Datei, exklusiv gesperrt. Der Ordner ist per .htaccess gesperrt,
