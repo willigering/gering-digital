@@ -97,7 +97,7 @@ function menuInput(){
 }
 
 /* ---------------- Audio ---------------- */
-const VERSION='1.3.1';
+const VERSION='1.3.2';
 let AC=null,master=null,sfxG=null,muted=false,noiseBuf=null;
 function audioInit(){
   resumeMusic();
@@ -477,8 +477,20 @@ function muzzle(p){
   if(p.jumping&&!p.onG)return{x:p.x+p.ax*8,y:p.y-10+p.ay*8};
   return{x:p.x+p.face+p.ax*12,y:p.y-16+p.ay*12};
 }
+/* Zielhilfe: waagerechte Schuesse neigen sich zu Gegnern, die tiefer stehen und sonst unerreichbar waeren */
+function assistAim(p,m){
+  if(p.ay!==0)return null;let best=null,bd=1e9;
+  for(const e of enemies){
+    if(e.dead||e.ghost||e.big)continue;const dx=(e.x-m.x)*p.face;if(dx<10||dx>210)continue;
+    const cy=e.y-e.h*.5;if(m.y>e.y-e.h-1&&m.y<e.y+1)continue; // trifft ohnehin
+    const dy=cy-m.y;if(dy<=0||dy>dx*.75||dy>90)continue;
+    let ok=true;for(let k=1;k<=12;k++){const x=m.x+p.face*dx*k/12,y=m.y+dy*k/12;if(y>topAt(x)+2){ok=false;break;}}
+    if(!ok)continue;const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=[p.face*dx/d,dy/d];}
+  }
+  return best;
+}
 function fire(p){
-  const m=muzzle(p),ax=p.ax,ay=p.ay,w=p.weapon,lv=clamp(p.wlv||1,1,3);p.mz=3;
+  const m=muzzle(p),aa=assistAim(p,m),ax=aa?aa[0]:p.ax,ay=aa?aa[1]:p.ay,w=p.weapon,lv=clamp(p.wlv||1,1,3);p.mz=3;
   const B=(vx,vy,o)=>pb.push(Object.assign({x:m.x,y:m.y,vx,vy,pid:p.id,dmg:1,k:'n',life:90,t:0},o||{}));
   if(w==='N'){B(ax*3.6,ay*3.6);p.cd=10;SFX.shot();shellP(p);}
   else if(w==='M'){const a=Math.atan2(ay,ax)+rnd(-.05,.05);
