@@ -10,9 +10,11 @@ header('Content-Type: application/json; charset=utf-8');
 const LIMIT_PRO_STUNDE = 10;     // Anfragen pro IP und Stunde
 const LIMIT_PRO_TAG    = 300;    // Anfragen insgesamt pro Tag (Kostenbremse)
 
-function antwort(int $code, bool $ok, string $text = ''): void {
+function antwort(int $code, bool $ok, string $text = '', array $zeilen = []): void {
     http_response_code($code);
-    echo json_encode($ok ? ['ok' => true, 'text' => $text] : ['ok' => false, 'error' => $text], JSON_UNESCAPED_UNICODE);
+    $antwort = $ok ? ['ok' => true, 'text' => $text] : ['ok' => false, 'error' => $text];
+    if ($ok && $zeilen) $antwort['lines'] = array_values($zeilen);
+    echo json_encode($antwort, JSON_UNESCAPED_UNICODE);
     exit;
 }
 function begrenzt(string $s, int $max): string { return mb_substr(trim($s), 0, $max); }
@@ -63,8 +65,14 @@ $system = "Du bist ein freundlicher Lernhelfer in einer C#-Lern-App für Anfäng
         ? "Zeige jetzt einen korrekten, einfachen Lösungsvorschlag als C#-Code und erkläre ihn in zwei bis drei Sätzen."
         : "Gib einen kurzen Hinweis (höchstens etwa 60 Wörter): Sag in einem Satz, was am Code oder an der Ausgabe noch nicht zur Aufgabe passt, und gib einen Denkanstoß. Verrate NICHT die Lösung, zeige keinen korrigierten Code und nenne nicht die genaue Zeile mit fertiger Änderung. "
           . ($stufe > 1 ? "Das ist Hinweis Nummer $stufe: Der Nutzer hat schon Hinweise bekommen (siehe unten) und braucht mehr Hilfe. Wiederhole sie nicht, sondern werde etwas konkreter (zum Beispiel welches Sprachmittel oder welche Stelle gemeint ist), ohne die fertige Lösung zu verraten. " : "Beginne mit dem allgemeinen Problem, nicht mit Details. ")
+          . "Der Code des Nutzers hat vorangestellte Zeilennummern (zum Beispiel 3: ...), die nicht zum Code gehören. "
+          . "Schreibe nach dem Hinweis in einer neuen, letzten Zeile genau 'ZEILEN: 3-4' oder 'ZEILEN: 2,5' mit den Nummern der Zeilen, auf die sich der Hinweis bezieht, oder 'ZEILEN: keine', wenn keine bestimmte Zeile gemeint ist. "
           . "Frage am Ende NICHT nach, ob noch Hilfe nötig ist; die App fragt das selbst.");
-$nutzer = "AUFGABE:\n$aufgabe\n\nCODE DES NUTZERS:\n$code\n\nERWARTETE AUSGABE:\n$erwartet\n\nAUSGABE DES NUTZERS:\n$ausgabe\n\nMELDUNG DER PRÜFUNG:\n$meldung" . ($bisher !== '' ? "\n\nBISHERIGE HINWEISE (nicht wiederholen):\n$bisher" : '');
+$codeNummeriert = $code;
+if ($modus === 'hint') {
+    $codeNummeriert = implode("\n", array_map(fn($z, $i) => ($i + 1) . ': ' . $z, preg_split('/\R/u', $code), array_keys(preg_split('/\R/u', $code))));
+}
+$nutzer = "AUFGABE:\n$aufgabe\n\nCODE DES NUTZERS:\n$codeNummeriert\n\nERWARTETE AUSGABE:\n$erwartet\n\nAUSGABE DES NUTZERS:\n$ausgabe\n\nMELDUNG DER PRÜFUNG:\n$meldung" . ($bisher !== '' ? "\n\nBISHERIGE HINWEISE (nicht wiederholen):\n$bisher" : '');
 
 $ch = curl_init('https://api.openai.com/v1/chat/completions');
 curl_setopt_array($ch, [
@@ -84,4 +92,17 @@ curl_close($ch);
 $ki = is_string($antwortRoh) ? json_decode($antwortRoh, true) : null;
 $text = is_array($ki) ? trim((string)($ki['choices'][0]['message']['content'] ?? '')) : '';
 if ($status !== 200 || $text === '') antwort(502, false, 'Die KI ist gerade nicht erreichbar. Versuch es später noch einmal.');
-antwort(200, true, $text);
+$zeilen = [];
+if ($modus === 'hint' && preg_match('/\R?[ \t]*ZEILEN:[ \t]*([^\r\n]*)\s*$/iu', $text, $m)) {
+    $text = trim(mb_substr($text, 0, mb_strlen($text) - mb_strlen($m[0])));
+    $anzahl = count(preg_split('/\R/u', $code));
+    if (preg_match_all('/(\d+)(?:\s*[-–]\s*(\d+))?/u', $m[1], $teile, PREG_SET_ORDER)) {
+        foreach ($teile as $t) {
+            $von = (int)$t[1]; $bis = isset($t[2]) && $t[2] !== '' ? (int)$t[2] : $von;
+            if ($von < 1 || $bis < $von || $bis > $anzahl || $bis - $von > 30) continue;
+            for ($i = $von; $i <= $bis; $i++) $zeilen[$i] = $i;
+        }
+    }
+}
+if ($text === '') antwort(502, false, 'Die KI ist gerade nicht erreichbar. Versuch es später noch einmal.');
+antwort(200, true, $text, array_values($zeilen));
