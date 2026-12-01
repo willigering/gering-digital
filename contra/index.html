@@ -296,7 +296,7 @@ const WNAME={N:'STANDARD',M:'MG',S:'STREUER',L:'LASER',F:'FLAMME',B:'SCHILD'};
 /* ---------------- Level ---------------- */
 function G_(a){return a.map(s=>({x:s[0],w:s[1]-s[0],y:s[2]||GY,solid:1}));}
 function F_(a){return a.map(s=>({x:s[0],y:s[1],w:s[2]}));}
-function BR_(a){const out=[];a.forEach(b=>{const grp={trig:0,pieces:[]};for(let x=b[0];x<b[1];x+=16){const p={x,y:GY-4,w:Math.min(16,b[1]-x),bridge:1,alive:1,fuse:-1,grp};grp.pieces.push(p);out.push(p);}});return out;}
+function BR_(a){const out=[];a.forEach(b=>{const grp={trig:0,pieces:[]};for(let x=b[0];x<b[1];x+=16){const p={x,y:GY,w:Math.min(16,b[1]-x),bridge:1,alive:1,fuse:-1,grp};grp.pieces.push(p);out.push(p);}});return out;}
 function MV_(a){return a.map(m=>({x0:m[0],x:m[0],y:m[1],w:m[2],amp:m[3],spd:m[4],ph:m[5]||0,dx:0,mover:1}));}
 const LEVELS={
   1:()=>({name:'GRÜNE HÖLLE',boss:'wall',bossName:'BOLLWERK',theme:'jungle',len:2560,
