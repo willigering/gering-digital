@@ -124,6 +124,12 @@ try {
     }
     if (empty($_SESSION['hw_login'])) fail('Nicht angemeldet.',401);
 
+    if($action==='grade'){
+        require_once __DIR__.'/homework-grade.php';
+        $gradeDb=db();require_module($gradeDb,(string)($body['id']??''));
+        output(hw_grade($body,$gradeDb));
+    }
+
     if($action==='save-workbook'){
         $id=(string)($body['id']??'');$db=db();require_module($db,$id);
         try{$fields=hw_clean_fields($body['fields']??null);}catch(InvalidArgumentException $e){fail($e->getMessage());}

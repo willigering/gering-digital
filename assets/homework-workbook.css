@@ -36,3 +36,10 @@
 .hw-cloze-legacy[hidden]{display:none!important}
 .hw-cloze-legacy summary{cursor:pointer}
 @media print{.hw-cloze-text .hw-cloze-print{display:inline-block!important;min-height:1.5em;min-width:8ch;border:0;border-bottom:1px solid #555;padding:0 .3em;white-space:pre-wrap;vertical-align:baseline}}
+
+.hw-grading,.hw-grading-footer{margin:1rem 0;padding:1rem;border:1px solid #a99abc;background:#24212a;color:#f5eef9;box-sizing:border-box;clear:both;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+.hw-grading button,.hw-grading-footer button{font:inherit;background:#d3bee8;color:#211b28;border:0;padding:.65rem 1rem;cursor:pointer;min-height:44px}
+.hw-grading button:disabled,.hw-grading-footer button:disabled{opacity:.6;cursor:wait}
+.hw-grade-result p{white-space:pre-wrap;color:inherit}.hw-grade-result h3,.hw-grade-result h4{color:inherit;margin:.8rem 0 .3rem}
+.hw-grading-footer{margin-bottom:110px}.hw-grade-result:empty{display:none}
+@media print{.hw-grading button,.hw-grading-footer button{display:none}.hw-grading,.hw-grading-footer{background:white;color:black;border-color:#777}}

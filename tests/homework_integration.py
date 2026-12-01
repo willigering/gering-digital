@@ -63,7 +63,7 @@ def expect(condition, message):
 def run():
     with tempfile.TemporaryDirectory(prefix="hw-ci-") as tmp:
         dest = pathlib.Path(tmp)
-        for name in ("HA.html", "homework-api.php", "homework-module.php", "homework-storage.php", "homework-workbook.php", "homework-export.php"):
+        for name in ("HA.html", "homework-api.php", "homework-module.php", "homework-storage.php", "homework-workbook.php", "homework-export.php", "homework-grade.php"):
             shutil.copy2(ROOT / name, dest / name)
         (dest / "assets").mkdir()
         for asset in ("homework-workbook.js", "homework-workbook.css"):
@@ -234,6 +234,21 @@ def run():
             status, raw = make_request(opener, base, "/homework-api.php?action=state")
             saved_second = next(m for m in json.loads(raw)["modules"] if m["id"] == second_id)
             expect(saved_second["category_id"] == category_id, "Upload category not persisted")
+
+            # Grading uses the private session and CSRF; missing keys never trigger a request.
+            payload = {"id": lesson_id, "task": {"context": "Was macht DNS?", "answers": [{"value": "Namensauflösung"}]}}
+            status_code, result = mutate("grade", payload)
+            expect(status_code == 503 and "eingerichtet" in result["error"], "Missing grading key must fail safely")
+            status_code, raw = make_request(opener, base, "/homework-api.php?action=grade", json.dumps({**payload, "csrf": "incorrect"}).encode())
+            expect(status_code == 403, "Grading requires CSRF")
+            status_code, result = mutate("grade", {"id": "hw-does-not-exist", "task": payload["task"]})
+            expect(status_code == 404, "Grading requires an existing module")
+            status_code, result = mutate("grade", {"id": lesson_id, "task": {"context": "", "answers": []}})
+            expect(status_code == 400, "Empty grading tasks must be rejected")
+            status_code, raw = make_request(other, base, "/homework-api.php?action=state")
+            anonymous_csrf = json.loads(raw)["csrf"]
+            status_code, raw = make_request(other, base, "/homework-api.php?action=grade", json.dumps({**payload, "csrf": anonymous_csrf}).encode())
+            expect(status_code == 401, "Grading requires login even with a valid CSRF token")
 
             # Full text is searchable beyond title/topic; script code stays out of results.
             status, raw = make_request(opener, base, "/homework-api.php?action=search&q=Wichtige")

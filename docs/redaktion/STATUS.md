@@ -272,3 +272,22 @@ Neue Unterrichtseinheit mit vier schrittweisen Simulationen und acht Übungen. D
 - DAU TO PRO Portal: auf dem Handy von ca. 8300 px auf ca. 5600 px Seitenhöhe gekürzt (`dau-to-pro/portal-mobile.css`).
 - Modul-, Werkstatt- und Unterrichtskarten sind kompakte Zeilen; Spickzettel sind eine seitlich wischbare Leiste statt Sticky-Stapel; Highscore zeigt mobil die Top 7.
 - Bereiche unterhalb des Bildschirms rendern erst beim Heranscrollen (`content-visibility`); Schatten und Hover-Übergänge auf Touchgeräten entfernt.
+
+### HomeWork KI-Auswertung (01.12.2026)
+
+Gemeinsame Arbeitsblatt-Oberfläche erweitert: Einzel-/Gesamtauswertung, Teilpunkte,
+IHK-Notenschlüssel, Erklärung, Musterlösung und Punkteverteilung. Vorhandene
+Originaldateien und Antwort-IDs bleiben erhalten. Dynamisch hinzugefügte Felder
+werden berücksichtigt; Exporte verweisen für KI-Auswertung auf die Onlinefassung.
+KI-Ausgabe wird als Text dargestellt, geänderte Antworten entwerten alte Ergebnisse.
+Authentifizierung und CSRF des privaten HomeWork-Endpunkts werden wiederverwendet;
+Schlüssel bleibt in der vorhandenen geschützten SharpLab-Konfiguration. Gemeinsames
+Stundenlimit: 120 Aufgaben. Netcup-Deployment ergänzt dieselbe Secret-Bereitstellung.
+
+Geprüft: JavaScript-Syntax; PHP-Syntax über PHP-Parser (8.3); Workflow-YAML;
+DOM-Integration mit simuliertem API-Aufruf (Aufgabengruppen, Gesamtnote,
+HTML-Injection-Abwehr, geänderte Antworten, API-Fehler und erneute Bedienbarkeit);
+Schutzprüfung für private Deploy-Daten; Diff-Whitespace.
+Browser-Regression um Auswertung erweitert, hier mangels Browser-Binary nicht
+lauffähig. Native PHP-/HTTP-Tests und echte OpenAI-Anfrage noch nicht durchgeführt.
+Nicht als live geprüft freigegeben. Keine redaktionelle Überarbeitung der Lernmodule.
