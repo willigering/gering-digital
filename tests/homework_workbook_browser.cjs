@@ -4,18 +4,18 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const js=fs.readFileSync(path.join(root,'assets/homework-workbook.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'assets/homework-workbook.css'),'utf8');
-function markup(config){return '<!doctype html><html><head><title>Arbeitsblatt Test</title><style>'+css+'</style></head><body><h1>Aufgaben</h1><label>Antwort<textarea id="antwort"></textarea></label><label><input type="checkbox" id="check">Auswahl</label><label>Wahl<select id="wahl"><option value="">Auswählen</option><option value="b">Antwort B</option></select></label><div id="notizen" contenteditable="true">Notizen</div><script id="hw-workbook-config" type="application/json">'+JSON.stringify(config).replace(/</g,'\\u003c')+'</script><script id="hw-workbook-runtime">'+js+'</script></body></html>';}
+function markup(config){return '<!doctype html><html><head><title>Arbeitsblatt Test</title><style>'+css+'</style></head><body><h1>Aufgaben</h1><section class="card"><h2>Angaben</h2><label>Name<input id="candidate"></label><label>Datum<input id="session-date"></label></section><article class="card"><header><h2>Wiederkehrende Störung trotz Lösung</h2><span>6 P.</span></header><label>Antwort<textarea id="antwort"></textarea></label></article><section class="question"><h2>Aufgabe 2</h2><label><input type="checkbox" id="check">Auswahl</label></section><section class="question"><h2>Aufgabe 3</h2><label>Wahl<select id="wahl"><option value="">Auswählen</option><option value="b">Antwort B</option></select></label></section><section class="question"><h2>Aufgabe 4</h2><div id="notizen" contenteditable="true">Notizen</div></section><script id="hw-workbook-config" type="application/json">'+JSON.stringify(config).replace(/</g,'\\u003c')+'</script><script id="hw-workbook-runtime">'+js+'</script></body></html>';}
 const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(markup({id:'hw-test-worksheet',fields:{},revision:0,standalone:false,blank:false}));});
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  try{
   for(const width of [1440,390]){
-   const page=await browser.newPage({viewport:{width,height:900}});let fields={},revision=0;const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   const page=await browser.newPage({viewport:{width,height:900}});let fields={},revision=0;const errors=[],graded=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/homework-api.php?*',async route=>{
     const action=new URL(route.request().url()).searchParams.get('action');const body=route.request().postDataJSON()||{};
     let status=200,result={ok:true,csrf:'test-token',fields,revision};
-    if(action==='grade'){assert.ok(body.task.context);assert.ok(body.task.answers.length);result={ok:true,csrf:'test-token',result:{assessable:true,earned:8,maximum:10,explanation:'Schrittweise Erklärung <script>unsafe</script>',correction:'Vollständige Musterlösung',rubric:'8 von 10 Punkten'}};}
+    if(action==='grade'){assert.ok(body.task.context);assert.ok(body.task.answers.length);graded.push(body.task);result={ok:true,csrf:'test-token',result:{assessable:true,earned:body.task.maximum===6?5:8,maximum:body.task.maximum??10,explanation:'Schrittweise Erklärung <script>unsafe</script>',correction:'Vollständige Musterlösung',rubric:'8 von 10 Punkten'}};}
     if(action==='save-workbook'){
      if(body.revision!==revision){status=409;result={error:'Konflikt'};}
      else{fields=body.fields;revision++;result={ok:true,csrf:'test-token',revision};}
@@ -24,9 +24,21 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/ht
    });
    await page.goto(base);await page.waitForTimeout(350);
    assert.equal(await page.getByRole('button',{name:'Auswerten',exact:true}).count(),4);
-   await page.getByRole('button',{name:'Alles auswerten',exact:true}).click();
-   await page.waitForFunction(()=>document.querySelector('.hw-grading-footer p').textContent.includes('32 / 40'));
+   await page.locator('#candidate').fill('Teilnehmername');
+   await page.locator('#session-date').fill('02.12.2026');
+   await page.locator('#antwort').fill('Meine Antwort mit dem Text 4/10 Punkte.');
+   const gradeAll=page.getByRole('button',{name:'Gesamtauswertung',exact:true});
+   assert.equal(await gradeAll.evaluate(button=>button.parentElement===document.body.lastElementChild),true);
+   await gradeAll.click();
+   await page.waitForFunction(()=>document.querySelector('.hw-grading-footer p').textContent.includes('29 / 36'));
    assert.ok((await page.locator('.hw-grading-footer').innerText()).includes('3 – befriedigend'));
+   assert.equal(graded.length,4);
+   assert.equal(graded[0].maximum,6);
+   assert.ok(!JSON.stringify(graded).includes('Teilnehmername'));
+   assert.ok(!JSON.stringify(graded).includes('02.12.2026'));
+   assert.ok((await page.locator('.hw-grade-result').first().innerText()).includes('5 / 6 Punkte'));
+   await gradeAll.click();
+   assert.equal(graded.length,4);
    assert.equal(await page.locator('.hw-grade-result script').count(),0,'AI output must remain text');
    await page.locator('#antwort').fill('Geänderte Antwort');
    assert.ok((await page.locator('.hw-grade-result').first().innerText()).includes('erneut auswerten'));
@@ -40,7 +52,7 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/ht
    await page.emulateMedia({media:'print'});
    const pdf=await page.pdf({format:'A4',printBackground:true});assert.equal(pdf.subarray(0,4).toString(),'%PDF');
    await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
-   assert.ok((await page.locator('.hw-answer-print').first().innerText()).includes('Antwortzeile 99'),'Long answer must print without textarea clipping');
+   assert.ok((await page.locator('#antwort + .hw-answer-print').innerText()).includes('Antwortzeile 99'),'Long answer must print without textarea clipping');
    await page.emulateMedia({media:'screen'});
    // Standalone blank exports clear all interactive answers, including existing defaults.
    await page.route('**/blank-export',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:markup({id:'hw-test-worksheet',fields:{},revision:0,standalone:true,blank:true,exportToken:'test-export'})}));
