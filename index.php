@@ -162,20 +162,40 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
         <?php endforeach; ?>
       </div>
       <p id="catalog-empty" class="catalog-empty" role="status" hidden>Hier ist noch nichts gelandet. Aber die Ideen stehen schon Schlange. 😎</p>
+      <?php
+        $projectIcons = [
+          'game' => '<path d="M7 6h10c3 0 5 8 4 10-1 2-3 1-5-1H8c-2 2-4 3-5 1-1-2 1-10 4-10Z M6 10h5m-2.5-2.5v5m7.5-2.5h.01m2 2h.01"/>',
+          'website' => '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+          'android' => '<path d="M4 16a8 8 0 0 1 16 0Z M7 9 5 6m12 3 2-3m-10 7h.01m6 0h.01"/>',
+          'windows' => '<path d="M4 5l16-2v18L4 19Z M4 12h16M11 4v16"/>',
+        ];
+        $projectTypeLabels = ['game'=>'Spiel','website'=>'Website','android'=>'Android-App','windows'=>'Windows-App'];
+        $projectTypeIcon = static function (string $type) use ($projectIcons, $projectTypeLabels): string {
+          return '<span class="project-type-icon" role="img" aria-label="'.e($projectTypeLabels[$type]).'" title="'.e($projectTypeLabels[$type]).'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$projectIcons[$type].'</svg></span>';
+        };
+      ?>
       <div class="cards gdv3-project-grid">
-        <article class="card glass-card app-card html-clickable-card dtp-portal-card" data-category="sonstiges">
+        <article class="card glass-card app-card html-clickable-card dtp-portal-card" data-project-type="website" data-category="sonstiges">
           <a class="html-card-link" href="dau-to-pro/" aria-label="DAU TO PRO – Lernplattform öffnen"></a>
           <div class="icon-wrap html-preview-wrap project-preview-wide"><img class="html-preview-image" src="assets/dau-to-pro-page-preview.webp" loading="lazy" width="640" height="360" alt=""></div>
-          <div class="card-body"><span class="category-badge">Lernplattform</span><h3>DAU TO PRO</h3>
+          <div class="card-body"><h3>DAU TO PRO</h3><span class="project-author">Von Willi Gering</span>
           <p>Von Null Plan zu echtem IT-Verständnis. Interaktive Lernprogramme, Übungsaufgaben und Prüfungsvorbereitung.</p>
           <button type="button" class="project-read-more" aria-haspopup="dialog" aria-controls="project-description" hidden>Weiterlesen</button>
           <span class="html-card-cta" aria-hidden="true">Lernplattform öffnen <b>↗</b></span></div>
+          <?=$projectTypeIcon('website')?>
         </article>
       <?php foreach($apps as $app): $preview='assets/app-previews/'.basename($app['icon']).'.webp'; $icon=is_file(__DIR__.'/'.$preview)?$preview:$app['icon']; $st=$app['status']??($app['play_url']?'google':'bald_verfuegbar');
         $isSharpLab=(($app['name']??'')==='SharpLab' || ($app['details_url']??'')==='/sharplab/') && is_file(__DIR__.'/assets/sharplab-page-preview.webp');
         $isDeskControl=strcasecmp($app['name']??'','Desk Control')===0 || ($app['details_url']??'')==='/deskcontrol/';
-        $isHtml=!empty($app['is_html']); $isPortal=$isHtml||$isSharpLab||$isDeskControl; ?>
-        <article class="card glass-card app-card<?=$isPortal?' html-clickable-card':''?><?=$isSharpLab?' sharplab-portal-card':''?><?=$isDeskControl?' desk-control-portal-card':''?><?=($app['slug']??'')==='perlenwahn'?' perlenwahn-project-card':''?>" data-category="<?=e(array_key_exists($app['category']??'apps',$categories)?$app['category']:'apps')?>">
+        $isHtml=!empty($app['is_html']); $isPortal=$isHtml||$isSharpLab||$isDeskControl;
+        $category=$app['category']??'apps';
+        $projectType=match(true) {
+          $category==='windows'||$isSharpLab||$isDeskControl => 'windows',
+          $category==='spiele' => 'game',
+          $isHtml => 'website',
+          default => 'android',
+        }; ?>
+        <article class="card glass-card app-card<?=$isPortal?' html-clickable-card':''?><?=$isSharpLab?' sharplab-portal-card':''?><?=$isDeskControl?' desk-control-portal-card':''?><?=($app['slug']??'')==='perlenwahn'?' perlenwahn-project-card':''?>" data-project-type="<?=$projectType?>" data-category="<?=e(array_key_exists($app['category']??'apps',$categories)?$app['category']:'apps')?>">
           <?php if($isSharpLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/sharplab/')?>" aria-label="SharpLab – Windows-App öffnen"></a>
           <?php elseif($isDeskControl): ?><a class="html-card-link" href="/deskcontrol/" aria-label="Desk Control – Windows-App öffnen"></a>
           <?php elseif($isHtml): ?><a class="html-card-link" href="/<?=rawurlencode($app['slug'])?>/" aria-label="<?=e($app['name'])?> – im Browser öffnen"></a><?php endif; ?>
@@ -196,7 +216,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
               <img loading="lazy" width="164" height="164" class="appicon" src="<?=e($icon)?>" alt="<?=e($app['name'])?>">
             <?php endif; ?>
           </div>
-          <div class="card-body"><span class="category-badge"><?=e(($isSharpLab||$isDeskControl)?'Windows-Apps':($categories[$app['category']??'apps']??'Android-Apps'))?></span><h3><?=e($app['name'])?></h3><p><?=e($app['short_description'])?></p>
+          <div class="card-body"><h3><?=e($app['name'])?></h3><span class="project-author">Von Willi Gering</span><p><?=e($app['short_description'])?></p>
           <button type="button" class="project-read-more" aria-haspopup="dialog" aria-controls="project-description" hidden>Weiterlesen</button>
           <?php if($isSharpLab||$isDeskControl): ?>
           <span class="html-card-cta" aria-hidden="true">Windows-App öffnen <b>↗</b></span>
@@ -214,6 +234,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           <?php else: ?><span class="html-card-cta" aria-hidden="true"><?=$app['category']==='spiele'?'Spielen':'Im Browser öffnen'?> <b>↗</b></span>
           <?php endif; ?>
           </div>
+          <?=$projectTypeIcon($projectType)?>
         </article>
       <?php endforeach; ?>
       </div>
