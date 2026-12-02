@@ -32,6 +32,15 @@ if (!in_array('speed', array_column($apps,'slug'), true)) {
         'preview_image'=>'assets/ruediger-vorschau.webp','preview_fit'=>'contain','preview_x'=>50,'preview_y'=>50
     ];
 }
+if (!in_array('contra', array_column($apps,'slug'), true)) {
+    $apps[]=[
+        'is_html'=>true,'name'=>'IRON VIPER',
+        'short_description'=>'Retro-Run-and-Gun im Stil der 90er: drei Stages, Bosse, Waffen-Upgrades und Online-Koop mit Lobby.',
+        'category'=>'spiele','status'=>'web','icon'=>'assets/gering-digital-logo-icon.png',
+        'play_url'=>'','apple_url'=>'','slug'=>'contra',
+        'preview_image'=>'contra/kachel.webp','preview_fit'=>'cover','preview_x'=>50,'preview_y'=>50
+    ];
+}
 if (!in_array('zombies', array_column($apps,'slug'), true)) {
     $apps[]=[
         'is_html'=>true,'name'=>'Are You Dead Yet?',
@@ -199,7 +208,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           <?php if($isSharpLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/sharplab/')?>" aria-label="SharpLab – Windows-App öffnen"></a>
           <?php elseif($isDeskControl): ?><a class="html-card-link" href="/deskcontrol/" aria-label="Desk Control – Windows-App öffnen"></a>
           <?php elseif($isHtml): ?><a class="html-card-link" href="/<?=rawurlencode($app['slug'])?>/" aria-label="<?=e($app['name'])?> – im Browser öffnen"></a><?php endif; ?>
-          <div class="icon-wrap<?=($isSharpLab||$isDeskControl||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||in_array($app['slug']??'',['speed','perlenwahn','zombies'],true)?' project-preview-wide':''):''?>">
+          <div class="icon-wrap<?=($isSharpLab||$isDeskControl||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||in_array($app['slug']??'',['speed','perlenwahn','zombies','contra'],true)?' project-preview-wide':''):''?>">
             <?php if($isSharpLab): ?>
               <canvas class="sharplab-matrix" width="640" height="360" aria-hidden="true"></canvas>
               <img class="html-preview-image" loading="lazy" decoding="async" src="assets/sharplab-screenshot.webp" alt="SharpLab mit C#-Editor und Konsole">
