@@ -33,7 +33,7 @@ async function refreshMail(){
   const d=await r.json().catch(()=>({error:"Serverantwort fehlerhaft"}));
   if(!r.ok||d.error)throw new Error(d.error||"Anmeldung notwendig");
   cfg=d.config;hasSmtp=!!d.smtpConfigured;hasCv=!!d.cvStored;cvFilename=d.cvFilename||"";hasOriginal=!!d.originalStored;originalFilename=d.originalFilename||"";hasTemplate=!!d.templateStored;templateFilename=d.templateFilename||"";log=d.history||[];
-  documentSources=[hasOriginal&&"original",hasCv&&"cv",hasTemplate&&"template"].filter(Boolean);
+  documentSources=hasOriginal?["original"]:[];
   refreshSettings();
 }
 function ready(){if(app.mode()==="ready")return true;alert("Bitte erst im geschützten Bewerbungskompass anmelden. Der SMTP-Versand ist nur online möglich.");return false}
@@ -85,7 +85,7 @@ function createSettings(){
     '</details>',
     '<h3>Fünfseitige Originalbewerbung</h3>',
     '<p class="gdm-state" id="gdm-upload-status" role="status" aria-live="polite"></p>',
-    '<p>Lade die vollständige Original-PDF hoch. In der Vorschau erhält Seite 2 die Firmenanschrift aus der Kartei, das heutige Datum und die feste Anrede „Sehr geehrte Damen und Herren,“.</p>',
+    '<p>Verbindliche Vorlage: Stadt Lage(2).pdf. Nur diese unveränderte Originaldatei wird angenommen. In der Vorschau erhält Seite 2 die Firmenanschrift aus der Kartei, das heutige Datum und die feste Anrede „Sehr geehrte Damen und Herren,“.</p>',
     '<div class="gdm-file-card"><span class="gdm-file-icon">PDF</span><div><strong id="gdm-original-status">Noch keine Originalbewerbung hinterlegt</strong><small>PDF-Datei bis 10 MB</small></div></div>',
     '<input type="file" id="gdm-original-input" accept=".pdf,application/pdf" hidden>',
     '<div class="gdm-actions"><button type="button" class="button secondary" id="gdm-upload-original">↑ Original-PDF hochladen</button>',
@@ -144,7 +144,7 @@ function createSettings(){
     const file=$("gdm-original-input").files[0];$("gdm-original-input").value="";
     if(!file)return;uploadStatus("Lade Original-PDF „"+file.name+"“ hoch …");
     if(file.size>10*1024*1024){uploadStatus("Original-PDF größer als 10 MB.",true);return}
-    try{await post("upload-original",{},[["original",file]]);await refreshMail();uploadStatus("✓ Originalbewerbung privat gespeichert.")}
+    try{await window.GDMFivePage.validateOriginal(await file.arrayBuffer());await post("upload-original",{},[["original",file]]);await refreshMail();uploadStatus("✓ Originalbewerbung privat gespeichert.")}
     catch(ex){uploadStatus(ex.message,true)}
   });
   $("gdm-remove-original").addEventListener("click",async()=>{
@@ -317,20 +317,16 @@ function close(){
   $("gdm-overlay").hidden=true;document.body.classList.remove("gdm-lock");invalidate();
 }
 async function storedMap(address){
-  // Older uploads used the CV slot, even for the complete application.
-  // Validate with the same strict original-layout editor before offering to send.
-  let lastError;
-  for(const source of documentSources){
-    const response=await fetch(API+"?action="+source,{credentials:"same-origin",cache:"no-store"});
-    if(!response.ok){
-      if(response.status===404)continue;
-      throw new Error("Die gespeicherte PDF konnte nicht geladen werden. Bitte Sitzung und Verbindung prüfen.");
-    }
-    const bytes=await response.arrayBuffer();
-    try{return await window.GDMFivePage.make(bytes,address)}
-    catch(error){lastError=error}
+  // The explicitly approved original is authoritative. Never fall back to a CV,
+  // blank template, or a previously generated map with different fonts/layout.
+  const response=await fetch(API+"?action=original",{credentials:"same-origin",cache:"no-store"});
+  if(!response.ok){
+    if(response.status===404)throw new Error('Bitte die freigegebene Originaldatei „Stadt Lage(2).pdf“ unter Meine Unterlagen → Original-PDF hochladen.');
+    throw new Error("Die gespeicherte PDF konnte nicht geladen werden. Bitte Sitzung und Verbindung prüfen.");
   }
-  throw new Error("Die hinterlegten Unterlagen wurden gefunden, aber die fünfseitige Mappe konnte nicht vorbereitet werden. "+(lastError?.message||"Bitte die gespeicherten Unterlagen prüfen."));
+  const bytes=await response.arrayBuffer();
+  await window.GDMFivePage.validateOriginal(bytes);
+  return window.GDMFivePage.make(bytes,address);
 }
 async function preview(){
   if(!$("gdm-compose-form").reportValidity())return;

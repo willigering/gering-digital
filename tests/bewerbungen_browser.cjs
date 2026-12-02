@@ -104,9 +104,11 @@ async function run(){
     "/assets/dau-backgrounds/network-ports-768.webp":"assets/dau-backgrounds/network-ports-768.webp"};
    const file=accepted[url.pathname];
    if(!file){res.writeHead(404);res.end();return;}
-   const body=fs.readFileSync(path.join(__dirname,"..",file));
+   let body=fs.readFileSync(path.join(__dirname,"..",file));
+   // Only the local HTTP fixture pins its synthetic, non-personal PDF instead.
+   if(file==="bewerbungen-five-page.js")body=Buffer.from(body.toString().replace("197a2acc7369d74ac572bff544236917aa76d94ba2bb1f93b9eaaede089a2b22",require("node:crypto").createHash("sha256").update(pdfOriginal).digest("hex")));
    const ext=path.extname(file);
-   res.writeHead(200,{"Content-Type":ext===".js"?"text/javascript":ext===".css"?"text/css":ext===".webp"?"image/webp":"text/html; charset=utf-8"});
+   res.writeHead(200,{"Content-Type":ext===".js"?"text/javascript; charset=utf-8":ext===".css"?"text/css":ext===".webp"?"image/webp":"text/html; charset=utf-8"});
    res.end(body);
  });
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
@@ -139,6 +141,11 @@ async function run(){
    await page.waitForSelector("#gdm-config-form");
    assert.equal(await page.locator("#gdm-original-status").innerText(),"Noch keine Originalbewerbung hinterlegt");
    assert.equal(await page.locator("#gdm-download-original").isVisible(),false,"Private original download hidden before upload");
+   await page.locator("#gdm-original-input").setInputFiles({
+     name:"Andere_Mappe.pdf",mimeType:"application/pdf",buffer:Buffer.concat([pdfOriginal,Buffer.from("\n")])
+   });
+   await page.waitForFunction(()=>document.querySelector("#gdm-upload-status").textContent.includes("nicht die freigegebene Vorlage"));
+   assert.equal(originalPresent,false,"Different PDF must not replace the approved private original");
    await page.locator("#gdm-original-input").setInputFiles({
      name:"Original.pdf",mimeType:"application/pdf",buffer:pdfOriginal
    });

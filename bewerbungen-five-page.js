@@ -2,6 +2,13 @@
 (function(){
 "use strict";
 
+// The user approved this exact private file; never substitute CV/blank/old exports.
+const ORIGINAL_SHA256="197a2acc7369d74ac572bff544236917aa76d94ba2bb1f93b9eaaede089a2b22";
+async function validateOriginal(bytes){
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
+  if(hash!==ORIGINAL_SHA256)throw new Error('Die gespeicherte PDF ist nicht die freigegebene Vorlage „Stadt Lage(2).pdf“. Bitte genau diese Originaldatei unter Meine Unterlagen → Original-PDF hochladen. Es wurde keine Bewerbung erstellt.');
+}
 const SALUTATION="Sehr geehrte Damen und Herren,";
 const ADDRESS_ROWS=[224.320007,243.679993,263.040009,282.399994];
 const DATE_ROW=378.880005;
@@ -130,19 +137,17 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
   if(![company,street,postal,city].every(value=>clean(value)))throw new Error("Die Firmenanschrift ist unvollständig.");
   if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date))throw new Error("Das Datum muss im Format TT.MM.JJJJ vorliegen.");
   const hasFifthAddressRow=/1 0 0\.000000 -1 94\.559998 301\.600006 Tm/.test(source);
-  const dateRow=hasFifthAddressRow?359.679993:DATE_ROW;
+  // In the approved original 301.600006 is an EMPTY fifth address row.
+  // Its presence says nothing about the date, which remains at DATE_ROW.
+  const dateRow=DATE_ROW;
   const rows=new Map(ADDRESS_ROWS.map((y,i)=>[y,address[i]||""]));
   if(hasFifthAddressRow)rows.set(301.600006,"");
   rows.set(dateRow,date);
   rows.set(SALUTATION_ROW,SALUTATION);
 
-  // Subset fonts in exported PDFs may omit letters needed by another company.
-  const needsFallback=[...rows.values()].some(text=>[...text].some(char=>!glyphs.has(char)));
-  let fallback=null;
-  if(needsFallback){
-    fallback=await doc.embedFont(window.PDFLib.StandardFonts.Helvetica);
-    page.node.Resources().lookup(key("Font")).set(key("GDMAddress"),fallback.ref);
-  }
+  // Keep the original embedded Calibri. Never silently substitute Helvetica.
+  const missing=[...new Set([...rows.values()].flatMap(text=>[...text].filter(char=>!glyphs.has(char))))];
+  if(missing.length)throw new Error('Die Originalschrift enthält diese Zeichen nicht: '+missing.join(' ')+'. Bitte die Anschrift anpassen; ein automatischer Schriftwechsel ist gesperrt.');
   const replaced=new Set();
   const pattern=/(\/F1 14\.720600 Tf\s+1 0 0\.000000 -1 )([\d.]+) ([\d.]+) Tm\s*\[[^\]]*\] TJ/g;
   const updated=source.replace(pattern,(match,prefix,x,y)=>{
@@ -152,19 +157,15 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
     replaced.add(baseline);
     const text=rows.get(baseline);
     let hex="",width=0;
-    for(const char of fallback?"":text){
+    for(const char of text){
       const cid=glyphs.get(char);
       if(!cid)throw new Error("Das Zeichen „"+char+"“ fehlt in der eingebetteten Originalschrift. Die Vorschau wurde nicht erstellt.");
       hex+=cid;
       width+=(advances.get(parseInt(cid,16))??1000)*FONT_SIZE/1000;
     }
-    if(fallback){
-      try{hex=fallback.encodeText(text).toString().slice(1,-1);width=fallback.widthOfTextAtSize(text,FONT_SIZE);}
-      catch{throw new Error("Die Firmenanschrift enthält ein nicht unterstütztes Zeichen. Bitte die Schreibweise im Adressfeld anpassen.");}
-    }
     if(width>RIGHT-LEFT)throw new Error("Eine Zeile der Firmenanschrift ist zu lang für das Originalanschreiben.");
     const start=baseline===dateRow?(RIGHT-width).toFixed(6):x;
-    return (fallback?prefix.replace("/F1 ","/GDMAddress "):prefix)+start+" "+y+" Tm\n<"+hex+"> Tj";
+    return prefix+start+" "+y+" Tm\n<"+hex+"> Tj";
   });
   if(replaced.size!==rows.size)throw new Error(LAYOUT_ERROR);
 
@@ -173,6 +174,6 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
   const output=await doc.save({useObjectStreams:false,updateFieldAppearances:false});
   return new Blob([output],{type:"application/pdf"});
 }
-window.GDMFivePage={make};
+window.GDMFivePage={make,validateOriginal};
 })();
 
