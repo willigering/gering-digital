@@ -167,3 +167,5 @@ h3{text-transform:uppercase;letter-spacing:.1em}
 .list.small .opt{font-size:13px;padding:3px 8px 3px 26px;color:#7e6bb0}
 @media(max-width:760px){#menu{background:rgba(10,3,26,.55)}}
 .opt.sm{font-size:13px;padding:3px 8px 3px 34px;color:#8f7cc4}.opt.sm.sel{color:var(--cream)}#mPlay{font-size:30px;margin-bottom:6px}
+
+#mission{position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:3;pointer-events:none;color:#ffd58a;font-size:12px;letter-spacing:.08em;text-shadow:2px 2px 0 #0b0319;max-width:90vw;text-align:center}

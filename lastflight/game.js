@@ -46,11 +46,12 @@ function makeRun(pos = { x: 0, y: 0 }, pal = 0) {
   const run = {
     seed, time: 0, phase: 'ground', inv: { ice: 0, metal: 0, cells: 1 }, thirst: 90, water: 60, power: 80, hull: 72,
     rocket: { lvl: 0, tanks: 1, hull: 1, engine: 0, parts: [{ t: 'tank', q: 0 }, { t: 'hull', q: 0 }], qc: 0, fuel: 8, pos: { ...pos }, vel: { x: 0, y: 0 }, rot: 0, leg: 1, flame: 0 },
-    planets: [p], cur: 0, field: genWorld(seed, pos), weld: { p: 0 },
+    planets: [p], cur: 0, field: genWorld(seed, pos), mission: null, weld: { p: 0 },
     player: { ang: -PI / 2 + .62, dir: 1, walk: 0, t: 0, mine: 0, r: 240, lock: 0, vis: 1, tgt: null },
     parts: [], texts: [], debris: [], stats: { dist: 0, mined: 0, built: 0, cleared: 0 }, trail: [{ ...pos }], paths: [], curPath: [], flight: null, landing: null, launch: null,
     map: false, over: null, warned: {}, sT: 0, acc: { fuel: 0, sup: 0, drink: 0 }, strandTimer: 0
   };
+  run.haz = genHaz(seed, run.field, pos); run.stats.bonus = 0; run.mission = { n: 0, t: 'land', kind: 'ice', cnt: 1, got: 0, text: 'Lande auf 1 Eisplaneten', pts: 600 };
   run.player.r = surfAt(p, run.player.ang);
   syncRocket(run.rocket); return run;
 }
@@ -74,11 +75,35 @@ function genWorld(seed, home) {
     const res = kind === 'ice' ? { ice: 52, metal: 26, cells: 14 } : kind === 'metal' ? { ice: 22, metal: 60, cells: 14 } : kind === 'cells' ? { ice: 26, metal: 30, cells: 34 } : { ice: 38, metal: 38, cells: 16 };
     for (const k in res) res[k] = Math.max(6, Math.round(res[k] * sc * rich));
     const P = makePlanet({ index: i + 1, seed: seed + i * 131 + 7, kind, R0, pal: Math.floor(rnd() * PALS.length), pos, res });
+    const tr = rnd(); P.trait = tr < .22 ? 'vulkan' : tr < .42 ? 'duenn' : tr < .62 ? 'eis' : '';
+    if (P.trait === 'vulkan') P.res.cells = Math.round(P.res.cells * 1.6); if (P.trait === 'eis') P.res.ice = Math.round(P.res.ice * 1.5);
     P.dist = dist; list.push(P);
   }
   return list;
 }
 function spawnField() {}
+const TRAITS = { vulkan: ['Vulkanwelt', 'Strom sinkt schneller, dafür viele Zellen'], duenn: ['Dünne Atmosphäre', 'Start kostet fast keinen Strom'], eis: ['Eiswelt', 'Besonders viel Eis'] };
+const KIND_N = { ice: 'Eisplaneten', metal: 'Metallplaneten', cells: 'Zellenplaneten', balanced: 'ausgewogenen Planeten' };
+function genHaz(seed, planets, home) {
+  const rnd = mulberry32(seed + 777), out = [], ok = (p, rad) => Math.hypot(p.x - home.x, p.y - home.y) > 1500 + rad && planets.every((q, i) => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > q.R0 + rad + (i < 2 ? 900 : 260)) && out.every(h => Math.hypot(h.x - p.x, h.y - p.y) > h.r + rad + 200);
+  const plan = [['ast', 9, 420, 760], ['bh', 5, 800, 1100], ['storm', 6, 900, 1500]];
+  for (const [type, n, r0, r1] of plan) for (let k = 0, tries = 0; k < n && tries++ < 400;) {
+    const d = 2400 + rnd() * 14000, a = rnd() * TAU, r = r0 + rnd() * (r1 - r0), p = { x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d };
+    if (!ok(p, r)) continue; k++;
+    const h = { type, x: p.x, y: p.y, r };
+    if (type === 'ast') h.rocks = Array.from({ length: 14 + Math.floor(rnd() * 8) }, () => { const aa = rnd() * TAU, rr = Math.sqrt(rnd()) * r * .9; return { x: p.x + Math.cos(aa) * rr, y: p.y + Math.sin(aa) * rr, r: 10 + rnd() * 22, rot: rnd() * TAU }; });
+    out.push(h);
+  }
+  return out;
+}
+function newMission(n) {
+  const t = n % 3;
+  if (t === 0) { const kinds = ['ice', 'metal', 'cells', 'balanced'], kind = kinds[(n / 3 | 0) % 4], cnt = 1 + ((n / 12) | 0); return { n, t: 'land', kind, cnt, got: 0, text: `Lande auf ${cnt} ${KIND_N[kind]}`, pts: 600 + n * 300 }; }
+  if (t === 1) { const goal = Math.round(G.stats.dist + 5000 + n * 1200); return { n, t: 'dist', goal, text: `Fliege insgesamt ${fmt(goal)} km`, pts: 600 + n * 300 }; }
+  return { n, t: 'big', text: 'Lande auf einem großen Planeten (ab 300)', pts: 800 + n * 300 };
+}
+function missionDone() { const m = G.mission; G.stats.bonus += m.pts; toast('Auftrag erfüllt! +' + m.pts + ' Punkte', 'good', 4000); Snd.ok(); G.mission = newMission(m.n + 1); }
+function missionLanding(D) { const m = G.mission; if (!m) return; if (m.t === 'land' && D.kind === m.kind && ++m.got >= m.cnt) missionDone(); else if (m.t === 'big' && D.R0 >= 300) missionDone(); }
 const sizeName = R => R < 190 ? 'klein' : R < 330 ? 'mittel' : R < 470 ? 'groß' : 'riesig';
 
 /* ---------- Hilfen ---------- */
@@ -121,6 +146,7 @@ function lifeSupport(dt) {
   const ground = G.phase === 'ground' || G.phase === 'exit', pl = G.player;
   let dt_ = ground ? CFG.DT_G : CFG.DT_F, dp = ground ? CFG.DP_G : CFG.DP_F;
   if (ground) { if (hasHab()) { dt_ *= .75; dp *= .65; } if (pl.mining) dt_ *= 2; if (pl.welding) dt_ *= 1.5; }
+  if (ground && curP().trait === 'vulkan') dp *= 1.6;
   G.power = Math.max(0, G.power - dp * dt);
   if (G.power < 20 && !G.warned.pw) { G.warned.pw = 1; toast('Strom wird knapp! Zellen am Container laden (E).', 'warn', 4000); Snd.bad(); }
   if (G.power > 30) G.warned.pw = 0;
@@ -274,7 +300,7 @@ function tryLaunch() {
   startLaunch();
 }
 function startLaunch() {
-  G.power -= CFG.LAUNCH_POWER; spawnField();
+  G.power -= curP().trait === 'duenn' ? 4 : CFG.LAUNCH_POWER; spawnField();
   const P = curP(), pose = rocketPose(P, P.padAng, 0), r = G.rocket;
   r.pos = pose.pos; r.rot = pose.rot; r.vel = { x: 0, y: 0 }; r.leg = 1; r.flame = 0;
   G.phase = 'launch'; G.launch = { t: 0, stage: 'ignite', alt: 0, ang: P.padAng }; G.flight = { t: 0, lastPt: { ...r.pos }, lostT: 0, note: '' };
@@ -314,24 +340,24 @@ const zoneR = D => D.R0 * 1.05 + 380 + 60 * (G.planets.length - 1);
 function updateFlight(dt) {
   const r = G.rocket, f = G.flight, s = rstats(r), reserve = landReserve(r); f.t += dt;
   const turn = Number(input.right) - Number(input.left);
-  r.rot += turn * 3.1 * dt;
+  r.rot += turn * 1.9 * dt;
   const speed = Math.hypot(r.vel.x, r.vel.y);
   if (speed > .5) {
     const course = Math.atan2(r.vel.x, -r.vel.y);
     // Lenkhilfe: Der Impuls folgt der Nase mit Verzögerung, das Tempo bleibt dabei erhalten.
     const delta = angDiff(course, r.rot);
-    const next = course + clamp(delta, -2.05 * dt, 2.05 * dt);
+    const next = course + clamp(delta, -1.0 * dt, 1.0 * dt);
     r.vel.x = Math.sin(next) * speed;
     r.vel.y = -Math.cos(next) * speed;
   }
   const usable = r.fuel - reserve; let thr = 0; f.note = '';
   if (input.thrust && usable > 0) {
-    r.vel.x += Math.sin(r.rot) * s.a * 3.4 * dt; r.vel.y -= Math.cos(r.rot) * s.a * 3.4 * dt;
+    r.vel.x += Math.sin(r.rot) * s.a * 2.0 * dt; r.vel.y -= Math.cos(r.rot) * s.a * 2.0 * dt;
     r.fuel = Math.max(reserve, r.fuel - s.burn * .72 * dt); thr = 1;
   } else if (input.brake) {
     const sp = Math.hypot(r.vel.x, r.vel.y);
     if (sp > .2) {
-      const dv = Math.min(sp, 130 * dt);
+      const dv = Math.min(sp, 75 * dt);
       r.vel.x -= r.vel.x / sp * dv; r.vel.y -= r.vel.y / sp * dv; thr = .4;
       if (Math.random() < dt * 30) { const k = 20 / sp; spawn(r.pos.x + r.vel.x * k, r.pos.y + r.vel.y * k, r.vel.x * .3, r.vel.y * .3, .5, 4, '#cfe', false); }
     }
@@ -358,6 +384,18 @@ function updateFlight(dt) {
       f.note = 'Zu schnell für den Orbit! Limit ' + CFG.VCAP + ' – bremsen (S).';
     } else if (dist < zone * 1.6 && sp > CFG.VCAP * 1.6 && !f.note) f.note = 'Tempo drosseln – Orbit-Limit ' + CFG.VCAP;
   }
+  for (const h of G.haz) {
+    const hd = Math.hypot(r.pos.x - h.x, r.pos.y - h.y);
+    if (h.type === 'storm' && hd < h.r) { G.power = Math.max(0, G.power - 2.2 * dt); f.note = 'Sonnensturm! Strom sinkt schneller – raus hier'; if (!G.warned.st) { G.warned.st = 1; toast('Sonnensturm! Strom sinkt schneller.', 'warn', 3000); Snd.bad(); } }
+    else if (h.type === 'bh' && hd < h.r) {
+      const q = 1 - hd / h.r, acc = 130 * q * q + 20 * q; r.vel.x -= (r.pos.x - h.x) / hd * acc * dt; r.vel.y -= (r.pos.y - h.y) / hd * acc * dt; f.note = 'Schwarzes Loch! Volle Kraft weg davon';
+      if (hd < 48) { endGame('hull'); return; }
+    } else if (h.type === 'ast' && hd < h.r + 60) {
+      for (const k of h.rocks) { if (Math.hypot(r.pos.x - k.x, r.pos.y - k.y) < k.r + 9) { const nx = r.pos.x - k.x, ny = r.pos.y - k.y, nl = Math.hypot(nx, ny) || 1, vn = r.vel.x * nx / nl + r.vel.y * ny / nl; if (vn < 0) { r.vel.x -= 1.5 * vn * nx / nl; r.vel.y -= 1.5 * vn * ny / nl; } r.pos.x = k.x + nx / nl * (k.r + 11); r.pos.y = k.y + ny / nl * (k.r + 11); G.hull = Math.max(0, G.hull - (8 + sp * .08)); cam.shake = 5; Snd.bad(); toast('Asteroid! Rumpf beschädigt.', 'warn', 1500); if (G.hull <= 0) { endGame('hull'); return; } } }
+    }
+  }
+  if (!G.haz.some(h => h.type === 'storm' && Math.hypot(r.pos.x - h.x, r.pos.y - h.y) < h.r)) G.warned.st = 0;
+  if (G.mission && G.mission.t === 'dist' && G.stats.dist >= G.mission.goal) missionDone();
   const bodies = G.planets.concat(G.field);
   for (const P of bodies) {
     if (P === curP() && f.t < 6) continue;
@@ -392,6 +430,7 @@ function capture(D) {
   G.planets.push(D); G.cur = G.planets.length - 1; G.field = G.field.filter(x => x !== D); G.trail.push({ x: D.pos.x, y: D.pos.y });
   G.phase = 'landing'; r.vel = { x: 0, y: 0 }; r.flame = 0; G.debris = [];
   G.landing = { stage: 'align', t: 0, p0: { x: r.pos.x, y: r.pos.y }, rot0: r.rot, alt: 300, vr: 0, pulse: 0, cool: 0, leg: 0 };
+  missionLanding(D);
   toast('Planet erreicht – Autopilot übernimmt.', 'good', 3000); Snd.ok(); G.map = false; renderPlanetTex(D);
 }
 function updateLanding(dt) {
@@ -431,7 +470,7 @@ function updateLanding(dt) {
       G.phase = 'exit'; G.landing = null; const pl = G.player; pl.dir = 1; pl.vis = 1; pl.lock = 1.2; pl.r = surfAt(P, a); pl.ang = a;
       G.stats.planets = G.planets.length; G.warned = {}; G.strandTimer = 0; G.weld.p = 0; G.weld.lock = false;
       P.modules = [{ type: 'hab' }]; P.landed = true;
-      toast('Gelandet auf ' + P.name + ' (' + sizeName(P.R0) + '). Bau weiter und starte neu.', 'good', 5000);
+      toast('Gelandet auf ' + P.name + ' (' + sizeName(P.R0) + ')' + (P.trait ? ' · ' + TRAITS[P.trait][0] + ': ' + TRAITS[P.trait][1] : '') + '. Bau weiter und starte neu.', 'good', 6000);
     }
   }
 }
@@ -493,7 +532,7 @@ const REASONS = {
   crash: ['Zerschellt', 'Die Rakete ist zu schnell auf einen Planeten getroffen.'],
   hull: ['Rumpfbruch', 'Der Rumpf hat die Belastung nicht überstanden.']
 };
-const calcScore = () => Math.round((G.planets.length - 1) * 1000 + G.stats.dist / 10 + G.stats.mined * 5 + G.stats.built * 100 + G.stats.cleared * 250);
+const calcScore = () => Math.round((G.planets.length - 1) * 1000 + G.stats.dist / 10 + G.stats.mined * 5 + G.stats.built * 100 + G.stats.cleared * 250 + (G.stats.bonus || 0) + G.planets.slice(1).reduce((a, q) => a + Math.round(q.R0 * 2), 0));
 function renderTop(el, data, me) {
   if (!data || !data.top) { el.innerHTML = '<p class="msg">Online-Bestenliste gerade nicht erreichbar – dein lokaler Bestwert bleibt gespeichert.</p>'; return; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -621,6 +660,14 @@ function drawBg() {
     ctx.globalAlpha = 1;
   });
 }
+function drawHazards(z, inView) {
+  for (const h of G.haz) {
+    if (!inView(h, h.r)) continue;
+    if (h.type === 'storm') { const g = ctx.createRadialGradient(h.x, h.y, h.r * .2, h.x, h.y, h.r); g.addColorStop(0, 'rgba(255,170,60,.05)'); g.addColorStop(1, 'rgba(255,120,30,.22)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill(); ctx.setLineDash([14 / z, 12 / z]); ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(255,170,80,.5)'; ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,210,150,.55)'; for (let i = 0; i < 14; i++) { const a = i * 2.4 + animT * .6, d = (i * 977 % 100) / 100 * h.r * .9; ctx.fillRect(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, 5 / z + 3, 5 / z + 3); } }
+    else if (h.type === 'bh') { const g = ctx.createRadialGradient(h.x, h.y, 20, h.x, h.y, h.r); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.12, 'rgba(10,0,30,.55)'); g.addColorStop(1, 'rgba(60,20,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill(); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(h.x, h.y, 40, 0, TAU); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,170,90,.8)'; ctx.beginPath(); ctx.arc(h.x, h.y, 52, animT, animT + 4.4); ctx.stroke(); ctx.strokeStyle = 'rgba(180,120,255,.6)'; ctx.beginPath(); ctx.arc(h.x, h.y, 70, -animT * .7, -animT * .7 + 3.6); ctx.stroke(); }
+    else { for (const k of h.rocks) { ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(k.rot + animT * .1); ctx.fillStyle = '#6f6a7c'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * 1.6); ctx.fillStyle = '#8d889e'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * .5); ctx.fillStyle = '#4b4658'; ctx.fillRect(-k.r * .3, k.r * .1, k.r * .7, k.r * .5); ctx.restore(); } }
+  }
+}
 function drawPlanet(P, z) {
   if (P.dirty) renderPlanetTex(P); const S = P.tex.S * TEX_T;
   ctx.imageSmoothingEnabled = z < .45; ctx.drawImage(P.tex.canvas, P.pos.x - S / 2, P.pos.y - S / 2, S, S);
@@ -657,6 +704,7 @@ function render() {
   const bodies = G.crash ? [...new Set(G.planets.concat(G.crash.planet))]
     : G.phase === 'flight' || G.phase === 'launch' ? G.planets.concat(G.field) : G.planets;
   bodies.forEach(B => { if (B.Rmean * z > 4 && inView(B.pos, B.Rmean * 1.2)) drawPlanet(B, z); });
+  if (G.phase === 'flight' || G.phase === 'launch') drawHazards(z, inView);
   if (G.phase === 'flight' && !G.crash) {
     sensed().forEach(D => { const dd = D._d || 1e9; if (dd < zoneR(D) * 3) { ctx.lineWidth = 2 / z; ctx.setLineDash([16 / z, 12 / z]); ctx.strokeStyle = 'rgba(255,180,84,.4)'; ctx.beginPath(); ctx.arc(D.pos.x, D.pos.y, zoneR(D), 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
     const sp = Math.hypot(r.vel.x, r.vel.y); if (sp > 1) { ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(67,224,200,.7)'; ctx.setLineDash([8 / z, 8 / z]); ctx.beginPath(); ctx.moveTo(r.pos.x, r.pos.y); ctx.lineTo(r.pos.x + r.vel.x * 6, r.pos.y + r.vel.y * 6); ctx.stroke(); ctx.setLineDash([]); }
@@ -749,6 +797,7 @@ function setBar(id, v, max, low) { const m = $(id); m.querySelector('i').style.w
 function updateHud() {
   if (!G || G.crash) return; const r = G.rocket, P = curP(), fl = G.phase === 'launch' || G.phase === 'flight' || G.phase === 'landing', s = rstats(r);
   setBar('#mWater', G.water, CFG.WATER_CAP, 15); setBar('#mPower', G.power, 100, 20); setBar('#mHull', G.hull, 100, 25); setBar('#mFuel', r.fuel, s.cap, landReserve(r) + 4);
+  { const m = G.mission, el = $('#mission'), t = m ? 'AUFTRAG: ' + m.text + (m.t === 'land' && m.cnt > 1 ? ' (' + m.got + '/' + m.cnt + ')' : '') + ' · +' + m.pts : ''; if (el.textContent !== t) el.textContent = t; }
   $('#iIce').textContent = G.inv.ice; $('#iMetal').textContent = G.inv.metal; $('#iCell').textContent = G.inv.cells; $('#iScore').textContent = fmt(calcScore());
   $('#stage').textContent = fl ? (G.phase === 'landing' ? 'Landeanflug · ' + P.name : 'Flug ins Ungewisse') : 'Welt ' + (G.cur + 1) + ' · ' + P.name + ' · ' + sizeName(P.R0) + ' · ABBAU ' + Math.round(100 * P.done / P.total) + ' %';
   $('#flightHud').classList.toggle('hidden', !fl);
@@ -798,6 +847,7 @@ function setSel(name, i) { const it = listItems(name); if (!it.length) return; s
 function setOverlay(name) {
   overlay = name; OVERLAYS.forEach(o => $('#' + o).classList.toggle('hidden', o !== name));
   $('#hud').classList.toggle('hidden', !(G && name !== 'menu' && name !== 'howto' && !(name === 'over' && !G.over)));
+  $('#mission').style.display = $('#hud').classList.contains('hidden') ? 'none' : '';
   const isTouch = ('ontouchstart' in window) || matchMedia('(pointer:coarse)').matches;
   $('#touch').classList.toggle('hidden', !(isTouch && G && !name));
   if (name === 'menu') { $('#flightHud').classList.add('hidden'); renderMenu(); }
