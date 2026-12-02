@@ -97,7 +97,7 @@ function menuInput(){
 }
 
 /* ---------------- Audio ---------------- */
-const VERSION='1.4.1';
+const VERSION='1.5.0';
 let AC=null,master=null,sfxG=null,muted=false,noiseBuf=null;
 function audioInit(){
   resumeMusic();
@@ -2037,10 +2037,17 @@ function overlays(){
     if(!NET.mode||NET.mode==='host')hit(0,0,960,540,()=>{if(state==='clear'&&clearT>90){if(stage<3)loadStage(stage+1);else toName('win');}});
   }
 }
+const LOGO=new Image();LOGO.src='logo.webp';
 function drawTitle(){
   const t=titleT;
-  X.save();
+  if(LOGO.complete&&LOGO.naturalWidth){
+    const w=420,h=w*LOGO.naturalHeight/LOGO.naturalWidth,ly=6+Math.max(0,40-t)*-4,sc=1+.012*Math.sin(t*.04);
+    X.save();X.translate(480,ly+h/2);X.scale(sc,sc);
+    X.shadowColor='rgba(255,60,20,.55)';X.shadowBlur=26;X.drawImage(LOGO,-w/2,-h/2,w,h);X.restore();
+    T('S T E E L  ·  J U N G L E  ·  S T R I K E',480,ly+h+14,10,'#ffd040','center');
+  }else{
   const ly=150+Math.max(0,60-t)*-3;
+  X.save();
   X.font='64px '+FONT;X.textAlign='center';
   X.shadowColor='rgba(255,40,30,.9)';X.shadowBlur=28;X.fillStyle='#300';X.fillText('IRON COBRA',480,ly+6);X.shadowBlur=0;
   const g=X.createLinearGradient(0,ly-60,0,ly);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#b8c4d6');g.addColorStop(.52,'#4a5466');g.addColorStop(1,'#e0e8f4');
@@ -2048,6 +2055,7 @@ function drawTitle(){
   X.restore();
   X.fillStyle='#d02020';X.fillRect(250,ly+20,460,4);X.fillStyle='#ff6050';X.fillRect(250,ly+20,460,1);
   T('S T E E L  ·  J U N G L E  ·  S T R I K E',480,ly+52,12,'#ffd040','center');
+  }
   const open=NET.list.filter(l=>!l.run&&(l.n|0)<2);
   const items=['1 SPIELER','2 SPIELER  EIN GERAET',open.length?'ONLINE KOOP  ('+open.length+' OFFEN)':'ONLINE KOOP','OPTIONEN','BESTENLISTE'];
   items.forEach((s,i)=>{const sel=i===menuSel;hit(300,276+i*30-24,660,276+i*30+8,()=>{menuSel=i;titleActivate();});T((sel&&(t>>4)&1?'> ':'  ')+s+'  ',480,276+i*30,sel?18:14,sel?'#ffffff':'#9aa0b0','center');});
