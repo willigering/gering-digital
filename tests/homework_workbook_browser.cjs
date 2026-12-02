@@ -52,7 +52,7 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/ht
    await page.emulateMedia({media:'print'});
    const pdf=await page.pdf({format:'A4',printBackground:true});assert.equal(pdf.subarray(0,4).toString(),'%PDF');
    await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
-   assert.ok((await page.locator('.hw-answer-print').first().innerText()).includes('Antwortzeile 99'),'Long answer must print without textarea clipping');
+   assert.ok((await page.locator('#antwort + .hw-answer-print').innerText()).includes('Antwortzeile 99'),'Long answer must print without textarea clipping');
    await page.emulateMedia({media:'screen'});
    // Standalone blank exports clear all interactive answers, including existing defaults.
    await page.route('**/blank-export',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:markup({id:'hw-test-worksheet',fields:{},revision:0,standalone:true,blank:true,exportToken:'test-export'})}));
