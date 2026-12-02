@@ -142,6 +142,11 @@ async function run(){
    assert.equal(await page.locator("#gdm-original-status").innerText(),"Noch keine Originalbewerbung hinterlegt");
    assert.equal(await page.locator("#gdm-download-original").isVisible(),false,"Private original download hidden before upload");
    await page.locator("#gdm-original-input").setInputFiles({
+     name:"Andere_Mappe.pdf",mimeType:"application/pdf",buffer:Buffer.concat([pdfOriginal,Buffer.from("\n")])
+   });
+   await page.waitForFunction(()=>document.querySelector("#gdm-upload-status").textContent.includes("nicht die freigegebene Vorlage"));
+   assert.equal(originalPresent,false,"Different PDF must not replace the approved private original");
+   await page.locator("#gdm-original-input").setInputFiles({
      name:"Original.pdf",mimeType:"application/pdf",buffer:pdfOriginal
    });
    await page.waitForFunction(()=>document.querySelector("#gdm-original-status").textContent.includes("privat gespeichert"));
