@@ -175,7 +175,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
         };
       ?>
       <div class="cards gdv3-project-grid">
-        <article class="card glass-card app-card html-clickable-card dtp-portal-card" data-project-type="website" data-category="sonstiges">
+        <article class="card glass-card app-card html-clickable-card dtp-portal-card" data-category="sonstiges" data-project-type="website">
           <a class="html-card-link" href="dau-to-pro/" aria-label="DAU TO PRO – Lernplattform öffnen"></a>
           <div class="icon-wrap html-preview-wrap project-preview-wide"><img class="html-preview-image" src="assets/dau-to-pro-page-preview.webp" loading="lazy" width="640" height="360" alt=""></div>
           <div class="card-body"><h3>DAU TO PRO</h3><span class="project-author">Von Willi Gering</span>
