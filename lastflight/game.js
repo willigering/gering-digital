@@ -183,7 +183,7 @@ function updateGround(dt) {
       const side = angDiff(pl.ang, P.padAng) >= 0 ? 1 : -1; pl.dir = -side;
       if (input.boardEdge) tryLaunch();
       if (input.act) doWeld(dt, side);
-      if (input.fuelk) doFuel(dt);
+      if (input.act || input.fuelk) doFuel(dt);
     } else if (tgt.kind === 'hab') {
       if (input.act) doSupply(dt);
     }
@@ -219,7 +219,7 @@ function doWeld(dt, side) {
 }
 function doFuel(dt) {
   const r = G.rocket, pl = G.player, cap = rstats(r).cap; if (r.fuel >= cap - .01) return;
-  if (G.water < CFG.FUEL_WATER || G.power < CFG.FUEL_POWER + 6) { if (!G.warned.nf) { G.warned.nf = 1; toast('Wasserstoff braucht Wasser (' + CFG.FUEL_WATER + ' je Einheit) und Strom.', 'warn'); } return; }
+  if (G.water < CFG.FUEL_WATER || G.power < CFG.FUEL_POWER + 6) { if (!G.warned.nf) { G.warned.nf = 1; toast('Zum Betanken fehlt Wasser oder Strom.', 'warn'); } return; }
   G.warned.nf = 0; pl.fueling = true;
   const per = 7 * dt, n = Math.min(per, cap - r.fuel, G.water / CFG.FUEL_WATER, (G.power - 6) / CFG.FUEL_POWER);
   r.fuel += n; G.water -= n * CFG.FUEL_WATER; G.power -= n * CFG.FUEL_POWER;
@@ -665,7 +665,7 @@ function updateHud() {
     const t2 = G.player.tgt, chk = buildCheck();
     if (t2 && t2.kind === 'dep') txt = '<kbd>E</kbd>halten: ' + { ice: 'Eis', metal: 'Metall', cells: 'Energiezellen' }[t2.d.type] + ' abbauen';
     else if (t2 && t2.kind === 'rocket') {
-      const c = chk.c; txt = `<kbd>E</kbd>halten: Rakete ausbauen (${c.metal} Metall · ${c.water} Wasser · ${c.power} Strom je Schritt)${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>R</kbd>halten: tanken &nbsp; <kbd>F</kbd>Start`;
+      const c = chk.c; txt = `<kbd>E</kbd>halten: Rakete ausbauen &amp; betanken (${c.metal} Metall · ${c.water} Wasser · ${c.power} Strom je Schritt)${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>F</kbd>Start`;
     } else if (t2 && t2.kind === 'hab') txt = '<kbd>E</kbd>halten: trinken, Eis → Wasser, Zellen → Strom';
     else if (G.thirst < 45) txt = 'Du hast Durst – am Container (E) trinken';
   }
@@ -696,11 +696,13 @@ function setOverlay(name, keepHud) {
   if (name) setSel(name, 0);
   if (name !== null) { input.actEdge = input.boardEdge = input.cycEdge = input.altEdge = input.fuelkEdge = false; Object.keys(keyState).forEach(k => keyState[k] = false); Object.keys(touchState).forEach(k => touchState[k] = false); recomputeInput(); Snd.thrust(0); }
 }
+function renderVol() { const t = 'Musik: ' + Math.round(Music.vol * 100) + ' %'; ['#mVol', '#pVol'].forEach(s => { const e = $(s); if (e) e.textContent = t; }); }
 function renderMenu() {
+  renderVol();
   const b = store.get('best', null); $('#mScores').innerHTML = b ? `BESTWERT <b>${fmt(b.score || 0)}</b> · <b>${b.planets}</b> WELTEN · <b>${fmt(b.dist)}</b> KM` : 'NOCH KEIN FLUG';
   $('#mSound').textContent = 'Ton: ' + (Snd.muted ? 'aus' : 'an'); $('#btnSound').textContent = Snd.muted ? 'Ton aus' : 'Ton an';
 }
-const HINTS = ['A / D laufen · E halten: Kristalle abbauen', 'Container: E trinken · Rakete: E ausbauen, R tanken, F Start'];
+const HINTS = ['A / D laufen · E halten: Kristalle abbauen', 'Container: E trinken · Rakete: E ausbauen &amp; tanken, F Start'];
 function showHint(i) { const h = $('#hint'); if (i >= HINTS.length) { h.classList.add('hidden'); return; } h.textContent = HINTS[i]; h.classList.remove('hidden'); h.style.animation = 'none'; h.offsetWidth; h.style.animation = ''; clearTimeout(showHint.h); showHint.h = setTimeout(() => showHint(i + 1), 7000); }
 function dissolveMenu() {
   const box = $('.menu-box'), rc = box.getBoundingClientRect(), c = document.createElement('canvas'); c.id = 'fx'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
@@ -715,7 +717,8 @@ function startGame() {
 }
 /* ---------- Musik ---------- */
 const Music = {
-  a: null, last: null,
+  a: null, last: null, vol: clamp(+store.get('vol', .1), 0, 1),
+  set(v) { this.vol = clamp(Math.round(v * 10) / 10, 0, 1); store.set('vol', this.vol); if (this.a && !this.fading) this.a.volume = this.vol; renderVol(); },
   start() { this.stop(); const list = (typeof LF_TRACKS !== 'undefined' && LF_TRACKS) || []; if (!list.length) return; this.next(); },
   next() {
     const list = LF_TRACKS.filter(t => typeof t === 'string' && t); if (!list.length) return;
@@ -723,7 +726,7 @@ const Music = {
     try {
       const a = new Audio(src); this.a = a; a.volume = 0; a.muted = !!Snd.muted; a.addEventListener('error', () => { if (this.a === a) this.a = null; }); a.addEventListener('ended', () => { if (this.a === a && G && !G.over) this.next(); });
       const p = a.play(); if (p && p.catch) p.catch(() => { if (this.a === a) this.a = null; });
-      const t0 = performance.now(); (function f(t) { if (Music.a !== a) return; const k = Math.min(1, (t - t0) / 3000); a.volume = .45 * k; if (k < 1) requestAnimationFrame(f); })(t0);
+      const t0 = performance.now(); (function f(t) { if (Music.a !== a) return; const k = clamp((t - t0) / 3000, 0, 1); Music.fading = k < 1; a.volume = Music.vol * k; if (k < 1) requestAnimationFrame(f); })(t0);
     } catch (e) { this.a = null; }
   },
   stop() { if (this.a) { try { this.a.pause(); } catch (e) {} this.a = null; } },
@@ -742,6 +745,7 @@ addEventListener('keydown', e => {
     const lst = listItems(overlay);
     if (k === 'w' || k === 'W' || k === 'ArrowUp' || (overlay === 'over' && (k === 'a' || k === 'A' || k === 'ArrowLeft'))) setSel(overlay, (selIdx[overlay] || 0) - 1);
     else if (k === 's' || k === 'S' || k === 'ArrowDown' || (overlay === 'over' && (k === 'd' || k === 'D' || k === 'ArrowRight'))) setSel(overlay, (selIdx[overlay] || 0) + 1);
+    else if ((overlay === 'menu' || overlay === 'pause') && listItems(overlay)[selIdx[overlay] || 0].id.endsWith('Vol') && ['a', 'A', 'd', 'D', 'ArrowLeft', 'ArrowRight'].includes(k)) Music.set(Music.vol + (k === 'a' || k === 'A' || k === 'ArrowLeft' ? -.1 : .1));
     else if (k === 'Enter' || k === ' ') { const b = lst[selIdx[overlay] || 0]; if (b && !b.disabled) b.click(); }
     else if (k === 'Escape') { if (overlay === 'pause') $('#pResume').click(); else if (overlay === 'scores') $('#scoresClose').click(); else if (overlay === 'howto') $('#howClose').click(); }
     else if ((k === 'p' || k === 'P') && overlay === 'pause') $('#pResume').click();
@@ -765,6 +769,7 @@ $('#howClose').onclick = () => { setOverlay(howBack === 'pause' ? 'pause' : 'men
 $('#mSound').onclick = $('#btnSound').onclick = () => { Snd.init(); Snd.toggle(); Music.sync(); renderMenu(); };
 $('#btnPause').onclick = () => { if (G && !overlay) setOverlay('pause'); };
 $('#btnMap').onclick = () => { if (G) G.map = !G.map; };
+$('#mVol').onclick = $('#pVol').onclick = () => Music.set(Music.vol >= .95 ? 0 : Music.vol + .1);
 $('#pResume').onclick = () => setOverlay(null);
 $('#pRestart').onclick = () => { newGame(); setOverlay(null); Music.start(); showHint(0); };
 $('#pMenu').onclick = () => { newGame(); setOverlay('menu'); Music.stop(); };
