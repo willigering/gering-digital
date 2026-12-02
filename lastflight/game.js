@@ -150,15 +150,14 @@ function lifeSupport(dt) {
   if (G.thirst <= 0) endGame('thirst'); else if (G.power <= 0) endGame('power');
 }
 function findInteract() {
-  const P = curP(), pl = G.player, R = Math.max(60, pl.r); let best = null, bd = 1e9;
-  P.deposits.forEach(d => { if (d.left <= 0) return; const dd = Math.abs(angDiff(pl.ang, d.ang)) * R; if (dd < 42 && dd < bd) { bd = dd; best = { kind: 'dep', d }; } });
-  if (best) return best;
-  const hw = rocketHalfW(G.rocket), dr = Math.abs(angDiff(pl.ang, P.padAng)) * R;
+  const P = curP(), pl = G.player, R = Math.max(60, pl.r), hw = rocketHalfW(G.rocket);
   if (hasHab() && Math.abs(angDiff(pl.ang, modAng())) * R < 30) return { kind: 'hab' };
-  if (dr < hw + 34) return { kind: 'rocket' };
-  return null;
+  if (Math.abs(angDiff(pl.ang, P.padAng)) * R < hw + 30) return { kind: 'rocket' };
+  let best = null, bd = 1e9;
+  P.deposits.forEach(d => { if (d.left <= 0) return; const dd = Math.abs(angDiff(pl.ang, d.ang)) * R; if (dd < 42 && dd < bd) { bd = dd; best = { kind: 'dep', d }; } });
+  return best;
 }
-function weldTip(pl) { const P = curP(); return surfPoint(pl.ang, 24, pl.dir * 28); }
+function weldTip(pl) { const P = curP(), R = Math.max(60, pl.r), s = angDiff(pl.ang, P.padAng) >= 0 ? 1 : -1; return surfPoint(P.padAng + s * (rocketHalfW(G.rocket) + 2) / R, 26, 0); }
 function updateGround(dt) {
   const P = curP(), pl = G.player, R = Math.max(60, pl.r), r = G.rocket;
   pl.t += dt;
@@ -200,7 +199,7 @@ function doWeld(dt, side) {
   const chk = buildCheck(); if (!chk.ok) { if (!w.warn || G.time - w.warn > 2.5) { w.warn = G.time; toast('Fehlt: ' + chk.bad.join(', '), 'warn'); Snd.bad(); } return; }
   const c = chk.c;
   w.act = true; pl.welding = true;
-  const R = Math.max(60, pl.r), stand = P.padAng + side * (rocketHalfW(r) + 26) / R; pl.ang += (stand - pl.ang) * Math.min(1, dt * 8);
+  const R = Math.max(60, pl.r), stand = P.padAng + side * (rocketHalfW(r) + 24) / R, dd = angDiff(stand, pl.ang), mx = 60 * dt / R; if (Math.abs(dd) > .01) pl.ang += clamp(dd, -mx, mx);
   w.p += dt / STEP_T; G.water = Math.max(0, G.water - c.water * dt / STEP_T); G.power = Math.max(0, G.power - c.power * dt / STEP_T);
   const tip = weldTip(pl);
   for (let i = 0; i < 3; i++) if (Math.random() < dt * 60) {
