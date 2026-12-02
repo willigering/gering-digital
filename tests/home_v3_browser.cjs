@@ -121,30 +121,27 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await desk.count(),1,'One Desk Control portal');
     assert.equal(await desk.getAttribute('data-category'),'windows');
     assert.equal(await desk.locator('a.html-card-link').getAttribute('href'),'/deskcontrol/');
-    assert.equal(await desk.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/desk-control-preview.webp');
+    assert.match(await desk.locator('.desk-control-widget-preview').innerText(),/Fenster verteilen/);
     const perlenwahnFit=await page.locator('a.html-card-link[href="/perlenwahn/"] + .project-preview-wide > .html-preview-image')
       .evaluate(image=>getComputedStyle(image).objectFit);
     assert.equal(perlenwahnFit,'contain','Perlenwahn preview must keep its entire headline, cat and CTA visible');
     const perlenCard=page.locator('#apps .perlenwahn-project-card');
     assert.equal(await perlenCard.count(),1,'Perlenwahn must have exactly one dedicated preview card');
-    assert.equal(await perlenCard.locator('.perlenwahn-preview-fill').count(),1,'Perlenwahn uses its original image to fill the 16:9 background');
     const perlenCover=await perlenCard.evaluate(card=>{
       const frame=card.querySelector('.project-preview-wide');
       const main=frame.querySelector('.html-preview-image');
-      const fill=frame.querySelector('.perlenwahn-preview-fill');
       return {
-        frameRatio:frame.getBoundingClientRect().width/frame.getBoundingClientRect().height,
-        foregroundFit:getComputedStyle(main).objectFit,
-        fillFit:getComputedStyle(fill).objectFit,
-        srcSame:main.getAttribute('src')===fill.getAttribute('src'),
+        frameRatio:frame.clientWidth/frame.clientHeight,
+        inset:main.getBoundingClientRect().left-frame.getBoundingClientRect().left,
         frameBackground:getComputedStyle(frame).backgroundImage
       };
     });
     assert.ok(Math.abs(perlenCover.frameRatio-16/9)<.035,'Perlenwahn image frame stays at 16:9');
-    assert.equal(perlenCover.foregroundFit,'contain','Perlenwahn keeps text and cat inside image bounds');
-    assert.equal(perlenCover.fillFit,'cover','Perlenwahn fills letterbox area with a blurred image');
-    assert.ok(perlenCover.srcSame,'Both Perlenwahn layers must use the original preview');
-    assert.match(perlenCover.frameBackground,/gradient/,'Perlenwahn letterbox fill must have a pastel gradient');
+    assert.ok(perlenCover.inset>0,'Perlenwahn remains inset in the browser frame');
+    assert.match(perlenCover.frameBackground,/32, 52, 61/,'Website frame uses the dark catalog palette');
+    assert.equal(await page.locator('[data-project-type="android"] .icon-wrap').first().evaluate(node=>getComputedStyle(node,'::before').content),'none','Android uses the original icon presentation');
+    const emblemColors=await page.locator('[data-project-type] .project-type-icon').evaluateAll(nodes=>[...new Set(nodes.map(node=>getComputedStyle(node).color))]);
+    assert.equal(emblemColors.length,4,'The four project types use distinct emblem colors');
     await page.locator('.catalog-filter[data-category="spiele"]').click();
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/speed/"]').count(),1);
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/zombies/"]').count(),1,'Zombie game must have exactly one playable card');
