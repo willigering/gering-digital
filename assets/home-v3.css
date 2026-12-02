@@ -571,10 +571,6 @@ body{
 #apps .gdv3-project-grid .app-card[data-project-type] .card-body {
   padding-bottom:calc(var(--type-icon-size) + 22px);
 }
-#apps .gdv3-project-grid .project-author {
-  color:#afc2c5;
-  font-size:12px;
-}
 #apps .gdv3-project-grid .project-type-icon {
   position:absolute;
   right:12px;
