@@ -24,7 +24,7 @@ function makePlanet(o) {
     h: new Float32Array(N), carve: new Float32Array(N), carveT: new Float32Array(N),
     smoothN: new Float32Array(N), rug: new Float32Array(N), core: new Float32Array(N),
     deposits: [], modules: [], veinAmt: o.kind === 'ice' ? 1 : .55, dirty: true, res: o.res, Rmean: R0,
-    name: first ? 'Rubra' : NAMES_A[Math.floor(rnd() * NAMES_A.length)] + NAMES_B[Math.floor(rnd() * NAMES_B.length)],
+    name: first && o.pal === 0 ? 'Rubra' : NAMES_A[Math.floor(rnd() * NAMES_A.length)] + NAMES_B[Math.floor(rnd() * NAMES_B.length)],
     padAng: -PI / 2
   };
   p.name = p.name.charAt(0).toUpperCase() + p.name.slice(1);
@@ -175,6 +175,12 @@ function buildRocketSprite(r) {
   let H = eH + 6; hs.forEach(h => H += h); H += 8 + 12;
   const cv = mkCanvas(W, H), c = cv.getContext('2d');
   const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const fragments = [{ x: CX - 8, y: H - 10, w: 16, h: 10 }];
+  if (E >= 1) {
+    const bw = E >= 3 ? 6 : 5, bh = 14 + E * 2;
+    fragments.push({ x: CX - hw - bw - 1, y: H - 8 - bh, w: bw, h: bh + 7 },
+      { x: CX + hw + 1, y: H - 8 - bh, w: bw, h: bh + 7 });
+  }
   let y = H;
   // Triebwerk
   const nz = E >= 2 ? [8, 10, 12, 14] : [6, 8, 10, 12];
@@ -198,6 +204,7 @@ function buildRocketSprite(r) {
   // Segmente
   r.parts.forEach((p, idx) => {
     const ph = hs[idx], top = y - ph + 0, st = PART_STYLES[p.t][p.q === 0 ? 0 : 1];
+    fragments.push({ x: CX - hw, y: top, w: hw * 2, h: ph });
     R(CX - hw, top, hw * 2, ph, st.b); R(CX - hw, top, 3, ph, st.hi); R(CX + hw - 3, top, 3, ph, st.lo); R(CX - hw, top, hw * 2, 1, st.lo); R(CX - hw, top + ph - 1, hw * 2, 1, st.lo);
     if (p.q === 0) { // Schrott
       if (p.t === 'tank') { for (let b = 3; b < ph; b += 5) R(CX - hw, top + b, hw * 2, 1, st.band); if (ph > 10) { R(CX - 5 + idx % 3, top + 5, 7, 5, st.patch); R(CX - 5 + idx % 3, top + 5, 7, 1, '#40454f'); } }
@@ -221,7 +228,8 @@ function buildRocketSprite(r) {
   }
   if (scrap) { R(CX - 3, capTop - 8, 3, 2, '#6e7480'); R(CX + 1, capTop - 5, 1, 4, '#3a2a2e'); }
   R(CX - 1, capTop - 14, 2, 3, '#5d4f58');
-  H += 0; return { canvas: cv, W, H, CX, hw, eH };
+  fragments.push({ x: CX - hw - 3, y: 0, w: hw * 2 + 6, h: y });
+  return { canvas: cv, W, H, CX, hw, eH, fragments };
 }
 
 /* Rakete zeichnen: Ursprung = Düsenmitte unten. Lokales Koordinatensystem, y nach oben negativ. */
