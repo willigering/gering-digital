@@ -157,7 +157,7 @@
  const gradeSummary=node('p','KI-Übungsbewertung nach IHK-Notenschlüssel. Aufgaben und Antworten werden zur Auswertung an OpenAI gesendet.');gradeSummary.setAttribute('role','status');
  gradeFooter.append(gradeAll,gradeSummary);
  const taskSelector='[data-task],[data-question],.question,.task,.exercise,.aufgabe,.q,.task-card,.question-card';
- const metadataLabel=/^(?:name(?: des teilnehmers| der teilnehmerin)?|vorname|nachname|(?:vor- und |vollständiger )?name|datum|date|prüfungsdatum|abgabedatum|klasse|kurs|gruppe|schülername|student.?name|first.?name|last.?name|full.?name|participant.?name)$/iu;
+ const metadataLabel=/^(?:name(?: des teilnehmers| der teilnehmerin)?|vorname|nachname|(?:vor- und |vollständiger )?name|datum|date|prüfungsdatum|abgabedatum|klasse|kurs|gruppe|schülername|student.?name|first.?name|last.?name|full.?name|participant.?name|exam.?date|tt[.]mm[.]jjjj)$/iu;
  function isMetadata(el){
   return el.matches('input[type="date"],input[autocomplete~="name"],input[autocomplete~="given-name"],input[autocomplete~="family-name"],[data-hw-metadata]')
    || [el.id,el.name,el.placeholder,fieldLabel(el),el.closest('label')?.textContent].some(value=>metadataLabel.test((value||'').trim().replace(/[:*]+$/,'').trim()));
@@ -188,7 +188,8 @@
    const points=Number(match?.[1].replace(',','.'));
    if(valid(points))return points;
   }
-  return null;
+  const shared=Number(document.body.textContent.match(/Jede Aufgabe (?:zählt|bringt|ergibt)\s+(\d+(?:[.,]\d+)?)\s+Punkte/iu)?.[1].replace(',','.'));
+  return valid(shared)?shared:null;
  }
  function fieldLabel(el){
   const label=el.labels?.[0];if(!label)return el.getAttribute('aria-label')||el.name||'';
