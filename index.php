@@ -178,7 +178,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
         <article class="card glass-card app-card html-clickable-card dtp-portal-card" data-category="sonstiges" data-project-type="website">
           <a class="html-card-link" href="dau-to-pro/" aria-label="DAU TO PRO – Lernplattform öffnen"></a>
           <div class="icon-wrap html-preview-wrap project-preview-wide"><img class="html-preview-image" src="assets/dau-to-pro-page-preview.webp" loading="lazy" width="640" height="360" alt=""></div>
-          <div class="card-body"><h3>DAU TO PRO</h3><span class="project-author">Von Willi Gering</span>
+          <div class="card-body"><h3>DAU TO PRO</h3>
           <p>Von Null Plan zu echtem IT-Verständnis. Interaktive Lernprogramme, Übungsaufgaben und Prüfungsvorbereitung.</p>
           <button type="button" class="project-read-more" aria-haspopup="dialog" aria-controls="project-description" hidden>Weiterlesen</button>
           <span class="html-card-cta" aria-hidden="true">Lernplattform öffnen <b>↗</b></span></div>
@@ -216,7 +216,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
               <img loading="lazy" width="164" height="164" class="appicon" src="<?=e($icon)?>" alt="<?=e($app['name'])?>">
             <?php endif; ?>
           </div>
-          <div class="card-body"><h3><?=e($app['name'])?></h3><span class="project-author">Von Willi Gering</span><p><?=e($app['short_description'])?></p>
+          <div class="card-body"><h3><?=e($app['name'])?></h3><p><?=e($app['short_description'])?></p>
           <button type="button" class="project-read-more" aria-haspopup="dialog" aria-controls="project-description" hidden>Weiterlesen</button>
           <?php if($isSharpLab||$isDeskControl): ?>
           <span class="html-card-cta" aria-hidden="true">Windows-App öffnen <b>↗</b></span>
