@@ -97,7 +97,7 @@ function menuInput(){
 }
 
 /* ---------------- Audio ---------------- */
-const VERSION='1.3.2';
+const VERSION='1.4.0';
 let AC=null,master=null,sfxG=null,muted=false,noiseBuf=null;
 function audioInit(){
   resumeMusic();
@@ -311,8 +311,8 @@ function rigSoldier(c,o){
 /* Pixel-Schrift 3x5 für Waffensymbole */
 const GLY={M:'101111111101101',S:'111100111001111',L:'100100100100111',F:'111100110100100',B:'110101110101110',N:'101111111111101'};
 function glyph(ch,x,y,col){const g=GLY[ch];if(!g)return;L.fillStyle=col;for(let i=0;i<15;i++)if(g[i]==='1')L.fillRect(x+i%3,y+(i/3|0),1,1);}
-const WCOL={N:'#ffe85a',M:'#ffffff',S:'#ff9a2a',L:'#4ff0ff',F:'#ff5a20',B:'#7fff9f'};
-const WNAME={N:'STANDARD',M:'MG',S:'STREUER',L:'LASER',F:'FLAMME',B:'SCHILD'};
+const WCOL={N:'#ffe85a',M:'#ffffff',S:'#ff9a2a',L:'#4ff0ff',F:'#ff5a20',B:'#7fff9f',H:'#ff3a5a'};
+const WNAME={N:'STANDARD',M:'MG',S:'STREUER',L:'LASER',F:'FLAMME',B:'SCHILD',H:'EXTRALEBEN'};
 
 /* ---------------- Level ---------------- */
 function G_(a){return a.map(s=>({x:s[0],w:s[1]-s[0],y:s[2]||GY,solid:1}));}
@@ -606,11 +606,21 @@ function damage(e,d,pid,b){
   e.hp-=d;e.flash=3;if(b){spark(b.x,b.y,3);lights.push({x:b.x,y:b.y,r:7,life:4,max:4,c:'w'});}SFX.hit();
   if(e.hp<=0)killE(e,pid);
 }
+/* Extraleben: je weniger Leben die Spieler haben, desto haeufiger lassen Gegner ein Herz fallen */
+let lifeCD=0;
+function lifeDrop(e){
+  if(lifeCD>0||pickups.some(k=>k.w==='H'))return;
+  const ps=players.filter(p=>!p.out);if(!ps.length)return;
+  const lv=Math.min(...ps.map(p=>Math.max(0,p.lives)));
+  const ch=[.07,.04,.018,.006,.002][lv]||0;
+  if(Math.random()<ch){pickups.push({x:e.x,y:e.y-e.h/2,vx:0,vy:-3,w:'H',t:0,onG:false});lifeCD=900;}
+}
 function killE(e,pid){
   if(e.dead)return;e.dead=1;const d=E[e.t];
   addScore(pid,d.sc||0,e.x,e.y-e.h);
   if(d.die)d.die(e);else explode(e.x,e.y-e.h/2,e.h>14?2:1);
   if(e.drop)pickups.push({x:e.x,y:e.y-e.h/2,vx:0,vy:-3,w:e.drop,t:0,onG:false});
+  else if(!d.big&&!d.boss)lifeDrop(e);
   if(d.big)hitstop=Math.max(hitstop,3);
   if(lvl.bossKey===e)startBossDeath();
   if(lvl.mid&&lvl.mid.e===e)midDone(e);
@@ -1057,7 +1067,7 @@ function spawner(){
   }
 }
 function loadStage(n){
-  decals=[];stage=n;lvl=buildLevel(n);cam=0;enemies=[];pb=[];eb=[];parts=[];lights=[];pickups=[];popups=[];later=[];
+  decals=[];lifeCD=0;stage=n;lvl=buildLevel(n);cam=0;enemies=[];pb=[];eb=[];parts=[];lights=[];pickups=[];popups=[];later=[];
   camY=0;spawnIdx=0;runT=140;bossActive=false;bossDeath=0;introT=200;bossBanner=0;combo=0;comboT=0;paused=false;
   geom(lvl);
   if(lvl.boss==='wall'){const x0=lvl.wallX;
@@ -1596,6 +1606,7 @@ function updBoard(){
   if(boardT>20&&m.a){netReset();state='title';players=[];lvl=null;menuSel=0;coop=false;playMusic('title');}
 }
 function updPickups(){
+  if(lifeCD>0)lifeCD--;
   for(const k of pickups){
     k.t++;
     if(!k.onG){k.vy=Math.min(k.vy+.15,3);k.y+=k.vy;
@@ -1603,6 +1614,7 @@ function updPickups(){
     for(const p of players){
       if(p.alive&&!p.dying&&Math.abs(p.x-k.x)<11&&Math.abs((p.y-9)-(k.y-6))<15){
         let txt=WNAME[k.w];
+        if(k.w==='H'){p.lives++;SFX.oneup();k.dead=1;addPopup({x:k.x,y:k.y-16,txt:'1UP',life:80,col:'#7fff7f'});break;}
         if(k.w==='B')p.shield=600;
         else if(p.weapon===k.w){p.wlv=Math.min(3,(p.wlv||1)+1);txt+=' STUFE '+p.wlv;}
         else{p.weapon=k.w;p.wlv=1;}
@@ -1842,6 +1854,10 @@ function drawHeartFront(){
 /* ---------------- Zeichnen der Welt ---------------- */
 function drawPickup(k){
   const x=Math.round(k.x-cam),y=Math.round(k.y-7+(k.onG?Math.sin(k.t*.15)*1.5-2:0)),fl=Math.round(Math.sin(k.t*.3)*1.5);
+  if(k.w==='H'){const HP=['0110110','1111111','1111111','0111110','0011100','0001000'];
+    L.fillStyle='#200406';for(let r=0;r<6;r++)for(let c=0;c<7;c++)if(HP[r][c]==='1')L.fillRect(x-7+c*2-1,y-6+r*2+fl-1,4,4);
+    for(let r=0;r<6;r++)for(let c=0;c<7;c++)if(HP[r][c]==='1'){L.fillStyle=r<2&&c%3===1?'#ffb0b8':'#ff2a48';L.fillRect(x-7+c*2,y-6+r*2+fl,2,2);}
+    return;}
   L.fillStyle='#200606';L.fillRect(x-13,y-5+fl,8,5);L.fillRect(x+5,y-5+fl,8,5);
   L.fillStyle='#d02020';L.fillRect(x-12,y-4+fl,7,3);L.fillRect(x+5,y-4+fl,7,3);L.fillStyle='#ff7060';L.fillRect(x-12,y-4+fl,7,1);L.fillRect(x+5,y-4+fl,7,1);
   L.fillStyle='#120408';L.beginPath();L.arc(x,y,6,0,7);L.fill();
