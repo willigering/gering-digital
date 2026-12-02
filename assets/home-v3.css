@@ -575,36 +575,10 @@ body{
   border-radius:0 0 7px 7px;
   background:#101922;
 }
-#apps .gdv3-project-grid .desk-control-portal-card .project-preview-wide {
-  display:grid;
-  place-items:center;
+#apps .gdv3-project-grid .desk-control-portal-card .project-preview-wide>.desk-control-cover {
+  object-fit:cover;
+  object-position:center;
 }
-#apps .gdv3-project-grid .desk-control-widget-preview {
-  width:82%;
-  padding:5%;
-  color:#e7dcff;
-  background:#191624;
-  border:1px solid #a68aca;
-  border-radius:9px;
-  box-shadow:0 10px 24px #120e1caa;
-  font-size:clamp(7px,1vw,12px);
-}
-#apps .gdv3-project-grid .desk-preview-title,
-#apps .gdv3-project-grid .desk-preview-desktops {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:4px;
-  margin-bottom:6px;
-}
-#apps .gdv3-project-grid .desk-preview-desktops span,
-#apps .gdv3-project-grid .desk-preview-action {
-  padding:4px;
-  border-radius:4px;
-  background:#342847;
-}
-#apps .gdv3-project-grid .desk-preview-desktops span { flex:1; text-align:center; }
-#apps .gdv3-project-grid .desk-preview-desktops span:first-child { outline:1px solid #bca3ee; }
 
 @media (max-width:860px) {
   #apps .gdv3-project-grid [data-project-type] { --type-icon-size:32px; }
