@@ -34,7 +34,7 @@ if (!in_array('speed', array_column($apps,'slug'), true)) {
 }
 if (!in_array('contra', array_column($apps,'slug'), true)) {
     $apps[]=[
-        'is_html'=>true,'name'=>'IRON VIPER',
+        'is_html'=>true,'name'=>'IRON COBRA',
         'short_description'=>'Retro-Run-and-Gun im Stil der 90er: drei Stages, Bosse, Waffen-Upgrades und Online-Koop mit Lobby.',
         'category'=>'spiele','status'=>'web','icon'=>'assets/gering-digital-logo-icon.png',
         'play_url'=>'','apple_url'=>'','slug'=>'contra',

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// IRON VIPER – Lobby-Liste und WebRTC-Verbindungsaufbau für den Online-Koop (Signalisierung).
+// IRON COBRA – Lobby-Liste und WebRTC-Verbindungsaufbau für den Online-Koop (Signalisierung).
 // Die eigentlichen Spieldaten laufen direkt zwischen den Browsern; hier liegen nur
 // kurzlebige Lobby-Einträge. Kein Login, keine Cookies, keine Session.
 
@@ -39,7 +39,7 @@ function hj_name($value): string
     } else {
         $s = '';
     }
-    return $s !== '' ? $s : 'VIPER' . random_int(10, 99);
+    return $s !== '' ? $s : 'COBRA' . random_int(10, 99);
 }
 
 function hj_save($fh, array $db): void
@@ -148,7 +148,7 @@ if ($action === 'top' || $action === 'score') {
         $tag = strtoupper(is_string($in['tag'] ?? null) ? $in['tag'] : '');
         $tag = substr((string) preg_replace('/[^A-Z0-9\-]/', '', $tag), 0, 10);
         if ($tag === '') {
-            $tag = 'VIPER';
+            $tag = 'COBRA';
         }
         $score = (int) ($in['score'] ?? 0);
         $stage = max(1, min(3, (int) ($in['stage'] ?? 1)));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IRON VIPER – Run &amp; Gun</title>
+<title>IRON COBRA – Run &amp; Gun</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -18,7 +18,7 @@ canvas{width:min(100vw,calc(100vh*16/9));height:auto;image-rendering:pixelated;d
 <script>
 "use strict";
 /* =========================================================
-   IRON VIPER – Run & Gun
+   IRON COBRA – Run & Gun
    ========================================================= */
 const CV=document.getElementById('c'),X=CV.getContext('2d');
 const SW=320,SH=180,SC=3,GY=150,G=.24,SPD=1.25,JUMP=-4.75;
@@ -97,7 +97,7 @@ function menuInput(){
 }
 
 /* ---------------- Audio ---------------- */
-const VERSION='1.4.0';
+const VERSION='1.4.1';
 let AC=null,master=null,sfxG=null,muted=false,noiseBuf=null;
 function audioInit(){
   resumeMusic();
@@ -1122,8 +1122,8 @@ function netSend(o,unrel){const l=NET.mode==='host'?NET.peer:NET.link;if(!l)retu
   const ch=unrel&&l.u&&l.u.readyState==='open'?l.u:l.r;if(ch&&ch.readyState==='open'){try{ch.send(JSON.stringify(o));}catch(e){}}}
 function netMsg(t,good){NET.msg=t||'';NET.msgGood=!!good;}
 function cleanName(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9\-]/g,'').slice(0,10);}
-function myName(){try{localStorage.setItem('iv_name',NET.name);}catch(e){}return cleanName(NET.name)||('VIPER'+ri(10,99));}
-function lobbyLabel(n){return String(n||'').replace(/s Lobby$/,'').toUpperCase().replace(/[^A-Z0-9\-]/g,'').slice(0,12)||'VIPER';}
+function myName(){try{localStorage.setItem('iv_name',NET.name);}catch(e){}return cleanName(NET.name)||('COBRA'+ri(10,99));}
+function lobbyLabel(n){return String(n||'').replace(/s Lobby$/,'').toUpperCase().replace(/[^A-Z0-9\-]/g,'').slice(0,12)||'COBRA';}
 function refreshList(){
   NET.listT=performance.now();
   api('list').then(r=>{if(r&&Array.isArray(r.ls)){NET.list=r.ls.filter(l=>l&&typeof l.id==='string').slice(0,7);if(NET.msg==='KEINE VERBINDUNG ZUM SERVER')netMsg('');}})
@@ -1597,7 +1597,7 @@ function updName(){
 let lastTag='';
 function submitName(){
   if(state!=='name')return;
-  const tag=nameStr||'VIPER';NM.blur();
+  const tag=nameStr||'COBRA';NM.blur();
   HS.submit(tag,finalScore,stage,gameMode);
   myRank=-1;state='board';boardT=0;lastTag=tag;
 }
@@ -2042,9 +2042,9 @@ function drawTitle(){
   X.save();
   const ly=150+Math.max(0,60-t)*-3;
   X.font='64px '+FONT;X.textAlign='center';
-  X.shadowColor='rgba(255,40,30,.9)';X.shadowBlur=28;X.fillStyle='#300';X.fillText('IRON VIPER',480,ly+6);X.shadowBlur=0;
+  X.shadowColor='rgba(255,40,30,.9)';X.shadowBlur=28;X.fillStyle='#300';X.fillText('IRON COBRA',480,ly+6);X.shadowBlur=0;
   const g=X.createLinearGradient(0,ly-60,0,ly);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#b8c4d6');g.addColorStop(.52,'#4a5466');g.addColorStop(1,'#e0e8f4');
-  X.lineWidth=10;X.lineJoin='round';X.strokeStyle='#120608';X.strokeText('IRON VIPER',480,ly);X.fillStyle=g;X.fillText('IRON VIPER',480,ly);
+  X.lineWidth=10;X.lineJoin='round';X.strokeStyle='#120608';X.strokeText('IRON COBRA',480,ly);X.fillStyle=g;X.fillText('IRON COBRA',480,ly);
   X.restore();
   X.fillStyle='#d02020';X.fillRect(250,ly+20,460,4);X.fillStyle='#ff6050';X.fillRect(250,ly+20,460,1);
   T('S T E E L  ·  J U N G L E  ·  S T R I K E',480,ly+52,12,'#ffd040','center');

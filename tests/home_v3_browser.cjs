@@ -146,8 +146,8 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/speed/"]').count(),1);
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/zombies/"]').count(),1,'Zombie game must have exactly one playable card');
     assert.equal(await page.locator('a.html-card-link[href="/zombies/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'zombies/menu_bg.webp','Zombie preview must use the actual game artwork');
-    assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/contra/"]').count(),1,'IRON VIPER must have exactly one playable card');
-    assert.equal(await page.locator('a.html-card-link[href="/contra/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'contra/kachel.webp','IRON VIPER preview must use its tile artwork');
+    assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/contra/"]').count(),1,'IRON COBRA must have exactly one playable card');
+    assert.equal(await page.locator('a.html-card-link[href="/contra/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'contra/kachel.webp','IRON COBRA preview must use its tile artwork');
     await page.locator('.catalog-filter[data-category="apps"]').click();
     assert.equal(await page.locator('.dtp-portal-card').isVisible(),false,'Category filter should still work');
     await page.locator('.catalog-filter[data-category="alle"]').click();
