@@ -372,13 +372,13 @@ const SECS={
     {w:440,g:[[0,440]]}
   ],
   escape:[
-    {w:420,g:[[0,420]],f:[[180,110,44]],s:[['crawl',300,150]]},
-    {w:440,g:[[0,150],[214,440,140]],f:[[160,118,44]],s:[['leap',380,140]]},
-    {w:420,g:[[0,130],[240,420]],b:[[130,240]],s:[['crawl',330,150]]},
-    {w:480,g:[[0,120],[176,260],[316,480]],f:[[128,116,40],[268,116,40]],s:[['spitter',420,150]]},
-    {w:500,top:-80,g:[[0,500]],f:[[40,112,40],[90,78,40],[140,44,160,1],[310,78,40],[360,112,40]],s:[['leap',200,44],['crawl',300,150]]},
-    {w:460,g:[[0,120],[120,320,134],[320,460]],f:[[150,96,44],[240,96,44]],s:[['leap',260,134]]},
-    {w:420,g:[[0,100],[220,420]],b:[[100,220]],s:[['spitter',380,150]]},
+    {w:420,g:[[0,420]],f:[[180,110,44]],s:[['rifle',200,110],['rifle',330,150,{hide:1}]]},
+    {w:440,g:[[0,150],[214,440,140]],f:[[160,118,44]],s:[['rifle',182,118],['turret',400,140]]},
+    {w:420,g:[[0,130],[240,420]],b:[[130,240]],s:[['rifle',330,150],['rifle',390,150,{hide:1}]]},
+    {w:480,g:[[0,120],[176,260],[316,480]],f:[[128,116,40],[268,116,40]],s:[['rifle',290,116],['turret',440,150]]},
+    {w:500,top:-80,g:[[0,500]],f:[[40,112,40],[90,78,40],[140,44,160,1],[310,78,40],[360,112,40]],s:[['rifle',200,44],['turret',260,44],['rifle',380,112],['rifle',300,150,{hide:1}]]},
+    {w:460,g:[[0,120],[120,320,134],[320,460]],f:[[150,96,44],[240,96,44]],s:[['rifle',172,96],['rifle',262,96],['turret',420,150]]},
+    {w:420,g:[[0,100],[220,420]],b:[[100,220]],s:[['rifle',300,150],['turret',380,150]]},
     {w:560,g:[[0,560]]}
   ]
 };
@@ -404,7 +404,7 @@ const LEVELS={
   1:()=>{const l=assemble(SECS.jungle);return Object.assign(l,{name:'GRÜNE HÖLLE',boss:'wall',bossName:'BOLLWERK',theme:'jungle',runner:{t:'run',a:90,b:160,from:240,to:l.len-560}});},
   2:()=>{const l=assemble(SECS.factory);return Object.assign(l,{name:'STAHLWERK',boss:'titan',bossName:'TITAN MK-II',theme:'factory',runner:{t:'run',a:110,b:180,from:200,to:l.len-560}});},
   3:()=>{const l=assemble(SECS.hive);return Object.assign(l,{name:'DER SCHWARM',boss:'heart',bossName:'MUTTERHERZ',theme:'hive',runner:{t:'crawl',a:80,b:140,from:200,to:l.len-560}});},
-  4:()=>{const l=assemble(SECS.escape);return Object.assign(l,{name:'FLUCHT',escape:true,theme:'hive',heliX:l.len-150,runner:{t:'crawl',a:70,b:120,from:150,to:l.len-700}});}
+  4:()=>{const l=assemble(SECS.escape);return Object.assign(l,{name:'FLUCHT',escape:true,theme:'hive',heliX:l.len-150,runner:{t:'run',a:80,b:140,from:150,to:l.len-700}});}
 };
 function buildLevel(n){
   const l=LEVELS[n]();
