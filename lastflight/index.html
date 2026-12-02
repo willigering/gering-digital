@@ -46,6 +46,7 @@
 
 <div id="prompt" class="hidden"></div>
 <div id="toast" class="hidden"></div>
+<div id="hint" class="hidden"></div>
 
 <div id="touch" class="hidden">
   <div class="tgrp left"><button data-k="left" aria-label="Links">◀</button><button data-k="right" aria-label="Rechts">▶</button></div>
@@ -66,24 +67,13 @@
     <canvas id="titleCv" width="420" height="72"></canvas>
     <p class="tag">EIN PLANET · EINE ROKETE · KEIN ZIEL</p>
     <div class="list">
-      <button class="opt" id="mPlay">Spielen</button>
-      <button class="opt" id="mScoresBtn">Bestenliste</button>
-      <button class="opt" id="mHow">Anleitung</button>
-      <button class="opt" id="mSound">Ton: an</button>
+      <button class="opt" id="mPlay">Start</button>
+      <button class="opt sm" id="mScoresBtn">Bestenliste</button>
+      <button class="opt sm" id="mHow">Anleitung</button>
+      <button class="opt sm" id="mSound">Ton: an</button>
     </div>
     <div class="scores" id="mScores"></div>
     <p class="keys">W S rauf/runter · ENTER wählen</p>
-  </div>
-</div>
-
-<div id="intro" class="screen hidden">
-  <div class="panel intro-panel">
-    <div class="intro-page" id="introPage"></div>
-    <div class="dots" id="introDots"></div>
-    <div class="list row">
-      <button class="opt" id="introSkip">Überspringen</button>
-      <button class="opt" id="introNext">Weiter</button>
-    </div>
   </div>
 </div>
 
@@ -137,6 +127,7 @@
   </div>
 </div>
 
+<script src="tracks.js"></script>
 <script src="core.js"></script>
 <script src="art.js"></script>
 <script src="game.js"></script>

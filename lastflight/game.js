@@ -8,8 +8,8 @@ const CFG = {
 const ICE_FUEL = CFG.ICE_WATER / CFG.FUEL_WATER;
 const cv = $('#game'), ctx = cv.getContext('2d');
 let W = innerWidth, H = innerHeight, dpr = 1;
-let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT = 0;
-const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true };
+let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT = 0, animT = 0;
+const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255') };
 let menuPlanet = null, menuRocket = { tanks: 1, hull: 1, engine: 0, parts: [{ t: 'tank', q: 0 }, { t: 'hull', q: 0 }], qc: 0, fuel: 30 };
 
@@ -61,7 +61,6 @@ function newGame() {
     map: false, over: null, warned: {}, sT: 0, acc: { fuel: 0, sup: 0, drink: 0 }, strandTimer: 0
   };
   syncRocket(G.rocket); cam.snap = true; renderPlanetTex(p);
-  toast('Halte E an den türkisen Kristallen, um Eis abzubauen.', 'good', 6000);
 }
 
 /* ---------- Unbekannte Planeten ---------- */
@@ -307,11 +306,11 @@ function startLaunch() {
   r.pos = pose.pos; r.rot = pose.rot; r.vel = { x: 0, y: 0 }; r.leg = 1; r.flame = 0;
   G.phase = 'launch'; G.launch = { t: 0, stage: 'ignite', alt: 0, ang: P.padAng }; G.flight = { t: 0, lastPt: { ...r.pos }, lostT: 0, note: '' };
   G.curPath = [{ x: P.pos.x, y: P.pos.y }]; G.player.vis = 0; G.map = false; G.weld.p = 0;
-  Snd.build(); toast('Zündung…', '', 2000);
+  Snd.build(); toast('Zündung…', '', 2000); showHint(99);
 }
 function updateLaunch(dt) {
   const r = G.rocket, la = G.launch, P = curP(), s = rstats(r), up = { x: Math.cos(la.ang), y: Math.sin(la.ang) }, tn = { x: -up.y, y: up.x };
-  la.t += dt;
+  la.t += dt; la.ft = (la.ft || 0) + dt;
   if (la.stage === 'ignite') {
     const pose = rocketPose(P, la.ang, 0); r.pos = pose.pos; r.rot = pose.rot; r.flame = clamp(la.t / 1.6, 0, 1) * 2.4; cam.shake = Math.max(cam.shake, r.flame * 3.2);
     Snd.thrust(Math.min(1, r.flame) * .9);
@@ -493,9 +492,9 @@ function camGoal() {
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(W * .9 / sx, H * .8 / sy) };
   }
   const rh = rocketUnitsH(r);
-  const focus = (G.phase === 'ground' && G.player.tgt && G.player.tgt.kind === 'rocket') || (G.phase === 'launch' && G.launch.stage === 'ignite');
+  const focus = G.phase === 'ground' && G.player.tgt && G.player.tgt.kind === 'rocket';
   if (focus) {
-    const a = P.padAng, pt = surfPoint(a, rh * .35, 0), pp = G.phase === 'launch' ? { x: pt.x, y: pt.y } : surfPoint(a, rh * .3, 0);
+    const a = P.padAng, pp = surfPoint(a, rh * .3, 0);
     return { x: pp.x, y: pp.y, z: clamp(.42 * Math.min(W, H) / (rh * .7 + 130), groundZoom(P), 1.5) };
   }
   if (G.phase === 'ground' || G.phase === 'exit') return { x: P.pos.x, y: P.pos.y, z: groundZoom(P) };
@@ -505,6 +504,7 @@ function camGoal() {
     const zS = clamp(.62 / (1 + sp / 28), .12, .62), zN = clamp(.4 * Math.min(W, H) / (nd + rh + 260), .12, .62);
     return { x: r.pos.x + r.vel.x * .9, y: r.pos.y + r.vel.y * .9, z: Math.min(zS, zN) };
   }
+  if (G.phase === 'launch' && G.launch.stage === 'ignite') return { x: P.pos.x, y: P.pos.y, z: groundZoom(P) * 1.1 };
   const dist = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y), zG = groundZoom(P), zN = Math.min(zG, .4 * Math.min(W, H) / (dist + rh * .6 + 30));
   return { x: P.pos.x, y: P.pos.y, z: zN };
 }
@@ -565,7 +565,9 @@ function drawBg() {
   const cx = G ? cam.x : performance.now() * .004, cy = G ? cam.y : 0, z = G ? cam.zoom : .6;
   [[bg.t1, .05], [bg.t2, .11], [bg.t3, .2]].forEach(([t, f]) => {
     const sz = t.width * dpr, ox = -((cx * z * f * dpr) % sz + sz) % sz, oy = -((cy * z * f * dpr) % sz + sz) % sz;
+    ctx.globalAlpha = f < .1 ? .8 + .2 * Math.sin(animT * 1.3 + f * 40) : f < .15 ? .75 + .25 * Math.sin(animT * 2.1 + 3) : .7 + .3 * Math.sin(animT * 3.1 + 1);
     for (let x = ox - sz; x < w; x += sz) for (let y = oy - sz; y < h; y += sz) ctx.drawImage(t, x, y, sz, sz);
+    ctx.globalAlpha = 1;
   });
 }
 function drawPlanet(P, z) {
@@ -574,16 +576,29 @@ function drawPlanet(P, z) {
 }
 function drawRocketAt(r, pos, rot, o) {
   const H2 = rocketUnitsH(r), c = H2 * .4; ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(rot); if (o.icon > 1) ctx.scale(o.icon, o.icon); ctx.translate(0, c);
-  if (o.flame > 0) drawFlame(ctx, r, o.flame, G ? G.time : 0);
+  if (o.flame > 0) drawFlame(ctx, r, o.flame, animT);
   if (o.leg > 0) drawLegs(ctx, r, o.leg, o.feet);
   drawRocketBody(ctx, r); ctx.restore();
+}
+function drawGroundFire(P, la, t) {
+  const ft = la.ft || 0, spread = Math.min(PI * .985, ft * .85), decay = clamp(1 - (ft - 4.2) / 3.5, 0, 1); if (decay <= 0) return;
+  const step = 12 / Math.max(80, P.Rmean), n = Math.floor(spread / step);
+  for (const sd of [-1, 1]) for (let k = 0; k <= n; k++) {
+    const da = k * step, ang = la.ang + sd * da, f = k / Math.max(1, n), near = 1 - da / PI, flick = .7 + .3 * Math.sin(t * 40 + k * 1.7 + sd);
+    const h = (46 + 44 * near) * (1 - .5 * f) * flick * decay * (k === n ? .7 : 1); if (h < 3) continue;
+    const rr = surfAt(P, ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(ang) * rr, P.pos.y + Math.sin(ang) * rr); ctx.rotate(ang + PI / 2 + sd * .95);
+    const w = 11 * (.6 + .4 * near);
+    [['#e8552b', 1, 1], ['#ffb347', .7, .72], ['#fff3b0', .4, .42]].forEach(([c, ws, hs]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-w * ws, 0); ctx.lineTo(w * ws, 0); ctx.lineTo(0, -h * hs); ctx.closePath(); ctx.fill(); });
+    ctx.restore();
+  }
+  const gp = { x: P.pos.x + Math.cos(la.ang) * P.Rmean, y: P.pos.y + Math.sin(la.ang) * P.Rmean }; glow(gp.x, gp.y, 140 + spread * 120, '255,150,60', .35 * decay);
 }
 function glow(x, y, rad, col, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2); ctx.restore(); }
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); drawBg();
-  if (!G) { drawMenuScene(); return; }
+  if (!G) return;
   const sc = cam.zoom * dpr, shx = (Math.random() - .5) * cam.shake * dpr, shy = (Math.random() - .5) * cam.shake * dpr;
-  ctx.setTransform(sc, 0, 0, sc, cv.width / 2 - cam.x * sc + shx, cv.height / 2 - cam.y * sc + shy);
+  ctx.setTransform(sc, 0, 0, sc, cv.width / 2 + cam.shift * dpr - cam.x * sc + shx, cv.height / 2 - cam.y * sc + shy);
   const z = cam.zoom, P = curP(), r = G.rocket, inView = (p, rad) => Math.abs(p.x - cam.x) - rad < W / 2 / z && Math.abs(p.y - cam.y) - rad < H / 2 / z;
   ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(255,200,140,.28)'; ctx.setLineDash([10 / z, 12 / z]);
   G.paths.concat([G.curPath]).forEach((pts, i) => { if (pts.length < 1) return; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); pts.forEach(p => ctx.lineTo(p.x, p.y)); if (i < G.paths.length && G.trail[i + 1]) ctx.lineTo(G.trail[i + 1].x, G.trail[i + 1].y); else if (G.phase === 'flight' || G.phase === 'launch') ctx.lineTo(r.pos.x, r.pos.y); ctx.stroke(); });
@@ -594,9 +609,10 @@ function render() {
     G.field.forEach(D => { const dd = D._d || 1e9; if (dd < zoneR(D) * 3) { ctx.lineWidth = 2 / z; ctx.setLineDash([16 / z, 12 / z]); ctx.strokeStyle = 'rgba(255,180,84,.4)'; ctx.beginPath(); ctx.arc(D.pos.x, D.pos.y, zoneR(D), 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
     const sp = Math.hypot(r.vel.x, r.vel.y); if (sp > 1) { ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(67,224,200,.7)'; ctx.setLineDash([8 / z, 8 / z]); ctx.beginPath(); ctx.moveTo(r.pos.x, r.pos.y); ctx.lineTo(r.pos.x + r.vel.x * 6, r.pos.y + r.vel.y * 6); ctx.stroke(); ctx.setLineDash([]); }
   }
+  if (G.phase === 'launch') drawGroundFire(P, G.launch, animT);
   if (P.Rmean * z > 20) {
-    P.deposits.forEach(d => { if (d.left <= 0) return; const rr = surfAt(P, d.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * rr, P.pos.y + Math.sin(d.ang) * rr); ctx.rotate(d.ang + PI / 2); drawDeposit(ctx, d, G.time); ctx.restore(); });
-    if (hasHab()) { const a = modAng(), rr = surfAvg(P, a, 18, 5) - 1; ctx.save(); ctx.translate(P.pos.x + Math.cos(a) * rr, P.pos.y + Math.sin(a) * rr); ctx.rotate(a + PI / 2); drawModule(ctx, 'hab', G.time, false); ctx.restore(); }
+    P.deposits.forEach(d => { if (d.left <= 0) return; const rr = surfAt(P, d.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * rr, P.pos.y + Math.sin(d.ang) * rr); ctx.rotate(d.ang + PI / 2); drawDeposit(ctx, d, animT); ctx.restore(); });
+    if (hasHab()) { const a = modAng(), rr = surfAvg(P, a, 18, 5) - 1; ctx.save(); ctx.translate(P.pos.x + Math.cos(a) * rr, P.pos.y + Math.sin(a) * rr); ctx.rotate(a + PI / 2); drawModule(ctx, 'hab', animT + Math.sin(animT * 23) * .15 + Math.sin(animT * 7.3) * .2, false); ctx.restore(); }
   }
   G.debris.forEach(d => { ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot); ctx.fillStyle = d.col; ctx.fillRect(-20, -14, 40, 28); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(10, -14, 10, 28); ctx.restore(); });
   const icon = Math.max(1, 30 / (rocketUnitsH(r) * z));
@@ -608,7 +624,7 @@ function render() {
   }
   if (G.player.vis && (G.phase === 'ground' || G.phase === 'exit') && P.Rmean * z > 20) {
     const pl = G.player; ctx.save(); ctx.translate(P.pos.x + Math.cos(pl.ang) * pl.r, P.pos.y + Math.sin(pl.ang) * pl.r); ctx.rotate(pl.ang + PI / 2);
-    const fr = pl.walk ? (Math.floor(pl.walk) % 2 ? 'w1' : 'w2') : 'idle', dir = pl.dir;
+    const fr = pl.walk ? (Math.floor(pl.walk) % 2 ? 'w1' : 'w2') : 'idle', dir = pl.dir; if (!pl.walk && !pl.mining && !pl.welding) ctx.translate(0, Math.sin(animT * 2.2) * -.8 - .8);
     if (pl.mining) { ctx.save(); ctx.scale(dir, 1); const sw = Math.sin(pl.t * 18) * .7 - .6; ctx.translate(8, -16); ctx.rotate(sw); ctx.fillStyle = '#6c5d58'; ctx.fillRect(0, -2, 14, 3); ctx.fillStyle = '#cfc9de'; ctx.fillRect(10, -7, 4, 11); ctx.restore(); }
     if (pl.welding) { // Schweißgerät
       ctx.save(); ctx.scale(dir, 1); ctx.fillStyle = '#39343f'; ctx.fillRect(6, -22, 8, 5); ctx.fillStyle = '#6c6a78'; ctx.fillRect(12, -24, 16, 3); ctx.fillStyle = '#ff8c3a'; ctx.fillRect(27, -25, 4, 5);
@@ -622,13 +638,13 @@ function render() {
   }
   G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); ctx.fillStyle = p.col; const s = p.size * (.5 + .5 * p.life / p.max); ctx.fillRect(Math.round(p.x / 2) * 2 - s / 2, Math.round(p.y / 2) * 2 - s / 2, s, s); }); ctx.globalAlpha = 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const pl = G.player, ringAt = (wx, wy, frac, col) => { const sx = W / 2 + (wx - cam.x) * z, sy = H / 2 + (wy - cam.y) * z - 54 * z; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, TAU); ctx.stroke(); ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(sx, sy, 14, -PI / 2, -PI / 2 + TAU * frac); ctx.stroke(); };
+  const pl = G.player, ringAt = (wx, wy, frac, col) => { const sx = W / 2 + cam.shift + (wx - cam.x) * z, sy = H / 2 + (wy - cam.y) * z - 54 * z; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, TAU); ctx.stroke(); ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(sx, sy, 14, -PI / 2, -PI / 2 + TAU * frac); ctx.stroke(); };
   if (G.phase === 'ground' && pl.mining && pl.tgt && pl.tgt.kind === 'dep') { const w = depWorld(pl.tgt.d); ringAt(w.x, w.y, pl.mine, '#ffb454'); }
   if (G.phase === 'ground' && pl.welding) { const w = surfPoint(pl.ang, 0, 0); ringAt(w.x, w.y, G.weld.p, '#7fd8ff'); }
-  G.texts.forEach(t => { const sx = W / 2 + (t.x - cam.x) * z, sy = H / 2 + (t.y - cam.y) * z; ctx.globalAlpha = clamp(t.life, 0, 1); ctx.font = 'bold 14px "Courier New",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#12062b'; ctx.fillText(t.txt, sx + 1, sy + 1); ctx.fillStyle = t.col; ctx.fillText(t.txt, sx, sy); }); ctx.globalAlpha = 1;
+  G.texts.forEach(t => { const sx = W / 2 + cam.shift + (t.x - cam.x) * z, sy = H / 2 + (t.y - cam.y) * z; ctx.globalAlpha = clamp(t.life, 0, 1); ctx.font = 'bold 14px "Courier New",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#12062b'; ctx.fillText(t.txt, sx + 1, sy + 1); ctx.fillStyle = t.col; ctx.fillText(t.txt, sx, sy); }); ctx.globalAlpha = 1;
   const marks = G.planets.map(B => ({ B, old: true })).concat(sensed().map(B => ({ B, old: false })));
   marks.forEach(({ B, old }) => {
-    const sr = B.Rmean * z; if (sr > 7) return; const sx = W / 2 + (B.pos.x - cam.x) * z, sy = H / 2 + (B.pos.y - cam.y) * z; if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) return;
+    const sr = B.Rmean * z; if (sr > 7) return; const sx = W / 2 + cam.shift + (B.pos.x - cam.x) * z, sy = H / 2 + (B.pos.y - cam.y) * z; if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) return;
     ctx.strokeStyle = old ? 'rgba(241,231,255,.7)' : '#ffb454'; ctx.fillStyle = old ? B.pal.base[2] : '#ffb454'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(sx, sy, 8, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, TAU); ctx.fill();
     ctx.font = '11px "Courier New",monospace'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(241,231,255,.85)'; ctx.fillText(old ? 'WELT ' + (G.planets.indexOf(B) + 1) + ' · ' + B.name : '? ' + sizeName(B.R0).toUpperCase(), sx + 13, sy + 4);
@@ -684,7 +700,7 @@ function updateHud() {
     drawNav();
   }
   const pr = $('#prompt'); let txt = '';
-  if (G.phase === 'ground') {
+  if (G.phase === 'ground' && overlay !== 'menu') {
     const t2 = G.player.tgt, k = BUILD_ORDER[G.build], chk = buildCheck(k), cs = (l, ok) => `<span class="${ok ? '' : 'miss'}">${l}</span>`;
     if (t2 && t2.kind === 'dep') txt = '<kbd>E</kbd>halten: ' + { ice: 'Eis', metal: 'Metall', cells: 'Energiezellen' }[t2.d.type] + ' abbauen';
     else if (t2 && t2.kind === 'rocket') {
@@ -708,36 +724,52 @@ function drawNav() {
 }
 
 /* ---------- Oberflächen: Overlays ---------- */
-const OVERLAYS = ['menu', 'intro', 'pause', 'over', 'howto', 'scores'];
+const OVERLAYS = ['menu', 'pause', 'over', 'howto', 'scores'];
 let howBack = 'menu'; const selIdx = {};
 function listItems(name) { return [...document.querySelectorAll('#' + name + ' .opt')]; }
 function setSel(name, i) { const it = listItems(name); if (!it.length) return; selIdx[name] = (i + it.length) % it.length; it.forEach((b, j) => b.classList.toggle('sel', j === selIdx[name])); }
 function setOverlay(name, keepHud) {
   overlay = name; OVERLAYS.forEach(o => $('#' + o).classList.toggle('hidden', o !== name));
-  $('#hud').classList.toggle('hidden', !(G && name !== 'menu' && name !== 'intro' && name !== 'howto'));
+  $('#hud').classList.toggle('hidden', !(G && name !== 'menu' && name !== 'howto'));
   const isTouch = ('ontouchstart' in window) || matchMedia('(pointer:coarse)').matches;
   $('#touch').classList.toggle('hidden', !(isTouch && G && !name));
   if (name === 'menu') { $('#flightHud').classList.add('hidden'); renderMenu(); }
-  if (name) setSel(name, name === 'intro' ? 1 : 0);
+  if (name) setSel(name, 0);
   if (name !== null) { input.actEdge = input.boardEdge = input.cycEdge = input.altEdge = input.fuelkEdge = false; Object.keys(keyState).forEach(k => keyState[k] = false); Object.keys(touchState).forEach(k => touchState[k] = false); recomputeInput(); Snd.thrust(0); }
 }
 function renderMenu() {
   const b = store.get('best', null); $('#mScores').innerHTML = b ? `BESTWERT <b>${fmt(b.score || 0)}</b> · <b>${b.planets}</b> WELTEN · <b>${fmt(b.dist)}</b> KM` : 'NOCH KEIN FLUG';
   $('#mSound').textContent = 'Ton: ' + (Snd.muted ? 'aus' : 'an'); $('#btnSound').textContent = Snd.muted ? 'Ton aus' : 'Ton an';
 }
-const INTRO = [
-  ['01', 'Gestrandet', 'Du sitzt auf einem winzigen Planeten – mit einer Schrott-Rakete. Jede Welt, die du ausbeutest, schrumpft, bis nur ein zerklüfteter Kern bleibt.'],
-  ['02', 'Abbauen & Trinken', 'A / D laufen, E halten baut Eis, Metall und Zellen ab. T halten: trinken. Wer verdurstet oder ohne Strom bleibt, ist tot – Balance ist alles.'],
-  ['03', 'Bauen & Tanken', 'Am Rumpf: Q wählt das Bauteil, E halten schweißt (Metall, Wasser, Strom). R halten macht aus Wasser und Strom Wasserstoff. Die Rakete wächst – und schrumpft, wenn der Tank leer wird.'],
-  ['04', 'Ins Ungewisse', 'F: Zündung und Start. Kein Ziel, keine Karte der Welt: W Schub, S bremsen, A / D drehen. Such einen Planeten und komm unter Tempo 45 in seinen Orbit. X wirft leere Tanks ab.']
-];
-function showIntro() { introPage = 0; setOverlay('intro'); renderIntro(); }
-function renderIntro() {
-  const p = INTRO[introPage]; $('#introPage').innerHTML = `<div class="intro-art">${p[0]}</div><h2>${p[1]}</h2><p>${p[2]}</p>`;
-  $('#introDots').innerHTML = INTRO.map((_, i) => `<i class="${i === introPage ? 'on' : ''}"></i>`).join(''); $('#introNext').textContent = introPage === INTRO.length - 1 ? 'Los geht’s' : 'Weiter';
+const HINTS = ['A / D laufen · E halten: Kristalle abbauen · T halten: trinken', 'Am Rumpf: Q Bauteil · E schweißen · R tanken · F Start'];
+function showHint(i) { const h = $('#hint'); if (i >= HINTS.length) { h.classList.add('hidden'); return; } h.textContent = HINTS[i]; h.classList.remove('hidden'); h.style.animation = 'none'; h.offsetWidth; h.style.animation = ''; clearTimeout(showHint.h); showHint.h = setTimeout(() => showHint(i + 1), 7000); }
+function dissolveMenu() {
+  const box = $('.menu-box'), rc = box.getBoundingClientRect(), c = document.createElement('canvas'); c.id = 'fx'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+  const x = c.getContext('2d'), cols = ['#f6e9cf', '#ffb454', '#ffd08a', '#a893d6', '#5a35a0', '#e8782a'], ps = [], S = 7;
+  for (let yy = rc.top; yy < rc.bottom; yy += S) for (let xx = rc.left; xx < rc.right; xx += S) if (Math.random() < .42) { const a = Math.random() * TAU, sp = 40 + Math.random() * 160; ps.push({ x: xx, y: yy, vx: Math.cos(a) * sp + 30, vy: Math.sin(a) * sp - 20, c: cols[Math.random() * cols.length | 0], l: .4 + Math.random() * .25 }); }
+  const t0 = performance.now();
+  (function f(t) { const e = (t - t0) / 1000; x.clearRect(0, 0, c.width, c.height); let alive = false; ps.forEach(p => { const k = e / p.l; if (k >= 1) return; alive = true; x.globalAlpha = 1 - k; x.fillStyle = p.c; x.fillRect(Math.round((p.x + p.vx * e) / 2) * 2, Math.round((p.y + p.vy * e) / 2) * 2, S - 2, S - 2); }); if (alive) requestAnimationFrame(f); else c.remove(); })(t0);
 }
-function introDone() { store.set('intro', true); if (!G) newGame(); setOverlay(null); }
-function startGame() { Snd.init(); if (!store.get('intro', false)) { newGame(); showIntro(); return; } newGame(); setOverlay(null); }
+function startGame() {
+  Snd.init(); if (!G || G.time > 0 || G.over) newGame();
+  dissolveMenu(); setOverlay(null); Music.start(); showHint(0);
+}
+/* ---------- Musik ---------- */
+const Music = {
+  a: null, last: null,
+  start() { this.stop(); const list = (typeof LF_TRACKS !== 'undefined' && LF_TRACKS) || []; if (!list.length) return; this.next(); },
+  next() {
+    const list = LF_TRACKS.filter(t => typeof t === 'string' && t); if (!list.length) return;
+    let src = list[Math.random() * list.length | 0]; if (list.length > 1 && src === this.last) src = list[(list.indexOf(src) + 1) % list.length]; this.last = src;
+    try {
+      const a = new Audio(src); this.a = a; a.volume = 0; a.muted = !!Snd.muted; a.addEventListener('error', () => { if (this.a === a) this.a = null; }); a.addEventListener('ended', () => { if (this.a === a && G && !G.over) this.next(); });
+      const p = a.play(); if (p && p.catch) p.catch(() => { if (this.a === a) this.a = null; });
+      const t0 = performance.now(); (function f(t) { if (Music.a !== a) return; const k = Math.min(1, (t - t0) / 3000); a.volume = .45 * k; if (k < 1) requestAnimationFrame(f); })(t0);
+    } catch (e) { this.a = null; }
+  },
+  stop() { if (this.a) { try { this.a.pause(); } catch (e) {} this.a = null; } },
+  sync() { if (this.a) this.a.muted = !!Snd.muted; }
+};
 
 /* ---------- Eingabe-Anbindung ---------- */
 addEventListener('keydown', e => {
@@ -749,10 +781,10 @@ addEventListener('keydown', e => {
   if (overlay) {
     if (overlay === 'over' && G && !G.over) return;
     const lst = listItems(overlay);
-    if (k === 'w' || k === 'W' || k === 'ArrowUp' || (overlay === 'intro' && (k === 'a' || k === 'A' || k === 'ArrowLeft')) || (overlay === 'over' && (k === 'a' || k === 'A' || k === 'ArrowLeft'))) setSel(overlay, (selIdx[overlay] || 0) - 1);
-    else if (k === 's' || k === 'S' || k === 'ArrowDown' || (overlay === 'intro' && (k === 'd' || k === 'D' || k === 'ArrowRight')) || (overlay === 'over' && (k === 'd' || k === 'D' || k === 'ArrowRight'))) setSel(overlay, (selIdx[overlay] || 0) + 1);
+    if (k === 'w' || k === 'W' || k === 'ArrowUp' || (overlay === 'over' && (k === 'a' || k === 'A' || k === 'ArrowLeft'))) setSel(overlay, (selIdx[overlay] || 0) - 1);
+    else if (k === 's' || k === 'S' || k === 'ArrowDown' || (overlay === 'over' && (k === 'd' || k === 'D' || k === 'ArrowRight'))) setSel(overlay, (selIdx[overlay] || 0) + 1);
     else if (k === 'Enter' || k === ' ') { const b = lst[selIdx[overlay] || 0]; if (b && !b.disabled) b.click(); }
-    else if (k === 'Escape') { if (overlay === 'pause') $('#pResume').click(); else if (overlay === 'scores') $('#scoresClose').click(); else if (overlay === 'howto') $('#howClose').click(); else if (overlay === 'intro') introDone(); }
+    else if (k === 'Escape') { if (overlay === 'pause') $('#pResume').click(); else if (overlay === 'scores') $('#scoresClose').click(); else if (overlay === 'howto') $('#howClose').click(); }
     else if ((k === 'p' || k === 'P') && overlay === 'pause') $('#pResume').click();
     return;
   }
@@ -771,29 +803,29 @@ $('#mPlay').onclick = startGame; $('#mScoresBtn').onclick = showScores; $('#scor
 $('#mHow').onclick = () => { howBack = 'menu'; setOverlay('howto'); };
 $('#pHow').onclick = () => { howBack = 'pause'; setOverlay('howto'); };
 $('#howClose').onclick = () => { setOverlay(howBack === 'pause' ? 'pause' : 'menu'); };
-$('#mSound').onclick = $('#btnSound').onclick = () => { Snd.init(); Snd.toggle(); renderMenu(); };
+$('#mSound').onclick = $('#btnSound').onclick = () => { Snd.init(); Snd.toggle(); Music.sync(); renderMenu(); };
 $('#btnPause').onclick = () => { if (G && !overlay) setOverlay('pause'); };
 $('#btnMap').onclick = () => { if (G) G.map = !G.map; };
 $('#pResume').onclick = () => setOverlay(null);
-$('#pRestart').onclick = () => { newGame(); setOverlay(null); };
-$('#pMenu').onclick = () => { G = null; setOverlay('menu'); };
-$('#oRestart').onclick = () => { newGame(); setOverlay(null); };
-$('#oMenu').onclick = () => { G = null; setOverlay('menu'); };
-$('#introNext').onclick = () => { if (introPage < INTRO.length - 1) { introPage++; renderIntro(); } else introDone(); };
-$('#introSkip').onclick = introDone;
+$('#pRestart').onclick = () => { newGame(); setOverlay(null); Music.start(); showHint(0); };
+$('#pMenu').onclick = () => { newGame(); setOverlay('menu'); Music.stop(); };
+$('#oRestart').onclick = () => { newGame(); setOverlay(null); Music.start(); showHint(0); };
+$('#oMenu').onclick = () => { newGame(); setOverlay('menu'); Music.stop(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !overlay && !G.over) setOverlay('pause'); });
 addEventListener('resize', resize);
 
 /* ---------- Hauptschleife ---------- */
 function frame(t) {
   const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
+  animT += dt; cam.shift += ((overlay === 'menu' ? W * .2 : 0) - cam.shift) * (1 - Math.exp(-dt * (overlay === 'menu' ? 20 : 2.5)));
   if (!manual) update(dt);
+  if (G && overlay === 'menu') updateCamera(dt);
   render(); hudT += dt; if (hudT > .05) { hudT = 0; updateHud(); }
   requestAnimationFrame(frame);
 }
 function step(sec) { let n = Math.round(sec * 60); while (n-- > 0) { update(1 / 60); if (!G || G.over) break; } updateHud(); }
 window.LF = {
-  get G() { return G; }, input, keyState, cam, step, set manual(v) { manual = v; }, newGame, setOverlay, startGame, Snd, tryLaunch, jettison, buildCheck,
+  get G() { return G; }, Music, input, keyState, cam, step, set manual(v) { manual = v; }, newGame, setOverlay, startGame, Snd, tryLaunch, jettison, buildCheck,
   get overlay() { return overlay; }, rstats, landReserve, maxRange, zoneR, CFG, render, renderPlanetTex, updateHud, BUILD_ORDER
 };
-drawTitle(); resize(); setOverlay('menu'); requestAnimationFrame(frame);
+drawTitle(); resize(); newGame(); setOverlay('menu'); requestAnimationFrame(frame);
