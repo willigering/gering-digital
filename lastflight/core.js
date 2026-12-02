@@ -1,0 +1,83 @@
+'use strict';
+/* Last Flight – Kern: Hilfsfunktionen, Rauschen, Speicher, Ton, Eingabe */
+const TAU = Math.PI * 2, PI = Math.PI;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const $ = s => document.querySelector(s);
+function angDiff(a, b) { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }
+function lerpAng(a, b, t) { return a + angDiff(a, b) * t; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash2(x, y, s) { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+function vnoise(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi; const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return lerp(lerp(hash2(xi, yi, s), hash2(xi + 1, yi, s), u), lerp(hash2(xi, yi + 1, s), hash2(xi + 1, yi + 1, s), u), v); }
+function fbm(x, y, s, o) { o = o || 3; let a = .5, f = 1, t = 0, n = 0; for (let i = 0; i < o; i++) { t += a * vnoise(x * f, y * f, s + i * 17); n += a; a *= .5; f *= 2; } return t / n; }
+function cellNoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y); let f1 = 9, f2 = 9, id = 0;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const cx = xi + i, cy = yi + j; const px = cx + hash2(cx, cy, s), py = cy + hash2(cx, cy, s + 7);
+    const d = Math.hypot(px - x, py - y);
+    if (d < f1) { f2 = f1; f1 = d; id = hash2(cx, cy, s + 3); } else if (d < f2) f2 = d;
+  }
+  return [f1, f2, id];
+}
+function hexRGB(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+const fmt = n => Math.round(n).toLocaleString('de-DE');
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('lastflight.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('lastflight.' + k, JSON.stringify(v)); } catch (e) { } }
+};
+
+/* ---------- Ton (WebAudio, keine Dateien) ---------- */
+const Snd = {
+  ctx: null, muted: store.get('mute', false), thr: null,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      this.ctx = new C(); const len = this.ctx.sampleRate;
+      this.nbuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = this.nbuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { this.ctx = null; }
+  },
+  tone(f, dur, type, vol, slide) {
+    if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f + slide), t + dur);
+    g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
+  },
+  noise(dur, vol, freq) {
+    if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime;
+    const s = c.createBufferSource(); s.buffer = this.nbuf; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 900;
+    const g = c.createGain(); g.gain.setValueAtTime(vol || .1, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+  },
+  thrust(level) {
+    if (!this.ctx) return;
+    if (!this.thr) {
+      const c = this.ctx, s = c.createBufferSource(); s.buffer = this.nbuf; s.loop = true;
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; const g = c.createGain(); g.gain.value = 0;
+      s.connect(f); f.connect(g); g.connect(c.destination); s.start(); this.thr = { g };
+    }
+    this.thr.g.gain.setTargetAtTime(this.muted ? 0 : level * .12, this.ctx.currentTime, .05);
+  },
+  mine() { this.noise(.12, .12, 1400); this.tone(180, .08, 'square', .05, -80); },
+  build() { this.tone(330, .09, 'square', .07); setTimeout(() => this.tone(495, .12, 'square', .07), 90); },
+  ok() { this.tone(520, .1, 'triangle', .08); },
+  bad() { this.tone(160, .25, 'sawtooth', .07, -60); },
+  land() { this.noise(.5, .2, 500); this.tone(90, .4, 'sine', .15, -40); },
+  toggle() { this.muted = !this.muted; store.set('mute', this.muted); if (this.muted && this.thr) this.thr.g.gain.value = 0; }
+};
+
+/* ---------- Eingabe ---------- */
+const input = { left: false, right: false, thrust: false, brake: false, act: false, actEdge: false };
+const keyState = {}; const touchState = {};
+function recomputeInput() {
+  const k = keyState, t = touchState;
+  const nl = !!(k.ArrowLeft || k.a || k.A || t.left), nr = !!(k.ArrowRight || k.d || k.D || t.right);
+  const na = !!(k.e || k.E || t.act);
+  if (na && !input.act) input.actEdge = true;
+  input.left = nl; input.right = nr; input.act = na;
+  input.thrust = !!(k[' '] || t.thrust); input.brake = !!(k.ArrowDown || k.s || k.S || t.brake);
+}
