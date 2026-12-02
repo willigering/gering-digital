@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Last Flight</title>
-<meta name="description" content="Last Flight – ein Endlos-Survivalspiel auf schrumpfenden Mini-Planeten mit manuell gesteuerten Flügen.">
+<meta name="description" content="Last Flight – Survival auf schrumpfenden Mini-Planeten. Raketenbau, Start ins Ungewisse, Landung auf unbekannten Welten.">
 <meta name="theme-color" content="#1a0b36">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%277%27 fill=%27%23c4521d%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -12,11 +12,12 @@
 <body>
 <canvas id="game" aria-label="Spielfeld"></canvas>
 
-<!-- HUD -->
 <div id="hud" class="hidden">
   <div id="meters">
+    <div class="meter" id="mThirst"><label>Durst</label><div class="bar"><i></i></div><b>0</b></div>
     <div class="meter" id="mWater"><label>Wasser</label><div class="bar"><i></i></div><b>0</b></div>
     <div class="meter" id="mPower"><label>Strom</label><div class="bar"><i></i></div><b>0</b></div>
+    <div class="meter" id="mFuel"><label>Treibst.</label><div class="bar"><i></i></div><b>0</b></div>
     <div class="meter" id="mHull"><label>Rumpf</label><div class="bar"><i></i></div><b>0</b></div>
   </div>
   <div id="inv">
@@ -38,7 +39,7 @@
   <div class="fl-info">
     <div class="row"><span>Treibstoff</span><div class="bar fuel"><i></i><u></u></div><b id="fFuel">0</b></div>
     <div class="row"><span>Tempo</span><div class="bar speed"><i></i><u></u></div><b id="fSpeed">0</b></div>
-    <div class="row"><span>Ziel</span><b id="fDist" class="wide">0</b></div>
+    <div class="row"><span>Radar</span><b id="fDist" class="wide">–</b></div>
     <div class="row note" id="fNote"></div>
   </div>
 </div>
@@ -50,107 +51,89 @@
   <div class="tgrp left"><button data-k="left" aria-label="Links">◀</button><button data-k="right" aria-label="Rechts">▶</button></div>
   <div class="tgrp right">
     <button data-k="act" class="t-ground">E</button>
-    <button data-k="brake" class="t-flight">Bremse</button>
-    <button data-k="thrust" class="t-flight big">Schub</button>
+    <button data-k="fuelk" class="t-ground">R</button>
+    <button data-k="drink" class="t-ground">T</button>
+    <button data-k="cyc" class="t-ground">Q</button>
+    <button data-k="board" class="t-ground big">F</button>
+    <button data-k="alt" class="t-both">X</button>
+    <button data-k="brake" class="t-flight">S</button>
+    <button data-k="thrust" class="t-flight big">W</button>
   </div>
 </div>
 
-<!-- Hauptmenü -->
 <div id="menu" class="screen clear">
   <div class="menu-box">
-    <h1>LAST <span>FLIGHT</span></h1>
-    <p class="tag">Ein Planet. Eine Rakete. Jede Welt schrumpft, wenn du sie ausbeutest.</p>
-    <div class="menu-btns">
-      <button class="btn primary" id="mPlay">Spielen</button>
-      <button class="btn" id="mScoresBtn">Bestenliste</button>
-      <button class="btn" id="mHow">Anleitung</button>
-      <button class="btn" id="mSound">Ton: an</button>
+    <canvas id="titleCv" width="420" height="72"></canvas>
+    <p class="tag">EIN PLANET · EINE ROKETE · KEIN ZIEL</p>
+    <div class="list">
+      <button class="opt" id="mPlay">Spielen</button>
+      <button class="opt" id="mScoresBtn">Bestenliste</button>
+      <button class="opt" id="mHow">Anleitung</button>
+      <button class="opt" id="mSound">Ton: an</button>
     </div>
     <div class="scores" id="mScores"></div>
-    <p class="keys">A / D oder Pfeile: laufen &nbsp;·&nbsp; E: abbauen &amp; bedienen &nbsp;·&nbsp; Leertaste: Schub &nbsp;·&nbsp; Esc: Pause</p>
+    <p class="keys">W S rauf/runter · ENTER wählen</p>
   </div>
 </div>
 
-<!-- Einführung -->
 <div id="intro" class="screen hidden">
   <div class="panel intro-panel">
     <div class="intro-page" id="introPage"></div>
     <div class="dots" id="introDots"></div>
-    <div class="row-btns">
-      <button class="btn ghost" id="introSkip">Überspringen</button>
-      <button class="btn primary" id="introNext">Weiter</button>
+    <div class="list row">
+      <button class="opt" id="introSkip">Überspringen</button>
+      <button class="opt" id="introNext">Weiter</button>
     </div>
   </div>
 </div>
 
-<!-- Pause -->
 <div id="pause" class="screen hidden">
   <div class="panel center">
     <h2>Pause</h2>
-    <div class="menu-btns">
-      <button class="btn primary" id="pResume">Weiter</button>
-      <button class="btn" id="pHow">Anleitung</button>
-      <button class="btn" id="pRestart">Neustart</button>
-      <button class="btn ghost" id="pMenu">Hauptmenü</button>
+    <div class="list">
+      <button class="opt" id="pResume">Weiter</button>
+      <button class="opt" id="pHow">Anleitung</button>
+      <button class="opt" id="pRestart">Neustart</button>
+      <button class="opt" id="pMenu">Hauptmenü</button>
     </div>
   </div>
 </div>
 
-<!-- Werkstatt -->
-<div id="workshop" class="screen hidden">
-  <div class="panel ws">
-    <div class="ws-head"><h2>Werkstatt</h2><button class="btn small ghost" id="wsClose">Schließen (Esc)</button></div>
-    <div class="ws-left" id="wsLeft"></div>
-    <div class="ws-right">
-      <div class="tabs" id="wsTabs">
-        <button data-tab="supply">Versorgung</button>
-        <button data-tab="rocket">Rakete</button>
-        <button data-tab="base">Basis</button>
-        <button data-tab="launch">Start</button>
-      </div>
-      <div id="wsBody"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Spielende -->
 <div id="over" class="screen hidden">
   <div class="panel center over-panel">
     <h2 id="overTitle">Last Flight</h2>
     <p class="reason" id="overReason"></p>
     <div class="stats" id="overStats"></div>
     <p class="record" id="overRecord"></p>
-    <div class="name-row"><input id="overName" maxlength="14" placeholder="Dein Name" autocomplete="nickname"><button class="btn small" id="oSubmit">In Bestenliste eintragen</button></div>
+    <div class="name-row"><input id="overName" maxlength="14" placeholder="NAME" autocomplete="nickname"><button class="opt small" id="oSubmit">Eintragen</button></div>
     <div class="top" id="overTop"></div>
-    <div class="menu-btns">
-      <button class="btn primary" id="oRestart">Neustart</button>
-      <button class="btn ghost" id="oMenu">Hauptmenü</button>
+    <div class="list row">
+      <button class="opt" id="oRestart">Neustart</button>
+      <button class="opt" id="oMenu">Hauptmenü</button>
     </div>
   </div>
 </div>
 
-<!-- Bestenliste -->
 <div id="scores" class="screen hidden">
   <div class="panel center">
     <h2>Globale Bestenliste</h2>
     <div class="top" id="scoresTop">Lade…</div>
-    <p class="keys">Punkte: 1000 je erreichter Welt · 1 je 10 km · 5 je Abbau · 100 je Ausbau</p>
-    <div class="menu-btns"><button class="btn primary" id="scoresClose">Zurück</button></div>
+    <p class="keys">1000 je neuer Welt · 1 je 10 km · 5 je Abbau · 100 je Bauteil</p>
+    <div class="list"><button class="opt" id="scoresClose">Zurück</button></div>
   </div>
 </div>
 
-<!-- Anleitung -->
 <div id="howto" class="screen hidden">
   <div class="panel how-panel">
     <h2>Anleitung</h2>
     <div class="how-grid">
-      <section><h3>Auf dem Planeten</h3><p><b>A / D</b> oder <b>◀ ▶</b> umrunden den Planeten. <b>E halten</b> baut Eis, Metall und Energiezellen ab – jeder Abbau frisst Stücke aus der Oberfläche, der Planet schrumpft. <b>E an der Rakete</b> öffnet die Werkstatt.</p></section>
-      <section><h3>Überleben</h3><p>Wasser und Strom sinken ständig. Eis wird zu Trinkwasser <i>oder</i> Treibstoff, Zellen versorgen Basis <i>oder</i> Raketensysteme, Metall repariert und baut Rumpf, Tanks und Triebwerke. Im Notfall kannst du Basismodule zerlegen.</p></section>
-      <section><h3>Im Flug</h3><p><b>◀ ▶</b> drehen die Rakete, <b>Leertaste</b> gibt Schub, <b>▼ / S</b> bremst. Ohne Schub gleitest du weiter. Die Reserve für die Landung bleibt gesperrt. Zu viel Tempo im Zielbereich: du fliegst vorbei – wenden und neu anfliegen!</p></section>
-      <section><h3>Landung</h3><p>Erreichst du den Zielorbit unter dem angezeigten Tempolimit und hast genug Treibstoff, übernimmt der Autopilot und setzt rückwärts auf. Danach baust du dieselbe Rakete für die längere nächste Etappe weiter aus.</p></section>
+      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. <b>E halten</b> an Kristallen: Eis, Metall, Energiezellen. Jeder Abbau frisst ein Stück der Welt – sie schrumpft.</p></section>
+      <section><h3>Überleben</h3><p><b>T halten</b> trinken (aus dem Wasservorrat). Durst und Strom sinken ständig – ist einer leer, bist du tot. <b>E am Container</b> schmilzt Eis zu Wasser und lädt Zellen.</p></section>
+      <section><h3>Rakete bauen</h3><p><b>Q</b> wählt das Bauteil, <b>E halten</b> am Rumpf schweißt es: kostet Metall, Wasser und Strom. Die Rakete wächst sichtbar. <b>R halten</b> tankt: Wasser + Strom werden zu Wasserstoff.</p></section>
+      <section><h3>Start &amp; Flug</h3><p><b>F</b> an der Rakete: Zündung und Start. Dann <b>W</b> Schub, <b>S</b> bremsen, <b>A / D</b> drehen. Kein Ziel – such einen Planeten und lande ihn unter Tempo 45 an. Leere Tanks wirfst du mit <b>X</b> ab.</p></section>
     </div>
-    <p class="keys">Esc / P: Pause &nbsp;·&nbsp; M: Karte im Flug &nbsp;·&nbsp; Touch: Tasten erscheinen automatisch</p>
-    <div class="menu-btns"><button class="btn primary" id="howClose">Zurück</button></div>
+    <p class="keys">Esc / P Pause · M Karte · Touch: Tasten erscheinen automatisch</p>
+    <div class="list"><button class="opt" id="howClose">Zurück</button></div>
   </div>
 </div>
 
