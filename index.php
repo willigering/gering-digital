@@ -185,7 +185,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           <?=$projectTypeIcon('website')?>
         </article>
       <?php foreach($apps as $app): $preview='assets/app-previews/'.basename($app['icon']).'.webp'; $icon=is_file(__DIR__.'/'.$preview)?$preview:$app['icon']; $st=$app['status']??($app['play_url']?'google':'bald_verfuegbar');
-        $isSharpLab=(($app['name']??'')==='SharpLab' || ($app['details_url']??'')==='/sharplab/') && is_file(__DIR__.'/assets/sharplab-page-preview.webp');
+        $isSharpLab=(($app['name']??'')==='SharpLab' || ($app['details_url']??'')==='/sharplab/') && is_file(__DIR__.'/assets/sharplab-screenshot.webp');
         $isDeskControl=strcasecmp($app['name']??'','Desk Control')===0 || ($app['details_url']??'')==='/deskcontrol/';
         $isHtml=!empty($app['is_html']); $isPortal=$isHtml||$isSharpLab||$isDeskControl;
         $category=$app['category']??'apps';
@@ -202,13 +202,14 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           <div class="icon-wrap<?=($isSharpLab||$isDeskControl||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||in_array($app['slug']??'',['speed','perlenwahn','zombies'],true)?' project-preview-wide':''):''?>">
             <?php if($isSharpLab): ?>
               <canvas class="sharplab-matrix" width="640" height="360" aria-hidden="true"></canvas>
-              <img class="html-preview-image" loading="lazy" decoding="async" src="assets/sharplab-page-preview.webp" width="640" height="360" alt="Vorschaubild: SharpLab">
+              <img class="html-preview-image" loading="lazy" decoding="async" src="assets/sharplab-screenshot.webp" alt="SharpLab mit C#-Editor und Konsole">
             <?php elseif($isDeskControl): ?>
-              <img class="html-preview-image desk-control-cover" loading="lazy" decoding="async" src="assets/desk-control-preview.webp" width="1280" height="720" alt="Desk Control – drei verschränkte Silberrahmen">
+              <div class="desk-control-widget-preview" aria-hidden="true">
+                <div class="desk-preview-title"><strong>Desk Control</strong><span>Profil · Arbeit</span></div>
+                <div class="desk-preview-desktops"><span>Arbeit</span><span>Privat</span><span>Gaming</span></div>
+                <span class="desk-preview-action">Fenster verteilen</span>
+              </div>
             <?php elseif($isHtml&&!empty($app['preview_image'])): ?>
-              <?php if(($app['slug']??'')==='perlenwahn'): ?>
-              <img class="perlenwahn-preview-fill" loading="lazy" decoding="async" src="<?=e($app['preview_image'])?>" alt="" aria-hidden="true">
-              <?php endif; ?>
               <img class="html-preview-image" loading="lazy" decoding="async" src="<?=e($app['preview_image'])?>" alt="Vorschaubild: <?=e($app['name'])?>" style="--thumb-fit:<?=e($app['preview_fit']??'cover')?>;--thumb-x:<?=(int)($app['preview_x']??50)?>%;--thumb-y:<?=(int)($app['preview_y']??0)?>%">
             <?php elseif($isHtml): ?>
               <div class="html-project-icon" aria-hidden="true">&lt;/&gt;</div>
