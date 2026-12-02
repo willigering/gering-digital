@@ -102,8 +102,10 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const cards=await page.locator('#apps .app-card:visible').evaluateAll(nodes=>nodes.map(card=>{
         const image=card.querySelector('.icon-wrap').getBoundingClientRect();
         const body=card.querySelector('.card-body').getBoundingClientRect();
-        const badge=card.querySelector('.category-badge').getBoundingClientRect();
-        return {gap:badge.top-image.bottom, inside:badge.right<=body.right+1};
+        const title=card.querySelector('h3').getBoundingClientRect();
+        const icon=card.querySelector('.project-type-icon').getBoundingClientRect();
+        const bounds=card.getBoundingClientRect();
+        return {gap:title.top-image.bottom, inside:title.right<=body.right+1 && icon.right<=bounds.right && icon.bottom<=bounds.bottom};
       }));
       assert.ok(cards.every(card=>card.gap>=4 && card.inside),'Mobile card text stays below the image and inside the card');
       if(screenshots && width===390)await page.locator('.gdv3-project-grid').screenshot({path:path.join(screenshots,'project-cards-390.png')});
