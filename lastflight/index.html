@@ -52,6 +52,8 @@
   <div class="tgrp left"><button data-k="left" aria-label="Links">◀</button><button data-k="right" aria-label="Rechts">▶</button></div>
   <div class="tgrp right">
     <button data-k="act" class="t-ground">E</button>
+    <button data-k="fuelk" class="t-ground" aria-label="Tanken">R</button>
+    <button data-k="alt" class="t-ground" aria-label="Rumpf reparieren">X</button>
     <button data-k="board" class="t-ground big">F</button>
     <button data-k="brake" class="t-flight">S</button>
     <button data-k="thrust" class="t-flight big">W</button>
@@ -64,6 +66,7 @@
     <p class="tag">EIN PLANET · EINE RAKETE · KEIN ZIEL</p>
     <div class="list">
       <button class="opt" id="mPlay">Start</button>
+      <button class="opt sm hidden" id="mLastRun">Letzter Flug</button>
       <button class="opt sm" id="mScoresBtn">Bestenliste</button>
       <button class="opt sm" id="mHow">Anleitung</button>
       <button class="opt sm" id="mVol">Musik: 10 %</button>
@@ -115,10 +118,10 @@
   <div class="panel how-panel">
     <h2>Anleitung</h2>
     <div class="how-grid">
-      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. <b>E halten</b> an Kristallen: Eis, Metall, Energiezellen. Jeder Abbau frisst ein Stück der Welt – sie schrumpft.</p></section>
+      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. <b>E halten</b> an Kristallen: Eis, Metall, Energiezellen. Jeder Abbau lässt die Welt schrumpfen. Vollständig abgebaute Vorkommen bremsen dich beim Überqueren. Sind alle leer, bekommst du 2 Energiezellen, 4 Metall und 250 Zusatzpunkte. Vorräte reisen mit.</p></section>
       <section><h3>Überleben</h3><p>Durst und Strom sinken ständig – ist einer leer, bist du tot. <b>E halten am Container</b>: trinken, Eis zu Wasser schmelzen, Zellen laden.</p></section>
-      <section><h3>Rakete bauen</h3><p><b>E halten</b> an der Rakete schweißt: kostet Metall, Wasser und Strom, und die Rakete wächst sofort sichtbar. Dabei wird auch betankt (Wasser + Strom → Wasserstoff).</p></section>
-      <section><h3>Start &amp; Flug</h3><p><b>F</b> an der Rakete: Zündung und Start. Sofort lenkbar: <b>W</b> Gas, <b>A / D</b> lenken, <b>S</b> bremsen. Kein Ziel – such einen Planeten und komm unter Tempo 45 in seinen Orbit.</p></section>
+      <section><h3>Rakete bauen</h3><p><b>E halten</b> an der Rakete schweißt: kostet Metall, Wasser und Strom, und erhöht die Tankkapazität. <b>R halten</b> zum Tanken, <b>X</b> zur Rumpfreparatur mit Metall.</p></section>
+      <section><h3>Start &amp; Flug</h3><p><b>F</b> startet an der Rakete ins Unbekannte. Das Radar meldet Planeten erst im Flug. <b>W</b> gibt Schub, <b>A / D</b> ändert den Kurs, <b>S</b> bremst. Bei höchstens Tempo 85 übernimmt im Orbit der Autopilot.</p></section>
     </div>
     <p class="keys">Esc / P Pause · M Karte · Touch: Tasten erscheinen automatisch</p>
     <div class="list"><button class="opt" id="howClose">Zurück</button></div>
