@@ -121,7 +121,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await desk.count(),1,'One Desk Control portal');
     assert.equal(await desk.getAttribute('data-category'),'windows');
     assert.equal(await desk.locator('a.html-card-link').getAttribute('href'),'/deskcontrol/');
-    assert.match(await desk.locator('.desk-control-widget-preview').innerText(),/Fenster verteilen/);
+    assert.equal(await desk.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/desk-control-preview.webp');
     const perlenwahnFit=await page.locator('a.html-card-link[href="/perlenwahn/"] + .project-preview-wide > .html-preview-image')
       .evaluate(image=>getComputedStyle(image).objectFit);
     assert.equal(perlenwahnFit,'contain','Perlenwahn preview must keep its entire headline, cat and CTA visible');
