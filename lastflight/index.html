@@ -23,6 +23,7 @@
     <span class="chip ice"><i></i>Eis <b id="iIce">0</b></span>
     <span class="chip metal"><i></i>Metall <b id="iMetal">0</b></span>
     <span class="chip cell"><i></i>Zellen <b id="iCell">0</b></span>
+    <span class="chip score">Punkte <b id="iScore">0</b></span>
   </div>
   <div id="stage"></div>
   <div id="topBtns">
@@ -61,6 +62,7 @@
     <p class="tag">Ein Planet. Eine Rakete. Jede Welt schrumpft, wenn du sie ausbeutest.</p>
     <div class="menu-btns">
       <button class="btn primary" id="mPlay">Spielen</button>
+      <button class="btn" id="mScoresBtn">Bestenliste</button>
       <button class="btn" id="mHow">Anleitung</button>
       <button class="btn" id="mSound">Ton: an</button>
     </div>
@@ -118,10 +120,22 @@
     <p class="reason" id="overReason"></p>
     <div class="stats" id="overStats"></div>
     <p class="record" id="overRecord"></p>
+    <div class="name-row"><input id="overName" maxlength="14" placeholder="Dein Name" autocomplete="nickname"><button class="btn small" id="oSubmit">In Bestenliste eintragen</button></div>
+    <div class="top" id="overTop"></div>
     <div class="menu-btns">
       <button class="btn primary" id="oRestart">Neustart</button>
       <button class="btn ghost" id="oMenu">Hauptmenü</button>
     </div>
+  </div>
+</div>
+
+<!-- Bestenliste -->
+<div id="scores" class="screen hidden">
+  <div class="panel center">
+    <h2>Globale Bestenliste</h2>
+    <div class="top" id="scoresTop">Lade…</div>
+    <p class="keys">Punkte: 1000 je erreichter Welt · 1 je 10 km · 5 je Abbau · 100 je Ausbau</p>
+    <div class="menu-btns"><button class="btn primary" id="scoresClose">Zurück</button></div>
   </div>
 </div>
 

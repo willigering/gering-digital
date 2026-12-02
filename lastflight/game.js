@@ -50,7 +50,7 @@ function newGame() {
     rocket: { tanks: 1, hull: 1, engine: 0, parts: [{ t: 'tank', q: 0 }, { t: 'hull', q: 0 }], qc: 0, fuel: 8, pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, rot: 0, leg: 1, flame: 0 },
     planets: [p], cur: 0, options: null, sel: 0, dest: null, wsTab: 'supply',
     player: { ang: -PI / 2 + .55, dir: 1, walk: 0, t: 0, mine: 0, r: 240, lock: 0, vis: 1, tgt: null },
-    parts: [], texts: [], stats: { dist: 0 }, trail: [{ x: 0, y: 0 }], paths: [], curPath: [], flight: null, landing: null, launch: null,
+    parts: [], texts: [], stats: { dist: 0, mined: 0, built: 0 }, trail: [{ x: 0, y: 0 }], paths: [], curPath: [], flight: null, landing: null, launch: null,
     map: false, over: null, warned: {}, stT: 0, sT: 0, mining: false, tutor: 0
   };
   genOptions(); cam.snap = true; renderPlanetTex(p);
@@ -179,7 +179,7 @@ function depWorld(d) { const P = curP(), r = surfAt(P, d.ang); return { x: P.pos
 function mineHit(P, d) {
   const base = { ice: 2, metal: 2, cells: 1 }[d.type]; let y = base;
   if (hasMod('drill')) y += d.type === 'cells' ? (Math.random() < .5 ? 1 : 0) : 1;
-  const key = d.type; G.inv[key] += y; d.left--; P.done++;
+  const key = d.type; G.inv[key] += y; d.left--; P.done++; G.stats.mined++;
   addCarve(P, d.ang, 4.6, 26); P.shrinkT = Math.min(1, P.done / P.total);
   const w = depWorld(d), nm = { ice: 'Eis', metal: 'Metall', cells: 'Zelle' }[d.type], col = { ice: '#7ef5e0', metal: '#cfc9de', cells: '#f4ff7a' }[d.type];
   floatText(w.x, w.y - 30, '+' + y + ' ' + nm + (y > 1 && d.type === 'cells' ? 'n' : ''), col);
@@ -414,14 +414,34 @@ const REASONS = {
   crash: ['Zerschellt', 'Die Rakete ist zu schnell auf einen Planeten getroffen.'],
   hull: ['Rumpfbruch', 'Der Rumpf hat die Belastung nicht überstanden.']
 };
+const calcScore = () => Math.round((G.planets.length - 1) * 1000 + G.stats.dist / 10 + G.stats.mined * 5 + G.stats.built * 100);
+function renderTop(el, data, me) {
+  if (!data || !data.top) { el.innerHTML = '<p class="msg">Online-Bestenliste gerade nicht erreichbar – dein lokaler Bestwert bleibt gespeichert.</p>'; return; }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  el.innerHTML = data.top.length ? '<ol>' + data.top.map((e, i) => `<li class="${me && e.n.toLowerCase() === me.toLowerCase() ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(e.n)}</b><span>${e.p} Welten</span><span>${fmt(e.s)}</span></li>`).join('') + '</ol>' + (data.rank && data.rank > 10 ? `<p class="msg">Dein Platz: ${data.rank} von ${data.total}</p>` : '') : '<p class="msg">Noch keine Einträge – sei der Erste!</p>';
+}
+async function lfApi(body) {
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch('api.php', body ? { method: 'POST', body: JSON.stringify(body), signal: ctl.signal } : { signal: ctl.signal }); clearTimeout(t);
+    const j = await r.json(); return r.ok ? j : { err: j.err };
+  } catch (e) { return null; }
+}
+async function submitScore() {
+  const name = $('#overName').value.trim().slice(0, 14); store.set('name', name); const b = $('#oSubmit'); b.disabled = true; b.textContent = 'Sende…';
+  const res = await lfApi({ name, score: G.finalScore, planets: G.planets.length, dist: Math.round(G.stats.dist) });
+  if (res && res.err) { $('#overTop').innerHTML = '<p class="msg">' + res.err + '</p>'; b.disabled = false; b.textContent = 'Erneut versuchen'; return; }
+  renderTop($('#overTop'), res, name); b.textContent = res ? 'Eingetragen ✓' : 'Nicht erreichbar'; b.disabled = !!res ? true : false;
+}
+async function showScores() { setOverlay('scores'); $('#scoresTop').textContent = 'Lade…'; renderTop($('#scoresTop'), await lfApi(null), store.get('name', '')); }
 function endGame(key) {
   if (G.over) return; G.over = key; Snd.thrust(0); Snd.bad();
-  const reached = G.planets.length, dist = Math.round(G.stats.dist), best = store.get('best', { planets: 0, dist: 0, runs: 0 });
-  const rec = [reached > best.planets ? 'Neuer Bestwert: Planeten' : '', dist > best.dist ? 'Neuer Bestwert: Distanz' : ''].filter(Boolean);
-  const nb = { planets: Math.max(best.planets, reached), dist: Math.max(best.dist, dist), runs: best.runs + 1 }; store.set('best', nb);
+  const reached = G.planets.length, dist = Math.round(G.stats.dist), score = calcScore(); G.finalScore = score; const best = store.get('best', { planets: 0, dist: 0, runs: 0, score: 0 });
+  const rec = [reached > best.planets ? 'Neuer Bestwert: Planeten' : '', dist > best.dist ? 'Neuer Bestwert: Distanz' : '', score > (best.score || 0) ? 'Neuer Bestwert: Punkte' : ''].filter(Boolean);
+  const nb = { planets: Math.max(best.planets, reached), dist: Math.max(best.dist, dist), score: Math.max(best.score || 0, score), runs: best.runs + 1 }; store.set('best', nb);
   $('#overTitle').textContent = REASONS[key][0]; $('#overReason').textContent = REASONS[key][1];
-  $('#overStats').innerHTML = `<div><b>${reached}</b><span>Erreichte Planeten</span></div><div><b>${fmt(dist)} km</b><span>Zurückgelegte Distanz</span></div><div><b>${nb.planets}</b><span>Bestwert Planeten</span></div><div><b>${fmt(nb.dist)} km</b><span>Bestwert Distanz</span></div>`;
-  $('#overRecord').textContent = rec.join(' · ');
+  $('#overStats').innerHTML = `<div><b>${fmt(score)}</b><span>Punkte</span></div><div><b>${reached}</b><span>Erreichte Planeten</span></div><div><b>${fmt(dist)} km</b><span>Zurückgelegte Distanz</span></div><div><b>${fmt(nb.score)}</b><span>Bestwert Punkte</span></div>`;
+  $('#overRecord').textContent = rec.join(' · '); $('#overName').value = store.get('name', ''); $('#overTop').innerHTML = ''; const sb = $('#oSubmit'); sb.disabled = false; sb.textContent = 'In Bestenliste eintragen';
   setTimeout(() => { if (G && G.over) setOverlay('over'); }, 900);
   setOverlay(null, true);
 }
@@ -518,7 +538,7 @@ function setBar(id, v, max, low) { const m = $(id); m.querySelector('i').style.w
 function updateHud() {
   if (!G) return; const r = G.rocket, P = curP(), fl = G.phase === 'launch' || G.phase === 'flight' || G.phase === 'landing';
   setBar('#mWater', G.water, 100, 20); setBar('#mPower', G.power, 100, 20); setBar('#mHull', G.hull, 100, 25);
-  $('#iIce').textContent = G.inv.ice; $('#iMetal').textContent = G.inv.metal; $('#iCell').textContent = G.inv.cells;
+  $('#iIce').textContent = G.inv.ice; $('#iMetal').textContent = G.inv.metal; $('#iCell').textContent = G.inv.cells; $('#iScore').textContent = fmt(calcScore());
   $('#stage').textContent = fl ? (G.dest ? 'Flug nach ' + G.dest.name : 'Landeanflug · ' + P.name) : 'Welt ' + (G.cur + 1) + ' · ' + P.name;
   $('#flightHud').classList.toggle('hidden', !(G.phase === 'flight' || G.phase === 'launch' || G.phase === 'landing'));
   const t = $('#touch'); t.classList.toggle('flight', G.phase === 'flight'); t.classList.toggle('ground', G.phase !== 'flight');
@@ -550,7 +570,7 @@ function drawNav() {
 }
 
 /* ---------- Oberflächen: Overlays ---------- */
-const OVERLAYS = ['menu', 'intro', 'pause', 'workshop', 'over', 'howto'];
+const OVERLAYS = ['menu', 'intro', 'pause', 'workshop', 'over', 'howto', 'scores'];
 let howBack = 'menu';
 function setOverlay(name, keepHud) {
   overlay = name; OVERLAYS.forEach(o => $('#' + o).classList.toggle('hidden', o !== name));
@@ -562,7 +582,7 @@ function setOverlay(name, keepHud) {
   if (name !== null) { Object.keys(keyState).forEach(k => keyState[k] = false); Object.keys(touchState).forEach(k => touchState[k] = false); recomputeInput(); Snd.thrust(0); }
 }
 function renderMenu() {
-  const b = store.get('best', null); $('#mScores').innerHTML = b ? `Bestwerte: <b>${b.planets}</b> Planeten · <b>${fmt(b.dist)}</b> km · ${b.runs} Läufe` : 'Noch kein Flug absolviert.';
+  const b = store.get('best', null); $('#mScores').innerHTML = b ? `Dein Bestwert: <b>${fmt(b.score || 0)}</b> Punkte · <b>${b.planets}</b> Planeten · <b>${fmt(b.dist)}</b> km · ${b.runs} Läufe` : 'Noch kein Flug absolviert.';
   $('#mSound').textContent = 'Ton: ' + (Snd.muted ? 'aus' : 'an'); $('#btnSound').textContent = Snd.muted ? 'Ton aus' : 'Ton an';
 }
 const INTRO = [
@@ -669,9 +689,9 @@ function wsAction(a) {
     const k = a.slice(3), u = UPG[k], c = u.cost(r); if (!u.ok(r) || missing(c)) return;
     G.inv.metal -= c.metal; G.inv.cells -= c.cells;
     if (k === 'tank') r.parts.push({ t: 'tank', q: ++r.qc }); else if (k === 'hull') r.parts.push({ t: 'hull', q: ++r.qc }); else r.engine++;
-    if (k === 'tank') r.tanks++; if (k === 'hull') r.hull++; r.sprite = null; Snd.build(); cam.shake = 2; toast(u.name + ' gebaut – die Rakete wächst.', 'good');
+    if (k === 'tank') r.tanks++; if (k === 'hull') r.hull++; r.sprite = null; G.stats.built++; Snd.build(); cam.shake = 2; toast(u.name + ' gebaut – die Rakete wächst.', 'good');
     for (let i = 0; i < 14; i++) spawn(P.pos.x + Math.cos(P.padAng) * (P.Rmean + 40) + (Math.random() - .5) * 60, P.pos.y + Math.sin(P.padAng) * (P.Rmean + 40) + (Math.random() - .5) * 60, (Math.random() - .5) * 80, (Math.random() - .5) * 80, .8, 4, '#ffd08a', false);
-  } else if (a.startsWith('mod-')) { const t = a.slice(4), c = MOD[t].cost; if (missing(c)) return; G.inv.metal -= c.metal; G.inv.cells -= c.cells; P.modules.push({ type: t }); Snd.build(); }
+  } else if (a.startsWith('mod-')) { const t = a.slice(4), c = MOD[t].cost; if (missing(c)) return; G.inv.metal -= c.metal; G.inv.cells -= c.cells; P.modules.push({ type: t }); G.stats.built++; Snd.build(); }
   else if (a.startsWith('dis-')) { const t = a.slice(4), c = MOD[t].cost; P.modules = P.modules.filter(m => m.type !== t); G.inv.metal += Math.floor(c.metal * .6); G.inv.cells += Math.floor(c.cells * .6); Snd.ok(); toast(MOD[t].name + ' zerlegt.', '', 2000); }
   else if (a.startsWith('sel-')) { G.sel = +a.slice(4); }
   else if (a === 'launch') { startLaunch(); return; }
@@ -680,12 +700,13 @@ function wsAction(a) {
 
 /* ---------- Eingabe-Anbindung ---------- */
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || (e.target && e.target.tagName === 'INPUT')) return;
   const k = e.key; if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' '].includes(k)) e.preventDefault();
   Snd.init();
   if (overlay === 'workshop') { if (k === 'Escape' || k === 'e' || k === 'E') { e.preventDefault(); setOverlay(null); } return; }
   if (overlay === 'intro') { if (k === 'Enter' || k === ' ') $('#introNext').click(); if (k === 'Escape') introDone(); return; }
   if (overlay === 'pause') { if (k === 'Escape' || k === 'p' || k === 'P') $('#pResume').click(); return; }
+  if (overlay === 'scores') { if (k === 'Escape') $('#scoresClose').click(); return; }
   if (overlay === 'howto') { if (k === 'Escape') $('#howClose').click(); return; }
   if (overlay) return;
   if (k === 'Escape' || k === 'p' || k === 'P') { setOverlay('pause'); return; }
@@ -698,7 +719,8 @@ document.querySelectorAll('#touch button').forEach(b => {
   const k = b.dataset.k, on = e => { e.preventDefault(); touchState[k] = true; b.classList.add('on'); Snd.init(); recomputeInput(); }, off = e => { e.preventDefault(); touchState[k] = false; b.classList.remove('on'); recomputeInput(); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off); b.addEventListener('contextmenu', e => e.preventDefault());
 });
-$('#mPlay').onclick = startGame; $('#mHow').onclick = () => { howBack = 'menu'; setOverlay('howto'); };
+$('#mPlay').onclick = startGame; $('#mScoresBtn').onclick = showScores; $('#scoresClose').onclick = () => setOverlay('menu'); $('#oSubmit').onclick = submitScore;
+$('#mHow').onclick = () => { howBack = 'menu'; setOverlay('howto'); };
 $('#pHow').onclick = () => { howBack = 'pause'; setOverlay('howto'); };
 $('#howClose').onclick = () => { setOverlay(howBack === 'pause' ? 'pause' : 'menu'); };
 $('#mSound').onclick = $('#btnSound').onclick = () => { Snd.init(); Snd.toggle(); renderMenu(); };

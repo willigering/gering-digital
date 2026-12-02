@@ -24,3 +24,6 @@ oitc/data/
 
 # Lobbys des Online-Koops von IRON VIPER (PHP-Testserver)
 contra/data/
+
+# Online-Bestenliste Last Flight (zur Laufzeit erzeugt)
+lastflight/data/
