@@ -3,7 +3,7 @@
 const CFG = {
   TREF: 65, LAUNCH_SPEED: 38, VCAP: 45, ICE_WATER: 30, CELL_POWER: 35, METAL_HULL: 8,
   FUEL_WATER: 5, FUEL_POWER: .9, WATER_CAP: 200,
-  DT_G: .34, DP_G: .2, DT_F: .5, DP_F: .5, LAUNCH_POWER: 20, LEG: 10, D0: 2200, DGROW: 1.16, SENSE: 3600
+  DT_G: .34, DP_G: .2, DT_F: .3, DP_F: .5, LAUNCH_POWER: 20, LEG: 10, D0: 2200, DGROW: 1.16, SENSE: 3600
 };
 const ICE_FUEL = CFG.ICE_WATER / CFG.FUEL_WATER;
 const cv = $('#game'), ctx = cv.getContext('2d');
@@ -25,25 +25,21 @@ function syncRocket(r) {
   if (r.skey !== key) { r.skey = key; r.sprite = null; }
 }
 
-/* ---------- Bauen (Schweißen) ---------- */
-const UPG = {
-  tank: { name: 'Tank', cost: r => ({ metal: 5 + 3 * r.tanks, cells: 0 }), ok: r => r.tanks <= r.hull && r.tanks < 12, why: 'Erst ein Rumpfsegment schweißen' },
-  hull: { name: 'Rumpfsegment', cost: r => ({ metal: 6 + 3 * r.hull, cells: 0 }), ok: r => r.hull < 12, why: 'Maximum erreicht' },
-  engine: { name: 'Triebwerk', cost: r => ({ metal: 8 + 5 * r.engine, cells: 2 + r.engine }), ok: r => r.engine < 4 && r.engine < r.hull, why: 'Erst ein Rumpfsegment schweißen' },
-  repair: { name: 'Rumpf reparieren', cost: () => ({ metal: 1, cells: 0 }), ok: () => G.hull < 99.5, why: 'Rumpf ist intakt' }
-};
-const BUILD_ORDER = ['tank', 'hull', 'engine', 'repair'];
-const nParts = r => r.tanks + r.hull + r.engine;
-const weldCost = (k, r) => k === 'repair' ? { water: 2, power: 3 } : { water: 4 + nParts(r), power: 8 + 2 * nParts(r) };
-const weldTime = (k, r) => k === 'repair' ? .8 : 2.2 + .25 * nParts(r);
-function buildCheck(k) {
-  const r = G.rocket, u = UPG[k], c = u.cost(r), w = weldCost(k, r), bad = [];
-  if (!u.ok(r)) return { ok: false, bad: [u.why], c, w };
+/* ---------- Bauen (Schweißen): die Rakete wächst Schritt für Schritt ---------- */
+const MAXLVL = 20, STEP_T = .9;
+const stepCost = r => ({ metal: 2 + Math.floor(r.lvl / 2), water: 2 + Math.floor(r.lvl / 3), power: 4 + Math.floor(r.lvl / 2) });
+function growRocket(r) {
+  r.lvl++; const k = r.lvl % 4;
+  if (k === 1 || k === 3) { r.parts.push({ t: 'hull', q: ++r.qc }); r.hull++; } else { r.parts.push({ t: 'tank', q: ++r.qc }); r.tanks++; }
+  r.engine = Math.min(4, Math.floor(r.lvl / 4)); r.sprite = null; syncRocket(r);
+}
+function buildCheck() {
+  const r = G.rocket, c = stepCost(r), bad = [];
+  if (r.lvl >= MAXLVL) return { ok: false, bad: ['Maximale Größe'], c };
   if (G.inv.metal < c.metal) bad.push('Metall');
-  if (G.inv.cells < c.cells) bad.push('Zellen');
-  if (G.water < w.water + 1) bad.push('Wasser');
-  if (G.power < w.power + 6) bad.push('Strom');
-  return { ok: !bad.length, bad, c, w };
+  if (G.water < c.water + 1) bad.push('Wasser');
+  if (G.power < c.power + 6) bad.push('Strom');
+  return { ok: !bad.length, bad, c };
 }
 
 /* ---------- Spielstart ---------- */
@@ -54,8 +50,8 @@ function newGame() {
   p.modules = [{ type: 'hab' }]; p.padAng = -PI / 2;
   G = {
     seed, time: 0, phase: 'ground', inv: { ice: 3, metal: 5, cells: 1 }, thirst: 90, water: 60, power: 80, hull: 72,
-    rocket: { tanks: 1, hull: 1, engine: 0, parts: [{ t: 'tank', q: 0 }, { t: 'hull', q: 0 }], qc: 0, fuel: 8, pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, rot: 0, leg: 1, flame: 0 },
-    planets: [p], cur: 0, field: [], build: 0, weld: { k: null, p: 0, lock: false },
+    rocket: { lvl: 0, tanks: 1, hull: 1, engine: 0, parts: [{ t: 'tank', q: 0 }, { t: 'hull', q: 0 }], qc: 0, fuel: 8, pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, rot: 0, leg: 1, flame: 0 },
+    planets: [p], cur: 0, field: [], weld: { p: 0 },
     player: { ang: -PI / 2 + .62, dir: 1, walk: 0, t: 0, mine: 0, r: 240, lock: 0, vis: 1, tgt: null },
     parts: [], texts: [], debris: [], stats: { dist: 0, mined: 0, built: 0 }, trail: [{ x: 0, y: 0 }], paths: [], curPath: [], flight: null, landing: null, launch: null,
     map: false, over: null, warned: {}, sT: 0, acc: { fuel: 0, sup: 0, drink: 0 }, strandTimer: 0
@@ -147,7 +143,7 @@ function lifeSupport(dt) {
   let dt_ = ground ? CFG.DT_G : CFG.DT_F, dp = ground ? CFG.DP_G : CFG.DP_F;
   if (ground) { if (hasHab()) { dt_ *= .75; dp *= .65; } if (pl.mining) dt_ *= 2; if (pl.welding) dt_ *= 1.5; }
   G.thirst = Math.max(0, G.thirst - dt_ * dt); G.power = Math.max(0, G.power - dp * dt);
-  if (G.thirst < 25 && !G.warned.th) { G.warned.th = 1; toast('Du verdurstest! T halten: Wasser trinken.', 'warn', 4000); Snd.bad(); }
+  if (G.thirst < 25 && !G.warned.th) { G.warned.th = 1; toast('Du verdurstest! Am Container (E) trinken.', 'warn', 4000); Snd.bad(); }
   if (G.thirst > 40) G.warned.th = 0;
   if (G.power < 20 && !G.warned.pw) { G.warned.pw = 1; toast('Strom wird knapp! Zellen am Container laden (E).', 'warn', 4000); Snd.bad(); }
   if (G.power > 30) G.warned.pw = 0;
@@ -158,8 +154,8 @@ function findInteract() {
   P.deposits.forEach(d => { if (d.left <= 0) return; const dd = Math.abs(angDiff(pl.ang, d.ang)) * R; if (dd < 42 && dd < bd) { bd = dd; best = { kind: 'dep', d }; } });
   if (best) return best;
   const hw = rocketHalfW(G.rocket), dr = Math.abs(angDiff(pl.ang, P.padAng)) * R;
+  if (hasHab() && Math.abs(angDiff(pl.ang, modAng())) * R < 30) return { kind: 'hab' };
   if (dr < hw + 34) return { kind: 'rocket' };
-  if (hasHab() && Math.abs(angDiff(pl.ang, modAng())) * R < 34) return { kind: 'hab' };
   return null;
 }
 function weldTip(pl) { const P = curP(); return surfPoint(pl.ang, 24, pl.dir * 28); }
@@ -175,12 +171,6 @@ function updateGround(dt) {
   pl.mining = pl.welding = pl.fueling = pl.supply = pl.drinking = false;
   const ready = G.phase === 'ground' && !mv;
   if (!mv) { if (!(tgt && tgt.kind === 'dep' && input.act)) pl.mine = 0; } else pl.mine = 0;
-  // Trinken (überall)
-  if (ready && input.drink && G.thirst < 99.5) {
-    if (G.water >= 1) { pl.drinking = true; const d = Math.min(16 * dt, G.water, 100 - G.thirst); G.thirst += d; G.water -= d; G.acc.drink += dt; if (G.acc.drink > .3) { G.acc.drink = 0; Snd.tone(620 + Math.random() * 80, .05, 'sine', .04); } }
-    else if (!G.warned.nw) { G.warned.nw = 1; toast('Kein Wasser im Vorrat – Eis am Container schmelzen (E).', 'warn'); }
-  }
-  if (G.water > 5) G.warned.nw = 0;
   const wasWeld = G.weld.act; G.weld.act = false;
   if (tgt && ready) {
     if (tgt.kind === 'dep') {
@@ -191,13 +181,11 @@ function updateGround(dt) {
       }
     } else if (tgt.kind === 'rocket') {
       const side = angDiff(pl.ang, P.padAng) >= 0 ? 1 : -1; pl.dir = -side;
-      if (input.cycEdge) { G.build = (G.build + 1) % BUILD_ORDER.length; G.weld.p = 0; Snd.ok(); }
       if (input.boardEdge) tryLaunch();
-      if (input.act) doWeld(dt, side); else if (G.weld.lock) G.weld.lock = false;
+      if (input.act) doWeld(dt, side);
       if (input.fuelk) doFuel(dt);
     } else if (tgt.kind === 'hab') {
       if (input.act) doSupply(dt);
-      if (input.altEdge) dismantleHab();
     }
   }
   if (!G.weld.act && G.weld.p > 0) G.weld.p = Math.max(0, G.weld.p - dt * .6);
@@ -208,14 +196,12 @@ function updateGround(dt) {
   }
 }
 function doWeld(dt, side) {
-  const r = G.rocket, P = curP(), pl = G.player, k = BUILD_ORDER[G.build], w = G.weld;
-  if (w.lock) return;
-  const chk = buildCheck(k); if (!chk.ok) { if (!w.warn || G.time - w.warn > 2.5) { w.warn = G.time; toast('Fehlt: ' + chk.bad.join(', '), 'warn'); Snd.bad(); } return; }
-  const T = weldTime(k, r), c = chk.c, wc = chk.w;
-  w.act = true; w.k = k; pl.welding = true;
-  // Zur Schweißposition
+  const r = G.rocket, P = curP(), pl = G.player, w = G.weld;
+  const chk = buildCheck(); if (!chk.ok) { if (!w.warn || G.time - w.warn > 2.5) { w.warn = G.time; toast('Fehlt: ' + chk.bad.join(', '), 'warn'); Snd.bad(); } return; }
+  const c = chk.c;
+  w.act = true; pl.welding = true;
   const R = Math.max(60, pl.r), stand = P.padAng + side * (rocketHalfW(r) + 26) / R; pl.ang += (stand - pl.ang) * Math.min(1, dt * 8);
-  w.p += dt / T; G.water = Math.max(0, G.water - wc.water * dt / T); G.power = Math.max(0, G.power - wc.power * dt / T);
+  w.p += dt / STEP_T; G.water = Math.max(0, G.water - c.water * dt / STEP_T); G.power = Math.max(0, G.power - c.power * dt / STEP_T);
   const tip = weldTip(pl);
   for (let i = 0; i < 3; i++) if (Math.random() < dt * 60) {
     const a = Math.random() * TAU, sp = 60 + Math.random() * 160;
@@ -224,18 +210,11 @@ function doWeld(dt, side) {
   w.snd = (w.snd || 0) - dt; if (w.snd <= 0) { w.snd = .07; Snd.noise(.05, .08, 3800 + Math.random() * 1500); }
   cam.shake = Math.max(cam.shake, .5);
   if (w.p >= 1) {
-    w.p = 0; w.lock = k !== 'repair';
-    G.inv.metal -= c.metal; G.inv.cells -= c.cells; G.stats.built++;
-    if (k === 'tank') { r.parts.push({ t: 'tank', q: ++r.qc }); r.tanks++; }
-    else if (k === 'hull') { r.parts.push({ t: 'hull', q: ++r.qc }); r.hull++; }
-    else if (k === 'engine') { r.engine++; r.qc++; }
-    else G.hull = Math.min(100, G.hull + CFG.METAL_HULL);
-    syncRocket(r); r.sprite = null;
-    if (k !== 'repair') {
-      Snd.build(); cam.shake = 3; toast(UPG[k].name + ' angeschweißt – die Rakete wächst.', 'good');
-      const pose = rocketPose(P, P.padAng, 0), up = { x: Math.cos(P.padAng), y: Math.sin(P.padAng) }, top = rocketUnitsH(r) * .6;
-      for (let i = 0; i < 36; i++) spawn(pose.pos.x + up.x * top * Math.random() + (Math.random() - .5) * 40, pose.pos.y + up.y * top * Math.random() + (Math.random() - .5) * 40, (Math.random() - .5) * 160, (Math.random() - .5) * 160, .9, 3 + (Math.random() * 3 | 0), Math.random() < .5 ? '#ffd24a' : '#7fd8ff', false);
-    } else { Snd.ok(); floatText(tip.x, tip.y - 30, '+' + CFG.METAL_HULL + ' % Rumpf', '#ffb08a'); }
+    w.p = 0; G.inv.metal -= c.metal; G.stats.built++;
+    growRocket(r); if (G.hull < 100) G.hull = Math.min(100, G.hull + 4);
+    Snd.build(); cam.shake = 2.5;
+    const pose = rocketPose(P, P.padAng, 0), up = { x: Math.cos(P.padAng), y: Math.sin(P.padAng) }, top = rocketUnitsH(r) * .6;
+    for (let i = 0; i < 18; i++) spawn(pose.pos.x + up.x * top * Math.random() + (Math.random() - .5) * 40, pose.pos.y + up.y * top * Math.random() + (Math.random() - .5) * 40, (Math.random() - .5) * 140, (Math.random() - .5) * 140, .7, 3 + (Math.random() * 3 | 0), Math.random() < .5 ? '#ffd24a' : '#7fd8ff', false);
   }
 }
 function doFuel(dt) {
@@ -249,19 +228,13 @@ function doFuel(dt) {
   if (Math.random() < dt * 30) spawn(pose.pos.x + (Math.random() - .5) * 30, pose.pos.y + (Math.random() - .5) * 30, (Math.random() - .5) * 30, (Math.random() - .5) * 30, .6, 3, Math.random() < .5 ? '#9be8ff' : '#e8fbff', false);
 }
 function doSupply(dt) {
-  const pl = G.player; let did = false; pl.supply = true;
-  G.acc.sup += dt;
-  if (G.acc.sup < .35) return; G.acc.sup = 0;
+  const pl = G.player; pl.supply = true; let did = false;
+  if (G.thirst < 99.5 && G.water >= 1) { pl.drinking = true; const d = Math.min(16 * dt, G.water, 100 - G.thirst); G.thirst += d; G.water -= d; G.acc.drink += dt; if (G.acc.drink > .3) { G.acc.drink = 0; Snd.tone(620 + Math.random() * 80, .05, 'sine', .04); } }
+  G.acc.sup += dt; if (G.acc.sup < .35) return; G.acc.sup = 0;
   const hp = surfPoint(modAng(), 30, 0);
   if (G.inv.ice > 0 && G.water <= CFG.WATER_CAP - CFG.ICE_WATER) { G.inv.ice--; G.water += CFG.ICE_WATER; did = true; floatText(hp.x - 16, hp.y, '+' + CFG.ICE_WATER + ' Wasser', '#46b6ff'); }
   if (G.inv.cells > 0 && G.power <= 100 - CFG.CELL_POWER * .6) { G.inv.cells--; G.power = Math.min(100, G.power + CFG.CELL_POWER); did = true; floatText(hp.x + 16, hp.y - 14, '+' + CFG.CELL_POWER + ' Strom', '#ffe45e'); }
   if (did) { Snd.ok(); for (let i = 0; i < 6; i++) spawn(hp.x + (Math.random() - .5) * 20, hp.y + (Math.random() - .5) * 10, (Math.random() - .5) * 40, -20 - Math.random() * 40, .8, 3, '#bfeaff', false); }
-  else if (!G.warned.ns) { G.warned.ns = 1; toast(G.inv.ice || G.inv.cells ? 'Wasser- bzw. Stromspeicher sind voll.' : 'Nichts zu verarbeiten – Eis und Zellen abbauen.', 'warn'); }
-  if (did) G.warned.ns = 0;
-}
-function dismantleHab() {
-  const P = curP(); P.modules = P.modules.filter(m => m.type !== 'hab'); G.inv.metal += 6; G.inv.cells += 1; Snd.ok();
-  toast('Container zerlegt: +6 Metall, +1 Zelle. Ohne Basis steigt der Verbrauch.', 'warn', 4000);
 }
 function depWorld(d) { const P = curP(), r = surfAt(P, d.ang); return { x: P.pos.x + Math.cos(d.ang) * r, y: P.pos.y + Math.sin(d.ang) * r }; }
 function mineHit(P, d) {
@@ -328,7 +301,7 @@ function updateLaunch(dt) {
   r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.stats.dist += Math.hypot(r.vel.x, r.vel.y) * dt;
   exhaust(dt, r.flame, la.t < 1.5 ? 2 : 1); Snd.thrust(Math.min(1, r.flame) * .6);
   const alt = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean;
-  if (alt > 360 && la.t > 2) { G.phase = 'flight'; G.launch = null; toast('W Schub · S bremsen · A/D drehen · X Tank abwerfen. Such einen Planeten!', 'good', 6000); }
+  if (la.t > .7) { G.phase = 'flight'; G.launch = null; toast('W Gas · A / D lenken · S bremsen. Such einen Planeten!', 'good', 5000); }
 }
 function exhaust(dt, level, k) {
   if (level < .1) return; const r = G.rocket, c = rocketUnitsH(r) * .4;
@@ -338,22 +311,10 @@ function exhaust(dt, level, k) {
 
 /* ---------- Flug ---------- */
 const zoneR = D => D.R0 * 1.05 + 380 + 60 * (G.planets.length - 1);
-function jettison() {
-  const r = G.rocket; if (r.tanks < 2) { toast('Der letzte Tank bleibt an Bord.', 'warn'); return; }
-  const newCap = 40 + 32 * (r.tanks - 2);
-  if (r.fuel > newCap + .01) { toast('Dieser Tank ist noch nicht leer – erst leerfliegen.', 'warn'); return; }
-  let idx = -1; for (let i = r.parts.length - 1; i >= 0; i--) if (r.parts[i].t === 'tank') { idx = i; break; }
-  const part = r.parts.splice(idx, 1)[0]; r.tanks--; r.sprite = null; syncRocket(r);
-  const up = { x: Math.sin(r.rot), y: -Math.cos(r.rot) }, tn = { x: -up.y, y: up.x }, sd = Math.random() < .5 ? -1 : 1;
-  G.debris.push({ x: r.pos.x + up.x * 10, y: r.pos.y + up.y * 10, vx: r.vel.x + tn.x * sd * 60, vy: r.vel.y + tn.y * sd * 60, rot: r.rot, vr: sd * 1.6, life: 30, col: PART_STYLES.tank[part.q === 0 ? 0 : 1].b });
-  for (let i = 0; i < 14; i++) spawn(r.pos.x + up.x * 10, r.pos.y + up.y * 10, r.vel.x + (Math.random() - .5) * 120, r.vel.y + (Math.random() - .5) * 120, .7, 4, '#e8f6ff', false);
-  Snd.bad(); cam.shake = 3; toast('Tank abgeworfen – die Rakete ist leichter.', 'good');
-}
 function updateFlight(dt) {
   const r = G.rocket, f = G.flight, s = rstats(r), reserve = landReserve(r); f.t += dt;
   const turn = (input.right ? 1 : 0) - (input.left ? 1 : 0); r.rot += turn * 2.5 * dt / (.8 + .2 * s.m);
   const usable = r.fuel - reserve; let thr = 0; f.note = '';
-  if (input.altEdge) jettison();
   if (input.thrust && usable > 0) {
     r.vel.x += Math.sin(r.rot) * s.a * dt; r.vel.y -= Math.cos(r.rot) * s.a * dt; r.fuel -= s.burn * dt; thr = 1;
   } else if (input.brake && usable > 0) {
@@ -614,7 +575,7 @@ function render() {
     P.deposits.forEach(d => { if (d.left <= 0) return; const rr = surfAt(P, d.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * rr, P.pos.y + Math.sin(d.ang) * rr); ctx.rotate(d.ang + PI / 2); drawDeposit(ctx, d, animT); ctx.restore(); });
     if (hasHab()) { const a = modAng(), rr = surfAvg(P, a, 18, 5) - 1; ctx.save(); ctx.translate(P.pos.x + Math.cos(a) * rr, P.pos.y + Math.sin(a) * rr); ctx.rotate(a + PI / 2); drawModule(ctx, 'hab', animT + Math.sin(animT * 23) * .15 + Math.sin(animT * 7.3) * .2, false); ctx.restore(); }
   }
-  G.debris.forEach(d => { ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot); ctx.fillStyle = d.col; ctx.fillRect(-20, -14, 40, 28); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(10, -14, 10, 28); ctx.restore(); });
+   G.debris.forEach(d => { ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot); ctx.fillStyle = d.col; ctx.fillRect(-20, -14, 40, 28); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(10, -14, 10, 28); ctx.restore(); });
   const icon = Math.max(1, 30 / (rocketUnitsH(r) * z));
   if (G.phase === 'ground' || G.phase === 'exit') { const pose = rocketPose(P, P.padAng, 0); drawRocketAt(r, pose.pos, pose.rot, { leg: 1, feet: pose.feet, flame: 0, icon: 1 }); }
   else if (G.phase === 'landing') drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.landing.feet, flame: r.flame, icon });
@@ -701,14 +662,12 @@ function updateHud() {
   }
   const pr = $('#prompt'); let txt = '';
   if (G.phase === 'ground' && overlay !== 'menu') {
-    const t2 = G.player.tgt, k = BUILD_ORDER[G.build], chk = buildCheck(k), cs = (l, ok) => `<span class="${ok ? '' : 'miss'}">${l}</span>`;
+    const t2 = G.player.tgt, chk = buildCheck();
     if (t2 && t2.kind === 'dep') txt = '<kbd>E</kbd>halten: ' + { ice: 'Eis', metal: 'Metall', cells: 'Energiezellen' }[t2.d.type] + ' abbauen';
     else if (t2 && t2.kind === 'rocket') {
-      const c = chk.c, w = chk.w, rs = ['Metall ' + c.metal, c.cells ? 'Zellen ' + c.cells : '', 'Wasser ' + Math.ceil(w.water), 'Strom ' + Math.ceil(w.power)].filter(Boolean).join(' · ');
-      txt = `<kbd>Q</kbd>Bauteil: <b>${UPG[k].name}</b><br>${cs(rs, chk.ok)}${chk.ok ? '' : ' – fehlt: ' + chk.bad.join(', ')}<br><kbd>E</kbd>halten: schweißen &nbsp; <kbd>R</kbd>halten: tanken &nbsp; <kbd>F</kbd>Start`;
-    } else if (t2 && t2.kind === 'hab') txt = '<kbd>E</kbd>halten: Eis → Wasser, Zelle → Strom &nbsp; <kbd>X</kbd>zerlegen';
-    else if (G.thirst < 45) txt = '<kbd>T</kbd>halten: trinken';
-    if (t2 && t2.kind !== 'dep' && G.thirst < 45) txt += '<br><kbd>T</kbd>halten: trinken';
+      const c = chk.c; txt = `<kbd>E</kbd>halten: Rakete ausbauen (${c.metal} Metall · ${c.water} Wasser · ${c.power} Strom je Schritt)${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>R</kbd>halten: tanken &nbsp; <kbd>F</kbd>Start`;
+    } else if (t2 && t2.kind === 'hab') txt = '<kbd>E</kbd>halten: trinken, Eis → Wasser, Zellen → Strom';
+    else if (G.thirst < 45) txt = 'Du hast Durst – am Container (E) trinken';
   }
   if (txt !== pr.dataset.t) { pr.dataset.t = txt; pr.innerHTML = txt; pr.classList.toggle('hidden', !txt); }
 }
@@ -741,7 +700,7 @@ function renderMenu() {
   const b = store.get('best', null); $('#mScores').innerHTML = b ? `BESTWERT <b>${fmt(b.score || 0)}</b> · <b>${b.planets}</b> WELTEN · <b>${fmt(b.dist)}</b> KM` : 'NOCH KEIN FLUG';
   $('#mSound').textContent = 'Ton: ' + (Snd.muted ? 'aus' : 'an'); $('#btnSound').textContent = Snd.muted ? 'Ton aus' : 'Ton an';
 }
-const HINTS = ['A / D laufen · E halten: Kristalle abbauen · T halten: trinken', 'Am Rumpf: Q Bauteil · E schweißen · R tanken · F Start'];
+const HINTS = ['A / D laufen · E halten: Kristalle abbauen', 'Container: E trinken · Rakete: E ausbauen, R tanken, F Start'];
 function showHint(i) { const h = $('#hint'); if (i >= HINTS.length) { h.classList.add('hidden'); return; } h.textContent = HINTS[i]; h.classList.remove('hidden'); h.style.animation = 'none'; h.offsetWidth; h.style.animation = ''; clearTimeout(showHint.h); showHint.h = setTimeout(() => showHint(i + 1), 7000); }
 function dissolveMenu() {
   const box = $('.menu-box'), rc = box.getBoundingClientRect(), c = document.createElement('canvas'); c.id = 'fx'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
@@ -825,7 +784,7 @@ function frame(t) {
 }
 function step(sec) { let n = Math.round(sec * 60); while (n-- > 0) { update(1 / 60); if (!G || G.over) break; } updateHud(); }
 window.LF = {
-  get G() { return G; }, Music, input, keyState, cam, step, set manual(v) { manual = v; }, newGame, setOverlay, startGame, Snd, tryLaunch, jettison, buildCheck,
-  get overlay() { return overlay; }, rstats, landReserve, maxRange, zoneR, CFG, render, renderPlanetTex, updateHud, BUILD_ORDER
+  get G() { return G; }, Music, input, keyState, cam, step, set manual(v) { manual = v; }, newGame, setOverlay, startGame, Snd, tryLaunch, buildCheck,
+  get overlay() { return overlay; }, rstats, landReserve, maxRange, zoneR, CFG, render, renderPlanetTex, updateHud
 };
 drawTitle(); resize(); newGame(); setOverlay('menu'); requestAnimationFrame(frame);
