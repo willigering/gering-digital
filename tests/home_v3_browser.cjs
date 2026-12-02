@@ -114,7 +114,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const rect=preview.getBoundingClientRect();
       return rect.width/rect.height;
     }));
-    assert.equal(landscape.length,6,'Desk Control and SharpLab share the landscape Windows portal frame with the other wide projects');
+    assert.equal(landscape.length,7,'Desk Control and SharpLab share the landscape Windows portal frame with the other wide projects');
     assert.ok(landscape.every(ratio=>Math.abs(ratio-16/9)<.035),'All six preview frames are 16:9');
     assert.equal(await page.locator('#apps .sharplab-portal-card .project-preview-wide').count(),1,'SharpLab uses the same wide 16:9 preview frame');
     const desk=page.locator('#apps .desk-control-portal-card');
@@ -146,6 +146,8 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/speed/"]').count(),1);
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/zombies/"]').count(),1,'Zombie game must have exactly one playable card');
     assert.equal(await page.locator('a.html-card-link[href="/zombies/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'zombies/menu_bg.webp','Zombie preview must use the actual game artwork');
+    assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/contra/"]').count(),1,'IRON VIPER must have exactly one playable card');
+    assert.equal(await page.locator('a.html-card-link[href="/contra/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'contra/kachel.webp','IRON VIPER preview must use its tile artwork');
     await page.locator('.catalog-filter[data-category="apps"]').click();
     assert.equal(await page.locator('.dtp-portal-card').isVisible(),false,'Category filter should still work');
     await page.locator('.catalog-filter[data-category="alle"]').click();
