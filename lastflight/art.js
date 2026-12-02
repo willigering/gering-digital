@@ -43,9 +43,9 @@ function makePlanet(o) {
     for (let i = 0; i < sites; i++) { const a = i === sites - 1 ? left : Math.max(3, Math.round(actions * w[i] / ws)); left -= a; list.push({ type, max: Math.max(3, a), left: Math.max(3, a), seed: Math.floor(rnd() * 1e6) }); }
   };
   const aIce = Math.ceil(res.ice / 2), aMetal = Math.ceil(res.metal / 2), aCells = Math.ceil(res.cells);
-  addType('ice', aIce, Math.round(clamp(aIce / 5, 3, 8)));
-  addType('metal', aMetal, Math.round(clamp(aMetal / 5, 3, 8)));
-  addType('cells', aCells, Math.round(clamp(aCells / 3.5, 3, 6)));
+  addType('ice', aIce, Math.round(clamp(aIce / 5, 3, 12)));
+  addType('metal', aMetal, Math.round(clamp(aMetal / 5, 3, 12)));
+  addType('cells', aCells, Math.round(clamp(aCells / 3.5, 3, 8)));
   // Fisher-Yates
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   const n = list.length, sp = TAU / n, off = first ? -PI / 2 + sp * .5 : rnd() * TAU;
@@ -162,10 +162,17 @@ const PART_STYLES = {
 const TRIM = ['#c8472b', '#2b8fc8', '#e2b24a', '#43e0c8'];
 function rocketHalfW(r) { return r.engine >= 1 ? 44 : 24; }
 function rocketUnitsH(r) { return (r.sprite || (r.sprite = buildRocketSprite(r))).H * PX; }
+function tankCap(i) { return i === 0 ? 40 : 32; }
+function tankFillsQ(r) {
+  const out = []; let start = 0;
+  for (let i = 0; i < r.tanks; i++) { const c = tankCap(i); out.push(Math.round(clamp((r.fuel - start) / c, 0, 1) * 6)); start += c; }
+  return out;
+}
 
 function buildRocketSprite(r) {
   const W = 48, CX = 24, hw = 10, eH = 7, E = r.engine;
-  let H = eH + 6; r.parts.forEach(p => H += p.t === 'tank' ? 15 : 12); H += 8 + 12;
+  const fq = tankFillsQ(r); let ti = 0; const hs = r.parts.map(p => p.t === 'tank' ? 6 + Math.round(9 * fq[ti++] / 6) : 12);
+  let H = eH + 6; hs.forEach(h => H += h); H += 8 + 12;
   const cv = mkCanvas(W, H), c = cv.getContext('2d');
   const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   let y = H;
@@ -190,21 +197,21 @@ function buildRocketSprite(r) {
   y = H - eH - 3;
   // Segmente
   r.parts.forEach((p, idx) => {
-    const ph = p.t === 'tank' ? 15 : 12, top = y - ph + 0, st = PART_STYLES[p.t][p.q === 0 ? 0 : 1];
+    const ph = hs[idx], top = y - ph + 0, st = PART_STYLES[p.t][p.q === 0 ? 0 : 1];
     R(CX - hw, top, hw * 2, ph, st.b); R(CX - hw, top, 3, ph, st.hi); R(CX + hw - 3, top, 3, ph, st.lo); R(CX - hw, top, hw * 2, 1, st.lo); R(CX - hw, top + ph - 1, hw * 2, 1, st.lo);
     if (p.q === 0) { // Schrott
-      if (p.t === 'tank') { for (let b = 3; b < ph; b += 5) R(CX - hw, top + b, hw * 2, 1, st.band); R(CX - 5 + idx, top + 5, 7, 5, st.patch); R(CX - 5 + idx, top + 5, 7, 1, '#40454f'); }
+      if (p.t === 'tank') { for (let b = 3; b < ph; b += 5) R(CX - hw, top + b, hw * 2, 1, st.band); if (ph > 10) { R(CX - 5 + idx % 3, top + 5, 7, 5, st.patch); R(CX - 5 + idx % 3, top + 5, 7, 1, '#40454f'); } }
       else { R(CX - 7, top + 2, 8, 6, st.patch); R(CX + 2, top + 5, 6, 5, '#7a6a5e'); for (let q = 0; q < 6; q++) R(CX - 8 + q * 3, top + 1 + (q % 2) * 9, 1, 1, '#d8cbb8'); R(CX - 9, top + 9, 18, 1, st.band); }
     } else {
       const tr = TRIM[(p.q) % 4];
-      if (p.t === 'tank') { R(CX - hw, top + 5, hw * 2, 2, tr); R(CX - hw, top + 9, hw * 2, 1, st.lo); R(CX - 3, top + 11, 6, 2, st.lo); }
+      if (p.t === 'tank') { R(CX - hw, top + Math.min(5, ph - 3), hw * 2, 2, tr); if (ph > 11) R(CX - hw, top + 9, hw * 2, 1, st.lo); }
       else { R(CX - hw, top + 5, hw * 2, 1, st.band); R(CX - 6, top + 2, 12, 2, st.hi); R(CX - hw, top + 8, hw * 2, 2, tr); for (let q = 0; q < 4; q++) R(CX - 7 + q * 5, top + 3, 1, 1, '#fff'); }
       if (p.q >= 4) R(CX - hw, top, hw * 2, 1, '#e2b24a');
     }
     y = top;
   });
   // Kapsel + Kegel
-  const capTop = y - 8, scrap = r.parts[0].q === 0 && r.parts.length <= 2;
+  const capTop = y - 8, scrap = r.parts[0].q === 0 && r.parts.length <= 3;
   R(CX - hw, capTop, hw * 2, 8, scrap ? '#b8aca0' : '#d9d2c4'); R(CX - hw, capTop, 3, 8, '#e7ddd0'); R(CX + hw - 3, capTop, 3, 8, '#8e8374'); R(CX - hw, capTop + 7, hw * 2, 1, '#6c635e');
   R(CX - 3, capTop + 1, 6, 6, '#2b2f5c'); R(CX - 2, capTop + 2, 4, 4, '#ffc15a'); R(CX - 2, capTop + 2, 2, 1, '#fff3c4'); R(CX + 4, capTop + 3, 3, 1, '#6c635e');
   for (let i = 0; i < 12; i++) {
@@ -224,11 +231,11 @@ function drawRocketBody(ctx, r) {
   ctx.drawImage(s.canvas, -s.CX * PX, -s.H * PX, s.W * PX, s.H * PX);
 }
 function drawFlame(ctx, r, level, t) {
-  if (level <= .02) return; const E = r.engine, len = (22 + 26 * level) * (1 + E * .12) * (.9 + .2 * Math.sin(t * 60));
+  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (22 + 26 * level) * big * (1 + E * .12) * (.9 + .2 * Math.sin(t * 60));
   const col = ['#e8552b', '#ffb347', '#fff3b0'];
   const tri = (cx, w, l, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx - w, 0); ctx.lineTo(cx + w, 0); ctx.lineTo(cx, l); ctx.closePath(); ctx.fill(); };
   const sets = E >= 3 ? [[-18, .6], [0, 1], [18, .6]] : [[0, 1]];
-  sets.forEach(([dx, k]) => { tri(dx, 11 * k * (1 + E * .06), len * k, col[0]); tri(dx, 7 * k, len * .72 * k, col[1]); tri(dx, 3.5 * k, len * .45 * k, col[2]); });
+  sets.forEach(([dx, k]) => { tri(dx, 11 * k * big * (1 + E * .06), len * k, col[0]); tri(dx, 7 * k * big, len * .72 * k, col[1]); tri(dx, 3.5 * k * big, len * .45 * k, col[2]); });
   if (E >= 1) [-1, 1].forEach(sd => { const bx = sd * (rocketHalfW(r) - 6); tri(bx, 5, len * .5, col[0]); tri(bx, 2.6, len * .32, col[1]); });
 }
 function drawLegs(ctx, r, ext, feet) {

@@ -71,13 +71,13 @@ const Snd = {
 };
 
 /* ---------- Eingabe ---------- */
-const input = { left: false, right: false, thrust: false, brake: false, act: false, actEdge: false };
+const input = { left: false, right: false, thrust: false, brake: false, act: false, actEdge: false, fuelk: false, fuelkEdge: false, drink: false, board: false, boardEdge: false, cyc: false, cycEdge: false, alt: false, altEdge: false };
 const keyState = {}; const touchState = {};
 function recomputeInput() {
-  const k = keyState, t = touchState;
-  const nl = !!(k.ArrowLeft || k.a || k.A || t.left), nr = !!(k.ArrowRight || k.d || k.D || t.right);
-  const na = !!(k.e || k.E || t.act);
-  if (na && !input.act) input.actEdge = true;
-  input.left = nl; input.right = nr; input.act = na;
-  input.thrust = !!(k[' '] || t.thrust); input.brake = !!(k.ArrowDown || k.s || k.S || t.brake);
+  const k = keyState, t = touchState, es = (key, on) => { if (on && !input[key]) input[key + 'Edge'] = true; input[key] = on; };
+  input.left = !!(k.ArrowLeft || k.a || k.A || t.left); input.right = !!(k.ArrowRight || k.d || k.D || t.right);
+  es('act', !!(k.e || k.E || t.act)); es('fuelk', !!(k.r || k.R || t.fuelk)); es('board', !!(k.f || k.F || t.board));
+  es('cyc', !!(k.q || k.Q || t.cyc)); es('alt', !!(k.x || k.X || t.alt));
+  input.drink = !!(k.t || k.T || t.drink);
+  input.thrust = !!(k.w || k.W || k.ArrowUp || k[' '] || t.thrust); input.brake = !!(k.ArrowDown || k.s || k.S || t.brake);
 }
