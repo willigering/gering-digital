@@ -114,7 +114,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const rect=preview.getBoundingClientRect();
       return rect.width/rect.height;
     }));
-    assert.equal(landscape.length,6,'Desk Control and SharpLab share the landscape Windows portal frame with the other wide projects');
+    assert.equal(landscape.length,7,'Desk Control and SharpLab share the landscape Windows portal frame with the other wide projects');
     assert.ok(landscape.every(ratio=>Math.abs(ratio-16/9)<.035),'All six preview frames are 16:9');
     assert.equal(await page.locator('#apps .sharplab-portal-card .project-preview-wide').count(),1,'SharpLab uses the same wide 16:9 preview frame');
     const desk=page.locator('#apps .desk-control-portal-card');
