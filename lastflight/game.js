@@ -105,7 +105,7 @@ const sizeName = R => R < 190 ? 'klein' : R < 330 ? 'mittel' : R < 470 ? 'groß'
 
 /* ---------- Hilfen ---------- */
 const hasHab = () => curP().modules.some(m => m.type === 'hab');
-function modAng() { const P = curP(), hw = rocketHalfW(G.rocket), R = Math.max(70, P.Rmean); return P.padAng + (hw + 52) / R; }
+function modAng() { const P = curP(), hw = rocketHalfW(G.rocket), R = Math.max(70, P.Rmean); return P.padAng + (hw + 66) / R; }
 function rocketPose(P, ang, alt) {
   const r = G.rocket, hw = rocketHalfW(r), c = rocketUnitsH(r) * .4, ps = surfAvg(P, ang, hw, 7), rO = ps + CFG.LEG + alt, pr = rO + c;
   const feet = [-1, 1].map(sd => { const a = ang + sd * (hw + 14) / Math.max(60, P.Rmean), rf = surfAt(P, a), da = a - ang; return { x: rf * Math.sin(da), y: rO - rf * Math.cos(da) }; });
@@ -151,13 +151,13 @@ function lifeSupport(dt) {
 }
 function findInteract() {
   const P = curP(), pl = G.player, R = Math.max(60, pl.r), hw = rocketHalfW(G.rocket);
-  if (hasHab() && Math.abs(angDiff(pl.ang, modAng())) * R < 30) return { kind: 'hab' };
+  if (hasHab() && Math.abs(angDiff(pl.ang, modAng())) * R < 26) return { kind: 'hab' };
   if (Math.abs(angDiff(pl.ang, P.padAng)) * R < hw + 30) return { kind: 'rocket' };
   let best = null, bd = 1e9;
   P.deposits.forEach(d => { if (d.left <= 0) return; const dd = Math.abs(angDiff(pl.ang, d.ang)) * R; if (dd < 42 && dd < bd) { bd = dd; best = { kind: 'dep', d }; } });
   return best;
 }
-function weldTip(pl) { const P = curP(), R = Math.max(60, pl.r), s = angDiff(pl.ang, P.padAng) >= 0 ? 1 : -1; return surfPoint(P.padAng + s * (rocketHalfW(G.rocket) + 2) / R, 26, 0); }
+function weldTip(pl) { const P = curP(), R = Math.max(60, pl.r), s = angDiff(P.padAng, pl.ang) >= 0 ? 1 : -1; return surfPoint(P.padAng + s * (rocketHalfW(G.rocket) + 2) / R, 26, 0); }
 function updateGround(dt) {
   const P = curP(), pl = G.player, R = Math.max(60, pl.r), r = G.rocket;
   pl.t += dt;
@@ -179,7 +179,7 @@ function updateGround(dt) {
         if (pl.mine >= 1) { pl.mine = 0; mineHit(P, tgt.d); }
       }
     } else if (tgt.kind === 'rocket') {
-      const side = angDiff(pl.ang, P.padAng) >= 0 ? 1 : -1; pl.dir = -side;
+      const side = angDiff(P.padAng, pl.ang) >= 0 ? 1 : -1; pl.dir = -side;
       if (input.boardEdge) tryLaunch();
       if (input.act) doWeld(dt, side);
       if (input.act || input.fuelk) doFuel(dt);
@@ -199,7 +199,7 @@ function doWeld(dt, side) {
   const chk = buildCheck(); if (!chk.ok) { if (!w.warn || G.time - w.warn > 2.5) { w.warn = G.time; toast('Fehlt: ' + chk.bad.join(', '), 'warn'); Snd.bad(); } return; }
   const c = chk.c;
   w.act = true; pl.welding = true;
-  const R = Math.max(60, pl.r), stand = P.padAng + side * (rocketHalfW(r) + 24) / R, dd = angDiff(stand, pl.ang), mx = 60 * dt / R; if (Math.abs(dd) > .01) pl.ang += clamp(dd, -mx, mx);
+  const R = Math.max(60, pl.r), stand = P.padAng + side * (rocketHalfW(r) + 18) / R, dd = angDiff(pl.ang, stand), mx = 60 * dt / R; if (Math.abs(dd) > .01) pl.ang += clamp(dd, -mx, mx);
   w.p += dt / STEP_T; G.water = Math.max(0, G.water - c.water * dt / STEP_T); G.power = Math.max(0, G.power - c.power * dt / STEP_T);
   const tip = weldTip(pl);
   for (let i = 0; i < 3; i++) if (Math.random() < dt * 60) {
