@@ -10,7 +10,7 @@ $checks=[
     [str_contains($index,'desk-control-portal-card'),'Windows portal class'],
     [str_contains($index,'href="/deskcontrol/"'),'Card links to the new page'],
     [str_contains($legacy,"header('Location: /deskcontrol/', true, 301)"),'Permanent redirect from old page'],
-    [str_contains($css,'.desk-control-portal-card .project-preview-wide>.desk-control-cover'),'Landscape cover'],
+    [str_contains($css,'.desk-control-widget-preview') && str_contains($index,'class="desk-control-widget-preview"'),'Desk Control widget preview'],
     [str_contains($page,'sharplab/sharplab.css'),'Shared layout'],
     [str_contains($page,"DeskControl-'.\$version.'-portable-win-x64.zip"),'Portable asset'],
     [str_contains($page,"DeskControl-'.\$version.'-win-x64.zip"),'Small asset'],
