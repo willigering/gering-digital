@@ -298,3 +298,10 @@ Nicht als live geprüft freigegeben. Keine redaktionelle Überarbeitung der Lern
 - Werkzeugwechsel in der linken Seitenleiste zwischen Chen-Formen und Tabellen. Beide Modelle teilen sich die Zeichenfläche, die Projektspeicherung und den Grafikexport.
 - Tabellenname und Spalten lassen sich per Doppelklick oder im Kontextmenü bearbeiten. PK und FK können in den Spaltenbeschriftungen ausgewiesen werden.
 - Lokal geprüft: JavaScript-Syntax, Tabellen-SVG und Validierung eines Projekts mit ER-Entität, Tabelle und Verbindung. Browser- und Live-Prüfung stehen aus.
+
+
+## ER-Werkstatt – Relationale Schemata und Beispieldaten (03.12.2026)
+
+- Tabellen zeigen Schlüssel, Spaltennamen und Datentypen oder Beispieldatensätze. Gruppenbeschriftung und markierte Verteilungsschlüssel machen Shards sichtbar.
+- Kanten unterstützen Krähenfuß, UML-Multiplizitäten, Fremdschlüssel- und Verteilungspfeile mit auswählbaren Spalten- oder Zeilenankern. Vorhandene Tabellen bleiben lesbar.
+- Lokale Prüfungen für JavaScript-Syntax, Tabellenlayout, Altdaten, Anker und Kantensymbole bestanden. Browserprüfung für Bearbeitung, Wiederherstellung und Exporte in CI ergänzt.
