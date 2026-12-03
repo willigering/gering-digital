@@ -267,13 +267,38 @@ function drawRocketBody(ctx, r) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(s.canvas, -s.CX * PX, -s.H * PX, s.W * PX, s.H * PX);
 }
+function plume(ctx, w, len, t, seed, ion, level) {
+  const wob = k => Math.sin(t * 38 + seed + k * 2.1) * w * .14 + Math.sin(t * 91 + seed * 3 + k) * w * .06, fl = 1 + Math.sin(t * 57 + seed) * .06 + Math.sin(t * 23 + seed * 2) * .05;
+  const pal = ion ? [['rgba(43,143,232,.75)', 'rgba(20,60,200,0)'], ['rgba(127,232,255,.85)', 'rgba(60,160,255,0)'], ['rgba(220,250,255,.95)', 'rgba(150,220,255,0)'], ['#ffffff', 'rgba(255,255,255,0)']] : [['rgba(240,80,30,.7)', 'rgba(150,20,10,0)'], ['rgba(255,160,50,.85)', 'rgba(255,90,20,0)'], ['rgba(255,235,150,.95)', 'rgba(255,170,60,0)'], ['#ffffff', 'rgba(255,230,160,0)']];
+  const sc = [[1, 1], [.74, .8], [.46, .58], [.2, .34]];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const gl = ctx.createRadialGradient(0, len * .15, 1, 0, len * .15, len * .8); gl.addColorStop(0, ion ? 'rgba(90,190,255,.4)' : 'rgba(255,150,60,.4)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.fillRect(-len * .8, -len * .6, len * 1.6, len * 1.6);
+  sc.forEach(([ws, ls], li) => {
+    const ww = w * ws, ll = len * ls * fl, g = ctx.createLinearGradient(0, 0, 0, ll); g.addColorStop(0, pal[li][0]); g.addColorStop(1, pal[li][1]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-ww, 0);
+    ctx.bezierCurveTo(-ww * 1.2 + wob(li), ll * .25, -ww * .5 + wob(li + 1), ll * .68, wob(li + 2) * (li + 1) * .5, ll);
+    ctx.bezierCurveTo(ww * .5 + wob(li + 3), ll * .68, ww * 1.2 + wob(li + 4), ll * .25, ww, 0); ctx.closePath(); ctx.fill();
+  });
+  if (level > .45) for (let k = 0; k < 3; k++) { const yy = len * (.22 + k * .2) * fl, rr = w * (.34 - k * .07); ctx.fillStyle = ion ? `rgba(200,240,255,${.5 - k * .12})` : `rgba(255,250,210,${.55 - k * .14})`; ctx.beginPath(); ctx.ellipse(0, yy, rr, rr * 1.6, 0, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
 function drawFlame(ctx, r, level, t) {
-  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (22 + 26 * level) * big * (1 + E * .12) * (.9 + .2 * Math.sin(t * 60));
-  const col = r.up && r.up.ion ? ['#2b8fe8', '#7fe8ff', '#ffffff'] : ['#e8552b', '#ffb347', '#fff3b0'];
-  const tri = (cx, w, l, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx - w, 0); ctx.lineTo(cx + w, 0); ctx.lineTo(cx, l); ctx.closePath(); ctx.fill(); };
-  const D = rocketDims(r), kk = D.n > 1 ? .62 : 1, sets = D.offs.map(o => [o * PX, kk]);
-  sets.forEach(([dx, k]) => { tri(dx, 11 * k * big * (1 + E * .06), len * k, col[0]); tri(dx, 7 * k * big, len * .72 * k, col[1]); tri(dx, 3.5 * k * big, len * .45 * k, col[2]); });
-  if (E >= 1) [-1, 1].forEach(sd => { const bx = sd * (D.hw + 1 + D.bw / 2) * PX; tri(bx, D.bw * 1.1, len * .5, col[0]); tri(bx, D.bw * .55, len * .32, col[1]); });
+  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (24 + 30 * level) * big * (1 + E * .12), ion = !!(r.up && r.up.ion);
+  const D = rocketDims(r), kk = D.n > 1 ? .62 : 1;
+  D.offs.forEach((o, i) => { ctx.save(); ctx.translate(o * PX, 0); plume(ctx, 10 * kk * big * (1 + E * .05), len * kk, t, i * 1.7, ion, level); ctx.restore(); });
+  if (E >= 1) [-1, 1].forEach(sd => { ctx.save(); ctx.translate(sd * (D.hw + 1 + D.bw / 2) * PX, 0); plume(ctx, D.bw * 1.0, len * .52, t, sd * 4.1, ion, level); ctx.restore(); });
+}
+// Lageregelungs-Düsen: Bremsen (Flamme zeigt in Flugrichtung) und Drehen
+function drawJets(ctx, r, H2, t) {
+  const hw = rocketHalfW(r), ion = !!(r.up && r.up.ion);
+  if (r.brk > .05) {
+    const lx = r.brkL.x, ly = r.brkL.y; [-1, 1].forEach(sd => { ctx.save(); ctx.translate(sd * (hw - 2), -H2 * .78); ctx.rotate(Math.atan2(ly, lx) - Math.PI / 2); plume(ctx, 4.5, 30 * r.brk, t, sd * 2.3, ion, .3); ctx.restore(); });
+  }
+  if (Math.abs(r.turnJ) > .05) {
+    const s = Math.sign(r.turnJ), k = Math.abs(r.turnJ);
+    ctx.save(); ctx.translate(-s * (hw - 1), -H2 * .9); ctx.rotate(-s * Math.PI / 2 + Math.PI); plume(ctx, 3, 18 * k, t, 7.7, ion, .2); ctx.restore();
+    ctx.save(); ctx.translate(s * (hw - 1), -H2 * .08); ctx.rotate(s * Math.PI / 2 + Math.PI); plume(ctx, 3, 18 * k, t, 3.3, ion, .2); ctx.restore();
+  }
 }
 function drawLegs(ctx, r, ext, feet) {
   // feet: [{x,y}] Fußpunkte relativ zum Ursprung (Düse), ext 0..1
