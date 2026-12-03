@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9), gals: ['spiral', 'bar', 'ellip', 'edge', 'spiral', 'ellip'].map((k, i) => makeGalaxySprite(512, k, i + 1)) };
 const shoots = [];
-const VERSION = 'v0.13 · 03.12.2026';
+const VERSION = 'v0.15 · 03.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -76,20 +76,27 @@ function genWorld(seed, home) {
     P.dist = dist; if (orb) P.orb = orb; list.push(P);
   };
   // Startsystem: kleiner Stern in der Nähe, zwei Planeten kreisen darum
-  const a0 = rnd() * TAU, stars = [], starCols = [['#fffbe0', '#ffd45a', '#ff8a2a', '255,170,70'], ['#ffe9d0', '#ff9a6a', '#d83a2a', '255,110,80'], ['#ffffff', '#cfe6ff', '#7fb0ff', '150,190,255']];
+  const a0 = rnd() * TAU, stars = [], STAR_T = [
+    { c: ['#fffbe0', '#ffd45a', '#ff8a2a', '255,170,70'], core: [150, 250], fl: 8, sp: 7, ray: 0, pf: 1 },
+    { c: ['#ffe9d0', '#ff9a6a', '#d83a2a', '255,110,80'], core: [270, 380], fl: 5, sp: 11, ray: 0, pf: .6 },
+    { c: ['#ffffff', '#cfe6ff', '#7fb0ff', '150,190,255'], core: [120, 200], fl: 12, sp: 0, ray: 9, pf: 1.6 },
+    { c: ['#fff2d8', '#ffb85a', '#d9701f', '255,150,60'], core: [170, 270], fl: 6, sp: 4, ray: 0, pf: .8 },
+    { c: ['#f4e6ff', '#c28cff', '#6a2fc0', '190,130,255'], core: [90, 150], fl: 14, sp: 0, ray: 5, pf: 3.2 },
+    { c: ['#eaffe0', '#9be86a', '#3a9a3a', '140,230,110'], core: [140, 230], fl: 4, sp: 9, ray: 0, pf: 1.2 }
+  ], starCols = STAR_T.map(t => t.c);
   list.stars = stars;
   const mkOrb = (star, ro, ang) => ({ s: star, r: ro, a: ang, w: (rnd() < .5 ? -1 : 1) * 26 * Math.sqrt(900 / ro) / ro });
-  const homeStar = { type: 'star', x: home.x + Math.cos(a0) * 3300, y: home.y + Math.sin(a0) * 3300, core: 130, r: 312, orbitR: 2500, orbits: [1250, 2100], col: starCols[0], seed: 99 }; homeStar.pos = { x: homeStar.x, y: homeStar.y };
+  const homeStar = { type: 'star', x: home.x + Math.cos(a0) * 3300, y: home.y + Math.sin(a0) * 3300, core: 130, r: 312, orbitR: 2500, orbits: [1250, 2100], col: starCols[0], st: STAR_T[0], seed: 99 }; homeStar.pos = { x: homeStar.x, y: homeStar.y };
   stars.push(homeStar);
   homeStar.orbits.forEach(ro => { for (let t = 0; t < 40; t++) { const oa = rnd() * TAU, pos = { x: homeStar.x + Math.cos(oa) * ro, y: homeStar.y + Math.sin(oa) * ro }, R0 = Math.round(150 + rnd() * 90); if (Math.hypot(pos.x - home.x, pos.y - home.y) < 1800 || !free(pos, R0)) continue; add(pos, R0, ro, false, mkOrb(homeStar, ro, oa)); break; } });
   // Sonnensysteme: Stern in der Mitte (tödlich), Planeten auf Abstand, dazwischen leerer Raum
   for (let j = 0, tries = 0; j < 14 && tries++ < 400;) {
     const ca = rnd() * TAU, cd = 4300 + j * 800 + rnd() * 900, cc = { x: home.x + Math.cos(ca) * cd, y: home.y + Math.sin(ca) * cd };
-    const ci = Math.floor(rnd() * 3), core = Math.round((ci === 1 ? 260 : 150) + rnd() * 110), n = 2 + Math.floor(rnd() * 3), tier = cd / 2500;
+    const ci = Math.floor(rnd() * STAR_T.length), stt = STAR_T[ci], core = Math.round(stt.core[0] + rnd() * (stt.core[1] - stt.core[0])), n = 2 + Math.floor(rnd() * 3), tier = cd / 2500;
     const orbits = []; let ro = core + 780 + rnd() * 200; for (let k = 0; k < n; k++) { orbits.push(Math.round(ro)); ro += 1150 + rnd() * 450; }
     const ext = orbits[n - 1] + 380;
     if (stars.some(q => Math.hypot(q.x - cc.x, q.y - cc.y) < q.orbitR + ext - 500)) continue;
-    const star = { type: 'star', x: cc.x, y: cc.y, core, r: core * 2.4, orbitR: ext, orbits, col: starCols[ci], seed: j }; star.pos = { x: cc.x, y: cc.y };
+    const star = { type: 'star', x: cc.x, y: cc.y, core, r: core * 2.4, orbitR: ext, orbits, col: starCols[ci], st: stt, seed: j }; star.pos = { x: cc.x, y: cc.y };
     stars.push(star); const placed = [];
     for (const orb of orbits) for (let t2 = 0; t2 < 30; t2++) {
       const oa = rnd() * TAU, pos = { x: cc.x + Math.cos(oa) * orb, y: cc.y + Math.sin(oa) * orb };
@@ -259,7 +266,7 @@ function doWeld(dt, side) {
   const r = G.rocket, P = curP(), pl = G.player, w = G.weld;
   const chk = buildCheck(); if (!chk.ok) { if (!w.warn || G.time - w.warn > 2.5) { w.warn = G.time; toast('Fehlt: ' + chk.bad.join(', '), 'warn'); Snd.bad(); } return; }
   const c = chk.c;
-  w.act = true; pl.welding = true;
+  w.act = true; pl.welding = true; (G.sfx ||= {}).weld = G.time;
   const R = Math.max(60, pl.r), stand = P.padAng + side * (rocketHalfW(r) + 18) / R, dd = angDiff(pl.ang, stand), mx = 60 * dt / R; if (Math.abs(dd) > .01) pl.ang += clamp(dd, -mx, mx);
   w.p += dt / STEP_T;
   const tip = weldTip(pl);
@@ -290,7 +297,7 @@ function repairHull(dt) {
 function doFuel(dt) {
   const r = G.rocket, pl = G.player, cap = rstats(r).cap; if (r.fuel >= cap - .01) return;
   if (G.water < CFG.FUEL_WATER || G.power < CFG.FUEL_POWER + 6) { if (!G.warned.nf) { G.warned.nf = 1; toast('Zum Betanken fehlt Wasser oder Strom.', 'warn'); } return; }
-  G.warned.nf = 0; pl.fueling = true;
+  G.warned.nf = 0; pl.fueling = true; (G.sfx ||= {}).fuel = G.time;
   const per = 7 * dt, n = Math.min(per, cap - r.fuel, G.water / CFG.FUEL_WATER, (G.power - 6) / CFG.FUEL_POWER);
   r.fuel += n; G.water -= n * CFG.FUEL_WATER; G.power -= n * CFG.FUEL_POWER;
   G.acc.fuel += dt; if (G.acc.fuel > .12) { G.acc.fuel = 0; Snd.tone(300 + r.fuel * 4, .06, 'triangle', .04); }
@@ -356,7 +363,7 @@ function startLaunch() {
   r.pos = pose.pos; r.rot = pose.rot; r.vel = { x: 0, y: 0 }; r.leg = 1; r.flame = 0;
   G.phase = 'launch'; G.launch = { t: 0, stage: 'ignite', alt: 0, ang: P.padAng }; G.flight = { t: 0, lastPt: { ...r.pos }, lostT: 0, note: '' };
   G.curPath = [{ x: P.pos.x, y: P.pos.y }]; G.player.vis = 0; G.map = false; G.weld.p = 0;
-  Snd.build(); toast('Zündung…', '', 2000); showHint(99);
+  Snd.build(); Snd.play('ignition', 1); toast('Zündung…', '', 2000); showHint(99);
 }
 function updateLaunch(dt) {
   const r = G.rocket, la = G.launch, P = curP(), s = rstats(r), up = { x: Math.cos(la.ang), y: Math.sin(la.ang) }, tn = { x: -up.y, y: up.x };
@@ -369,7 +376,7 @@ function updateLaunch(dt) {
       const sd = Math.random() < .5 ? -1 : 1, sp = 90 + Math.random() * 260 * r.flame;
       spawn(base.x + tn.x * (Math.random() - .5) * 30, base.y + tn.y * (Math.random() - .5) * 30, tn.x * sd * sp + up.x * 40, tn.y * sd * sp + up.y * 40, .6 + Math.random() * .8, 5 + (Math.random() * 8 | 0), ['#ff7a2a', '#ffb347', '#fff1a8', '#9a8a8e', '#caa88a'][Math.random() * 5 | 0], false);
     }
-    if (la.t >= 1.45) { la.stage = 'lift'; la.t = 0; cam.shake = 7; Snd.land(); }
+    if (la.t >= 1.45) { la.stage = 'lift'; la.t = 0; cam.shake = 7; Snd.play('launch_thunder', 1) || Snd.land(); }
     return;
   }
   r.flame = la.t < 1.2 ? 2 : 1; r.leg = Math.max(0, r.leg - dt * .8);
@@ -392,7 +399,7 @@ function updateFlight(dt) {
   const r = G.rocket, f = G.flight, s = rstats(r), reserve = landReserve(r); f.t += dt;
   const powered = G.power > 0, turn = powered ? Number(input.right) - Number(input.left) : 0;
   r.rot += turn * 1.9 * dt;
-  if (!powered) { f.dark = (f.dark || 0) + dt; if (!G.warned.p0) { G.warned.p0 = 1; toast('Strom leer – Systeme aus, du gleitest.', 'warn', 4000); Snd.bad(); } if (f.dark > 80 && !G.crash) { endGame('lost'); return; } } else { f.dark = 0; G.warned.p0 = 0; }
+  if (!powered) { f.dark = (f.dark || 0) + dt; if (!G.warned.p0) { G.warned.p0 = 1; toast('Strom leer – Systeme aus, du gleitest.', 'warn', 4000); Snd.play('power_low', .9) || Snd.bad(); } if (f.dark > 80 && !G.crash) { endGame('lost'); return; } } else { f.dark = 0; G.warned.p0 = 0; }
   const usable = r.fuel - reserve; let thr = 0; f.note = '';
   if (!powered) { f.note = 'Strom leer – du gleitest ohne Antrieb'; }
   else if (input.thrust && usable > 0) {
@@ -406,7 +413,7 @@ function updateFlight(dt) {
       r.vel.x -= r.vel.x / sp * dv; r.vel.y -= r.vel.y / sp * dv; thr = .4;
       if (Math.random() < dt * 30) { const k = 20 / sp; spawn(r.pos.x + r.vel.x * k, r.pos.y + r.vel.y * k, r.vel.x * .3, r.vel.y * .3, .5, 4, '#cfe', false); }
     }
-  } else if (input.thrust && usable <= 0) f.note = 'Landereserve gesperrt – kein Schub mehr';
+  } else if (input.thrust && usable <= 0) { f.note = 'Landereserve gesperrt – kein Schub mehr'; Snd.play('fuel_reserve', .8, 1, 4); }
   r.fuel = Math.max(0, r.fuel); r.flame += ((input.brake && !input.thrust ? 0 : thr) - r.flame) * Math.min(1, dt * 10);
   Snd.thrust(thr * .5);
   const rawSpeed = Math.hypot(r.vel.x, r.vel.y);
@@ -440,13 +447,13 @@ function updateFlight(dt) {
       if (hd < h.r) { const q = 1 - hd / h.r, acc = 130 * q * q + 20 * q; r.vel.x -= (r.pos.x - h.x) / hd * acc * dt; r.vel.y -= (r.pos.y - h.y) / hd * acc * dt; f.note = 'Schwarzes Loch! Volle Kraft weg davon'; }
       if (hd < 48) { endGame('hull'); return; }
     } else if (h.type === 'hail') {
-      if (hd < h.r + 1100 && hd > h.r - 200) { if (!h.w) { h.w = 1; toast('Warnung: Meteoritenhagel voraus!', 'warn', 3500); Snd.bad(); } if (hd < h.r && !f.note) f.note = 'Meteoritenhagel! Ausweichen oder abwarten'; } else if (hd > h.r + 1500) h.w = 0;
+      if (hd < h.r + 1100 && hd > h.r - 200) { if (!h.w) { h.w = 1; toast('Warnung: Meteoritenhagel voraus!', 'warn', 3500); Snd.bad(); } if (hd < h.r) { (G.sfx ||= {}).hail = G.time; if (!f.note) f.note = 'Meteoritenhagel! Ausweichen oder abwarten'; } } else if (hd > h.r + 1500) h.w = 0;
       if (hd < h.r + 60) for (let i = h.rocks.length - 1; i >= 0; i--) {
         const k0 = h.rocks[i], kx = h.x + k0.ox, ky = h.y + k0.oy, hr = k0.r + 9; if (Math.abs(r.pos.x - kx) > hr || Math.abs(r.pos.y - ky) > hr || Math.hypot(r.pos.x - kx, r.pos.y - ky) > hr) continue;
         const nx = r.pos.x - kx, ny = r.pos.y - ky, nl = Math.hypot(nx, ny) || 1, dmg = k0.r < 18 ? 4 : k0.r < 28 ? 9 : 16;
         r.vel.x += nx / nl * (2 + k0.r * .08); r.vel.y += ny / nl * (2 + k0.r * .08);
         for (let q = 0; q < 12; q++) spawn(kx, ky, (Math.random() - .5) * 160 + r.vel.x * .3, (Math.random() - .5) * 160 + r.vel.y * .3, .4 + Math.random() * .6, 3 + Math.random() * 5, q % 2 ? '#8d889e' : '#c7c2d6', false);
-        h.rocks.splice(i, 1); G.hull = Math.max(0, G.hull - dmg); cam.shake = 3 + dmg * .25; Snd.bad(); toast('Meteoriteneinschlag! Rumpf −' + dmg + '%', 'warn', 1400);
+        h.rocks.splice(i, 1); G.hull = Math.max(0, G.hull - dmg); cam.shake = 3 + dmg * .25; Snd.hit(); toast('Meteoriteneinschlag! Rumpf −' + dmg + '%', 'warn', 1400);
         if (G.hull <= 0) { endGame('hull'); return; }
       }
     }
@@ -481,7 +488,7 @@ function capture(D) {
   const p1 = rocketPose(D, D.padAng, 300).pos;
   G.landing = { stage: 'align', t: 0, tr: 0, TR: clamp(Math.hypot(p1.x - r.pos.x, p1.y - r.pos.y) / 60, 3, 14), v0, p0: { x: r.pos.x, y: r.pos.y }, rot0: r.rot, alt: 300, vr: 0, pulse: 0, cool: 0, leg: 0 };
   missionLanding(D);
-  toast('Planet erreicht – Autopilot übernimmt.', 'good', 3000); Snd.ok(); G.map = false; renderPlanetTex(D);
+  toast('Planet erreicht – Autopilot übernimmt.', 'good', 3000); Snd.play('autopilot_beep', .7) || Snd.ok(); G.map = false; renderPlanetTex(D);
 }
 function updateLanding(dt) {
   const r = G.rocket, la = G.landing, P = curP(), s = rstats(r), a = P.padAng, A0 = 300;
@@ -502,6 +509,7 @@ function updateLanding(dt) {
       if (la.vr <= vt * .6) la.pulse = 0; else { la.pulse -= dt; la.vr -= 62 * dt; r.fuel = Math.max(0, r.fuel - s.burn * .5 * dt); thr = 1; }
     } else { la.cool -= dt; if (la.vr > vt + 3 && la.cool <= 0) { la.pulse = .3; la.cool = .12; } }
     r.flame += (thr * .8 - r.flame) * Math.min(1, dt * 18); Snd.thrust(thr * .4);
+    if (!la.gear && la.alt < 112) { la.gear = 1; Snd.play('gear_deploy', .8); }
     la.alt -= la.vr * dt; la.leg = smooth((110 - la.alt) / 80);
     const pose = rocketPose(P, a, Math.max(0, la.alt)); r.pos = pose.pos; r.rot = pose.rot; r.leg = la.leg; la.feet = pose.feet;
     if (thr) exhaust(dt, r.flame);
@@ -637,7 +645,7 @@ function drawOverMap() {
 function sunBurn() {
   const r = G.rocket, cols = ['#fffbe0', '#ffd45a', '#ff8a2a', '#e8552b', '#a7a5b8'];
   for (let i = 0; i < 260; i++) { const a = Math.random() * TAU, sp2 = 40 + Math.random() * 520; spawn(r.pos.x, r.pos.y, Math.cos(a) * sp2, Math.sin(a) * sp2, .3 + Math.random() * 2.4, 3 + Math.random() * 12, cols[i % cols.length], false); }
-  cam.shake = 14; Snd.noise(.9, .3, 600); Snd.tone(70, .7, 'triangle', .2, -40); r.vel.x = 0; r.vel.y = 0; endGame('sun');
+  cam.shake = 14; Snd.boom(); r.vel.x = 0; r.vel.y = 0; endGame('sun');
 }
 function endGame(key, impactPlanet) {
   if (G.over) return; G.over = key; Snd.thrust(0);
@@ -652,6 +660,7 @@ function endGame(key, impactPlanet) {
   const ended = G;
   if (key === 'lost') { G.lostFx = { t: 0 }; G.map = false; setOverlay(null); for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; return; }
   setTimeout(() => { if (G === ended && G.over) setOverlay('over'); }, 900);
+  if (rec.length) setTimeout(() => Snd.play('highscore', .8), 1300);
   setOverlay(null);
 }
 
@@ -666,8 +675,7 @@ function beginCrash(planet) {
   G.map = false;
   showHint(99);
   for (const id of ['#hud', '#flightHud', '#touch', '#prompt', '#toast']) $(id).classList.add('hidden');
-  Snd.noise(.85, .3, 680);
-  Snd.tone(88, .6, 'triangle', .17, -48);
+  Snd.boom();
 
   const sprite = r.sprite || buildRocketSprite(r);
   G.debris = sprite.fragments.map(rect => {
@@ -760,11 +768,18 @@ function drawBg() {
   ctx.imageSmoothingEnabled = false;
   [[bg.t1, .05], [bg.t2, .11], [bg.t3, .2]].forEach(([t, f]) => {
     const sz = t.width * dpr, ox = -((cx * z * f * dpr) % sz + sz) % sz, oy = -((cy * z * f * dpr) % sz + sz) % sz;
-    ctx.globalAlpha = f < .1 ? .8 + .2 * Math.sin(animT * 1.3 + f * 40) : f < .15 ? .75 + .25 * Math.sin(animT * 2.1 + 3) : .7 + .3 * Math.sin(animT * 3.1 + 1);
+    ctx.globalAlpha = f < .1 ? .9 : f < .15 ? .85 : .8;
     for (let x = ox - sz; x < w; x += sz) for (let y = oy - sz; y < h; y += sz) ctx.drawImage(t, x, y, sz, sz);
     ctx.globalAlpha = 1;
   });
-  tile(bg.cs, .08, 1, .55 + .45 * Math.sin(animT * 1.7), 'source-over'); tile(bg.cs, .16, 1, .5 + .5 * Math.sin(animT * 2.6 + 2), 'source-over');
+  tile(bg.cs, .08, 1, .8, 'source-over'); tile(bg.cs, .16, 1, .75, 'source-over');
+  // einzelne blinkende Sterne (jeder mit eigenem Takt), die übrigen leuchten dauerhaft
+  if (!bg.tw) { const rr = mulberry32(555); bg.tw = Array.from({ length: 90 }, (_, i) => ({ u: rr(), v: rr(), ph: rr() * TAU, sp: 1.2 + rr() * 4.5, f: [.05, .11, .2][i % 3], big: i % 6 === 0, col: ['255,255,255', '200,220,255', '255,230,200'][i % 3] })); }
+  for (const q of bg.tw) {
+    const a = Math.pow(.5 + .5 * Math.sin(animT * q.sp + q.ph), 3), sx = ((q.u * w - cx * z * q.f * dpr) % w + w) % w, sy = ((q.v * h - cy * z * q.f * dpr) % h + h) % h, d = dpr;
+    ctx.fillStyle = `rgba(${q.col},${.15 + .85 * a})`; ctx.fillRect(sx, sy, 2 * d, 2 * d);
+    if (q.big && a > .2) { ctx.fillStyle = `rgba(${q.col},${.6 * a})`; ctx.fillRect(sx - 3 * d, sy + .5 * d, 8 * d, d); ctx.fillRect(sx + .5 * d, sy - 3 * d, d, 8 * d); }
+  }
   // Sternschnuppen
   if (Math.random() < .004 && shoots.length < 2) shoots.push({ x: Math.random() * w, y: Math.random() * h * .5, vx: (300 + Math.random() * 300) * dpr * (Math.random() < .5 ? 1 : -1), vy: (120 + Math.random() * 160) * dpr, t: 0 });
   for (let i = shoots.length - 1; i >= 0; i--) { const q = shoots[i]; q.t += 1 / 60; q.x += q.vx / 60; q.y += q.vy / 60; if (q.t > 1.1) { shoots.splice(i, 1); continue; }
@@ -781,11 +796,13 @@ function drawStar(h, z) {
   glow(h.x, h.y, core * 4.2, c[3], .22 + .04 * Math.sin(t * 1.3)); glow(h.x, h.y, core * 2.3, c[3], .4);
   const g = ctx.createRadialGradient(h.x, h.y, core * .1, h.x, h.y, core); g.addColorStop(0, c[0]); g.addColorStop(.55, c[1]); g.addColorStop(1, c[2]);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, core, 0, TAU); ctx.fill();
-  ctx.save(); ctx.beginPath(); ctx.arc(h.x, h.y, core, 0, TAU); ctx.clip();
-  for (let k = 0; k < 7; k++) { const a = k * 2.4 + h.seed + t * .05, rr = core * (.25 + .55 * ((k * 37 + h.seed * 11) % 10) / 10); ctx.fillStyle = 'rgba(120,40,0,.22)'; ctx.beginPath(); ctx.arc(h.x + Math.cos(a) * rr, h.y + Math.sin(a) * rr, core * (.06 + .05 * (k % 3)), 0, TAU); ctx.fill(); }
-  ctx.restore();
+  const st = h.st;
+  if (st.sp) { ctx.save(); ctx.beginPath(); ctx.arc(h.x, h.y, core, 0, TAU); ctx.clip();
+    for (let k = 0; k < st.sp; k++) { const a = k * 2.4 + h.seed + t * .05, rr = core * (.25 + .55 * ((k * 37 + h.seed * 11) % 10) / 10); ctx.fillStyle = 'rgba(120,40,0,.22)'; ctx.beginPath(); ctx.arc(h.x + Math.cos(a) * rr, h.y + Math.sin(a) * rr, core * (.06 + .05 * (k % 3)), 0, TAU); ctx.fill(); }
+    ctx.restore(); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  for (let k = 0; k < 8; k++) { const a = t * .12 + k * .785 + h.seed, len = .35 + .25 * Math.sin(t * 1.1 + k * 2); ctx.strokeStyle = `rgba(${c[3]},${.28 + .2 * Math.sin(t * 1.7 + k)})`; ctx.lineWidth = core * .09; ctx.beginPath(); ctx.arc(h.x, h.y, core * 1.07 + core * .05 * Math.sin(t + k), a, a + len); ctx.stroke(); }
+  for (let k = 0; k < st.fl; k++) { const a = t * .12 * st.pf + k * TAU / st.fl + h.seed, len = .3 + .25 * Math.sin(t * 1.1 * st.pf + k * 2); ctx.strokeStyle = `rgba(${c[3]},${.28 + .2 * Math.sin(t * 1.7 + k)})`; ctx.lineWidth = core * .09; ctx.beginPath(); ctx.arc(h.x, h.y, core * 1.07 + core * .05 * Math.sin(t * st.pf + k), a, a + len); ctx.stroke(); }
+  for (let k = 0; k < st.ray; k++) { const a = t * .08 * st.pf + k * TAU / st.ray + h.seed, L = core * (1.9 + .8 * Math.sin(t * 1.3 * st.pf + k * 1.7)); const g2 = ctx.createLinearGradient(h.x, h.y, h.x + Math.cos(a) * L, h.y + Math.sin(a) * L); g2.addColorStop(0, `rgba(${c[3]},.45)`); g2.addColorStop(1, `rgba(${c[3]},0)`); ctx.strokeStyle = g2; ctx.lineWidth = core * .07; ctx.beginPath(); ctx.moveTo(h.x + Math.cos(a) * core, h.y + Math.sin(a) * core); ctx.lineTo(h.x + Math.cos(a) * L, h.y + Math.sin(a) * L); ctx.stroke(); }
   ctx.restore();
   ctx.save(); ctx.setLineDash([10 / z, 12 / z]); ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(255,90,70,.55)'; ctx.beginPath(); ctx.arc(h.x, h.y, core * 1.1 + 650, 0, TAU); ctx.stroke(); ctx.restore();
 }
@@ -1086,12 +1103,19 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G &
 addEventListener('resize', resize);
 
 /* ---------- Hauptschleife ---------- */
+function updateAudio() {
+  if (!Snd.ctx) return; const live = G && !overlay && !G.over && !G.crash && !G.lostFx, ph = G && G.phase, t = G ? G.time : 0, rec = k => G && G.sfx && t - (G.sfx[k] ?? -9) < .2;
+  Snd.loopLevel('weld_loop', live && rec('weld') ? 1 : 0, .5); Snd.loopLevel('refuel_loop', live && rec('fuel') ? 1 : 0, .5);
+  Snd.loopLevel('wind_loop', live && (ph === 'ground' || ph === 'exit') ? 1 : 0, .3); Snd.loopLevel('space_loop', (live && (ph === 'flight' || ph === 'launch' || ph === 'landing')) || (G && G.lostFx) ? 1 : 0, .35);
+  Snd.loopLevel('asteroid', live && rec('hail') ? 1 : 0, .35); if (!live && !(G && G.crash)) Snd.thrust(0);
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.opt, button')) { Snd.init(); Snd.play('ui_click', .6); } });
 function frame(t) {
   const dt = Math.min(.12, (t - lastT) / 1000 || 0); lastT = t;
   animT += dt; cam.shift += ((overlay === 'menu' ? W * .2 : 0) - cam.shift) * (1 - Math.exp(-dt * (overlay === 'menu' ? 20 : 2.5)));
   if (!manual) { const steps = Math.max(1, Math.ceil(dt * 60)); for (let i = 0; i < steps; i++) update(dt / steps); }
   if (G && overlay === 'menu') updateCamera(dt);
-  render(); hudT += dt; if (hudT > .05) { hudT = 0; updateHud(); }
+  updateAudio(); render(); hudT += dt; if (hudT > .05) { hudT = 0; updateHud(); }
   requestAnimationFrame(frame);
 }
 function step(sec) { let n = Math.round(sec * 60); while (n-- > 0) { update(1 / 60); if (!G || (G.over && !G.crash)) break; } updateHud(); }
