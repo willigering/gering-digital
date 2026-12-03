@@ -355,16 +355,17 @@ function drawTable(g,n){
  });
 }
 function editTableCell(n,row,column,value){
- if(row===0)return;
- const layout=tableLayout(n),data=layout.data,index=row-1;
+ const layout=tableLayout(n),data=layout.data,index=data&&row===0?column:row-1;
+ if(row===0&&!data)return;
+ const field=data&&row===0?1:column;
  const editor=document.createElement('input');editor.value=value;editor.setAttribute('aria-label','Tabelleninhalt bearbeiten');
  const host=svg('foreignObject',{x:-n.w/2,y:-n.h/2+layout.heading+row*layout.rowHeight,width:n.w,height:layout.rowHeight},$('nodes').querySelector('[data-id="'+n.id+'"]'));
  editor.style.cssText='width:100%;height:100%;box-sizing:border-box;background:#100d18;color:#fff;border:1px solid #b49cff;font-size:14px';host.append(editor);
  for(const event of ['pointerdown','dblclick','keydown'])editor.addEventListener(event,e=>e.stopPropagation());
  let finished=false;function finish(cancel=false){if(finished)return;finished=true;
  if(!cancel&&editor.value!==value){checkpoint();
- if(data){const lines=(n.tableRows||'').split('\n');const cells=lines[index].split('|');cells[column]=editor.value.replace(/[|\r\n]/g,' ');lines[index]=cells.join(' | ');n.tableRows=lines.join('\n')}
- else{const old=layout.rows[index],next={...old};next[['key','name','type'][column]]=editor.value.replace(/[|\r\n]/g,' ');const lines=n.text.split('\n');lines[index+1]=[next.key,next.name,next.type].join(' | ');n.text=lines.join('\n');if(column===1)for(const e of doc().edges)for(const [endpoint,port] of [['from','fromPort'],['to','toPort']])if(e[endpoint]===n.id&&e[port]==='column:'+old.name)e[port]='column:'+next.name}
+ if(data&&row>0){const lines=(n.tableRows||'').split('\n');const cells=lines[index].split('|');cells[column]=editor.value.replace(/[|\r\n]/g,' ');lines[index]=cells.join(' | ');n.tableRows=lines.join('\n')}
+ else{const old=layout.rows[index],next={...old};next[['key','name','type'][field]]=editor.value.replace(/[|\r\n]/g,' ');const lines=n.text.split('\n');lines[index+1]=[next.key,next.name,next.type].join(' | ');n.text=lines.join('\n');if(field===1)for(const e of doc().edges)for(const [endpoint,port] of [['from','fromPort'],['to','toPort']])if(e[endpoint]===n.id&&e[port]==='column:'+old.name)e[port]='column:'+next.name}
  render();save()}else host.remove()}
  editor.onblur=()=>finish();editor.addEventListener('keydown',e=>{if(e.key==='Enter')finish();if(e.key==='Escape')finish(true)});editor.focus();editor.select();
 }
