@@ -208,7 +208,7 @@ function updateGround(dt) {
       }
       if (input.act) doWeld(dt, side);
       if (input.act || input.fuelk) doFuel(dt);
-      if (input.act) repairHull(dt);
+      if (input.alt) repairHull(dt);
     } else if (tgt.kind === 'hab') {
       if (input.act) doSupply(dt);
     }
@@ -236,7 +236,7 @@ function doWeld(dt, side) {
   cam.shake = Math.max(cam.shake, .5);
   if (w.p >= 1) {
     w.p = 0; G.inv.metal -= c.metal; G.water -= c.water; G.power -= c.power; G.stats.built++;
-    growRocket(r); if (G.hull < 100) G.hull = Math.min(100, G.hull + 4);
+    growRocket(r);
     Snd.build(); cam.shake = 2.5;
     const pose = rocketPose(P, P.padAng, 0), up = { x: Math.cos(P.padAng), y: Math.sin(P.padAng) }, top = rocketUnitsH(r) * .6;
     for (let i = 0; i < 18; i++) spawn(pose.pos.x + up.x * top * Math.random() + (Math.random() - .5) * 40, pose.pos.y + up.y * top * Math.random() + (Math.random() - .5) * 40, (Math.random() - .5) * 140, (Math.random() - .5) * 140, .7, 3 + (Math.random() * 3 | 0), Math.random() < .5 ? '#ffd24a' : '#7fd8ff', false);
@@ -843,7 +843,7 @@ function updateHud() {
     const t2 = G.player.tgt, chk = buildCheck();
     if (t2 && t2.kind === 'dep') txt = '<kbd>E</kbd>halten: ' + { ice: 'Eis', metal: 'Metall', cells: 'Energiezellen' }[t2.d.type] + ' abbauen';
     else if (t2 && t2.kind === 'rocket') {
-      const c = chk.c; txt = `<kbd>E</kbd>halten: bauen, tanken, reparieren<br>Rumpf ${Math.round(G.hull)} % · Tank ${Math.floor(G.rocket.fuel)} / ${rstats(G.rocket).cap}${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>F</kbd>Start`;
+      const c = chk.c; txt = `<kbd>E</kbd>halten: bauen + tanken (Tank ${Math.floor(G.rocket.fuel)} / ${rstats(G.rocket).cap})<br><kbd>X</kbd>halten: reparieren (Rumpf ${Math.round(G.hull)} %, 1 Metall je Schritt)${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>F</kbd>Start`;
     } else if (t2 && t2.kind === 'hab') txt = '<kbd>E</kbd>halten: Eis → Wasser, Zellen → Strom';
   }
   if (txt !== pr.dataset.t) { pr.dataset.t = txt; pr.innerHTML = txt; pr.classList.toggle('hidden', !txt); }
