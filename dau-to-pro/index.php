@@ -229,7 +229,7 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
         <span class="module-category">Datenmodellierung</span>
         <h2>ER-Diagramme bauen</h2>
         <p>ER-Modelle nach Peter Chen frei zeichnen: Formen platzieren, direkt beschriften und verbinden. Vier Aufgaben sowie Projekt-, PNG-, PDF- und SVG-Export.</p>
-        <div class="module-footer"><span>Mit Lernkonto öffnen</span><b aria-hidden="true">↗</b></div>
+        <div class="module-footer"><span>Ohne Anmeldung öffnen</span><b aria-hidden="true">↗</b></div>
       </div>
     </a>
     <article class="module-card is-coming-soon" style="--mod:#e8b84a">

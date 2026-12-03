@@ -187,6 +187,17 @@ let server,browser;
   assert.equal(afterLearning.track,before.track);
   assert.equal(afterLearning.contexts,1);
 
+  const guestContext=await browser.newContext();
+  const guestPage=await guestContext.newPage();
+  const guestResponse=await guestPage.goto(base+'/dau-to-pro/unterricht/er-diagramme-bauen.php');
+  assert.equal(guestResponse.status(),200,'Workshop opens without a learner login');
+  await guestPage.locator('#canvas').waitFor();
+  await guestPage.locator('#importProject').click();
+  assert.ok(await guestPage.getByText('Ohne Anmeldung: Projekte werden in diesem Browser gespeichert.',{exact:false}).isVisible());
+  const privateResponse=await guestContext.request.post(base+'/dau-to-pro/api/er-projects.php',{data:{action:'list',account:'0'},headers:{Origin:base}});
+  assert.equal(privateResponse.status(),401,'Guest cannot read private database projects');
+  await guestContext.close();
+
   // A directly opened module has no shell: its original navigation must remain.
   await page.goto(base+'/osi/',{waitUntil:'networkidle'});
   assert.ok(await page.locator('dtp-back #back-module').isVisible(),
