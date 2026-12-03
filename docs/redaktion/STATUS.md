@@ -291,3 +291,10 @@ Schutzprüfung für private Deploy-Daten; Diff-Whitespace.
 Browser-Regression um Auswertung erweitert, hier mangels Browser-Binary nicht
 lauffähig. Native PHP-/HTTP-Tests und echte OpenAI-Anfrage noch nicht durchgeführt.
 Nicht als live geprüft freigegeben. Keine redaktionelle Überarbeitung der Lernmodule.
+
+
+## ER-Werkstatt – Relationsmodell (03.12.2026)
+
+- Werkzeugwechsel in der linken Seitenleiste zwischen Chen-Formen und Tabellen. Beide Modelle teilen sich die Zeichenfläche, die Projektspeicherung und den Grafikexport.
+- Tabellenname und Spalten lassen sich per Doppelklick oder im Kontextmenü bearbeiten. PK und FK können in den Spaltenbeschriftungen ausgewiesen werden.
+- Lokal geprüft: JavaScript-Syntax, Tabellen-SVG und Validierung eines Projekts mit ER-Entität, Tabelle und Verbindung. Browser- und Live-Prüfung stehen aus.
