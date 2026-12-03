@@ -321,3 +321,8 @@ Vom Nutzer bestätigte Dreiteilung ersetzt unter unverändertem Pfad die bisheri
 Kontogebundener Speicherpräfix, CSRF, alte Aufgaben-IDs und vorhandene Projektsynchronisierung bleiben erhalten. Erweiterte Tabellenansicht, Zeilenreferenzen, Gruppierung und Exporte bleiben zusätzlich zur direkten Spaltenbearbeitung zugänglich. KI-Endpoint verwendet vorhandene serverseitige Konfiguration und Aufgabenbank mit fester Punkteverteilung. Kein Schlüssel im Frontend oder Repository.
 
 Lokal: Projektspeicher-Synchronisierung und Schutz privater Deploy-Daten bestanden; JavaScript-Syntax bestanden. PHP-Laufzeit hier nicht installiert; PHP-/Browser-Integration und Hauptseiten-/Design-/XP-Regression über GitHub Actions vor Merge prüfen. Live-Status erst nach erfolgreichem Deployment verifizieren.
+
+
+### 04.12.2026 · Codd-Tabellenraster
+
+Bedienung überarbeitet: Tabellen am 112×32-Raster aufziehen, Zellen direkt bearbeiten, Zellverbindungen und PK/FK-Markierungen; Ausgangstabelle aus Aufgabenbank unveränderlich, als Ganzes verschiebbar. Chen-Editor, Aufgaben-IDs und Kontospeicherung erhalten. KI erhält nur Lösungstabellen und versteht Zellports. Browser-Stichprobe: Aufziehen, Spalten-/Datenbearbeitung und Tastaturnavigation geprüft. Regression für Altprojekte, Exporte, Vorgabeschutz und Zellpersistenz erweitert; CI und Veröffentlichung werden separat verifiziert. Kein neuer Redaktionsdurchlauf der 30 Aufgaben.
