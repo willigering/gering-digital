@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9), gals: ['spiral', 'bar', 'ellip', 'edge', 'spiral', 'ellip'].map((k, i) => makeGalaxySprite(512, k, i + 1)) };
 const shoots = [];
-const VERSION = 'v0.16 · 03.12.2026';
+const VERSION = 'v0.17 · 03.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -611,17 +611,17 @@ async function submitScore() {
   const name = $('#overName').value.trim().slice(0, 14); store.set('name', name); const b = $('#oSubmit'); b.disabled = true; b.textContent = 'Sende…';
   const run = lastRun;
   if (!run) return;
-  const res = await lfApi({ name, ...run });
+  const res = await lfApi({ name, score: run.score, planets: run.planets, dist: run.dist });
   if (run !== lastRun) return;
   if (res && res.err) { $('#overTop').innerHTML = '<p class="msg">' + res.err + '</p>'; b.disabled = false; b.textContent = 'Erneut versuchen'; return; }
   renderTop($('#overTop'), res, name); b.textContent = res ? 'Eingetragen ✓' : 'Nicht erreichbar'; b.disabled = !!res;
 }
 async function showScores() { setOverlay('scores'); $('#scoresTop').textContent = 'Lade…'; renderTop($('#scoresTop'), await lfApi(null), store.get('name', '')); }
 function updateLost(dt) {
-  const L = G.lostFx, r = G.rocket; L.t += dt;
+  const L = G.lostFx, r = G.rocket; L.t += dt; if (!L.z0) L.z0 = cam.zoom;
   r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0;
-  cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 3); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 3); cam.zoom = Math.max(.004, cam.zoom * Math.exp(-dt * (.5 + L.t * .45)));
-  if (L.t > 7) { G.lostFx = null; newGame(); setOverlay('menu'); Music.stop(); }
+  cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 3); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 3); cam.zoom = L.z0 * Math.exp(-4.2 * smooth(Math.min(1, L.t / 6)));
+  if (L.t > 7.5) { G.lostFx = null; newGame(); setOverlay('menu'); Music.stop(); }
 }
 function snapRun() {
   const r = G.rocket;
@@ -893,10 +893,10 @@ function render() {
     if (inView(start.pos, start.Rmean * 1.5)) drawCrashDestination(next, start, z);
     drawCrash(G.crash, z);
   }
-  const icon = Math.max(1, 30 / (rocketUnitsH(r) * z));
+  const icon = G.lostFx ? 1 : Math.max(1, 30 / (rocketUnitsH(r) * z));
   if (G.phase === 'ground' || G.phase === 'exit') { const pose = rocketPose(P, P.padAng, 0); drawRocketAt(r, pose.pos, pose.rot, { leg: 1, feet: pose.feet, flame: 0, icon: 1 }); }
   else if (!G.crash && G.phase === 'landing') drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.landing.feet, flame: r.flame, icon });
-  else if (!G.crash && G.over !== 'sun' && !(G.lostFx && cam.zoom < .05)) {
+  else if (!G.crash && G.over !== 'sun' && true) {
     if (G.phase === 'launch' && G.launch.stage === 'ignite') { const up = { x: Math.cos(G.launch.ang), y: Math.sin(G.launch.ang) }, b = { x: P.pos.x + up.x * (P.Rmean + 8), y: P.pos.y + up.y * (P.Rmean + 8) }; glow(b.x, b.y, 170 * r.flame, '255,170,70', .55 * Math.min(1, r.flame)); }
     drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.phase === 'launch' ? rocketPose(curP(), G.launch.ang, Math.max(0, Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean - 10 - rocketUnitsH(r) * .4)).feet : null, flame: r.flame, icon });
   }
@@ -917,6 +917,7 @@ function render() {
   for (const [Q, zz] of ringLate) drawRing(Q, true, zz); ringLate.length = 0; ctx.globalAlpha = 1;
   G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); ctx.fillStyle = p.col; const s = p.size * (.5 + .5 * p.life / p.max); ctx.fillRect(Math.round(p.x / 2) * 2 - s / 2, Math.round(p.y / 2) * 2 - s / 2, s, s); }); ctx.globalAlpha = 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (G.lostFx && G.lostFx.t > 5) { ctx.fillStyle = `rgba(5,3,15,${clamp((G.lostFx.t - 5) / 2.2, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
   const pl = G.player, ringAt = (wx, wy, frac, col) => { const sx = W / 2 + cam.shift + (wx - cam.x) * z, sy = H / 2 + (wy - cam.y) * z - 54 * z; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, TAU); ctx.stroke(); ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(sx, sy, 14, -PI / 2, -PI / 2 + TAU * frac); ctx.stroke(); };
   if (G.phase === 'ground' && pl.mining && pl.tgt && pl.tgt.kind === 'dep') { const w = depWorld(pl.tgt.d); ringAt(w.x, w.y, pl.mine, '#ffb454'); }
   if (G.phase === 'ground' && pl.welding) { const w = surfPoint(pl.ang, 0, 0); ringAt(w.x, w.y, G.weld.p, '#7fd8ff'); }
