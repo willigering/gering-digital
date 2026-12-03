@@ -49,11 +49,14 @@ async function run() {
     const cell=page.getByRole('textbox',{name:'Tabelleninhalt bearbeiten'});
     await cell.fill('Bezeichnung');await cell.press('Enter');
     assert.match(await source.textContent(), /Bezeichnung/);
+    await source.locator('[data-row="2"][data-cell="1"]').dblclick();
+    await cell.fill('Titel');
     const from=await source.locator('[data-port="column:KursNr"]').last().boundingBox();
     const to=await target.locator('[data-port="column:KursNr"]').first().boundingBox();
     await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();
     await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:10});await page.mouse.up();
     const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('er-werkstatt-chen-v1:account:0')));
+    assert.match(saved.state.documents.bibliothek.nodes.find(n=>n.id==='source').text,/Titel/);
     assert(saved.state.documents.bibliothek.edges.some(e=>e.id!=='fk'&&e.fromPort==='column:KursNr'&&e.toPort==='column:KursNr'));
 
     const edit = async () => {
