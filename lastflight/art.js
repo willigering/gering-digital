@@ -10,6 +10,7 @@ const PALS = [
   { n: 'Moos', base: ['#22381c', '#3a652a', '#5b8c38', '#86b552'], rock: ['#44443a', '#66644e', '#8a8767'], vein: ['#2fcfb5', '#5eead0', '#c0fff0'] },
   { n: 'Sand', base: ['#6f5020', '#a07a2b', '#cfa94b', '#ecd079'], rock: ['#5f4f40', '#85735b', '#a9977a'], vein: ['#2fc9b8', '#58e5d2', '#c4fff4'] },
   { n: 'Asche', base: ['#27252d', '#45424f', '#66627a', '#8d889e'], rock: ['#3a3844', '#575468', '#7b778e'], vein: ['#3fd0e0', '#80efff', '#e0feff'] },
+  { n: 'Meteorit', base: ['#1c1817', '#382d29', '#5a4638', '#80674f'], rock: ['#2a2322', '#463a35', '#6a5b52'], vein: ['#e0782a', '#ffb04a', '#ffe3a8'] },
   { n: 'Rosa', base: ['#6e234a', '#a03a74', '#cf5c98', '#ee8fba'], rock: ['#573446', '#7b5064', '#a07688'], vein: ['#35d6c4', '#6ff0dd', '#d0fff6'] },
   { n: 'Meer', base: ['#0f3a50', '#17607c', '#2a8ea8', '#58bacb'], rock: ['#2c4650', '#466470', '#6a8a94'], vein: ['#9bfff0', '#c9fff7', '#ffffff'] }
 ];
