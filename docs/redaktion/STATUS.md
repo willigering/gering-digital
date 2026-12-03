@@ -312,3 +312,12 @@ Nicht als live geprüft freigegeben. Keine redaktionelle Überarbeitung der Lern
 - Browserprojekte und der aktuelle Arbeitsstand werden übernommen; unterschiedliche Fassungen bleiben als Browser-Sicherung erhalten. Alte lokale Schlüssel werden nicht gelöscht.
 - Benannte Projekte speichern Änderungen verzögert im Konto. Anzeige unterscheidet lokal gesichert, ausstehend und vom Server bestätigt. JSON-Export bleibt verfügbar.
 - Synchronisation mit zwei Geräten, Konflikten, Migration und Löschmarkierungen lokal getestet. Datenbanktest und Browser-Regression in CI; Veröffentlichung und Liveprüfung noch offen. Keine redaktionelle Überarbeitung der Aufgaben.
+
+
+## Chen–Codd-Werkstatt – Einbau 03.12.2026
+
+Vom Nutzer bestätigte Dreiteilung ersetzt unter unverändertem Pfad die bisherige ER-Werkstatt: Chen links, gemeinsame Zeichenfläche, Codd rechts. 12 ER- und 18 Relationsaufgaben mit vollständigen Ausgangssituationen; lautloses Intro und eingebettete Avatare. Keine redaktionelle Komplettabnahme anderer Lernmodule. Werkstattauftrag weicht ausdrücklich vom Standardaufbau mit vier Lernpfad-Kacheln ab.
+
+Kontogebundener Speicherpräfix, CSRF, alte Aufgaben-IDs und vorhandene Projektsynchronisierung bleiben erhalten. Erweiterte Tabellenansicht, Zeilenreferenzen, Gruppierung und Exporte bleiben zusätzlich zur direkten Spaltenbearbeitung zugänglich. KI-Endpoint verwendet vorhandene serverseitige Konfiguration und Aufgabenbank mit fester Punkteverteilung. Kein Schlüssel im Frontend oder Repository.
+
+Lokal: Projektspeicher-Synchronisierung und Schutz privater Deploy-Daten bestanden; JavaScript-Syntax bestanden. PHP-Laufzeit hier nicht installiert; PHP-/Browser-Integration und Hauptseiten-/Design-/XP-Regression über GitHub Actions vor Merge prüfen. Live-Status erst nach erfolgreichem Deployment verifizieren.
