@@ -196,7 +196,7 @@ function updateGround(dt) {
         if (G.phase === 'launch') return;
       }
       if (input.act) doWeld(dt, side);
-      if (input.fuelk) doFuel(dt);
+      if (input.act || input.fuelk) doFuel(dt);
       if (input.altEdge) repairHull();
     } else if (tgt.kind === 'hab') {
       if (input.act) doSupply(dt);
@@ -281,7 +281,7 @@ function launchProblems() {
   if (G.hull < 25) res.push('Rumpf zu beschädigt (mind. 25 %).');
   if (G.power < CFG.LAUNCH_POWER + 2) res.push('Zu wenig Strom für den Start (' + CFG.LAUNCH_POWER + ').');
   const required = landReserve(r) + 13;
-  if (r.fuel < required) res.push('R halten: ' + Math.floor(r.fuel) + ' / ' + required + ' Treibstoff zum Starten.');
+  if (r.fuel < required) res.push('Zu wenig Treibstoff (' + Math.floor(r.fuel) + ' / ' + required + '): an der Rakete E halten zum Tanken.');
   return res;
 }
 function canStillLaunch() {
@@ -823,7 +823,7 @@ function updateHud() {
     const t2 = G.player.tgt, chk = buildCheck();
     if (t2 && t2.kind === 'dep') txt = '<kbd>E</kbd>halten: ' + { ice: 'Eis', metal: 'Metall', cells: 'Energiezellen' }[t2.d.type] + ' abbauen';
     else if (t2 && t2.kind === 'rocket') {
-      const c = chk.c; txt = `<kbd>E</kbd>halten: Tank ausbauen (${c.metal} Metall · ${c.water} Wasser · ${c.power} Strom je Schritt)${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>R</kbd>Tanken <kbd>X</kbd>Rumpf +8 (1 Metall) <kbd>F</kbd>Start`;
+      const c = chk.c; txt = `<kbd>E</kbd>halten: bauen + tanken (${c.metal} Metall · ${c.water} Wasser · ${c.power} Strom je Schritt)${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>X</kbd>Rumpf +8 (1 Metall) <kbd>F</kbd>Start`;
     } else if (t2 && t2.kind === 'hab') txt = '<kbd>E</kbd>halten: Eis → Wasser, Zellen → Strom';
   }
   if (txt !== pr.dataset.t) { pr.dataset.t = txt; pr.innerHTML = txt; pr.classList.toggle('hidden', !txt); }
@@ -861,7 +861,7 @@ function renderMenu() {
   const b = store.get('best', null); $('#mScores').innerHTML = b ? `BESTWERT <b>${fmt(b.score || 0)}</b> · <b>${b.planets}</b> WELTEN · <b>${fmt(b.dist)}</b> KM` : 'NOCH KEIN FLUG';
   $('#mSound').textContent = 'Ton: ' + (Snd.muted ? 'aus' : 'an'); $('#btnSound').textContent = Snd.muted ? 'Ton aus' : 'Ton an';
 }
-const HINTS = ['A / D laufen · E halten: Kristalle abbauen', 'Container: E versorgen · Rakete: E Tank bauen, R tanken · F startet ins Unbekannte'];
+const HINTS = ['A / D laufen · E halten: Kristalle abbauen', 'Container: E versorgen · Rakete: E halten baut und tankt · F startet ins Unbekannte'];
 function showHint(i) { clearTimeout(showHint.h); const h = $('#hint'); if (i >= HINTS.length) { h.classList.add('hidden'); return; } h.textContent = HINTS[i]; h.classList.remove('hidden'); h.style.animation = 'none'; h.offsetWidth; h.style.animation = ''; showHint.h = setTimeout(() => showHint(i + 1), 7000); }
 function dissolveMenu() {
   const box = $('.menu-box'), rc = box.getBoundingClientRect(), c = document.createElement('canvas'); c.id = 'fx'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
