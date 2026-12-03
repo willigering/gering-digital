@@ -42,11 +42,12 @@ async function run() {
     assert.equal(await page.locator('#chenTasks option').count(),12);
     assert.equal(await page.locator('#coddTasks option').count(),18);
     assert.equal(await page.locator('[data-shape=table]').isVisible(), true);
-    assert.equal(await page.locator('#nodes > g').count(), 3);
+    assert.equal(await page.locator('#nodes > g').count(), 4);
+    await page.locator('#fitBtn').click();
     const source = page.locator('#nodes [data-id=source]');
     const target = page.locator('#nodes [data-id=target]');
-    assert.match(await source.textContent(), /SchlüsselSpalteDatentypFKKursNr/);
-    assert.match(await target.textContent(), /KursNrINT/);
+    assert.match(await source.textContent(), /KursNr/);
+    assert.match(await target.textContent(), /KursNr/);
 
     const edit = async () => {
       await page.locator('#lines [data-id=fk] .hit').dispatchEvent('dblclick');
@@ -68,8 +69,7 @@ async function run() {
     assert.match(await edge.textContent(), /0\.\.\*/);
 
     const showData = async (node, group, rows) => {
-      await node.dispatchEvent('dblclick');
-      await page.getByRole('button',{name:'Erweitert: Datenansicht und Gruppierung'}).click();
+      await node.getByRole('button',{name:'Erweiterte Tabellenoptionen'}).click();
       await page.locator('#tableView').selectOption('data');
       await page.locator('#tableGroup').fill(group);
       await page.locator('#tableRows').fill(rows);
@@ -78,7 +78,7 @@ async function run() {
     };
     await showData(source, '', '2 | Müller\n1 | Becker');
     await showData(target, 'Shard 1', '1 | Mathematik\n2 | Deutsch');
-    assert.match(await target.textContent(), /Shard 1KursKursNrName1Mathematik2Deutsch/);
+    assert.match(await target.textContent(), /Shard 1 · Kurs[\s\S]*KursNr[\s\S]*Mathematik[\s\S]*Deutsch/);
     await edit();
     await page.locator('#edgeNotation').selectOption('reference');
     await page.locator('#edgeFromPort').selectOption('row:0');
@@ -106,6 +106,39 @@ async function run() {
       const download = await pending;
       check(await fs.readFile(await download.path()));
     }
+
+    // Given table can move, but cannot be edited or deleted; solution cells persist.
+    const given = page.locator('#nodes [data-id=given-table-nf1]');
+    const immutable = await given.textContent();
+    const givenBox = await given.locator('.sheet-title').boundingBox();
+    await page.mouse.move(givenBox.x+30,givenBox.y+15);
+    await page.mouse.down();await page.mouse.move(givenBox.x+142,givenBox.y+47,{steps:8});await page.mouse.up();
+    assert.equal(await given.textContent(), immutable);
+    await page.locator('#delete').click();
+    assert.equal(await given.count(),1);
+    await given.locator('.sheet-title').dblclick();
+    assert.equal(await page.locator('#sheetCellEditor').isVisible(),false);
+    await source.locator('.sheet-cell[data-row="1"][data-col="1"]').click();
+    await page.locator('#sheetCellEditor').fill('Neuer Name');
+    await page.locator('#sheetCellEditor').press('Tab');
+    await page.locator('#sheetCellEditor').press('Escape');
+    await page.reload();
+    assert.match(await source.textContent(),/Neuer Name/);
+    assert.equal(await given.textContent(),immutable);
+    // Draw a new table in a free visible area and persist a cell-level edge.
+    await page.locator('#fitBtn').click();
+    const fromCell = await source.locator('.sheet-cell[data-row="1"][data-col="0"] .sheet-port').boundingBox();
+    const toCell = await target.locator('.sheet-cell[data-row="0"][data-col="0"]').boundingBox();
+    await page.mouse.move(fromCell.x+fromCell.width/2,fromCell.y+fromCell.height/2);
+    await page.mouse.down();await page.mouse.move(toCell.x+toCell.width/2,toCell.y+toCell.height/2,{steps:10});await page.mouse.up();
+    const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem('er-werkstatt-chen-v1:account:0')));
+    assert.ok(persisted.state.documents.nf1.edges.some(e=>e.from==='source'&&e.fromPort==='cell:1:0'&&e.to==='target'&&e.toPort==='cell:0:0'));
+    await page.getByRole('button',{name:'Tabelle',exact:true}).click();
+    const board=await page.locator('#canvas').boundingBox();
+    await page.mouse.move(board.x+80,board.y+board.height-210);await page.mouse.down();await page.mouse.move(board.x+300,board.y+board.height-80,{steps:10});await page.mouse.up();
+    assert.equal(await page.locator('#sheetCellEditor').isVisible(),true);
+    await page.locator('#sheetCellEditor').fill('Rastertest');await page.locator('#sheetCellEditor').press('Tab');await page.locator('#sheetCellEditor').press('Escape');
+    assert.equal(await page.locator('#nodes > g').count(),5);
     assert.deepEqual(errors, []);
     console.log('ER-Werkstatt: Altprojekt, Schema, Kardinalitäten, Zeilenverweise, Sharding und Grafikexporte geprüft.');
   } finally {
