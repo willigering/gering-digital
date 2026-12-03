@@ -169,3 +169,6 @@ h3{text-transform:uppercase;letter-spacing:.1em}
 .opt.sm{font-size:13px;padding:3px 8px 3px 34px;color:#8f7cc4}.opt.sm.sel{color:var(--cream)}#mPlay{font-size:30px;margin-bottom:6px}
 
 #mission{position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:3;pointer-events:none;color:#ffd58a;font-size:12px;letter-spacing:.08em;text-shadow:2px 2px 0 #0b0319;max-width:90vw;text-align:center}
+
+#overMap{width:100%;max-width:480px;height:auto;border:1px solid #3b3382;margin:8px 0 2px;image-rendering:auto}
+.legend{font-size:12px;line-height:1.5;color:#b9b4d6;margin:0 0 8px}.legend b{color:#ffb454}

@@ -64,40 +64,42 @@ function newGame() {
 function genWorld(seed, home) {
   const rnd = mulberry32(seed + 4242), list = [], kinds = ['ice', 'metal', 'balanced', 'ice', 'metal', 'cells'];
   const free = (p, R) => (list.stars || []).every(q => Math.hypot(q.x - p.x, q.y - p.y) > q.core + R + 520) && list.every(q => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > 620 + q.R0 * .9 + R * .9) && Math.hypot(p.x - home.x, p.y - home.y) > 1500;
-  const add = (pos, R0, dist, meteor) => {
+  const add = (pos, R0, dist, meteor, orb) => {
     const kind = kinds[Math.floor(rnd() * kinds.length)], sc = R0 / 240, rich = .6 + rnd() * 1.1;
     const res = kind === 'ice' ? { ice: 52, metal: 26, cells: 14 } : kind === 'metal' ? { ice: 22, metal: 60, cells: 14 } : kind === 'cells' ? { ice: 26, metal: 30, cells: 34 } : { ice: 38, metal: 38, cells: 16 };
     for (const k in res) res[k] = Math.max(6, Math.round(res[k] * sc * rich));
-    const i = list.length, P = makePlanet({ index: i + 1, seed: seed + i * 131 + 7, kind, R0, pal: meteor ? 3 : Math.floor(rnd() * PALS.length), pos, res, meteor });
+    const i = list.length, P = makePlanet({ index: i + 1, seed: seed + i * 131 + 7, kind, R0, pal: meteor ? PALS.length - 1 : Math.floor(rnd() * (PALS.length - 1)), pos, res, meteor });
     if (meteor) { P.name = 'Meteorit ' + P.name; P.noRing = true; }
     const tr = meteor ? 1 : rnd(); P.trait = tr < .22 ? 'vulkan' : tr < .42 ? 'duenn' : tr < .62 ? 'eis' : '';
     if (P.trait === 'vulkan') P.res.cells = Math.round(P.res.cells * 1.6); if (P.trait === 'eis') P.res.ice = Math.round(P.res.ice * 1.5);
-    P.dist = dist; list.push(P);
+    P.dist = dist; if (orb) P.orb = orb; list.push(P);
   };
-  // zwei nahe Startziele
-  const a0 = rnd() * TAU;
-  for (let i = 0; i < 2; i++) { const d = 1750 + rnd() * 600, a = a0 + i * (2.2 + rnd() * .8); add({ x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d }, Math.round(150 + rnd() * 90), d); }
-  // Sonnensysteme: Stern in der Mitte (tödlich), Planeten auf Abstand, dazwischen leerer Raum
-  const stars = [], starCols = [['#fffbe0', '#ffd45a', '#ff8a2a', '255,170,70'], ['#ffe9d0', '#ff9a6a', '#d83a2a', '255,110,80'], ['#ffffff', '#cfe6ff', '#7fb0ff', '150,190,255']];
+  // Startsystem: kleiner Stern in der Nähe, zwei Planeten kreisen darum
+  const a0 = rnd() * TAU, stars = [], starCols = [['#fffbe0', '#ffd45a', '#ff8a2a', '255,170,70'], ['#ffe9d0', '#ff9a6a', '#d83a2a', '255,110,80'], ['#ffffff', '#cfe6ff', '#7fb0ff', '150,190,255']];
   list.stars = stars;
+  const mkOrb = (star, ro, ang) => ({ s: star, r: ro, a: ang, w: (rnd() < .5 ? -1 : 1) * 26 * Math.sqrt(900 / ro) / ro });
+  const homeStar = { type: 'star', x: home.x + Math.cos(a0) * 3300, y: home.y + Math.sin(a0) * 3300, core: 130, r: 312, orbitR: 2500, orbits: [1250, 2100], col: starCols[0], seed: 99 }; homeStar.pos = { x: homeStar.x, y: homeStar.y };
+  stars.push(homeStar);
+  homeStar.orbits.forEach(ro => { for (let t = 0; t < 40; t++) { const oa = rnd() * TAU, pos = { x: homeStar.x + Math.cos(oa) * ro, y: homeStar.y + Math.sin(oa) * ro }, R0 = Math.round(150 + rnd() * 90); if (Math.hypot(pos.x - home.x, pos.y - home.y) < 1800 || !free(pos, R0)) continue; add(pos, R0, ro, false, mkOrb(homeStar, ro, oa)); break; } });
+  // Sonnensysteme: Stern in der Mitte (tödlich), Planeten auf Abstand, dazwischen leerer Raum
   for (let j = 0, tries = 0; j < 14 && tries++ < 400;) {
-    const ca = a0 + j * 2.4 + (rnd() - .5) * 1.2, cd = 4300 + j * 950 + rnd() * 900, cc = { x: home.x + Math.cos(ca) * cd, y: home.y + Math.sin(ca) * cd };
-    const ci = Math.floor(rnd() * 3), core = Math.round((ci === 1 ? 260 : 150) + rnd() * 110), n = 2 + Math.floor(rnd() * 3) + (rnd() < .25 ? 1 : 0), tier = cd / 2500;
-    const orbits = []; let ro = core + 780 + rnd() * 200; for (let k = 0; k < n; k++) { orbits.push(Math.round(ro)); ro += 560 + rnd() * 420; }
+    const ca = rnd() * TAU, cd = 4300 + j * 800 + rnd() * 900, cc = { x: home.x + Math.cos(ca) * cd, y: home.y + Math.sin(ca) * cd };
+    const ci = Math.floor(rnd() * 3), core = Math.round((ci === 1 ? 260 : 150) + rnd() * 110), n = 2 + Math.floor(rnd() * 3), tier = cd / 2500;
+    const orbits = []; let ro = core + 780 + rnd() * 200; for (let k = 0; k < n; k++) { orbits.push(Math.round(ro)); ro += 850 + rnd() * 450; }
     const ext = orbits[n - 1] + 380;
     if (stars.some(q => Math.hypot(q.x - cc.x, q.y - cc.y) < q.orbitR + ext - 500)) continue;
     const star = { type: 'star', x: cc.x, y: cc.y, core, r: core * 2.4, orbitR: ext, orbits, col: starCols[ci], seed: j }; star.pos = { x: cc.x, y: cc.y };
     stars.push(star); const placed = [];
     for (const orb of orbits) for (let t2 = 0; t2 < 30; t2++) {
       const oa = rnd() * TAU, pos = { x: cc.x + Math.cos(oa) * orb, y: cc.y + Math.sin(oa) * orb };
-      let R0 = 105 + rnd() * (150 + tier * 40) * (rnd() < .2 ? 1.5 : 1); R0 = clamp(Math.round(R0), 85, 560);
-      if (!free(pos, R0)) continue; placed.push([pos, R0]); list.push({ _tmp: 1, pos, R0 }); break;
+      let R0 = 105 + rnd() * (150 + tier * 40) * (rnd() < .2 ? 1.5 : 1); R0 = clamp(Math.round(R0), 85, 420);
+      if (!free(pos, R0)) continue; placed.push([pos, R0, orb, oa]); list.push({ _tmp: 1, pos, R0 }); break;
     }
     // temporäre Marker wieder entfernen und echte Planeten anlegen
     for (let k = list.length - 1; k >= 0; k--) if (list[k]._tmp) list.splice(k, 1);
     if (placed.length < 2) { stars.pop(); continue; }
     j++;
-    for (const [pos, R0] of placed) add(pos, R0, cd);
+    for (const [pos, R0, orb, oa] of placed) add(pos, R0, cd, false, mkOrb(star, orb, oa));
   }
   // Meteoriten: kleine, unregelmäßige Brocken im leeren Raum, ebenfalls landbar
   for (let m = 0, tries = 0; m < 16 && tries++ < 400;) {
@@ -162,8 +164,9 @@ function surfPoint(ang, up, side) { const P = curP(), r = surfAt(P, ang), ca = M
 /* ---------- Aktualisierung ---------- */
 function update(dt) {
   if (G?.crash) { updateCrash(dt); return; }
+  if (G?.lostFx) { updateLost(dt); return; }
   if (!G || overlay || G.over) return;
-  G.time += dt; driftHazards(dt);
+  G.time += dt; driftHazards(dt); orbitPlanets(dt);
   lifeSupport(dt);
   if (G.over) return;
   syncRocket(G.rocket);
@@ -179,6 +182,7 @@ function update(dt) {
   updateParts(dt); updateCamera(dt);
   cam.shake = Math.max(0, cam.shake - dt * 14);
 }
+function orbitPlanets(dt) { for (const D of G.field) { const o = D.orb; if (!o) continue; o.a += o.w * dt; D.pos.x = o.s.x + Math.cos(o.a) * o.r; D.pos.y = o.s.y + Math.sin(o.a) * o.r; } }
 function driftHazards(dt) {
   for (const h of G.haz) { if (!h.vx && !h.vy) continue; h.x += h.vx * dt; h.y += h.vy * dt; const dx = h.x - G.planets[0].pos.x, dy = h.y - G.planets[0].pos.y; if (Math.abs(dx) > 19000) h.x -= Math.sign(dx) * 38000; if (Math.abs(dy) > 19000) h.y -= Math.sign(dy) * 38000; }
 }
@@ -600,6 +604,31 @@ async function submitScore() {
   renderTop($('#overTop'), res, name); b.textContent = res ? 'Eingetragen ✓' : 'Nicht erreichbar'; b.disabled = !!res;
 }
 async function showScores() { setOverlay('scores'); $('#scoresTop').textContent = 'Lade…'; renderTop($('#scoresTop'), await lfApi(null), store.get('name', '')); }
+function updateLost(dt) {
+  const L = G.lostFx, r = G.rocket; L.t += dt;
+  r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0;
+  cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 3); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 3); cam.zoom = Math.max(.004, cam.zoom * Math.exp(-dt * (.5 + L.t * .45)));
+  if (L.t > 7) { G.lostFx = null; newGame(); setOverlay('menu'); Music.stop(); }
+}
+function snapRun() {
+  const r = G.rocket;
+  return { paths: G.paths.concat([G.curPath]).map(p => p.map(q => [Math.round(q.x), Math.round(q.y)])), vis: G.planets.map((p, i) => ({ x: p.pos.x, y: p.pos.y, R: p.R0, n: p.name, i })), field: G.field.map(p => [Math.round(p.pos.x), Math.round(p.pos.y), p.meteor ? 1 : 0]), stars: G.haz.filter(h => h.type === 'star').map(h => ({ x: h.x, y: h.y, core: h.core, o: h.orbits })), end: { x: r.pos.x, y: r.pos.y } };
+}
+function drawOverMap() {
+  const cvm = $('#overMap'), run = lastRun; if (!cvm || !run || !run.snap) return; const sn = run.snap, c = cvm.getContext('2d'), w = cvm.width, h = cvm.height;
+  c.clearRect(0, 0, w, h); c.fillStyle = '#0b0820'; c.fillRect(0, 0, w, h);
+  const pts = [].concat(...sn.paths).map(p => ({ x: p[0], y: p[1] })).concat(sn.vis.map(p => ({ x: p.x, y: p.y })), [sn.end]);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+  const pad = 1500; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad; const k = Math.min(w / (x1 - x0), h / (y1 - y0)), ox = (w - (x1 - x0) * k) / 2, oy = (h - (y1 - y0) * k) / 2, X = v => ox + (v - x0) * k, Y = v => oy + (v - y0) * k;
+  c.strokeStyle = 'rgba(190,205,255,.12)'; c.lineWidth = 1; sn.stars.forEach(s => s.o.forEach(o => { c.beginPath(); c.arc(X(s.x), Y(s.y), o * k, 0, TAU); c.stroke(); }));
+  sn.field.forEach(f => { c.fillStyle = f[2] ? '#7a6a5a' : '#4a4670'; c.fillRect(X(f[0]) - 1, Y(f[1]) - 1, 2, 2); });
+  sn.stars.forEach(s => { c.fillStyle = '#ffc24a'; c.beginPath(); c.arc(X(s.x), Y(s.y), Math.max(3, s.core * k), 0, TAU); c.fill(); });
+  c.strokeStyle = '#ffb454'; c.lineWidth = 2; c.setLineDash([6, 5]); sn.paths.forEach(p => { if (p.length < 1) return; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1]))); c.stroke(); }); c.setLineDash([]);
+  c.font = '11px monospace'; sn.vis.forEach(p => { c.fillStyle = p.i ? '#43e0c8' : '#f6e9cf'; c.beginPath(); c.arc(X(p.x), Y(p.y), Math.max(4, p.R * k), 0, TAU); c.fill(); c.fillStyle = '#fff'; c.fillText(p.i ? p.i : 'START', X(p.x) + 7, Y(p.y) - 6); });
+  c.strokeStyle = '#ff6b57'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(sn.end.x) - 5, Y(sn.end.y) - 5); c.lineTo(X(sn.end.x) + 5, Y(sn.end.y) + 5); c.moveTo(X(sn.end.x) + 5, Y(sn.end.y) - 5); c.lineTo(X(sn.end.x) - 5, Y(sn.end.y) + 5); c.stroke();
+  const m = Math.floor(run.time / 60), sec = String(run.time % 60).padStart(2, '0');
+  $('#overLegend').innerHTML = `Flugzeit <b>${m}:${sec}</b> · Welten <b>${run.planets}</b> · Distanz <b>${fmt(run.dist)} km</b><br>` + sn.vis.map(p => `<span><b>${p.i || 'S'}</b> ${p.i ? p.n + ' (' + sizeName(p.R) + ')' : 'Start'}</span>`).join(' · ') + '<br><i>✕ = Ende des Fluges</i>';
+}
 function sunBurn() {
   const r = G.rocket, cols = ['#fffbe0', '#ffd45a', '#ff8a2a', '#e8552b', '#a7a5b8'];
   for (let i = 0; i < 260; i++) { const a = Math.random() * TAU, sp2 = 40 + Math.random() * 520; spawn(r.pos.x, r.pos.y, Math.cos(a) * sp2, Math.sin(a) * sp2, .3 + Math.random() * 2.4, 3 + Math.random() * 12, cols[i % cols.length], false); }
@@ -608,7 +637,7 @@ function sunBurn() {
 function endGame(key, impactPlanet) {
   if (G.over) return; G.over = key; Snd.thrust(0);
   if (!impactPlanet) Snd.bad();
-  const reached = G.planets.length, dist = Math.round(G.stats.dist), score = calcScore(); lastRun = { score, planets: reached, dist }; const best = store.get('best', { planets: 0, dist: 0, runs: 0, score: 0 });
+  const reached = G.planets.length, dist = Math.round(G.stats.dist), score = calcScore(); lastRun = { score, planets: reached, dist, time: Math.round(G.time), snap: snapRun() }; const best = store.get('best', { planets: 0, dist: 0, runs: 0, score: 0 });
   const rec = [reached > best.planets ? 'Neuer Bestwert: Planeten' : '', dist > best.dist ? 'Neuer Bestwert: Distanz' : '', score > (best.score || 0) ? 'Neuer Bestwert: Punkte' : ''].filter(Boolean);
   const nb = { planets: Math.max(best.planets, reached), dist: Math.max(best.dist, dist), score: Math.max(best.score || 0, score), runs: best.runs + 1 }; store.set('best', nb);
   $('#overTitle').textContent = REASONS[key][0]; $('#overReason').textContent = REASONS[key][1];
@@ -616,6 +645,7 @@ function endGame(key, impactPlanet) {
   $('#overRecord').textContent = rec.join(' · '); $('#overName').value = store.get('name', ''); $('#overTop').innerHTML = ''; const sb = $('#oSubmit'); sb.disabled = false; sb.textContent = 'Eintragen';
   if (impactPlanet) { beginCrash(impactPlanet); return; }
   const ended = G;
+  if (key === 'lost') { G.lostFx = { t: 0 }; G.map = false; setOverlay(null); for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; return; }
   setTimeout(() => { if (G === ended && G.over) setOverlay('over'); }, 900);
   setOverlay(null);
 }
@@ -625,7 +655,7 @@ function beginCrash(planet) {
   const nx = r.pos.x - planet.pos.x, ny = r.pos.y - planet.pos.y;
   const normal = Math.atan2(ny, nx);
   const x = r.pos.x, y = r.pos.y, zoom = Math.max(.58, cam.zoom);
-  const pal = (G.planets[0].palIdx + 1 + Math.floor(Math.random() * (PALS.length - 1))) % PALS.length;
+  const NP = PALS.length - 1, pal = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP;
   const next = makeRun({ x: x - W / zoom - 360, y }, pal);
   G.crash = { t: 0, x, y, zoom, planet, next, from: { x: cam.x, y: cam.y, zoom: cam.zoom } };
   G.map = false;
@@ -832,7 +862,7 @@ function render() {
   const icon = Math.max(1, 30 / (rocketUnitsH(r) * z));
   if (G.phase === 'ground' || G.phase === 'exit') { const pose = rocketPose(P, P.padAng, 0); drawRocketAt(r, pose.pos, pose.rot, { leg: 1, feet: pose.feet, flame: 0, icon: 1 }); }
   else if (!G.crash && G.phase === 'landing') drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.landing.feet, flame: r.flame, icon });
-  else if (!G.crash && G.over !== 'sun') {
+  else if (!G.crash && G.over !== 'sun' && !(G.lostFx && cam.zoom < .05)) {
     if (G.phase === 'launch' && G.launch.stage === 'ignite') { const up = { x: Math.cos(G.launch.ang), y: Math.sin(G.launch.ang) }, b = { x: P.pos.x + up.x * (P.Rmean + 8), y: P.pos.y + up.y * (P.Rmean + 8) }; glow(b.x, b.y, 170 * r.flame, '255,170,70', .55 * Math.min(1, r.flame)); }
     drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.phase === 'launch' ? rocketPose(curP(), G.launch.ang, Math.max(0, Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean - 10 - rocketUnitsH(r) * .4)).feet : null, flame: r.flame, icon });
   }
@@ -910,7 +940,7 @@ function updateHud() {
   { const m = G.mission, el = $('#mission'), t = m ? 'AUFTRAG: ' + m.text + (m.t === 'land' && m.cnt > 1 ? ' (' + m.got + '/' + m.cnt + ')' : '') + ' · +' + m.pts : ''; if (el.textContent !== t) el.textContent = t; }
   $('#iIce').textContent = G.inv.ice; $('#iMetal').textContent = G.inv.metal; $('#iCell').textContent = G.inv.cells; $('#iScore').textContent = fmt(calcScore());
   $('#stage').textContent = fl ? (G.phase === 'landing' ? 'Landeanflug · ' + P.name : 'Flug ins Ungewisse') : 'Welt ' + (G.cur + 1) + ' · ' + P.name + ' · ' + sizeName(P.R0) + ' · ABBAU ' + Math.round(100 * P.done / P.total) + ' %';
-  $('#flightHud').classList.toggle('hidden', !fl);
+  $('#flightHud').classList.toggle('hidden', !fl || !!G.lostFx);
   const t = $('#touch'); t.classList.toggle('flight', G.phase === 'flight'); t.classList.toggle('ground', G.phase !== 'flight');
   if (fl) {
     const res = landReserve(r), sp = Math.hypot(r.vel.x, r.vel.y), f = G.flight;
@@ -955,7 +985,7 @@ let howBack = 'menu'; const selIdx = {};
 function listItems(name) { return [...document.querySelectorAll('#' + name + ' .opt:not(.hidden)')]; }
 function setSel(name, i) { const it = listItems(name); if (!it.length) return; selIdx[name] = (i + it.length) % it.length; it.forEach((b, j) => b.classList.toggle('sel', j === selIdx[name])); }
 function setOverlay(name) {
-  overlay = name; OVERLAYS.forEach(o => $('#' + o).classList.toggle('hidden', o !== name));
+  overlay = name; if (name === 'over') drawOverMap(); OVERLAYS.forEach(o => $('#' + o).classList.toggle('hidden', o !== name));
   $('#hud').classList.toggle('hidden', !(G && name !== 'menu' && name !== 'howto' && !(name === 'over' && !G.over)));
   $('#mission').style.display = $('#hud').classList.contains('hidden') ? 'none' : '';
   const isTouch = ('ontouchstart' in window) || matchMedia('(pointer:coarse)').matches;
