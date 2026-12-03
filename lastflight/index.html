@@ -15,17 +15,17 @@
 <div id="hud" class="hidden">
   <div id="meters">
     
-    <div class="meter" id="mWater"><label>Wasser</label><div class="bar"><i></i></div><b>0</b></div>
-    <div class="meter" id="mPower"><label>Strom</label><div class="bar"><i></i></div><b>0</b></div>
-    <div class="meter" id="mFuel"><label>Treibst.</label><div class="bar"><i></i></div><b>0</b></div>
-    <div class="meter" id="mHull"><label>Rumpf</label><div class="bar"><i></i></div><b>0</b></div>
+    <div class="meter" id="mWater"><label><canvas class="ic" data-ic="water" width="16" height="16"></canvas>Wasser</label><div class="bar"><i></i></div><b>0</b></div>
+    <div class="meter" id="mPower"><label><canvas class="ic" data-ic="power" width="16" height="16"></canvas>Strom</label><div class="bar"><i></i></div><b>0</b></div>
+    <div class="meter" id="mFuel"><label><canvas class="ic" data-ic="fuel" width="16" height="16"></canvas>Treibst.</label><div class="bar"><i></i></div><b>0</b></div>
+    <div class="meter" id="mHull"><label><canvas class="ic" data-ic="hull" width="16" height="16"></canvas>Rumpf</label><div class="bar"><i></i></div><b>0</b></div>
   </div>
   <div id="inv">
-    <span class="chip ice"><i></i>Eis <b id="iIce">0</b></span>
-    <span class="chip metal"><i></i>Metall <b id="iMetal">0</b></span>
-    <span class="chip cell"><i></i>Zellen <b id="iCell">0</b></span>
-    <span class="chip gold"><i></i>Gold <b id="iGold">0</b></span>
-    <span class="chip rare"><i></i>Seltene <b id="iRare">0</b></span>
+    <span class="slot r-ice" title="Eis"><canvas class="ic" data-ic="ice" width="16" height="16"></canvas><b id="iIce">0</b></span>
+    <span class="slot r-metal" title="Metall"><canvas class="ic" data-ic="metal" width="16" height="16"></canvas><b id="iMetal">0</b></span>
+    <span class="slot r-cells" title="Energiezellen"><canvas class="ic" data-ic="cells" width="16" height="16"></canvas><b id="iCell">0</b></span>
+    <span class="slot r-gold" title="Gold"><canvas class="ic" data-ic="gold" width="16" height="16"></canvas><b id="iGold">0</b></span>
+    <span class="slot r-rare" title="Seltene Erden"><canvas class="ic" data-ic="rare" width="16" height="16"></canvas><b id="iRare">0</b></span>
     <span class="chip score">Punkte <b id="iScore">0</b></span>
   </div>
   <div id="stage"></div>
@@ -133,7 +133,7 @@
   <div class="panel how-panel">
     <h2>Anleitung</h2>
     <div class="how-grid">
-      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. <b>E halten</b> an Kristallen: Eis, Metall, Energiezellen. Jeder Abbau lässt die Welt schrumpfen. Vollständig abgebaute Vorkommen bremsen dich beim Überqueren. Sind alle leer, bekommst du 2 Energiezellen, 4 Metall und 250 Zusatzpunkte. Vorräte reisen mit.</p></section>
+      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. <b>E halten</b> an Kristallen: Eis, Metall, Energiezellen. Mit dem Detektor (<b>Q</b>) findest du verborgene Fundstellen; dort stellst du mit <b>G</b> Pumpe oder Bohrer auf, die automatisch arbeiten. Je mehr du abbaust, desto blasser wird der Planet. Vollständig abgebaute Vorkommen bremsen dich beim Überqueren. Sind alle leer, bekommst du 2 Energiezellen, 4 Metall und 250 Zusatzpunkte. Vorräte reisen mit.</p></section>
       <section><h3>Überleben</h3><p>Der Strom sinkt ständig – ist er leer, ist es vorbei. <b>E halten am Container</b>: Eis zu Wasser schmelzen, Zellen laden.</p></section>
       <section><h3>Basis &amp; Werkstatt</h3><p><b>B</b> öffnet das Bauen-Menü: Solargenerator, Wasserrecycler, Bohrturm und die <b>Werkstatt</b>. Dort fertigst du aus <b>Gold</b> und <b>Seltenen Erden</b> Schiffsteile, die Look und Fähigkeiten deiner Rakete verändern.</p></section>
       <section><h3>Rakete bauen</h3><p><b>E halten</b> an der Rakete baut und tankt (Metall, Wasser, Strom). <b>X halten</b> repariert den Rumpf mit Metall – getrennt, du entscheidest vor dem Start. <b>F</b> startet.</p></section>

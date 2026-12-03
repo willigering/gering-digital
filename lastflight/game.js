@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.19 · 03.12.2026';
+const VERSION = 'v0.20 · 03.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -198,19 +198,44 @@ function driftHazards(dt) {
 function lifeSupport(dt) {
   const ground = G.phase === 'ground' || G.phase === 'exit', pl = G.player;
   let dt_ = ground ? CFG.DT_G : CFG.DT_F, dp = ground ? CFG.DP_G : CFG.DP_F;
-  if (ground) { if (hasHab()) { dt_ *= .75; dp *= .65; } if (hasMod('gen')) dp *= .6; if (pl.mining) dt_ *= 2; if (pl.welding) dt_ *= 1.5; }
+  if (ground) { if (hasHab()) { dt_ *= .75; dp *= .65; } if (hasMod('solar')) dp *= .6; if (pl.mining) dt_ *= 2; if (pl.welding) dt_ *= 1.5; }
   if (!ground && G.rocket.up && G.rocket.up.sail) dp *= .4;
   if (ground && curP().trait === 'vulkan') dp *= 1.6;
   G.power = Math.max(0, G.power - dp * dt);
-  if (G.power < 20 && !G.warned.pw) { G.warned.pw = 1; toast('Strom wird knapp! Zellen am Container laden (E).', 'warn', 4000); Snd.bad(); }
+  if (G.power < 20 && !G.warned.pw) { G.warned.pw = 1; Voice.say('power', 8000); toast('Strom wird knapp! Zellen am Container laden (E).', 'warn', 4000); Snd.bad(); }
   if (G.power > 30) G.warned.pw = 0;
   if (G.power <= 0 && ground) endGame('power');
+}
+const depVisible = (P, d) => d.rig || animT < (d.rev || 0) || (G.phase !== 'flight' && P === curP() && Math.abs(angDiff(G.player.ang, d.ang)) * Math.max(60, G.player.r) < 170);
+function depWorldAng(P, a) { const rr = surfAt(P, a); return { x: P.pos.x + Math.cos(a) * rr, y: P.pos.y + Math.sin(a) * rr }; }
+function pingDetector() {
+  const P = curP(), pl = G.player, R = Math.max(60, pl.r);
+  if (G.power < 3) { toast('Zu wenig Strom für den Detektor.', 'warn', 2000); Snd.bad(); return; }
+  G.power -= 2; G.ping = { t: animT, ang: pl.ang }; let n = 0;
+  for (const d of P.deposits) if (d.left > 0 && !d.rig && animT >= (d.rev || 0) && Math.abs(angDiff(pl.ang, d.ang)) * R < 720) { d.rev = animT + 45; n++; }
+  Snd.ok(); toast(n ? 'Detektor: ' + n + ' Fundstelle' + (n > 1 ? 'n' : '') + ' geortet.' : 'Detektor: nichts in der Nähe.', n ? 'good' : 'warn', 2200);
+}
+function placeRig(d) {
+  const t = RIG[d.type]; if (!t || d.rig) return;
+  if (!canPay(t.cost)) { toast(t.name + ' braucht: ' + Object.keys(t.cost).map(k => RES_N[k] + ' ' + t.cost[k]).join(', '), 'warn', 2600); Snd.bad(); return; }
+  payCost(t.cost); d.rig = 1; d.rigT = 0; G.stats.built++; Snd.build(); toast(t.name + ' aufgestellt – arbeitet automatisch (Strom nötig).', 'good', 3000);
+}
+function baseTick(dt) {
+  const P = curP(), T = G.tick ||= { g: 0, w: 0, c: 0 };
+  for (const d of P.deposits) {
+    if (!d.rig || d.left <= 0) continue;
+    if (G.power > 5) { G.power -= .12 * dt; d.rigT += dt; }
+    if (d.rigT >= (hasMod('drill') ? 4.5 : 7)) { d.rigT = 0; G.inv[d.type]++; d.left--; P.done++; G.stats.mined++; const p = depWorld(d); floatText(p.x, p.y - 20, '+1 ' + RES_N[d.type] + ' (Gerät)', '#' + ({ ice: '7ef5e0', metal: 'cfc9de', cells: 'f4ff7a', gold: 'ffd24a', rare: 'f09aff' }[d.type])); }
+  }
+  if (hasMod('gen')) { T.g += dt; if (T.g > 3) { T.g = 0; if (G.power < 45 && G.inv.cells > 0) { G.inv.cells--; G.power = Math.min(100, G.power + 30); Snd.ok(); } } }
+  if (hasMod('wat')) { T.w += dt; if (T.w > 2.5) { T.w = 0; if (G.inv.ice > 0 && G.water < CFG.WATER_CAP - 10) { G.inv.ice--; G.water = Math.min(CFG.WATER_CAP, G.water + CFG.ICE_WATER); } } }
+  if (hasMod('cfab')) { T.c += dt; if (T.c > 6) { T.c = 0; if (G.inv.metal >= 2 && G.inv.ice >= 1 && G.power > 8) { G.inv.metal -= 2; G.inv.ice--; G.inv.cells++; G.power -= 1.5; Snd.ok(); } } }
 }
 function findInteract() {
   const P = curP(), pl = G.player, R = Math.max(60, pl.r), hw = rocketHalfW(G.rocket);
   let best = null, bd = 42;
   for (const d of P.deposits) {
-    if (d.left <= 0) continue;
+    if (d.left <= 0 || !depVisible(P, d)) continue;
     const distance = Math.abs(angDiff(pl.ang, d.ang)) * R;
     if (distance < bd) { bd = distance; best = { kind: 'dep', d }; }
   }
@@ -236,6 +261,9 @@ function updateGround(dt) {
   pl.mining = pl.welding = pl.fueling = pl.supply = pl.drinking = false;
   const ready = G.phase === 'ground' && !mv;
   if (!mv) { if (!(tgt && tgt.kind === 'dep' && input.act)) pl.mine = 0; } else pl.mine = 0;
+  if (G.phase === 'ground' || G.phase === 'exit') baseTick(dt);
+  if (G.phase === 'ground' && input.cycEdge) pingDetector();
+  if (G.phase === 'ground' && input.rigEdge && tgt && tgt.kind === 'dep') placeRig(tgt.d);
   const wasWeld = G.weld.act; G.weld.act = false;
   if (tgt && ready) {
     if (tgt.kind === 'dep') {
@@ -311,7 +339,7 @@ function doSupply(dt) {
   if (false) { pl.drinking = true; const d = Math.min(16 * dt, G.water, 100 - G.thirst); G.thirst += d; G.water -= d; G.acc.drink += dt; if (G.acc.drink > .3) { G.acc.drink = 0; Snd.tone(620 + Math.random() * 80, .05, 'sine', .04); } }
   G.acc.sup += dt; if (G.acc.sup < .35) return; G.acc.sup = 0;
   const hp = surfPoint(modAng(), 30, 0);
-  if (G.inv.ice > 0 && G.water <= CFG.WATER_CAP - CFG.ICE_WATER) { const gw = Math.round(CFG.ICE_WATER * (hasMod('rec') ? 1.4 : 1)); G.inv.ice--; G.water = Math.min(CFG.WATER_CAP, G.water + gw); did = true; floatText(hp.x - 16, hp.y, '+' + gw + ' Wasser', '#46b6ff'); }
+  if (G.inv.ice > 0 && G.water <= CFG.WATER_CAP - CFG.ICE_WATER) { const gw = CFG.ICE_WATER; G.inv.ice--; G.water = Math.min(CFG.WATER_CAP, G.water + gw); did = true; floatText(hp.x - 16, hp.y, '+' + gw + ' Wasser', '#46b6ff'); }
   if (G.inv.cells > 0 && G.power <= 100 - CFG.CELL_POWER * .6) { G.inv.cells--; G.power = Math.min(100, G.power + CFG.CELL_POWER); did = true; floatText(hp.x + 16, hp.y - 14, '+' + CFG.CELL_POWER + ' Strom', '#ffe45e'); }
   if (did) { Snd.ok(); for (let i = 0; i < 6; i++) spawn(hp.x + (Math.random() - .5) * 20, hp.y + (Math.random() - .5) * 10, (Math.random() - .5) * 40, -20 - Math.random() * 40, .8, 3, '#bfeaff', false); }
 }
@@ -319,7 +347,7 @@ function depWorld(d) { const P = curP(), r = surfAt(P, d.ang); return { x: P.pos
 function mineHit(P, d) {
   const y = ({ ice: 2, metal: 2, cells: 1, gold: 1, rare: 1 }[d.type]) + (hasMod('drill') && d.type !== 'cells' ? 1 : 0);
   G.inv[d.type] += y; d.left--; P.done++; G.stats.mined++;
-  addCarve(P, d.ang, 4.6, 26); P.shrinkT = Math.min(1, P.done / P.total);
+  addCarve(P, d.ang, 4.6, 26); P.shrinkT = 0;
   const w = depWorld(d), nm = { ice: 'Eis', metal: 'Metall', cells: 'Zelle', gold: 'Gold', rare: 'Seltene Erde' }[d.type], col = { ice: '#7ef5e0', metal: '#cfc9de', cells: '#f4ff7a', gold: '#ffd24a', rare: '#f09aff' }[d.type];
   floatText(w.x, w.y - 30, '+' + y + ' ' + nm, col);
   for (let i = 0; i < 9; i++) {
@@ -444,12 +472,12 @@ function updateFlight(dt) {
     if (h.type === 'star') {
       if (hd < h.core * 1.1) { sunBurn(); return; }
       const wd = h.core * 1.1 + 650;
-      if (hd < wd) { f.note = 'Zu nah an der Sonne! Sofort abdrehen'; if (!h.w) { h.w = 1; toast('Warnung: zu nah an der Sonne! Sofort abdrehen.', 'warn', 4000); Snd.bad(); } } else if (hd > wd + 250) h.w = 0;
+      if (hd < wd) { f.note = 'Zu nah an der Sonne! Sofort abdrehen'; if (!h.w) { h.w = 1; toast('Warnung: zu nah an der Sonne! Sofort abdrehen.', 'warn', 4000); Snd.bad(); Voice.say('sun', 6000); } } else if (hd > wd + 250) h.w = 0;
     } else if (h.type === 'bh') {
       if (hd < h.r) { const q = 1 - hd / h.r, acc = 130 * q * q + 20 * q; r.vel.x -= (r.pos.x - h.x) / hd * acc * dt; r.vel.y -= (r.pos.y - h.y) / hd * acc * dt; f.note = 'Schwarzes Loch! Volle Kraft weg davon'; }
       if (hd < 48) { endGame('hull'); return; }
     } else if (h.type === 'hail') {
-      if (hd < h.r + 1100 && hd > h.r - 200) { if (!h.w) { h.w = 1; toast('Warnung: Meteoritenhagel voraus!', 'warn', 3500); Snd.bad(); } if (hd < h.r) { (G.sfx ||= {}).hail = G.time; if (!f.note) f.note = 'Meteoritenhagel! Ausweichen oder abwarten'; } } else if (hd > h.r + 1500) h.w = 0;
+      if (hd < h.r + 1100 && hd > h.r - 200) { if (!h.w) { h.w = 1; toast('Warnung: Meteoritenhagel voraus!', 'warn', 3500); Snd.bad(); Voice.say('hail', 6000); } if (hd < h.r) { (G.sfx ||= {}).hail = G.time; if (!f.note) f.note = 'Meteoritenhagel! Ausweichen oder abwarten'; } } else if (hd > h.r + 1500) h.w = 0;
       if (hd < h.r + 60) for (let i = h.rocks.length - 1; i >= 0; i--) {
         const k0 = h.rocks[i], kx = h.x + k0.ox, ky = h.y + k0.oy, hr = k0.r + 9; if (Math.abs(r.pos.x - kx) > hr || Math.abs(r.pos.y - ky) > hr || Math.hypot(r.pos.x - kx, r.pos.y - ky) > hr) continue;
         const nx = r.pos.x - kx, ny = r.pos.y - ky, nl = Math.hypot(nx, ny) || 1; let dmg = k0.r < 18 ? 4 : k0.r < 28 ? 9 : 16;
@@ -466,7 +494,10 @@ function updateFlight(dt) {
     if (P === curP() && f.t < 6) continue;
     const ex = r.pos.x - P.pos.x, ey = r.pos.y - P.pos.y, d = Math.hypot(ex, ey), rr = P.Rmean + 14;
     if (d < rr) { endGame('crash', P); return; }
+    const vr = -(ex * r.vel.x + ey * r.vel.y) / (d || 1);
+    if (vr > CFG.VCAP * 1.15 && d - rr < vr * 2.6 && d - rr > 0) { if (!P._cw) { P._cw = 1; toast('Warnung: Kollision!', 'warn', 2500); Snd.bad(); Voice.say('collision', 3500); } } else if (P._cw && d - rr > vr * 3.5 + 200) P._cw = 0;
   }
+  if (r.fuel < 12 && !G.warned.fuel) { G.warned.fuel = 1; Voice.say('fuel', 8000); } else if (r.fuel > 20) G.warned.fuel = 0;
   if (usable <= 0 && sp < .5) {
     f.lostT += dt;
     if (f.lostT > 3) { endGame('lost'); return; }
@@ -490,14 +521,14 @@ function capture(D) {
   const p1 = rocketPose(D, D.padAng, 300).pos;
   G.landing = { stage: 'align', t: 0, tr: 0, TR: clamp(Math.hypot(p1.x - r.pos.x, p1.y - r.pos.y) / 60, 3, 14), v0, p0: { x: r.pos.x, y: r.pos.y }, rot0: r.rot, alt: 300, vr: 0, pulse: 0, cool: 0, leg: 0 };
   missionLanding(D);
-  toast('Planet erreicht – Autopilot übernimmt.', 'good', 3000); Snd.play('autopilot_beep', .7) || Snd.ok(); G.map = false; renderPlanetTex(D);
+  toast('Planet erreicht – Autopilot übernimmt.', 'good', 3000); Voice.say('autopilot', 3000); Snd.play('autopilot_beep', .7) || Snd.ok(); G.map = false; renderPlanetTex(D);
 }
 function updateLanding(dt) {
   const r = G.rocket, la = G.landing, P = curP(), s = rstats(r), a = P.padAng, A0 = 300;
-  dt *= 2.5;
+  dt *= 4.5;
   la.t += dt;
   if (la.stage === 'align') {
-    la.tr += dt / 2.5; const T = la.TR, k = clamp(la.tr / T, 0, 1), s2 = k * k, s3 = s2 * k, pose = rocketPose(P, a, A0);
+    la.tr += dt / 4.5; const T = la.TR, k = clamp(la.tr / T, 0, 1), s2 = k * k, s3 = s2 * k, pose = rocketPose(P, a, A0);
     const h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + k, h01 = -2 * s3 + 3 * s2;
     r.pos.x = h00 * la.p0.x + h10 * T * la.v0.x + h01 * pose.pos.x; r.pos.y = h00 * la.p0.y + h10 * T * la.v0.y + h01 * pose.pos.y;
     r.rot = lerpAng(la.rot0, pose.rot, smooth(Math.min(1, k * 1.15)));
@@ -506,6 +537,7 @@ function updateLanding(dt) {
     return;
   }
   if (la.stage === 'descend') {
+    if (!la.said) { la.said = 1; Voice.say('landing', 3000); }
     const vt = clamp(Math.sqrt(2 * 22 * Math.max(la.alt - 2, 0)) * .8, 3.5, 30); la.vr += 9 * dt; let thr = 0;
     if (la.pulse > 0) {
       if (la.vr <= vt * .6) la.pulse = 0; else { la.pulse -= dt; la.vr -= 62 * dt; r.fuel = Math.max(0, r.fuel - s.burn * .5 * dt); thr = 1; }
@@ -528,7 +560,7 @@ function updateLanding(dt) {
   }
   if (la.stage === 'touch') {
     const pose = rocketPose(P, a, 0); r.pos = pose.pos; r.rot = pose.rot;
-    if (la.t > 1.1) {
+    if (la.t > 2.2) {
       G.phase = 'exit'; G.landing = null; const pl = G.player; pl.dir = 1; pl.vis = 1; pl.lock = 1.2; pl.r = surfAt(P, a); pl.ang = a;
       G.stats.planets = G.planets.length; G.warned = {}; G.strandTimer = 0; G.weld.p = 0; G.weld.lock = false;
       P.modules = [{ type: 'hab' }]; P.landed = true;
@@ -742,10 +774,12 @@ function drawCrash(c, z) {
 }
 
 /* ---------- Darstellung ---------- */
+function paintIcons() { document.querySelectorAll('canvas[data-ic]').forEach(c => drawIcon(c.getContext('2d'), c.dataset.ic)); }
+paintIcons();
 function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
 function drawBg() {
   const w = cv.width, h = cv.height; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
-  ctx.fillStyle = '#080315'; ctx.fillRect(0, 0, w, h);
+  { const gr = ctx.createLinearGradient(0, 0, w * .4, h); gr.addColorStop(0, '#190838'); gr.addColorStop(.55, '#220a4a'); gr.addColorStop(1, '#11052b'); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); }
   const cx = G ? cam.x : performance.now() * .004, cy = G ? cam.y : 0, z = G ? cam.zoom : .6;
   const tile = (t, f, scale, alpha, mode) => {
     const sz = t.width * scale * dpr, ox = -((cx * z * f * dpr) % sz + sz) % sz, oy = -((cy * z * f * dpr) % sz + sz) % sz;
@@ -832,7 +866,7 @@ function drawPlanet(P, z) {
 }
 function drawPlanetBody(P, z) {
   if (P.dirty) renderPlanetTex(P); const S = P.tex.S * TEX_T;
-  ctx.imageSmoothingEnabled = z < .45; ctx.drawImage(P.tex.canvas, P.pos.x - S / 2, P.pos.y - S / 2, S, S);
+  ctx.imageSmoothingEnabled = z < .45; const sat = P.total ? 1 - P.done / P.total : 1; if (sat < .99) ctx.filter = `saturate(${(sat * 100).toFixed(0)}%) brightness(${(70 + 30 * sat).toFixed(0)}%)`; ctx.drawImage(P.tex.canvas, P.pos.x - S / 2, P.pos.y - S / 2, S, S); ctx.filter = 'none';
 }
 function drawRocketAt(r, pos, rot, o) {
   const H2 = rocketUnitsH(r), c = H2 * .4; ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(rot); if (o.icon > 1) ctx.scale(o.icon, o.icon); ctx.translate(0, c);
@@ -875,7 +909,8 @@ function render() {
   }
   if (G.phase === 'launch') drawGroundFire(P, G.launch, animT);
   if (P.Rmean * z > 20) {
-    P.deposits.forEach(d => { if (d.left <= 0) return; const rr = surfAt(P, d.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * rr, P.pos.y + Math.sin(d.ang) * rr); ctx.rotate(d.ang + PI / 2); drawDeposit(ctx, d, animT); ctx.restore(); });
+    P.deposits.forEach(d => { if (d.left <= 0 || !depVisible(P, d)) return; const rr = surfAt(P, d.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * rr, P.pos.y + Math.sin(d.ang) * rr); ctx.rotate(d.ang + PI / 2); drawDeposit(ctx, d, animT); if (d.rig) drawRig(ctx, d, animT, G.power > 5); ctx.restore(); });
+    if (G.ping && animT - G.ping.t < 1.1 && P === curP()) { const k = (animT - G.ping.t) / 1.1, pr = 40 + k * 720, pp = depWorldAng(P, G.ping.ang); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(125,255,176,${.7 * (1 - k)})`; ctx.lineWidth = 3 / z + 1; ctx.beginPath(); ctx.arc(pp.x, pp.y, pr, 0, TAU); ctx.stroke(); ctx.strokeStyle = `rgba(125,255,176,${.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(pp.x, pp.y, pr * .62, 0, TAU); ctx.stroke(); ctx.restore(); }
     P.modules.forEach(m => { const a = modAng(m), rr = surfAvg(P, a, 18, 5) - 1; ctx.save(); ctx.translate(P.pos.x + Math.cos(a) * rr, P.pos.y + Math.sin(a) * rr); ctx.rotate(a + PI / 2); drawModule(ctx, m.type, animT + Math.sin(animT * 23) * .15 + Math.sin(animT * 7.3) * .2, m.type === 'drill' && G.player.mining); ctx.restore(); });
   }
   if (G.crash) {
@@ -924,9 +959,10 @@ function render() {
 function drawCrashDestination(run, P, z) {
   drawPlanet(P, z);
   for (const d of P.deposits) {
+    if (d.left <= 0 || !depVisible(P, d)) continue;
     const r = surfAt(P, d.ang) - 2;
     ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * r, P.pos.y + Math.sin(d.ang) * r);
-    ctx.rotate(d.ang + PI / 2); drawDeposit(ctx, d, animT); ctx.restore();
+    ctx.rotate(d.ang + PI / 2); drawDeposit(ctx, d, animT); if (d.rig) drawRig(ctx, d, animT, G.power > 5); ctx.restore();
   }
   const a = P.padAng + (rocketHalfW(run.rocket) + 66) / P.Rmean;
   const radius = surfAvg(P, a, 18, 5) - 1;
@@ -987,11 +1023,11 @@ function updateHud() {
   const pr = $('#prompt'); let txt = '';
   if (G.phase === 'ground' && overlay !== 'menu') {
     const t2 = G.player.tgt, chk = buildCheck();
-    if (t2 && t2.kind === 'dep') txt = '<kbd>E</kbd>halten: ' + { ice: 'Eis', metal: 'Metall', cells: 'Energiezellen', gold: 'Gold', rare: 'Seltene Erden' }[t2.d.type] + ' abbauen';
+    if (t2 && t2.kind === 'dep') txt = '<kbd>E</kbd>halten: ' + { ice: 'Eis', metal: 'Metall', cells: 'Energiezellen', gold: 'Gold', rare: 'Seltene Erden' }[t2.d.type] + ' abbauen' + (RIG[t2.d.type] && !t2.d.rig ? `<br><kbd>G</kbd>${RIG[t2.d.type].name} aufstellen (${Object.keys(RIG[t2.d.type].cost).map(k => RES_N[k] + ' ' + RIG[t2.d.type].cost[k]).join(', ')})` : t2.d.rig ? '<br>' + RIG[t2.d.type].name + ' läuft' : '');
     else if (t2 && t2.kind === 'rocket') {
       const c = chk.c; txt = `<kbd>E</kbd>halten: bauen + tanken (Tank ${Math.floor(G.rocket.fuel)} / ${rstats(G.rocket).cap})<br><kbd>X</kbd>halten: reparieren (Rumpf ${Math.round(G.hull)} %, 1 Metall je Schritt)${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>F</kbd>Start`;
     } else if (t2 && t2.kind === 'hab') txt = '<kbd>E</kbd>halten: Eis → Wasser, Zellen → Strom';
-    if (!txt) txt = '<kbd>B</kbd>Bauen: Basis & Werkstatt';
+    if (!txt) txt = '<kbd>Q</kbd>Detektor · <kbd>B</kbd>Bauen: Basis & Werkstatt';
   }
   if (txt !== pr.dataset.t) { pr.dataset.t = txt; pr.innerHTML = txt; pr.classList.toggle('hidden', !txt); }
 }
@@ -1028,20 +1064,34 @@ function setOverlay(name) {
 const RES_N = { metal: 'Metall', cells: 'Zellen', gold: 'Gold', rare: 'Seltene Erden', ice: 'Eis' };
 const canPay = c => Object.keys(c).every(k => G.inv[k] >= c[k]);
 const costTxt = c => Object.keys(c).map(k => `<span class="${G.inv[k] >= c[k] ? 'ok' : 'miss'}">${RES_N[k]} ${c[k]}</span>`).join(' · ');
+let buildTab = 0;
+const hasUpg = t => !!G.rocket.up[t];
 function renderBuild() {
   if (!G) return; const P = curP(), box = $('#buildList'); box.innerHTML = '';
-  const add = (label, info, cost, state, fn) => {
-    const b = document.createElement('button'); b.className = 'opt bopt'; b.disabled = !!state && state !== 'can';
-    b.innerHTML = `${label}<small>${info}${cost ? '<br>' + (state === 'done' ? '<span class="ok">vorhanden</span>' : costTxt(cost)) : ''}${state === 'nofab' ? '<br><span class="miss">Werkstatt auf diesem Planeten nötig</span>' : ''}</small>`;
-    b.onclick = () => { if (!b.disabled) fn(); }; box.appendChild(b);
+  const tabs = document.createElement('div'); tabs.className = 'btabs';
+  ['Basis', 'Schiff'].forEach((n, i) => { const s = document.createElement('span'); s.className = 'btab' + (i === buildTab ? ' on' : ''); s.textContent = n; tabs.appendChild(s); });
+  const hint = document.createElement('span'); hint.className = 'bhint'; hint.textContent = '◄ A / D ►'; tabs.appendChild(hint); box.appendChild(tabs);
+  const inv = document.createElement('div'); inv.className = 'binv';
+  for (const k of ['metal', 'ice', 'cells', 'gold', 'rare']) { const s = document.createElement('span'); s.className = 'slot r-' + k; s.appendChild(iconCanvas(k, 20)); const b = document.createElement('b'); b.textContent = G.inv[k]; s.appendChild(b); inv.appendChild(s); }
+  box.appendChild(inv);
+  const add = (thumb, label, info, cost, state, fn, reqTxt) => {
+    const b = document.createElement('button'); b.className = 'opt bopt' + (state === 'done' ? ' done' : state === 'can' ? ' can' : ' no'); b.dataset.state = state;
+    const th = document.createElement('div'); th.className = 'bth'; th.appendChild(thumb); b.appendChild(th);
+    const tx = document.createElement('div'); tx.className = 'btx'; tx.innerHTML = `<b>${label}</b><small>${info}</small>`;
+    const cs = document.createElement('div'); cs.className = 'bcost';
+    if (state === 'done') cs.innerHTML = '<span class="ok">✔ vorhanden</span>';
+    else { for (const k in cost) { const sp = document.createElement('span'); sp.className = 'cst' + (G.inv[k] >= cost[k] ? ' ok' : ' miss'); sp.appendChild(iconCanvas(k, 16)); sp.appendChild(document.createTextNode(cost[k])); cs.appendChild(sp); } if (reqTxt) { const r = document.createElement('span'); r.className = 'miss rq'; r.textContent = reqTxt; cs.appendChild(r); } }
+    tx.appendChild(cs); b.appendChild(tx); b.onclick = () => { if (state === 'can') fn(); else Snd.bad(); }; box.appendChild(b);
   };
-  const h1 = document.createElement('div'); h1.className = 'bh'; h1.textContent = 'Basis auf ' + P.name; box.appendChild(h1);
-  for (const t of ['gen', 'rec', 'drill', 'fab']) {
-    const m = MOD[t], done = hasMod(t); add(m.name, m.info, m.cost, done ? 'done' : canPay(m.cost) ? 'can' : 'poor', () => buildModule(t));
-  }
-  const h2 = document.createElement('div'); h2.className = 'bh'; h2.textContent = 'Werkstatt · Schiffsteile'; box.appendChild(h2);
-  for (const t in UPG) {
-    const u = UPG[t], done = G.rocket.up[t]; add(u.name, u.info, u.cost, done ? 'done' : !hasMod('fab') ? 'nofab' : canPay(u.cost) ? 'can' : 'poor', () => craftUpgrade(t));
+  if (buildTab === 0) {
+    for (const t of ['solar', 'gen', 'wat', 'cfab', 'drill', 'fab']) { const m = MOD[t], done = hasMod(t); add(moduleThumb(t), m.name, m.info, m.cost, done ? 'done' : canPay(m.cost) ? 'can' : 'poor', () => buildModule(t)); }
+  } else {
+    for (const t in UPG) {
+      const u = UPG[t], done = hasUpg(t), miss = u.req.filter(q => !hasUpg(q));
+      const th = document.createElement('div'); th.appendChild(iconCanvas(t, 44));
+      const reqTxt = !hasMod('fab') ? 'Werkstatt auf diesem Planeten nötig' : miss.length ? 'Benötigt: ' + miss.map(q => UPG[q].name).join(' + ') : '';
+      add(th.firstChild, u.name, u.info + (u.req.length ? ' · Voraussetzung: ' + u.req.map(q => UPG[q].name).join(', ') : ''), u.cost, done ? 'done' : reqTxt ? 'lock' : canPay(u.cost) ? 'can' : 'poor', () => craftUpgrade(t), reqTxt);
+    }
   }
   const cl = document.createElement('button'); cl.className = 'opt'; cl.textContent = 'Schließen'; cl.onclick = () => setOverlay(null); box.appendChild(cl);
   setSel('build', Math.min(selIdx.build || 0, listItems('build').length - 1));
@@ -1052,11 +1102,11 @@ function buildModule(t) {
   payCost(m.cost); P.modules.push({ type: t }); G.stats.built++; Snd.build(); toast(m.name + ' errichtet.', 'good', 2500); G.stats.bonus += 40; renderBuild();
 }
 function craftUpgrade(t) {
-  const u = UPG[t]; if (G.rocket.up[t] || !hasMod('fab') || !canPay(u.cost)) return;
+  const u = UPG[t]; if (G.rocket.up[t] || !hasMod('fab') || !canPay(u.cost) || u.req.some(q => !G.rocket.up[q])) return;
   payCost(u.cost); G.rocket.up[t] = 1; G.rocket.sprite = null; syncRocket(G.rocket); G.stats.built++; G.stats.bonus += 120; Snd.build(); Snd.ok();
   toast(u.name + ' gefertigt: ' + u.info, 'good', 4500); renderBuild();
 }
-function openBuild() { if (G && G.phase === 'ground' && !overlay) { setOverlay('build'); } }
+function openBuild() { if (G && G.phase === 'ground' && !overlay) { buildTab = 0; selIdx.build = 0; setOverlay('build'); } }
 function renderVol() { const t = 'Musik: ' + Math.round(Music.vol * 100) + ' %'; ['#mVol', '#pVol'].forEach(s => { const e = $(s); if (e) e.textContent = t; }); }
 function renderMenu() {
   renderVol();
@@ -1064,7 +1114,7 @@ function renderMenu() {
   const b = store.get('best', null); $('#mScores').innerHTML = b ? `BESTWERT <b>${fmt(b.score || 0)}</b> · <b>${b.planets}</b> WELTEN · <b>${fmt(b.dist)}</b> KM` : 'NOCH KEIN FLUG';
   $('#mSound').textContent = 'Ton: ' + (Snd.muted ? 'aus' : 'an'); $('#btnSound').textContent = Snd.muted ? 'Ton aus' : 'Ton an';
 }
-const HINTS = ['A / D laufen · E halten: Kristalle abbauen', 'Container: E versorgen · Rakete: E halten baut und tankt · F startet ins Unbekannte'];
+const HINTS = ['A / D laufen · Q Detektor · E abbauen', 'Container: E versorgen · Rakete: E halten baut und tankt · F startet ins Unbekannte'];
 function showHint(i) { clearTimeout(showHint.h); const h = $('#hint'); if (i >= HINTS.length) { h.classList.add('hidden'); return; } h.textContent = HINTS[i]; h.classList.remove('hidden'); h.style.animation = 'none'; h.offsetWidth; h.style.animation = ''; showHint.h = setTimeout(() => showHint(i + 1), 7000); }
 function dissolveMenu() {
   const box = $('.menu-box'), rc = box.getBoundingClientRect(), c = document.createElement('canvas'); c.id = 'fx'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
@@ -1106,6 +1156,7 @@ addEventListener('keydown', e => {
   if (overlay) {
     if (overlay === 'over' && !lastRun) return;
     const lst = listItems(overlay);
+    if (overlay === 'build' && ['a', 'A', 'd', 'D', 'ArrowLeft', 'ArrowRight'].includes(k)) { buildTab ^= 1; selIdx.build = 0; renderBuild(); Snd.ok(); return; }
     if (k === 'w' || k === 'W' || k === 'ArrowUp' || (overlay === 'over' && (k === 'a' || k === 'A' || k === 'ArrowLeft'))) setSel(overlay, (selIdx[overlay] || 0) - 1);
     else if (k === 's' || k === 'S' || k === 'ArrowDown' || (overlay === 'over' && (k === 'd' || k === 'D' || k === 'ArrowRight'))) setSel(overlay, (selIdx[overlay] || 0) + 1);
     else if ((overlay === 'menu' || overlay === 'pause') && listItems(overlay)[selIdx[overlay] || 0].id.endsWith('Vol') && ['a', 'A', 'd', 'D', 'ArrowLeft', 'ArrowRight'].includes(k)) Music.set(Music.vol + (k === 'a' || k === 'A' || k === 'ArrowLeft' ? -.1 : .1));
