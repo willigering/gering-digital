@@ -208,7 +208,7 @@ function updateGround(dt) {
       }
       if (input.act) doWeld(dt, side);
       if (input.act || input.fuelk) doFuel(dt);
-      if (input.altEdge) repairHull();
+      if (input.act) repairHull(dt);
     } else if (tgt.kind === 'hab') {
       if (input.act) doSupply(dt);
     }
@@ -242,10 +242,10 @@ function doWeld(dt, side) {
     for (let i = 0; i < 18; i++) spawn(pose.pos.x + up.x * top * Math.random() + (Math.random() - .5) * 40, pose.pos.y + up.y * top * Math.random() + (Math.random() - .5) * 40, (Math.random() - .5) * 140, (Math.random() - .5) * 140, .7, 3 + (Math.random() * 3 | 0), Math.random() < .5 ? '#ffd24a' : '#7fd8ff', false);
   }
 }
-function repairHull() {
+function repairHull(dt) {
   if (G.hull >= 100 || G.inv.metal < 1) return;
-  G.inv.metal--; G.hull = Math.min(100, G.hull + CFG.METAL_HULL);
-  Snd.build(); toast('Rumpf repariert (+8)', 'good');
+  G.acc.rep = (G.acc.rep || 0) + dt; if (G.acc.rep < .7) return; G.acc.rep = 0;
+  G.inv.metal--; G.hull = Math.min(100, G.hull + CFG.METAL_HULL); Snd.build();
 }
 function doFuel(dt) {
   const r = G.rocket, pl = G.player, cap = rstats(r).cap; if (r.fuel >= cap - .01) return;
@@ -843,7 +843,7 @@ function updateHud() {
     const t2 = G.player.tgt, chk = buildCheck();
     if (t2 && t2.kind === 'dep') txt = '<kbd>E</kbd>halten: ' + { ice: 'Eis', metal: 'Metall', cells: 'Energiezellen' }[t2.d.type] + ' abbauen';
     else if (t2 && t2.kind === 'rocket') {
-      const c = chk.c; txt = `<kbd>E</kbd>halten: bauen + tanken (${c.metal} Metall · ${c.water} Wasser · ${c.power} Strom je Schritt)${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>X</kbd>Rumpf +8 (1 Metall) <kbd>F</kbd>Start`;
+      const c = chk.c; txt = `<kbd>E</kbd>halten: bauen, tanken, reparieren<br>Rumpf ${Math.round(G.hull)} % · Tank ${Math.floor(G.rocket.fuel)} / ${rstats(G.rocket).cap}${chk.ok ? '' : '<br><span class="miss">fehlt: ' + chk.bad.join(', ') + '</span>'}<br><kbd>F</kbd>Start`;
     } else if (t2 && t2.kind === 'hab') txt = '<kbd>E</kbd>halten: Eis → Wasser, Zellen → Strom';
   }
   if (txt !== pr.dataset.t) { pr.dataset.t = txt; pr.innerHTML = txt; pr.classList.toggle('hidden', !txt); }
