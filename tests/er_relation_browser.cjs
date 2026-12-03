@@ -8,7 +8,8 @@ async function run() {
   const file = path.join(__dirname, '../dau-to-pro/unterricht/er-diagramme-bauen.php');
   const html = (await fs.readFile(file, 'utf8'))
     .replace(/^<\?php[\s\S]*?\?>\s*/, '')
-    .replace('<?=json_encode($account)?>', '0');
+    .replace('<?=json_encode($account)?>', '0')
+    .replace('<?=json_encode($projectCsrf)?>', '"test-csrf"');
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({viewport: {width: 1440, height: 900}});
@@ -69,6 +70,7 @@ async function run() {
       await page.locator('#tableGroup').fill(group);
       await page.locator('#tableRows').fill(rows);
       await page.locator('#tableForm button[type=submit]').click();
+      await page.locator('#tableDialog').waitFor({state:'hidden'});
     };
     await showData(source, '', '2 | Müller\n1 | Becker');
     await showData(target, 'Shard 1', '1 | Mathematik\n2 | Deutsch');

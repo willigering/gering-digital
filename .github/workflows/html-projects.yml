@@ -209,3 +209,14 @@ jobs:
     needs: [php, landing-browser, module-design, xp-regression]
     uses: ./.github/workflows/deploy-strato.yml
     secrets: inherit
+
+  er-project-storage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test ER project database and synchronization
+        run: |
+          php -l dau-to-pro/api/er-projects.php
+          php tests/er_projects_test.php
+          node --check dau-to-pro/er-project-store.js
+          node tests/er_project_store.cjs
