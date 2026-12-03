@@ -86,12 +86,13 @@ const TRAITS = { vulkan: ['Vulkanwelt', 'Strom sinkt schneller, dafür viele Zel
 const KIND_N = { ice: 'Eisplaneten', metal: 'Metallplaneten', cells: 'Zellenplaneten', balanced: 'ausgewogenen Planeten' };
 function genHaz(seed, planets, home) {
   const rnd = mulberry32(seed + 777), out = [], ok = (p, rad) => Math.hypot(p.x - home.x, p.y - home.y) > 1500 + rad && planets.every((q, i) => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > q.R0 + rad + (i < 2 ? 900 : 260)) && out.every(h => Math.hypot(h.x - p.x, h.y - p.y) > h.r + rad + 200);
-  const plan = [['ast', 9, 420, 760], ['bh', 5, 800, 1100], ['storm', 6, 900, 1500]];
+  const plan = [['ast', 16, 420, 760], ['bh', 5, 800, 1100], ['storm', 10, 900, 1500]];
   for (const [type, n, r0, r1] of plan) for (let k = 0, tries = 0; k < n && tries++ < 400;) {
     const d = 2400 + rnd() * 14000, a = rnd() * TAU, r = r0 + rnd() * (r1 - r0), p = { x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d };
     if (!ok(p, r)) continue; k++;
     const h = { type, x: p.x, y: p.y, r };
-    if (type === 'ast') h.rocks = Array.from({ length: 14 + Math.floor(rnd() * 8) }, () => { const aa = rnd() * TAU, rr = Math.sqrt(rnd()) * r * .9; return { x: p.x + Math.cos(aa) * rr, y: p.y + Math.sin(aa) * rr, r: 10 + rnd() * 22, rot: rnd() * TAU }; });
+    if (type === 'ast') h.rocks = Array.from({ length: 14 + Math.floor(rnd() * 8) }, () => { const aa = rnd() * TAU, rr = Math.sqrt(rnd()) * r * .9; return { ox: Math.cos(aa) * rr, oy: Math.sin(aa) * rr, r: 10 + rnd() * 22, rot: rnd() * TAU }; });
+    if (type !== 'bh') { const va = rnd() * TAU, vs = 18 + rnd() * 30; h.vx = Math.cos(va) * vs; h.vy = Math.sin(va) * vs; }
     out.push(h);
   }
   return out;
@@ -126,7 +127,7 @@ function surfPoint(ang, up, side) { const P = curP(), r = surfAt(P, ang), ca = M
 function update(dt) {
   if (G?.crash) { updateCrash(dt); return; }
   if (!G || overlay || G.over) return;
-  G.time += dt;
+  G.time += dt; driftHazards(dt);
   lifeSupport(dt);
   if (G.over) return;
   syncRocket(G.rocket);
@@ -141,6 +142,9 @@ function update(dt) {
   G.planets.forEach(p => { if (updateShape(p, dt)) p.dirty = true; });
   updateParts(dt); updateCamera(dt);
   cam.shake = Math.max(0, cam.shake - dt * 14);
+}
+function driftHazards(dt) {
+  for (const h of G.haz) { if (!h.vx) continue; h.x += h.vx * dt; h.y += h.vy * dt; const dx = h.x - G.planets[0].pos.x, dy = h.y - G.planets[0].pos.y; if (Math.abs(dx) > 19000) h.x -= Math.sign(dx) * 38000; if (Math.abs(dy) > 19000) h.y -= Math.sign(dy) * 38000; }
 }
 function lifeSupport(dt) {
   const ground = G.phase === 'ground' || G.phase === 'exit', pl = G.player;
@@ -391,7 +395,7 @@ function updateFlight(dt) {
       const q = 1 - hd / h.r, acc = 130 * q * q + 20 * q; r.vel.x -= (r.pos.x - h.x) / hd * acc * dt; r.vel.y -= (r.pos.y - h.y) / hd * acc * dt; f.note = 'Schwarzes Loch! Volle Kraft weg davon';
       if (hd < 48) { endGame('hull'); return; }
     } else if (h.type === 'ast' && hd < h.r + 60) {
-      for (const k of h.rocks) { if (Math.hypot(r.pos.x - k.x, r.pos.y - k.y) < k.r + 9) { const nx = r.pos.x - k.x, ny = r.pos.y - k.y, nl = Math.hypot(nx, ny) || 1, vn = r.vel.x * nx / nl + r.vel.y * ny / nl; if (vn < 0) { r.vel.x -= 1.5 * vn * nx / nl; r.vel.y -= 1.5 * vn * ny / nl; } r.pos.x = k.x + nx / nl * (k.r + 11); r.pos.y = k.y + ny / nl * (k.r + 11); G.hull = Math.max(0, G.hull - (8 + sp * .08)); cam.shake = 5; Snd.bad(); toast('Asteroid! Rumpf beschädigt.', 'warn', 1500); if (G.hull <= 0) { endGame('hull'); return; } } }
+      for (const k0 of h.rocks) { const k = { x: h.x + k0.ox, y: h.y + k0.oy, r: k0.r }; if (Math.hypot(r.pos.x - k.x, r.pos.y - k.y) < k.r + 9) { const nx = r.pos.x - k.x, ny = r.pos.y - k.y, nl = Math.hypot(nx, ny) || 1, vn = r.vel.x * nx / nl + r.vel.y * ny / nl; if (vn < 0) { r.vel.x -= 1.5 * vn * nx / nl; r.vel.y -= 1.5 * vn * ny / nl; } r.pos.x = k.x + nx / nl * (k.r + 11); r.pos.y = k.y + ny / nl * (k.r + 11); G.hull = Math.max(0, G.hull - (8 + sp * .08)); cam.shake = 5; Snd.bad(); toast('Asteroid! Rumpf beschädigt.', 'warn', 1500); if (G.hull <= 0) { endGame('hull'); return; } } }
     }
   }
   if (!G.haz.some(h => h.type === 'storm' && Math.hypot(r.pos.x - h.x, r.pos.y - h.y) < h.r)) G.warned.st = 0;
@@ -663,9 +667,9 @@ function drawBg() {
 function drawHazards(z, inView) {
   for (const h of G.haz) {
     if (!inView(h, h.r)) continue;
-    if (h.type === 'storm') { const g = ctx.createRadialGradient(h.x, h.y, h.r * .2, h.x, h.y, h.r); g.addColorStop(0, 'rgba(255,170,60,.05)'); g.addColorStop(1, 'rgba(255,120,30,.22)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill(); ctx.setLineDash([14 / z, 12 / z]); ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(255,170,80,.5)'; ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,210,150,.55)'; for (let i = 0; i < 14; i++) { const a = i * 2.4 + animT * .6, d = (i * 977 % 100) / 100 * h.r * .9; ctx.fillRect(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, 5 / z + 3, 5 / z + 3); } }
+    if (h.type === 'storm') { const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, h.r); g.addColorStop(0, 'rgba(255,140,50,.17)'); g.addColorStop(.6, 'rgba(255,120,40,.09)'); g.addColorStop(1, 'rgba(255,100,30,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill(); }
     else if (h.type === 'bh') { const g = ctx.createRadialGradient(h.x, h.y, 20, h.x, h.y, h.r); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.12, 'rgba(10,0,30,.55)'); g.addColorStop(1, 'rgba(60,20,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill(); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(h.x, h.y, 40, 0, TAU); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,170,90,.8)'; ctx.beginPath(); ctx.arc(h.x, h.y, 52, animT, animT + 4.4); ctx.stroke(); ctx.strokeStyle = 'rgba(180,120,255,.6)'; ctx.beginPath(); ctx.arc(h.x, h.y, 70, -animT * .7, -animT * .7 + 3.6); ctx.stroke(); }
-    else { for (const k of h.rocks) { ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(k.rot + animT * .1); ctx.fillStyle = '#6f6a7c'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * 1.6); ctx.fillStyle = '#8d889e'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * .5); ctx.fillStyle = '#4b4658'; ctx.fillRect(-k.r * .3, k.r * .1, k.r * .7, k.r * .5); ctx.restore(); } }
+    else { for (const k of h.rocks) { ctx.save(); ctx.translate(h.x + k.ox, h.y + k.oy); ctx.rotate(k.rot + animT * .1); ctx.fillStyle = '#6f6a7c'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * 1.6); ctx.fillStyle = '#8d889e'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * .5); ctx.fillStyle = '#4b4658'; ctx.fillRect(-k.r * .3, k.r * .1, k.r * .7, k.r * .5); ctx.restore(); } }
   }
 }
 function drawPlanet(P, z) {
