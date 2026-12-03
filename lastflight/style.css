@@ -30,7 +30,7 @@ b{font-weight:700}
 .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
 .chip i{width:9px;height:9px;border-radius:2px;display:inline-block;transform:rotate(45deg)}
 .chip.ice i{background:var(--ice)}.chip.metal i{background:var(--metal)}.chip.cell i{background:var(--cell)}
-#stage{position:fixed;left:50%;top:10px;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-shadow:0 1px 6px #000}
+#stage{position:fixed;left:50%;top:48px;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-shadow:0 1px 6px #000}
 #topBtns{display:flex;gap:6px;pointer-events:auto}
 #topBtns button{background:rgba(18,6,43,.7);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px}
 #topBtns button:hover{background:#2c1560}
@@ -168,9 +168,18 @@ h3{text-transform:uppercase;letter-spacing:.1em}
 @media(max-width:760px){#menu{background:rgba(10,3,26,.55)}}
 .opt.sm{font-size:13px;padding:3px 8px 3px 34px;color:#8f7cc4}.opt.sm.sel{color:var(--cream)}#mPlay{font-size:30px;margin-bottom:6px}
 
-#mission{position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:3;pointer-events:none;color:#ffd58a;font-size:12px;letter-spacing:.08em;text-shadow:2px 2px 0 #0b0319;max-width:90vw;text-align:center}
+#mission{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:3;pointer-events:none;color:#ffd58a;font-size:12px;letter-spacing:.08em;text-shadow:2px 2px 0 #0b0319;max-width:90vw;text-align:center}
 
 #overMap{width:100%;max-width:480px;height:auto;border:1px solid #3b3382;margin:8px 0 2px;image-rendering:auto}
 .legend{font-size:12px;line-height:1.5;color:#b9b4d6;margin:0 0 8px}.legend b{color:#ffb454}
 
 #ver{position:fixed;right:8px;bottom:5px;z-index:60;font:11px monospace;color:#b9b4d6;opacity:.6;pointer-events:none;letter-spacing:.5px}
+
+.chip.gold i{background:#ffd24a}.chip.rare i{background:#e264ff}
+.build-panel{max-width:560px;width:92vw;max-height:88vh;overflow:auto}
+#buildList{display:grid;gap:2px;justify-items:stretch}
+#buildList .bh{margin:10px 0 2px;color:var(--amber);font-size:12px;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.bopt{font-size:16px;text-align:left}
+.bopt small{display:block;font-size:11px;letter-spacing:.04em;text-transform:none;color:#a99bd6;margin-top:1px}
+.bopt small .ok{color:#7dffb0}.bopt small .miss{color:#ff8a7a}
+.bopt:disabled.sel{opacity:.7}
