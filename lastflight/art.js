@@ -58,6 +58,8 @@ function makePlanet(o) {
   addType('ice', aIce, Math.round(clamp(aIce / 5, 3, 12)));
   addType('metal', aMetal, Math.round(clamp(aMetal / 5, 3, 12)));
   addType('cells', aCells, Math.round(clamp(aCells / 3.5, 3, 8)));
+  if (res.gold) { const n = Math.ceil(res.gold / 2); addType('gold', n, Math.round(clamp(n / 3.5, 2, 8))); }
+  if (res.rare) { const n = Math.ceil(res.rare / 2); addType('rare', n, Math.round(clamp(n / 3.5, 2, 8))); }
   // Fisher-Yates
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   const n = list.length, sp = TAU / n, off = first ? -PI / 2 + sp * .5 : rnd() * TAU;
@@ -243,6 +245,18 @@ function buildRocketSprite(r) {
   if (scrap) { R(CX - 3, capTop - 8, 3, 2, '#6e7480'); R(CX + 1, capTop - 5, 1, 4, '#3a2a2e'); }
   R(CX - 1, capTop - cone - 2, 2, 3, '#5d4f58');
   if (D.lvl >= 8) { R(CX + hw - 1, capTop - 4, 1, 14, '#8a8fa0'); R(CX + hw - 3, capTop - 5, 5, 1, '#d6dbe6'); }
+  // Ausbauten der Werkstatt: eigener Look
+  const up = r.up || {};
+  if (up.armor || up.sail) {
+    let yy = H - eH - 3;
+    r.parts.forEach((p, idx) => {
+      const ph = hs[idx], top = yy - ph, sh = segHw(idx); yy = top;
+      if (up.sail) { R(CX + 3, top + 2, sh - 7, Math.max(2, ph - 4), '#27408f'); for (let q = 0; q < sh - 7; q += 3) R(CX + 3 + q, top + 2, 1, Math.max(2, ph - 4), '#5f82e0'); for (let q = 2; q < ph - 2; q += 4) R(CX + 3, top + q, sh - 7, 1, '#5f82e0'); }
+      if (up.armor) { R(CX - sh, top, sh * 2, 1, '#ffe066'); R(CX - sh, top + ph - 2, sh * 2, 2, '#a8791e'); R(CX - sh, top + 2, 2, Math.max(1, ph - 4), '#f2c640'); R(CX + sh - 2, top + 2, 2, Math.max(1, ph - 4), '#c4952a'); for (let q = -sh + 4; q < sh - 3; q += 6) R(CX + q, top + 3, 1, 1, '#fff6c0'); }
+    });
+  }
+  if (up.radar) { R(CX - hw - 1, capTop + 4, 1, 3, '#6c5d58'); R(CX - hw - 2, capTop + 1, 1, 6, '#d6dbe6'); R(CX - hw - 3, capTop, 1, 7, '#9aa3b5'); R(CX - hw - 1, capTop + 2, 1, 1, '#ff5a4a'); }
+  if (up.ion) D.offs.forEach(o => { const w = Math.round(Math.max(5, Math.min(10, Math.round(hw0 * 2 / (D.n + .6)))) * .8); R(CX + o - w / 2, H - 4, w, 1, '#43c8e8'); R(CX + o - 1, H - 3, 2, 1, '#e8fbff'); });
   fragments.push({ x: CX - hw - 3, y: 0, w: hw * 2 + 6, h: y });
   return { canvas: cv, W, H, CX, hw: hw0, eH, fragments };
 }
@@ -255,7 +269,7 @@ function drawRocketBody(ctx, r) {
 }
 function drawFlame(ctx, r, level, t) {
   if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (22 + 26 * level) * big * (1 + E * .12) * (.9 + .2 * Math.sin(t * 60));
-  const col = ['#e8552b', '#ffb347', '#fff3b0'];
+  const col = r.up && r.up.ion ? ['#2b8fe8', '#7fe8ff', '#ffffff'] : ['#e8552b', '#ffb347', '#fff3b0'];
   const tri = (cx, w, l, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx - w, 0); ctx.lineTo(cx + w, 0); ctx.lineTo(cx, l); ctx.closePath(); ctx.fill(); };
   const D = rocketDims(r), kk = D.n > 1 ? .62 : 1, sets = D.offs.map(o => [o * PX, kk]);
   sets.forEach(([dx, k]) => { tri(dx, 11 * k * big * (1 + E * .06), len * k, col[0]); tri(dx, 7 * k * big, len * .72 * k, col[1]); tri(dx, 3.5 * k * big, len * .45 * k, col[2]); });
@@ -298,6 +312,22 @@ function drawDeposit(ctx, d, t) {
       R(x - w / 2 | 0, -h, 1, 1, '#4b4658'); R(x + w / 2 - 1 | 0, -h, 1, 1, '#4b4658');
       R(x - 1, -h + 3, 2, 1, '#e29a4a'); R(x + 1, -h + 5 > -1 ? -2 : -h + 5, 1, 1, '#ffd08a');
     }
+  } else if (d.type === 'gold') {
+    const n = Math.max(2, Math.round(2 + 2 * f)), pulse = .5 + .5 * Math.sin(t * 2.4 + d.seed);
+    for (let i = 0; i < n; i++) {
+      const w = Math.round((6 + rnd() * 5) * sc), h = Math.round((4 + rnd() * 6) * sc), x = Math.round((i - (n - 1) / 2) * 6 + (rnd() - .5) * 2);
+      R(x - w / 2 | 0, -h, w, h, '#b88a1e'); R(x - w / 2 | 0, -h, w, 2, '#ffe066'); R(x - w / 2 | 0, -h, 2, h, '#f2c640'); R(x + w / 2 - 2 | 0, -h + 2, 2, h - 2, '#7a5a10');
+      R(x - w / 2 + 1 | 0, -h + 1 - 0, 1, 1, '#fff6c0'); if (pulse > .8) R(x + 1, -h + 1, 1, 1, '#ffffff');
+    }
+    R(-9, -1, 18, 1, '#7a5a10');
+  } else if (d.type === 'rare') {
+    const n = Math.max(2, Math.round(2 + 2 * f)), pulse = .5 + .5 * Math.sin(t * 3.2 + d.seed);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, -12, 2, 0, -12, 36); g.addColorStop(0, `rgba(226,100,255,${.24 + .18 * pulse})`); g.addColorStop(1, 'rgba(226,100,255,0)'); ctx.fillStyle = g; ctx.fillRect(-40, -52, 80, 60); ctx.restore();
+    for (let i = 0; i < n; i++) {
+      const x = Math.round((i - (n - 1) / 2) * 5 + (rnd() - .5) * 2), h = Math.round((7 + rnd() * 8) * sc), w = 4;
+      for (let r = 0; r < h; r++) { const k = r / h, ww = Math.max(1, Math.round(w * (k < .6 ? 1 : 1.6 - k * 1.0))); R(x - ww / 2 | 0, -r - 1, ww, 1, k > .55 ? '#f09aff' : '#a838d8'); }
+      R(x - 1, -h * .7 | 0, 1, h * .45 | 0, '#fde6ff'); R(x + 1, -3, 1, 2, '#5e1a86');
+    }
   } else {
     const n = Math.max(1, Math.round(1 + 2 * f)), pulse = .5 + .5 * Math.sin(t * 3 + d.seed);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, -14, 2, 0, -14, 40); g.addColorStop(0, `rgba(255,240,90,${.32 + .2 * pulse})`); g.addColorStop(1, 'rgba(255,240,90,0)'); ctx.fillStyle = g; ctx.fillRect(-44, -56, 88, 80); ctx.restore();
@@ -312,9 +342,17 @@ function drawDeposit(ctx, d, t) {
 /* ---------- Basismodule ---------- */
 const MOD = {
   hab: { name: 'Basis-Container', cost: { metal: 10, cells: 2 }, info: 'Grundversorgung: senkt Wasser- und Stromverbrauch um 35 %.' },
-  gen: { name: 'Solargenerator', cost: { metal: 8, cells: 1 }, info: 'Senkt den Stromverbrauch der Basis um 40 %.' },
-  rec: { name: 'Wasserrecycler', cost: { metal: 7, cells: 0 }, info: 'Senkt den Wasserverbrauch um 40 %.' },
-  drill: { name: 'Bohrturm', cost: { metal: 9, cells: 1 }, info: 'Abbau geht schneller und bringt mehr Ertrag.' }
+  gen: { name: 'Solargenerator', cost: { metal: 8, cells: 1 }, info: 'Senkt den Stromverbrauch an Land um 40 %.' },
+  rec: { name: 'Wasserrecycler', cost: { metal: 7 }, info: 'Eis wird zu 40 % mehr Wasser verarbeitet.' },
+  drill: { name: 'Bohrturm', cost: { metal: 9, cells: 1 }, info: 'Abbau geht schneller und bringt mehr Ertrag.' },
+  fab: { name: 'Werkstatt', cost: { metal: 14, cells: 2, gold: 2 }, info: 'Schaltet die Fertigung von Schiffsteilen frei.' }
+};
+const UPG = {
+  armor: { name: 'Titanpanzerung', cost: { metal: 12, gold: 3 }, info: 'Goldene Panzerplatten: Rumpfschaden −40 %.' },
+  ion: { name: 'Ionentriebwerk', cost: { metal: 10, rare: 4, cells: 2 }, info: 'Blauer Antrieb: +25 % Schub, −20 % Verbrauch.' },
+  sail: { name: 'Solarzellen-Hülle', cost: { gold: 4, rare: 2, metal: 6 }, info: 'Zellen auf dem Rumpf: im Flug −60 % Stromverbrauch.' },
+  radar: { name: 'Fernradar', cost: { rare: 5, metal: 8, gold: 2 }, info: 'Parabolantenne: Sensorreichweite +60 %.' },
+  shield: { name: 'Meteoritenschild', cost: { rare: 6, gold: 4, cells: 3 }, info: 'Energiefeld am Bug: Hagelschaden −75 %.' }
 };
 function drawModule(ctx, type, t, active) {
   const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * 2, y * 2, w * 2, h * 2); };
@@ -326,6 +364,11 @@ function drawModule(ctx, type, t, active) {
   } else if (type === 'gen') {
     R(-1, -10, 2, 10, '#6c5d58'); R(-3, -1, 6, 1, '#4a3f3a');
     [-1, 1].forEach(s => { for (let i = 0; i < 4; i++) { const x = s < 0 ? -13 + i * 3 : 2 + i * 3; R(x, -17 + (s < 0 ? i : 3 - i), 3, 8, i % 2 ? '#3f58b8' : '#2f4496'); R(x, -17 + (s < 0 ? i : 3 - i), 3, 1, '#9fb4ff'); } });
+  } else if (type === 'fab') {
+    R(-11, -2, 22, 2, '#5b4a44'); R(-10, -12, 20, 10, '#7a7f92'); R(-10, -12, 20, 2, '#a9aebf'); R(-10, -12, 2, 10, '#9297a8'); R(8, -12, 2, 10, '#555a6c');
+    R(-6, -9, 6, 5, '#23273a'); R(-5, -8, 4, 3, active || Math.sin(t * 6) > 0 ? '#ffb347' : '#8a5a2a');
+    R(2, -16, 2, 4, '#6c5d58'); R(0, -20, 8, 2, '#c9482a'); R(6, -18, 1, 6, '#6c5d58');
+    if (Math.sin(t * 9) > .6) { R(5, -10, 1, 1, '#fff3b0'); R(3, -9, 1, 1, '#ffd24a'); }
   } else if (type === 'rec') {
     R(-7, -2, 14, 2, '#5b4a44'); R(-6, -15, 12, 13, '#8f99a8'); R(-6, -15, 2, 13, '#b9c2d0'); R(4, -15, 2, 13, '#5f6978'); R(-6, -15, 12, 1, '#5f6978');
     R(-3, -11, 6, 6, '#1d4f66'); R(-3, -8 - Math.round(1 + Math.sin(t * 2)), 6, 3, '#43e0c8'); R(6, -10, 5, 1, '#6c5d58'); R(10, -10, 1, 8, '#6c5d58');
@@ -399,26 +442,3 @@ function makeGalaxyTile(size, count, seed) {
   return c;
 }
 
-function makeGalaxySprite(S, kind, seed) {
-  const c = mkCanvas(S, S), x = c.getContext('2d'), rnd = mulberry32(seed * 977 + 5), h = S / 2;
-  const hues = [['255,214,170', '150,170,255'], ['215,190,255', '255,150,190'], ['175,230,255', '255,225,180']][seed % 3];
-  const blob = (px, py, r, col, a) => { const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); };
-  x.translate(h, h); x.rotate(rnd() * TAU);
-  const tilt = kind === 'edge' ? .16 : kind === 'ellip' ? .55 + rnd() * .3 : .5 + rnd() * .35; x.scale(1, tilt);
-  blob(0, 0, h * .95, hues[1], .16);
-  if (kind === 'spiral' || kind === 'bar') {
-    const arms = kind === 'bar' ? 2 : 2 + (rnd() < .4 ? 1 : 0), wind = 4.4 + rnd() * 1.6;
-    for (let a = 0; a < arms; a++) for (let k = 0; k < 2600; k++) {
-      const t = k / 2600, ang = a * TAU / arms + t * wind, rr = (.12 + t * .78) * h, j = (rnd() - .5) * h * .09 * (.4 + t), px = Math.cos(ang) * rr - Math.sin(ang) * j, py = Math.sin(ang) * rr + Math.cos(ang) * j;
-      x.fillStyle = `rgba(${rnd() < .75 ? hues[0] : hues[1]},${(1 - t * .75) * (.35 + rnd() * .55)})`; const sz = rnd() < .05 ? 2.2 : 1.1; x.fillRect(px, py, sz, sz);
-      if (k % 45 === 0) blob(px, py, h * (.04 + rnd() * .06), hues[1], .16); if (k % 11 === 0) blob(px, py, h * .03, hues[0], .1);
-    }
-    if (kind === 'bar') { x.save(); x.scale(1, .22); blob(0, 0, h * .42, hues[0], .55); x.restore(); }
-  } else {
-    for (let k = 0; k < 4500; k++) { const a = rnd() * TAU, rr = Math.pow(rnd(), 1.7) * h * (kind === 'edge' ? .92 : .8); x.fillStyle = `rgba(${hues[0]},${(.1 + rnd() * .5) * (1 - rr / h)})`; x.fillRect(Math.cos(a) * rr, Math.sin(a) * rr * (kind === 'edge' ? .35 : 1), 1.1, 1.1); }
-    blob(0, 0, h * .55, hues[0], .18);
-    if (kind === 'edge') { x.fillStyle = 'rgba(10,5,25,.55)'; x.fillRect(-h * .8, -1.5, h * 1.6, 3); }
-  }
-  blob(0, 0, h * .3, hues[0], .8); blob(0, 0, h * .12, '255,255,245', .95);
-  return c;
-}
