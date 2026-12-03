@@ -10,7 +10,7 @@ const cv = $('#game'), ctx = cv.getContext('2d');
 let W = innerWidth, H = innerHeight, dpr = 1;
 let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT = 0, animT = 0;
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
-const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9), gal: makeGalaxyTile(768, 5, 21) };
+const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9), gals: ['spiral', 'bar', 'ellip', 'edge', 'spiral', 'ellip'].map((k, i) => makeGalaxySprite(512, k, i + 1)) };
 const shoots = [];
 let lastRun = null;
 
@@ -63,7 +63,7 @@ function newGame() {
 /* ---------- Unbekannte Planeten ---------- */
 function genWorld(seed, home) {
   const rnd = mulberry32(seed + 4242), list = [], kinds = ['ice', 'metal', 'balanced', 'ice', 'metal', 'cells'];
-  const free = (p, R) => list.every(q => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > 620 + q.R0 * .9 + R * .9) && Math.hypot(p.x - home.x, p.y - home.y) > 1500;
+  const free = (p, R) => (list.stars || []).every(q => Math.hypot(q.x - p.x, q.y - p.y) > q.core + R + 520) && list.every(q => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > 620 + q.R0 * .9 + R * .9) && Math.hypot(p.x - home.x, p.y - home.y) > 1500;
   const add = (pos, R0, dist, meteor) => {
     const kind = kinds[Math.floor(rnd() * kinds.length)], sc = R0 / 240, rich = .6 + rnd() * 1.1;
     const res = kind === 'ice' ? { ice: 52, metal: 26, cells: 14 } : kind === 'metal' ? { ice: 22, metal: 60, cells: 14 } : kind === 'cells' ? { ice: 26, metal: 30, cells: 34 } : { ice: 38, metal: 38, cells: 16 };
@@ -77,16 +77,27 @@ function genWorld(seed, home) {
   // zwei nahe Startziele
   const a0 = rnd() * TAU;
   for (let i = 0; i < 2; i++) { const d = 1750 + rnd() * 600, a = a0 + i * (2.2 + rnd() * .8); add({ x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d }, Math.round(150 + rnd() * 90), d); }
-  // Sternhaufen entlang einer Spirale: Gruppen mit großen und kleinen Planeten, dazwischen leerer Raum
-  for (let j = 0; j < 20; j++) {
-    const ca = a0 + j * 2.4 + (rnd() - .5) * .7, cd = 3300 + j * 740 + rnd() * 500, cc = { x: home.x + Math.cos(ca) * cd, y: home.y + Math.sin(ca) * cd };
-    const n = 1 + Math.floor(rnd() * 4) + (rnd() < .3 ? 1 : 0), tier = cd / 2500;
-    for (let k = 0, tries = 0; k < n && tries++ < 60;) {
-      const major = k === 0, oa = rnd() * TAU, od = major ? rnd() * 250 : 520 + rnd() * 760;
-      const pos = { x: cc.x + Math.cos(oa) * od, y: cc.y + Math.sin(oa) * od };
-      let R0 = major ? 150 + rnd() * (110 + tier * 40) * (rnd() < .25 ? 1.5 : 1) : 85 + rnd() * 90; R0 = clamp(Math.round(R0), 85, 560);
-      if (!free(pos, R0)) continue; add(pos, R0, cd); k++;
+  // Sonnensysteme: Stern in der Mitte (tödlich), Planeten auf Abstand, dazwischen leerer Raum
+  const stars = [], starCols = [['#fffbe0', '#ffd45a', '#ff8a2a', '255,170,70'], ['#ffe9d0', '#ff9a6a', '#d83a2a', '255,110,80'], ['#ffffff', '#cfe6ff', '#7fb0ff', '150,190,255']];
+  list.stars = stars;
+  for (let j = 0, tries = 0; j < 14 && tries++ < 400;) {
+    const ca = a0 + j * 2.4 + (rnd() - .5) * 1.2, cd = 4300 + j * 950 + rnd() * 900, cc = { x: home.x + Math.cos(ca) * cd, y: home.y + Math.sin(ca) * cd };
+    const ci = Math.floor(rnd() * 3), core = Math.round((ci === 1 ? 260 : 150) + rnd() * 110), n = 2 + Math.floor(rnd() * 3) + (rnd() < .25 ? 1 : 0), tier = cd / 2500;
+    const orbits = []; let ro = core + 780 + rnd() * 200; for (let k = 0; k < n; k++) { orbits.push(Math.round(ro)); ro += 560 + rnd() * 420; }
+    const ext = orbits[n - 1] + 380;
+    if (stars.some(q => Math.hypot(q.x - cc.x, q.y - cc.y) < q.orbitR + ext - 500)) continue;
+    const star = { type: 'star', x: cc.x, y: cc.y, core, r: core * 2.4, orbitR: ext, orbits, col: starCols[ci], seed: j }; star.pos = { x: cc.x, y: cc.y };
+    stars.push(star); const placed = [];
+    for (const orb of orbits) for (let t2 = 0; t2 < 30; t2++) {
+      const oa = rnd() * TAU, pos = { x: cc.x + Math.cos(oa) * orb, y: cc.y + Math.sin(oa) * orb };
+      let R0 = 105 + rnd() * (150 + tier * 40) * (rnd() < .2 ? 1.5 : 1); R0 = clamp(Math.round(R0), 85, 560);
+      if (!free(pos, R0)) continue; placed.push([pos, R0]); list.push({ _tmp: 1, pos, R0 }); break;
     }
+    // temporäre Marker wieder entfernen und echte Planeten anlegen
+    for (let k = list.length - 1; k >= 0; k--) if (list[k]._tmp) list.splice(k, 1);
+    if (placed.length < 2) { stars.pop(); continue; }
+    j++;
+    for (const [pos, R0] of placed) add(pos, R0, cd);
   }
   // Meteoriten: kleine, unregelmäßige Brocken im leeren Raum, ebenfalls landbar
   for (let m = 0, tries = 0; m < 16 && tries++ < 400;) {
@@ -99,16 +110,27 @@ function spawnField() {}
 const TRAITS = { vulkan: ['Vulkanwelt', 'Strom sinkt schneller, dafür viele Zellen'], duenn: ['Dünne Atmosphäre', 'Start kostet fast keinen Strom'], eis: ['Eiswelt', 'Besonders viel Eis'] };
 const KIND_N = { ice: 'Eisplaneten', metal: 'Metallplaneten', cells: 'Zellenplaneten', balanced: 'ausgewogenen Planeten' };
 function genHaz(seed, planets, home) {
-  const rnd = mulberry32(seed + 777), out = [], ok = (p, rad) => Math.hypot(p.x - home.x, p.y - home.y) > 1500 + rad && planets.every((q, i) => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > q.R0 + rad + (i < 2 ? 900 : 260)) && out.every(h => Math.hypot(h.x - p.x, h.y - p.y) > h.r + rad + 200);
-  const plan = [['ast', 16, 420, 760], ['bh', 5, 800, 1100], ['storm', 10, 900, 1500]];
-  for (const [type, n, r0, r1] of plan) for (let k = 0, tries = 0; k < n && tries++ < 400;) {
+  const rnd = mulberry32(seed + 777), stars = (planets.stars || []), out = stars.slice();
+  const farStar = (p, rad) => stars.every(q => Math.hypot(q.x - p.x, q.y - p.y) > q.r + rad + 500);
+  const ok = (p, rad) => Math.hypot(p.x - home.x, p.y - home.y) > 1500 + rad && farStar(p, rad) && planets.every((q, i) => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > q.R0 + rad + (i < 2 ? 900 : 260)) && out.every(h => h.type === 'star' || Math.hypot(h.x - p.x, h.y - p.y) > h.r + rad + 200);
+  const mkRocks = (type, r) => {
+    const n = type === 'dust' ? 50 + Math.floor(rnd() * 30) : 14 + Math.floor(rnd() * 12);
+    return Array.from({ length: n }, () => { const aa = rnd() * TAU, rr = Math.sqrt(rnd()) * r * .92, big = type === 'hail' && rnd() < .22; return { ox: Math.cos(aa) * rr, oy: Math.sin(aa) * rr, r: type === 'dust' ? 1.6 + rnd() * 3.4 : big ? 28 + rnd() * 18 : 11 + rnd() * 14, rot: rnd() * TAU, tone: rnd() }; });
+  };
+  const mk = (type, x, y, r, vx, vy) => { const h = { type, x, y, r, vx, vy, rocks: mkRocks(type, r) }; out.push(h); return h; };
+  for (const [type, n, r0, r1] of [['hail', 14, 520, 860], ['dust', 16, 520, 900], ['bh', 5, 800, 1100]]) for (let k = 0, tries = 0; k < n && tries++ < 400;) {
     const d = 2400 + rnd() * 14000, a = rnd() * TAU, r = r0 + rnd() * (r1 - r0), p = { x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d };
     if (!ok(p, r)) continue; k++;
-    const h = { type, x: p.x, y: p.y, r };
-    if (type === 'ast') h.rocks = Array.from({ length: 14 + Math.floor(rnd() * 8) }, () => { const aa = rnd() * TAU, rr = Math.sqrt(rnd()) * r * .9; return { ox: Math.cos(aa) * rr, oy: Math.sin(aa) * rr, r: 10 + rnd() * 22, rot: rnd() * TAU }; });
-    if (type !== 'bh') { const va = rnd() * TAU, vs = 18 + rnd() * 30; h.vx = Math.cos(va) * vs; h.vy = Math.sin(va) * vs; }
-    out.push(h);
+    if (type === 'bh') { out.push({ type, x: p.x, y: p.y, r }); continue; }
+    const va = rnd() * TAU, vs = type === 'dust' ? 8 + rnd() * 16 : 32 + rnd() * 34; mk(type, p.x, p.y, r, Math.cos(va) * vs, Math.sin(va) * vs);
   }
+  // Hagel, der einzelne Planeten zeitweise versperrt: zieht langsam heran, über den Planeten und wieder weg
+  planets.forEach((q, i) => {
+    if (i < 2 || rnd() > .38) return;
+    const r = 640 + rnd() * 300, a = rnd() * TAU, off = q.R0 + r * .55 + 300, p = { x: q.pos.x + Math.cos(a) * off, y: q.pos.y + Math.sin(a) * off };
+    if (!farStar(p, r)) return;
+    const vs = 22 + rnd() * 20, ta = a + PI + (rnd() - .5) * .5; mk('hail', p.x, p.y, r, Math.cos(ta) * vs, Math.sin(ta) * vs);
+  });
   return out;
 }
 function newMission(n) {
@@ -158,7 +180,7 @@ function update(dt) {
   cam.shake = Math.max(0, cam.shake - dt * 14);
 }
 function driftHazards(dt) {
-  for (const h of G.haz) { if (!h.vx) continue; h.x += h.vx * dt; h.y += h.vy * dt; const dx = h.x - G.planets[0].pos.x, dy = h.y - G.planets[0].pos.y; if (Math.abs(dx) > 19000) h.x -= Math.sign(dx) * 38000; if (Math.abs(dy) > 19000) h.y -= Math.sign(dy) * 38000; }
+  for (const h of G.haz) { if (!h.vx && !h.vy) continue; h.x += h.vx * dt; h.y += h.vy * dt; const dx = h.x - G.planets[0].pos.x, dy = h.y - G.planets[0].pos.y; if (Math.abs(dx) > 19000) h.x -= Math.sign(dx) * 38000; if (Math.abs(dy) > 19000) h.y -= Math.sign(dy) * 38000; }
 }
 function lifeSupport(dt) {
   const ground = G.phase === 'ground' || G.phase === 'exit', pl = G.player;
@@ -404,28 +426,31 @@ function updateFlight(dt) {
   }
   for (const h of G.haz) {
     const hd = Math.hypot(r.pos.x - h.x, r.pos.y - h.y);
-    if (h.type === 'storm' && hd < h.r) { G.power = Math.max(0, G.power - 2.2 * dt); f.note = 'Sonnensturm! Strom sinkt schneller – raus hier'; if (!G.warned.st) { G.warned.st = 1; toast('Sonnensturm! Strom sinkt schneller.', 'warn', 3000); Snd.bad(); } }
-    else if (h.type === 'bh' && hd < h.r) {
-      const q = 1 - hd / h.r, acc = 130 * q * q + 20 * q; r.vel.x -= (r.pos.x - h.x) / hd * acc * dt; r.vel.y -= (r.pos.y - h.y) / hd * acc * dt; f.note = 'Schwarzes Loch! Volle Kraft weg davon';
+    if (h.type === 'star') {
+      if (hd < h.core * 1.1) { sunBurn(); return; }
+      const wd = h.core * 1.1 + 650;
+      if (hd < wd) { f.note = 'Zu nah an der Sonne! Sofort abdrehen'; if (!h.w) { h.w = 1; toast('Warnung: zu nah an der Sonne! Sofort abdrehen.', 'warn', 4000); Snd.bad(); } } else if (hd > wd + 250) h.w = 0;
+    } else if (h.type === 'bh') {
+      if (hd < h.r) { const q = 1 - hd / h.r, acc = 130 * q * q + 20 * q; r.vel.x -= (r.pos.x - h.x) / hd * acc * dt; r.vel.y -= (r.pos.y - h.y) / hd * acc * dt; f.note = 'Schwarzes Loch! Volle Kraft weg davon'; }
       if (hd < 48) { endGame('hull'); return; }
-    } else if (h.type === 'ast' && hd < h.r + 60) {
-      for (const k0 of h.rocks) { const k = { x: h.x + k0.ox, y: h.y + k0.oy, r: k0.r }; if (Math.hypot(r.pos.x - k.x, r.pos.y - k.y) < k.r + 9) { const nx = r.pos.x - k.x, ny = r.pos.y - k.y, nl = Math.hypot(nx, ny) || 1, vn = r.vel.x * nx / nl + r.vel.y * ny / nl; if (vn < 0) { r.vel.x -= 1.5 * vn * nx / nl; r.vel.y -= 1.5 * vn * ny / nl; } r.pos.x = k.x + nx / nl * (k.r + 11); r.pos.y = k.y + ny / nl * (k.r + 11); G.hull = Math.max(0, G.hull - (8 + sp * .08)); cam.shake = 5; Snd.bad(); toast('Asteroid! Rumpf beschädigt.', 'warn', 1500); if (G.hull <= 0) { endGame('hull'); return; } } }
+    } else if (h.type === 'hail') {
+      if (hd < h.r + 1100 && hd > h.r - 200) { if (!h.w) { h.w = 1; toast('Warnung: Meteoritenhagel voraus!', 'warn', 3500); Snd.bad(); } if (hd < h.r && !f.note) f.note = 'Meteoritenhagel! Ausweichen oder abwarten'; } else if (hd > h.r + 1500) h.w = 0;
+      if (hd < h.r + 60) for (let i = h.rocks.length - 1; i >= 0; i--) {
+        const k0 = h.rocks[i], kx = h.x + k0.ox, ky = h.y + k0.oy, hr = k0.r + 9; if (Math.abs(r.pos.x - kx) > hr || Math.abs(r.pos.y - ky) > hr || Math.hypot(r.pos.x - kx, r.pos.y - ky) > hr) continue;
+        const nx = r.pos.x - kx, ny = r.pos.y - ky, nl = Math.hypot(nx, ny) || 1, dmg = k0.r < 18 ? 4 : k0.r < 28 ? 9 : 16;
+        r.vel.x += nx / nl * (2 + k0.r * .08); r.vel.y += ny / nl * (2 + k0.r * .08);
+        for (let q = 0; q < 12; q++) spawn(kx, ky, (Math.random() - .5) * 160 + r.vel.x * .3, (Math.random() - .5) * 160 + r.vel.y * .3, .4 + Math.random() * .6, 3 + Math.random() * 5, q % 2 ? '#8d889e' : '#c7c2d6', false);
+        h.rocks.splice(i, 1); G.hull = Math.max(0, G.hull - dmg); cam.shake = 3 + dmg * .25; Snd.bad(); toast('Meteoriteneinschlag! Rumpf −' + dmg + '%', 'warn', 1400);
+        if (G.hull <= 0) { endGame('hull'); return; }
+      }
     }
   }
-  if (!G.haz.some(h => h.type === 'storm' && Math.hypot(r.pos.x - h.x, r.pos.y - h.y) < h.r)) G.warned.st = 0;
   if (G.mission && G.mission.t === 'dist' && G.stats.dist >= G.mission.goal) missionDone();
   const bodies = G.planets.concat(G.field);
   for (const P of bodies) {
     if (P === curP() && f.t < 6) continue;
     const ex = r.pos.x - P.pos.x, ey = r.pos.y - P.pos.y, d = Math.hypot(ex, ey), rr = P.Rmean + 14;
-    if (d < rr) {
-      if (sp > 110) { endGame('crash', P); return; }
-      const nx = ex / d, ny = ey / d, vn = r.vel.x * nx + r.vel.y * ny;
-      if (vn < 0) { r.vel.x -= 1.4 * vn * nx; r.vel.y -= 1.4 * vn * ny; }
-      r.pos.x = P.pos.x + nx * (rr + 2); r.pos.y = P.pos.y + ny * (rr + 2);
-      G.hull = Math.max(0, G.hull - Math.min(60, 10 + sp * .5)); cam.shake = 6; Snd.bad(); toast('Kollision! Rumpf beschädigt.', 'warn');
-      if (G.hull <= 0) { endGame('hull', P); return; }
-    }
+    if (d < rr) { endGame('crash', P); return; }
   }
   if (usable <= 0 && sp < .5) {
     f.lostT += dt;
@@ -548,7 +573,8 @@ const REASONS = {
   power: ['Lebenserhaltung ausgefallen', 'Die Energie ist leer. Basis und Raketensysteme sind ausgefallen.'],
   stranded: ['Auf dem Planeten zurückgeblieben', 'Alle nutzbaren Vorräte sind verbraucht – für Wasserstoff, Strom oder Rumpf bleibt nichts mehr für einen Start.'],
   lost: ['Im All verloren', 'Der Treibstoff ist leer und kein Planet liegt auf Kurs – die Rakete treibt ins Leere.'],
-  crash: ['Zerschellt', 'Die Rakete ist zu schnell auf einen Planeten getroffen.'],
+  crash: ['Zerschellt', 'Die Rakete ist auf einen Himmelskörper geprallt und zerschellt. Nur bei Tempo 85 oder weniger landet der Autopilot.'],
+  sun: ['Verglüht', 'Du bist dem Stern zu nah gekommen – die Hitze hat die Rakete zerstört.'],
   hull: ['Rumpfbruch', 'Der Rumpf hat die Belastung nicht überstanden.']
 };
 const calcScore = () => Math.round((G.planets.length - 1) * 1000 + G.stats.dist / 10 + G.stats.mined * 5 + G.stats.built * 100 + G.stats.cleared * 250 + (G.stats.bonus || 0) + G.planets.slice(1).reduce((a, q) => a + Math.round(q.R0 * 2), 0));
@@ -574,6 +600,11 @@ async function submitScore() {
   renderTop($('#overTop'), res, name); b.textContent = res ? 'Eingetragen ✓' : 'Nicht erreichbar'; b.disabled = !!res;
 }
 async function showScores() { setOverlay('scores'); $('#scoresTop').textContent = 'Lade…'; renderTop($('#scoresTop'), await lfApi(null), store.get('name', '')); }
+function sunBurn() {
+  const r = G.rocket, cols = ['#fffbe0', '#ffd45a', '#ff8a2a', '#e8552b', '#a7a5b8'];
+  for (let i = 0; i < 260; i++) { const a = Math.random() * TAU, sp2 = 40 + Math.random() * 520; spawn(r.pos.x, r.pos.y, Math.cos(a) * sp2, Math.sin(a) * sp2, .3 + Math.random() * 2.4, 3 + Math.random() * 12, cols[i % cols.length], false); }
+  cam.shake = 14; Snd.noise(.9, .3, 600); Snd.tone(70, .7, 'triangle', .2, -40); r.vel.x = 0; r.vel.y = 0; endGame('sun');
+}
 function endGame(key, impactPlanet) {
   if (G.over) return; G.over = key; Snd.thrust(0);
   if (!impactPlanet) Snd.bad();
@@ -677,7 +708,20 @@ function drawBg() {
     for (let x = ox - sz; x < w; x += sz) for (let y = oy - sz; y < h; y += sz) ctx.drawImage(t, x, y, sz, sz);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   };
-  tile(bg.c1, .012, 2.6, .85, 'lighter'); tile(bg.gal, .03, 1.4, .9, 'lighter'); tile(bg.c2, .03, 2, .7, 'lighter');
+  tile(bg.c1, .012, 2.6, .85, 'lighter'); tile(bg.c2, .03, 2, .7, 'lighter');
+  // Galaxien: einzelne Sprites in drei Tiefenebenen mit eigenem Parallax
+  ctx.imageSmoothingEnabled = true;
+  [[.02, 800, 1.7, .6], [.045, 700, 1.15, .75], [.08, 600, .7, .9]].forEach(([f, cell, sc, al], li) => {
+    const cs = cell * dpr, px = cx * z * f * dpr, py = cy * z * f * dpr;
+    for (let i = Math.floor(px / cs) - 1; i <= Math.floor((px + w) / cs) + 1; i++) for (let j = Math.floor(py / cs) - 1; j <= Math.floor((py + h) / cs) + 1; j++) {
+      let hh = (Math.imul(i * 73856093 ^ j * 19349663 ^ (li + 1) * 83492791, 2654435761) >>> 0);
+      if (hh % 100 > 45) continue;
+      const k = (hh >>> 7) % 6, jx = ((hh >>> 11) % 100) / 100, jy = ((hh >>> 17) % 100) / 100, sz = 400 * sc * dpr * (.8 + ((hh >>> 3) % 50) / 100);
+      ctx.globalAlpha = al * (.7 + ((hh >>> 21) % 30) / 100); ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(bg.gals[k], (i + .15 + jx * .7) * cs - px - sz / 2, (j + .15 + jy * .7) * cs - py - sz / 2, sz, sz);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  });
   ctx.imageSmoothingEnabled = false;
   [[bg.t1, .05], [bg.t2, .11], [bg.t3, .2]].forEach(([t, f]) => {
     const sz = t.width * dpr, ox = -((cx * z * f * dpr) % sz + sz) % sz, oy = -((cy * z * f * dpr) % sz + sz) % sz;
@@ -694,12 +738,34 @@ function drawBg() {
   if (G && G.phase === 'flight') { const r = G.rocket, sp = Math.hypot(r.vel.x, r.vel.y); if (sp > 25) { ctx.strokeStyle = 'rgba(200,215,255,.22)'; ctx.lineWidth = dpr; const L = Math.min(40, sp * .22) * dpr * z * 1.6, dx = -r.vel.x / sp, dy = -r.vel.y / sp; ctx.beginPath();
     for (let i = 0; i < 26; i++) { const px = ((i * 977 + (cx * z * .55 * dpr)) % w + w) % w, py = ((i * 613 + (cy * z * .55 * dpr)) % h + h) % h; ctx.moveTo(px, py); ctx.lineTo(px + dx * L, py + dy * L); } ctx.stroke(); } }
 }
+function drawStar(h, z) {
+  const t = animT, c = h.col, core = h.core;
+  ctx.save(); ctx.lineWidth = 2 / z; ctx.setLineDash([14 / z, 18 / z]); ctx.strokeStyle = 'rgba(190,205,255,.13)';
+  for (const o of h.orbits) { ctx.beginPath(); ctx.arc(h.x, h.y, o, 0, TAU); ctx.stroke(); }
+  ctx.setLineDash([]); ctx.restore();
+  glow(h.x, h.y, core * 4.2, c[3], .22 + .04 * Math.sin(t * 1.3)); glow(h.x, h.y, core * 2.3, c[3], .4);
+  const g = ctx.createRadialGradient(h.x, h.y, core * .1, h.x, h.y, core); g.addColorStop(0, c[0]); g.addColorStop(.55, c[1]); g.addColorStop(1, c[2]);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, core, 0, TAU); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(h.x, h.y, core, 0, TAU); ctx.clip();
+  for (let k = 0; k < 7; k++) { const a = k * 2.4 + h.seed + t * .05, rr = core * (.25 + .55 * ((k * 37 + h.seed * 11) % 10) / 10); ctx.fillStyle = 'rgba(120,40,0,.22)'; ctx.beginPath(); ctx.arc(h.x + Math.cos(a) * rr, h.y + Math.sin(a) * rr, core * (.06 + .05 * (k % 3)), 0, TAU); ctx.fill(); }
+  ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (let k = 0; k < 8; k++) { const a = t * .12 + k * .785 + h.seed, len = .35 + .25 * Math.sin(t * 1.1 + k * 2); ctx.strokeStyle = `rgba(${c[3]},${.28 + .2 * Math.sin(t * 1.7 + k)})`; ctx.lineWidth = core * .09; ctx.beginPath(); ctx.arc(h.x, h.y, core * 1.07 + core * .05 * Math.sin(t + k), a, a + len); ctx.stroke(); }
+  ctx.restore();
+  ctx.save(); ctx.setLineDash([10 / z, 12 / z]); ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(255,90,70,.55)'; ctx.beginPath(); ctx.arc(h.x, h.y, core * 1.1 + 650, 0, TAU); ctx.stroke(); ctx.restore();
+}
 function drawHazards(z, inView) {
   for (const h of G.haz) {
+    if (h.type === 'star') { if (inView(h, h.orbitR)) drawStar(h, z); continue; }
     if (!inView(h, h.r)) continue;
-    if (h.type === 'storm') { const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, h.r); g.addColorStop(0, 'rgba(255,140,50,.17)'); g.addColorStop(.6, 'rgba(255,120,40,.09)'); g.addColorStop(1, 'rgba(255,100,30,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill(); }
-    else if (h.type === 'bh') { const g = ctx.createRadialGradient(h.x, h.y, 20, h.x, h.y, h.r); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.12, 'rgba(10,0,30,.55)'); g.addColorStop(1, 'rgba(60,20,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill(); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(h.x, h.y, 40, 0, TAU); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,170,90,.8)'; ctx.beginPath(); ctx.arc(h.x, h.y, 52, animT, animT + 4.4); ctx.stroke(); ctx.strokeStyle = 'rgba(180,120,255,.6)'; ctx.beginPath(); ctx.arc(h.x, h.y, 70, -animT * .7, -animT * .7 + 3.6); ctx.stroke(); }
-    else { for (const k of h.rocks) { ctx.save(); ctx.translate(h.x + k.ox, h.y + k.oy); ctx.rotate(k.rot + animT * .1); ctx.fillStyle = '#6f6a7c'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * 1.6); ctx.fillStyle = '#8d889e'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * .5); ctx.fillStyle = '#4b4658'; ctx.fillRect(-k.r * .3, k.r * .1, k.r * .7, k.r * .5); ctx.restore(); } }
+    if (h.type === 'bh') { const g = ctx.createRadialGradient(h.x, h.y, 20, h.x, h.y, h.r); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.12, 'rgba(10,0,30,.55)'); g.addColorStop(1, 'rgba(60,20,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill(); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(h.x, h.y, 40, 0, TAU); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,170,90,.8)'; ctx.beginPath(); ctx.arc(h.x, h.y, 52, animT, animT + 4.4); ctx.stroke(); ctx.strokeStyle = 'rgba(180,120,255,.6)'; ctx.beginPath(); ctx.arc(h.x, h.y, 70, -animT * .7, -animT * .7 + 3.6); ctx.stroke(); }
+    else for (const k of h.rocks) {
+      ctx.save(); ctx.translate(h.x + k.ox, h.y + k.oy); ctx.rotate(k.rot + animT * (h.type === 'dust' ? .3 : .1));
+      if (h.type === 'dust') { ctx.fillStyle = k.tone < .5 ? '#625e70' : '#847f95'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * 1.6); }
+      else { ctx.fillStyle = '#6f6a7c'; ctx.beginPath(); for (let q = 0; q < 8; q++) { const a = q / 8 * TAU, rr = k.r * (.78 + .22 * Math.sin(k.rot * 7 + q * 2.3)); q ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#8d889e'; ctx.fillRect(-k.r * .6, -k.r * .55, k.r * .9, k.r * .35); ctx.fillStyle = '#4b4658'; ctx.fillRect(-k.r * .1, k.r * .1, k.r * .5, k.r * .4); }
+      ctx.restore();
+    }
   }
 }
 function drawRing(P, front) {
@@ -766,7 +832,7 @@ function render() {
   const icon = Math.max(1, 30 / (rocketUnitsH(r) * z));
   if (G.phase === 'ground' || G.phase === 'exit') { const pose = rocketPose(P, P.padAng, 0); drawRocketAt(r, pose.pos, pose.rot, { leg: 1, feet: pose.feet, flame: 0, icon: 1 }); }
   else if (!G.crash && G.phase === 'landing') drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.landing.feet, flame: r.flame, icon });
-  else if (!G.crash) {
+  else if (!G.crash && G.over !== 'sun') {
     if (G.phase === 'launch' && G.launch.stage === 'ignite') { const up = { x: Math.cos(G.launch.ang), y: Math.sin(G.launch.ang) }, b = { x: P.pos.x + up.x * (P.Rmean + 8), y: P.pos.y + up.y * (P.Rmean + 8) }; glow(b.x, b.y, 170 * r.flame, '255,170,70', .55 * Math.min(1, r.flame)); }
     drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.phase === 'launch' ? rocketPose(curP(), G.launch.ang, Math.max(0, Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean - 10 - rocketUnitsH(r) * .4)).feet : null, flame: r.flame, icon });
   }
