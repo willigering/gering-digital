@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9), gals: ['spiral', 'bar', 'ellip', 'edge', 'spiral', 'ellip'].map((k, i) => makeGalaxySprite(512, k, i + 1)) };
 const shoots = [];
-const VERSION = 'v0.12 · 03.12.2026';
+const VERSION = 'v0.13 · 03.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -64,7 +64,7 @@ function newGame() {
 /* ---------- Unbekannte Planeten ---------- */
 function genWorld(seed, home) {
   const rnd = mulberry32(seed + 4242), list = [], kinds = ['ice', 'metal', 'balanced', 'ice', 'metal', 'cells'];
-  const free = (p, R) => (list.stars || []).every(q => Math.hypot(q.x - p.x, q.y - p.y) > q.core + R + 520) && list.every(q => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > 620 + q.R0 * .9 + R * .9) && Math.hypot(p.x - home.x, p.y - home.y) > 1500;
+  const free = (p, R) => (list.stars || []).every(q => Math.hypot(q.x - p.x, q.y - p.y) > q.core + R + 520) && list.every(q => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > 900 + q.R0 + R) && Math.hypot(p.x - home.x, p.y - home.y) > 1500;
   const add = (pos, R0, dist, meteor, orb) => {
     const kind = kinds[Math.floor(rnd() * kinds.length)], sc = R0 / 240, rich = .6 + rnd() * 1.1;
     const res = kind === 'ice' ? { ice: 52, metal: 26, cells: 14 } : kind === 'metal' ? { ice: 22, metal: 60, cells: 14 } : kind === 'cells' ? { ice: 26, metal: 30, cells: 34 } : { ice: 38, metal: 38, cells: 16 };
@@ -86,7 +86,7 @@ function genWorld(seed, home) {
   for (let j = 0, tries = 0; j < 14 && tries++ < 400;) {
     const ca = rnd() * TAU, cd = 4300 + j * 800 + rnd() * 900, cc = { x: home.x + Math.cos(ca) * cd, y: home.y + Math.sin(ca) * cd };
     const ci = Math.floor(rnd() * 3), core = Math.round((ci === 1 ? 260 : 150) + rnd() * 110), n = 2 + Math.floor(rnd() * 3), tier = cd / 2500;
-    const orbits = []; let ro = core + 780 + rnd() * 200; for (let k = 0; k < n; k++) { orbits.push(Math.round(ro)); ro += 850 + rnd() * 450; }
+    const orbits = []; let ro = core + 780 + rnd() * 200; for (let k = 0; k < n; k++) { orbits.push(Math.round(ro)); ro += 1150 + rnd() * 450; }
     const ext = orbits[n - 1] + 380;
     if (stars.some(q => Math.hypot(q.x - cc.x, q.y - cc.y) < q.orbitR + ext - 500)) continue;
     const star = { type: 'star', x: cc.x, y: cc.y, core, r: core * 2.4, orbitR: ext, orbits, col: starCols[ci], seed: j }; star.pos = { x: cc.x, y: cc.y };
@@ -424,7 +424,8 @@ function updateFlight(dt) {
   // Planeten
   for (const D of G.field) {
     const dist = Math.hypot(r.pos.x - D.pos.x, r.pos.y - D.pos.y), zone = zoneR(D); D._d = dist;
-    if (dist < zone) {
+    if (dist >= zone) D._arm = true;
+    if (dist < zone && D._arm) {
       if (sp <= CFG.VCAP) { capture(D); return; }
       f.note = 'Zu schnell für den Orbit! Limit ' + CFG.VCAP + ' – bremsen (S).';
     } else if (dist < zone * 1.6 && sp > CFG.VCAP * 1.6 && !f.note) f.note = 'Tempo drosseln – Orbit-Limit ' + CFG.VCAP;
@@ -473,11 +474,12 @@ function pickPad(P, arr) {
   return best;
 }
 function capture(D) {
-  const r = G.rocket, arr = Math.atan2(r.pos.y - D.pos.y, r.pos.x - D.pos.x);
+  const r = G.rocket, v0 = { x: r.vel.x, y: r.vel.y }, arr = Math.atan2(r.pos.y - D.pos.y, r.pos.x - D.pos.x);
   D.padAng = pickPad(D, arr); G.paths.push(G.curPath); G.curPath = [];
   G.planets.push(D); G.cur = G.planets.length - 1; G.field = G.field.filter(x => x !== D); G.trail.push({ x: D.pos.x, y: D.pos.y });
   G.phase = 'landing'; r.vel = { x: 0, y: 0 }; r.flame = 0; G.debris = [];
-  G.landing = { stage: 'align', t: 0, p0: { x: r.pos.x, y: r.pos.y }, rot0: r.rot, alt: 300, vr: 0, pulse: 0, cool: 0, leg: 0 };
+  const p1 = rocketPose(D, D.padAng, 300).pos;
+  G.landing = { stage: 'align', t: 0, tr: 0, TR: clamp(Math.hypot(p1.x - r.pos.x, p1.y - r.pos.y) / 60, 3, 14), v0, p0: { x: r.pos.x, y: r.pos.y }, rot0: r.rot, alt: 300, vr: 0, pulse: 0, cool: 0, leg: 0 };
   missionLanding(D);
   toast('Planet erreicht – Autopilot übernimmt.', 'good', 3000); Snd.ok(); G.map = false; renderPlanetTex(D);
 }
@@ -486,10 +488,12 @@ function updateLanding(dt) {
   dt *= 2.5;
   la.t += dt;
   if (la.stage === 'align') {
-    const T = 2.6, k = smooth(la.t / T), pose = rocketPose(P, a, A0);
-    r.pos.x = lerp(la.p0.x, pose.pos.x, k); r.pos.y = lerp(la.p0.y, pose.pos.y, k); r.rot = lerpAng(la.rot0, pose.rot, k);
-    if (Math.random() < dt * 14 && k < .98) { const side = Math.random() < .5 ? -1 : 1, cs = Math.cos(r.rot), sn = Math.sin(r.rot); spawn(r.pos.x + cs * 18 * side, r.pos.y + sn * 18 * side, cs * 40 * side, sn * 40 * side, .5, 3, '#e8f6ff', false); }
-    if (la.t >= T) { la.stage = 'descend'; la.t = 0; }
+    la.tr += dt / 2.5; const T = la.TR, k = clamp(la.tr / T, 0, 1), s2 = k * k, s3 = s2 * k, pose = rocketPose(P, a, A0);
+    const h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + k, h01 = -2 * s3 + 3 * s2;
+    r.pos.x = h00 * la.p0.x + h10 * T * la.v0.x + h01 * pose.pos.x; r.pos.y = h00 * la.p0.y + h10 * T * la.v0.y + h01 * pose.pos.y;
+    r.rot = lerpAng(la.rot0, pose.rot, smooth(Math.min(1, k * 1.15)));
+    const fl = k > .3 ? .15 + .55 * Math.sin(Math.min(1, (k - .3) / .7) * PI * .8) : 0; r.flame += (fl - r.flame) * Math.min(1, dt * 10); Snd.thrust(r.flame * .35); if (r.flame > .1) exhaust(dt, r.flame);
+    if (k >= 1) { la.stage = 'descend'; la.t = 0; r.vel = { x: 0, y: 0 }; r.flame = 0; }
     return;
   }
   if (la.stage === 'descend') {
