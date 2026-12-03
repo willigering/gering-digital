@@ -30,7 +30,7 @@ const store = {
 
 /* ---------- Ton (WebAudio, keine Dateien) ---------- */
 const Snd = {
-  ctx: null, muted: store.get('mute', false), thr: null, buf: {}, meta: {}, loops: {}, last: {},
+  USE_FILES: false, ctx: null, muted: store.get('mute', false), thr: null, buf: {}, meta: {}, loops: {}, last: {},
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
@@ -42,7 +42,7 @@ const Snd = {
     this.loadFiles();
   },
   loadFiles() {
-    if (!this.ctx || this.loading) return; this.loading = true;
+    if (!Snd.USE_FILES || !this.ctx || this.loading) return; this.loading = true;
     fetch('assets/sfx/sfx-manifest.json').then(r => r.json()).then(m => (m.sounds || []).forEach(s => {
       const key = s.file.split('/').pop().replace('.ogg', ''); this.meta[key] = s;
       fetch('assets/sfx/' + s.file).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then(buf => { this.buf[key] = buf; }).catch(() => { });

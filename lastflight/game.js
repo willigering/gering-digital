@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9), gals: ['spiral', 'bar', 'ellip', 'edge', 'spiral', 'ellip'].map((k, i) => makeGalaxySprite(512, k, i + 1)) };
 const shoots = [];
-const VERSION = 'v0.17 · 03.12.2026';
+const VERSION = 'v0.18 · 03.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
