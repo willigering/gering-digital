@@ -354,3 +354,46 @@ function makeNebula(w, h, seed) {
   }
   return c;
 }
+
+/* ---------- Schöneres Weltall ---------- */
+// Kachelbare Nebelwolken (fbm), in mehreren Farben
+function makeCloudTile(size, seed, rgbList, alpha) {
+  const c = mkCanvas(size, size), x = c.getContext('2d'), img = x.createImageData(size, size), d = img.data, S = 3;
+  const sm = Math.ceil(size / S), nz = new Float32Array(sm * sm);
+  const wrapN = (ix, iy, f, sd) => { // periodisches Rauschen: Summe wrapped Value-Noise
+    const g = (X, Y) => hash2(((X % f) + f) % f, ((Y % f) + f) % f, sd);
+    const fx = ix * f / sm, fy = iy * f / sm, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    return (g(x0, y0) * (1 - sx) + g(x0 + 1, y0) * sx) * (1 - sy) + (g(x0, y0 + 1) * (1 - sx) + g(x0 + 1, y0 + 1) * sx) * sy;
+  };
+  for (let iy = 0; iy < sm; iy++) for (let ix = 0; ix < sm; ix++) nz[iy * sm + ix] = wrapN(ix, iy, 3, seed) * .5 + wrapN(ix, iy, 6, seed + 1) * .3 + wrapN(ix, iy, 12, seed + 2) * .2;
+  const cols = rgbList.map(s => s.split(',').map(Number));
+  for (let y = 0; y < size; y++) for (let xx = 0; xx < size; xx++) {
+    const fx = xx / S, fy = y / S, x0 = Math.floor(fx) % sm, y0 = Math.floor(fy) % sm, x1 = (x0 + 1) % sm, y1 = (y0 + 1) % sm, tx = fx - Math.floor(fx), ty = fy - Math.floor(fy);
+    const v = (nz[y0 * sm + x0] * (1 - tx) + nz[y0 * sm + x1] * tx) * (1 - ty) + (nz[y1 * sm + x0] * (1 - tx) + nz[y1 * sm + x1] * tx) * ty;
+    const k = clamp((v - .42) * 3.2, 0, 1), cc = cols[Math.min(cols.length - 1, Math.floor(v * cols.length * 1.3) % cols.length)], o = (y * size + xx) * 4;
+    d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = k * k * alpha * 255;
+  }
+  x.putImageData(img, 0, 0); return c;
+}
+// Sterne mit Farben und manchmal Strahlenkreuz
+function makeColorStarTile(size, count, seed) {
+  const c = mkCanvas(size, size), x = c.getContext('2d'), rnd = mulberry32(seed), tints = ['255,255,255', '190,215,255', '255,225,180', '255,190,170', '200,255,240'];
+  for (let i = 0; i < count; i++) {
+    const px = Math.floor(rnd() * size), py = Math.floor(rnd() * size), t = tints[Math.floor(rnd() * tints.length)], b = .5 + rnd() * .5;
+    x.fillStyle = `rgba(${t},${b})`; x.fillRect(px, py, 2, 2);
+    if (rnd() < .22) { x.fillStyle = `rgba(${t},${b * .45})`; x.fillRect(px - 2, py, 6, 2); x.fillRect(px, py - 2, 2, 6); }
+  }
+  return c;
+}
+// Ferne Galaxien (kleine Spiralen)
+function makeGalaxyTile(size, count, seed) {
+  const c = mkCanvas(size, size), x = c.getContext('2d'), rnd = mulberry32(seed);
+  for (let i = 0; i < count; i++) {
+    const px = rnd() * size, py = rnd() * size, r = 14 + rnd() * 26, rot = rnd() * TAU, flat = .35 + rnd() * .4, hue = ['200,170,255', '170,210,255', '255,200,170'][Math.floor(rnd() * 3)];
+    x.save(); x.translate(px, py); x.rotate(rot); x.scale(1, flat);
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(255,255,240,.9)'); g.addColorStop(.18, `rgba(${hue},.45)`); g.addColorStop(1, `rgba(${hue},0)`); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, TAU); x.fill();
+    for (let a = 0; a < 2; a++) for (let k = 0; k < 26; k++) { const t = k / 26, ang = a * PI + t * 4.2, rr = t * r; x.fillStyle = `rgba(${hue},${(1 - t) * .35})`; x.fillRect(Math.cos(ang) * rr, Math.sin(ang) * rr, 2, 2); }
+    x.restore();
+  }
+  return c;
+}
