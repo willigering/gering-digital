@@ -350,7 +350,7 @@ function drawTable(g,n){
   if(index>0)for(const side of [-1,1]){
    const port=data?'row:'+(index-1):'column:'+rows[index-1].name;
    const anchor=svg('circle',{cx:side*w/2,cy:y+rowHeight/2,r:5,fill:'#b49cff',stroke:'#100d18','data-port':port,style:'cursor:crosshair'},g);
-   anchor.addEventListener('pointerdown',ev=>{portDown(ev,n);if(drag)drag.fromPort=port});
+   anchor.addEventListener('pointerdown',ev=>{if(activeCellFinish)activeCellFinish();const currentPort=tablePortOptions(n)[index-1]?.[0]||port;portDown(ev,n);if(drag)drag.fromPort=currentPort});
   }
  });
 }
