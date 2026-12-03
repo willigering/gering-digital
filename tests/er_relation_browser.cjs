@@ -59,6 +59,13 @@ async function run() {
     assert.match(saved.state.documents.bibliothek.nodes.find(n=>n.id==='source').text,/FachNr/);
     assert(saved.state.documents.bibliothek.edges.some(e=>e.id!=='fk'&&e.fromPort==='column:FachNr'&&e.toPort==='column:KursNr'));
 
+    await source.locator('[data-row="2"][data-cell="1"]').dblclick();
+    await cell.fill('Titel');
+    page.once('dialog',dialog=>dialog.accept('Zeilentest'));
+    await page.locator('#exportJson').click();
+    const projects=await page.evaluate(()=>JSON.parse(localStorage.getItem('er-werkstatt-chen-v1:account:0:projects')));
+    assert.match(projects[0].state.documents.bibliothek.nodes.find(n=>n.id==='source').text,/Titel/);
+
     const edit = async () => {
       await page.locator('#lines [data-id=fk] .hit').dispatchEvent('dblclick');
       await page.locator('#edgeNotation').waitFor();
