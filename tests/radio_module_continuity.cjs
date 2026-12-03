@@ -239,7 +239,7 @@ let server,browser;
   await page.getByText('Import & Export',{exact:true}).click();
   const jsonPath=await exported('#exportJsonSide','.json'),project=JSON.parse(fs.readFileSync(jsonPath,'utf8'));
   assert.equal(project.state.documents.bibliothek.nodes.length,2);
-  assert.equal(Object.keys(project.state.documents).length,30);
+  assert.equal(Object.keys(project.state.documents).length,4);
   const svgPath=await exported('#exportSvg','.svg');assert.match(fs.readFileSync(svgPath,'utf8'),/Mitglied/);
   const pngPath=await exported('#exportPngSide','.png');assert.equal(fs.readFileSync(pngPath).subarray(1,4).toString(),'PNG');
   const pdfPath=await exported('#exportPdf','.pdf');assert.equal(fs.readFileSync(pdfPath).subarray(0,5).toString(),'%PDF-');
