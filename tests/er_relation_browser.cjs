@@ -20,8 +20,8 @@ async function run() {
       return route.fulfill({status: 404});
     });
     const project = {
-      exercise: 'bibliothek',
-      documents: {bibliothek: {
+      exercise: 'nf1',
+      documents: {nf1: {
         nodes: [
           {id: 'chen', type: 'entity', text: 'Kurs', x: 220, y: 460, w: 150, h: 76},
           {id: 'source', type: 'table', text: 'Teilnahme\nFK KursNr\nName', x: 210, y: 240, w: 320, h: 125},
@@ -31,13 +31,16 @@ async function run() {
       }}
     };
     await page.addInitScript(project => {
+      localStorage.setItem('erIntroOptions',JSON.stringify({intro:false}));
       const key = 'er-werkstatt-chen-v1:account:0';
       if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
         state: project, viewport: {x: 0, y: 0, z: 1}, grid: true
       }));
     }, project);
     await page.goto('http://workshop.test/');
-    await page.locator('#relationalTools').click();
+    await page.getByRole('button',{name:'Codd – Relationsmodell aktivieren'}).click();
+    assert.equal(await page.locator('#chenTasks option').count(),12);
+    assert.equal(await page.locator('#coddTasks option').count(),18);
     assert.equal(await page.locator('[data-shape=table]').isVisible(), true);
     assert.equal(await page.locator('#nodes > g').count(), 3);
     const source = page.locator('#nodes [data-id=source]');
@@ -66,6 +69,7 @@ async function run() {
 
     const showData = async (node, group, rows) => {
       await node.dispatchEvent('dblclick');
+      await page.getByRole('button',{name:'Erweitert: Datenansicht und Gruppierung'}).click();
       await page.locator('#tableView').selectOption('data');
       await page.locator('#tableGroup').fill(group);
       await page.locator('#tableRows').fill(rows);
@@ -91,6 +95,7 @@ async function run() {
     await page.locator('#edgeNotation').selectOption('distribution');
     await page.locator('#edgeLabel').fill('Sharding');
     await page.locator('#edgeDone').click();
+    await page.getByText('Import & Export',{exact:true}).click();
     for (const [id, check] of [
       ['exportSvg', content => assert.match(content.toString(), /Shard 1[\s\S]*Deutsch/)],
       ['exportPngSide', content => assert.equal(content.subarray(1, 4).toString(), 'PNG')],

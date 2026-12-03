@@ -194,7 +194,9 @@ let server,browser;
   await page.goto(base+'/dau-to-pro/unterricht/er-diagramme-bauen.php');
   const board=page.locator('#canvas');
   await board.waitFor();
-  assert.equal(await page.locator('#taskSelect option').count(),4,'Four original tasks');
+  await page.locator('#intro').waitFor({state:'hidden'});
+  assert.equal(await page.locator('#chenTasks option').count(),12,'Twelve ER tasks');
+  assert.equal(await page.locator('#coddTasks option').count(),18,'Eighteen relational tasks');
   assert.equal(await page.locator('#nodes .node').count(),0,'New account starts with a blank diagram');
   const rect=await board.boundingBox();
   async function place(type,x,y){
@@ -231,14 +233,15 @@ let server,browser;
   assert.equal(positions[0],positions[1],'Horizontal cardinalities share the same side');
   await page.keyboard.press('Delete');assert.equal(await page.locator('#lines .connection').count(),0);
   await page.keyboard.press('Control+z');assert.equal(await page.locator('#lines .connection').count(),1);
-  for(const task of ['schule','fitness','auto']){await page.locator('#taskSelect').selectOption(task);assert.equal(await page.locator('#nodes .node').count(),0)}
-  await page.locator('#taskSelect').selectOption('bibliothek');assert.equal(await page.locator('#nodes .node').count(),2);
+  for(const task of ['schule','fitness','auto']){await page.locator('#chenTasks').selectOption(task);assert.equal(await page.locator('#nodes .node').count(),0)}
+  await page.locator('#chenTasks').selectOption('bibliothek');assert.equal(await page.locator('#nodes .node').count(),2);
   async function exported(button,suffix){const [file]=await Promise.all([page.waitForEvent('download'),page.locator(button).click()]);assert.ok(file.suggestedFilename().endsWith(suffix));const name=await file.path();assert.ok(name);return name}
+  await page.getByText('Import & Export',{exact:true}).click();
   const jsonPath=await exported('#exportJsonSide','.json'),project=JSON.parse(fs.readFileSync(jsonPath,'utf8'));
   assert.equal(project.state.documents.bibliothek.nodes.length,2);
   assert.equal(Object.keys(project.state.documents).length,4);
   const svgPath=await exported('#exportSvg','.svg');assert.match(fs.readFileSync(svgPath,'utf8'),/Mitglied/);
-  const pngPath=await exported('#exportPng','.png');assert.equal(fs.readFileSync(pngPath).subarray(1,4).toString(),'PNG');
+  const pngPath=await exported('#exportPngSide','.png');assert.equal(fs.readFileSync(pngPath).subarray(1,4).toString(),'PNG');
   const pdfPath=await exported('#exportPdf','.pdf');assert.equal(fs.readFileSync(pdfPath).subarray(0,5).toString(),'%PDF-');
   await board.focus();await page.keyboard.press('Control+a');await page.keyboard.press('Delete');assert.equal(await page.locator('#nodes .node').count(),0);
   await page.locator('#fileInput').setInputFiles(jsonPath);await page.waitForFunction(()=>document.querySelectorAll('#nodes .node').length===2);
