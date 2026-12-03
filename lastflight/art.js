@@ -28,10 +28,21 @@ function makePlanet(o) {
     padAng: -PI / 2
   };
   p.name = p.name.charAt(0).toUpperCase() + p.name.slice(1);
+  const sr = mulberry32(o.seed + 99), types = ['round', 'lumpy', 'lumpy', 'egg', 'jagged', 'crater', 'crater', 'banded', 'ringed', 'ringed'];
+  const style = { type: first ? 'lumpy' : types[Math.floor(sr() * types.length)], k: 3 + Math.floor(sr() * 3), ph: sr() * TAU, amp: .1 + sr() * .08, ell: .14 + sr() * .1, bands: 5 + Math.floor(sr() * 7), ring: sr() };
+  const craters = Array.from({ length: 4 + Math.floor(sr() * 4) }, () => ({ a: sr() * TAU, w: .1 + sr() * .1, d: .1 + sr() * .1 }));
+  p.style = style; p.craters = craters;
+  if (style.type === 'ringed') p.ring = { tilt: sr() * PI, w: 1.32 + sr() * .3, col: ['#d9c9a0', '#9fd8e8', '#e8a0c0', '#c8c8d8'][Math.floor(sr() * 4)] };
+  if (style.type === 'banded' && sr() < .5) p.ring = { tilt: sr() * PI, w: 1.4, col: '#c8c8d8' };
   for (let i = 0; i < N; i++) {
     const a = i / N * TAU, c = Math.cos(a), s = Math.sin(a);
-    p.smoothN[i] = (vnoise(c * 1.7 + 9, s * 1.7 + 9, o.seed) - .5) * .16 + (vnoise(c * 4 + 3, s * 4 + 3, o.seed + 5) - .5) * .05;
-    p.rug[i] = (vnoise(c * 9 + 5, s * 9 + 5, o.seed + 9) - .5) * .36 + (vnoise(c * 22 + 1, s * 22 + 1, o.seed + 13) - .5) * .26;
+    let sm = (vnoise(c * 1.7 + 9, s * 1.7 + 9, o.seed) - .5) * .16 + (vnoise(c * 4 + 3, s * 4 + 3, o.seed + 5) - .5) * .05, rg = 1;
+    if (style.type === 'lumpy') sm += Math.cos(style.k * a + style.ph) * style.amp;
+    else if (style.type === 'egg') sm += Math.cos(2 * a + style.ph) * style.ell + Math.cos(a + style.ph * 2) * .05;
+    else if (style.type === 'jagged') { rg = 1.8; sm += (vnoise(c * 14 + 7, s * 14 + 7, o.seed + 41) - .5) * .22; }
+    else if (style.type === 'crater') craters.forEach(cr => { const d = angDiff(cr.a, a) / cr.w; sm -= cr.d * Math.exp(-d * d); });
+    p.smoothN[i] = sm;
+    p.rug[i] = ((vnoise(c * 9 + 5, s * 9 + 5, o.seed + 9) - .5) * .36 + (vnoise(c * 22 + 1, s * 22 + 1, o.seed + 13) - .5) * .26) * rg;
     p.core[i] = p.Rcore * (.8 + .5 * (vnoise(c * 11 + 2, s * 11 + 2, o.seed + 21) - .1) + .12 * hash2(i, 3, o.seed));
   }
   // Vorkommen
@@ -105,7 +116,8 @@ function buildAlbedo(p) {
     const k = y * S + x, dx = (x + .5 - c) * TEX_T, dy = (y + .5 - c) * TEX_T, r = Math.hypot(dx, dy);
     let a = Math.atan2(dy, dx); if (a < 0) a += TAU;
     tx.rr[k] = r; tx.ai[k] = a / TAU * p.N; tx.nx[k] = dx; tx.ny[k] = dy;
-    const tone = fbm(x / 26, y / 26, seed, 3), bay = BAYER[(y & 3) * 4 + (x & 3)];
+    let tone = fbm(x / 26, y / 26, seed, 3); if (p.style.type === 'banded') tone = clamp(.5 + .42 * Math.sin(y / S * p.style.bands * PI + tone * 2.4), 0, 1); else if (p.style.type === 'crater') { for (const cr of p.craters) { const cx = c + Math.cos(cr.a) * c * .55, cy = c + Math.sin(cr.a) * c * .55, d = Math.hypot(x - cx, y - cy) / (cr.w * S * .9); if (d < 1) tone = d > .8 ? tone + .22 : tone - .2; } }
+    const bay = BAYER[(y & 3) * 4 + (x & 3)];
     const [f1, f2, id] = cellNoise(x / 9, y / 9, seed + 11), edge = f2 - f1;
     let idx = tone * 3.3 + (bay - .5) * .8 - .15 + (id - .5) * 1.3; if (edge < .085) idx -= 1.2;
     idx = clamp(Math.round(idx), 0, 3);
@@ -160,7 +172,12 @@ const PART_STYLES = {
          { b: '#aab4c3', hi: '#d3dbe6', lo: '#7a8498', band: '#5d667a', patch: '#cdd5e0' }]
 };
 const TRIM = ['#c8472b', '#2b8fc8', '#e2b24a', '#43e0c8'];
-function rocketHalfW(r) { return r.engine >= 1 ? 44 : 24; }
+function rocketDims(r) {
+  const lvl = r.lvl | 0, E = r.engine | 0, hw = Math.min(24, 7 + Math.round(lvl * .85)), bw = E >= 1 ? 4 + Math.min(4, E + 1) : 0, fin = lvl >= 2 ? 3 + Math.min(4, Math.floor(lvl / 3)) : 0;
+  const n = Math.min(5, 1 + Math.floor(lvl / 4)), offs = n === 1 ? [0] : n === 2 ? [-.5, .5] : n === 3 ? [-.65, 0, .65] : n === 4 ? [-.8, -.3, .3, .8] : [-.85, -.5, 0, .5, .85];
+  return { lvl, E, hw, bw, fin, n, offs: offs.map(o => Math.round(o * hw)), half: hw + (E >= 1 ? bw + 1 : 0) + fin };
+}
+function rocketHalfW(r) { return (rocketDims(r).half + 2) * PX; }
 function rocketUnitsH(r) { return (r.sprite || (r.sprite = buildRocketSprite(r))).H * PX; }
 function tankCap(i) { return i === 0 ? 40 : 32; }
 function tankFillsQ(r) {
@@ -170,66 +187,63 @@ function tankFillsQ(r) {
 }
 
 function buildRocketSprite(r) {
-  const W = 48, CX = 24, hw = 10, eH = 7, E = r.engine;
-  const fq = tankFillsQ(r); let ti = 0; const hs = r.parts.map(p => p.t === 'tank' ? 6 + Math.round(9 * fq[ti++] / 6) : 12);
+  const D = rocketDims(r), hw0 = D.hw, E = D.E, eH = 7, W = 2 * (D.half + 3) + 2, CX = W / 2;
+  const segHw = i => Math.max(6, hw0 - 2 * Math.floor(i / 4));
+  const fq = tankFillsQ(r); let ti = 0, kh = 1 / (1 + D.lvl * .05); const hs = r.parts.map(p => p.t === 'tank' ? Math.max(4, Math.round((6 + 9 * fq[ti++] / 6) * kh)) : Math.max(7, Math.round(12 * kh)));
   let H = eH + 6; hs.forEach(h => H += h); H += 8 + 12;
   const cv = mkCanvas(W, H), c = cv.getContext('2d');
-  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-  const fragments = [{ x: CX - 8, y: H - 10, w: 16, h: 10 }];
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const fragments = [{ x: CX - hw0 * .5, y: H - 10, w: hw0, h: 10 }];
+  if (E >= 1) { const bh = 14 + E * 3 + Math.floor(D.lvl / 2); fragments.push({ x: CX - hw0 - D.bw - 1, y: H - 8 - bh, w: D.bw, h: bh + 7 }, { x: CX + hw0 + 1, y: H - 8 - bh, w: D.bw, h: bh + 7 }); }
+  // Triebwerke (mehr und breiter mit Ausbau)
+  const nzw = Math.max(5, Math.min(10, Math.round(hw0 * 2 / (D.n + .6))));
+  D.offs.forEach(o => { for (let i = 0; i < 4; i++) { const w = Math.round(nzw * (.6 + i * .13)); R(CX + o - w / 2, H - 4 + i, w, 1, i === 3 ? '#2c2330' : '#3a3040'); R(CX + o - w / 2, H - 4 + i, 2, 1, '#7a5c4e'); } });
+  R(CX - hw0, H - 7, hw0 * 2, 3, '#5d4f58'); R(CX - hw0, H - 7, hw0 * 2, 1, '#8a7a80'); R(CX + 3, H - 6, 1, 2, '#d98a3e');
+  // Booster (dicker, höher je Stufe)
   if (E >= 1) {
-    const bw = E >= 3 ? 6 : 5, bh = 14 + E * 2;
-    fragments.push({ x: CX - hw - bw - 1, y: H - 8 - bh, w: bw, h: bh + 7 },
-      { x: CX + hw + 1, y: H - 8 - bh, w: bw, h: bh + 7 });
-  }
-  let y = H;
-  // Triebwerk
-  const nz = E >= 2 ? [8, 10, 12, 14] : [6, 8, 10, 12];
-  if (E >= 3) { // Cluster
-    [[-9, 0], [9, 0]].forEach(([dx]) => { for (let i = 0; i < 4; i++) R(CX + dx - nz[i] / 4 | 0, H - 4 + i, nz[i] / 2 | 0, 1, '#3a3040'); });
-  }
-  for (let i = 0; i < 4; i++) { R(CX - nz[i] / 2, H - 4 + i, nz[i], 1, i === 3 ? '#2c2330' : '#3a3040'); R(CX - nz[i] / 2, H - 4 + i, 2, 1, '#7a5c4e'); }
-  R(CX - 8, H - 7, 16, 3, '#5d4f58'); R(CX - 8, H - 7, 16, 1, '#8a7a80'); R(CX + 3, H - 6, 1, 2, '#d98a3e');
-  if (E >= 1) { // Booster
-    const bh = 14 + E * 2, bw = E >= 3 ? 6 : 5;
+    const bh = 14 + E * 3 + Math.floor(D.lvl / 2), bw = D.bw;
     [-1, 1].forEach(s => {
-      const bx = s < 0 ? CX - hw - bw - 1 : CX + hw + 1;
+      const bx = s < 0 ? CX - hw0 - bw - 1 : CX + hw0 + 1;
       R(bx, H - 3 - bh, bw, bh, '#cfc5b3'); R(bx, H - 3 - bh, 1, bh, '#efe6d3'); R(bx + bw - 1, H - 3 - bh, 1, bh, '#9d927f');
-      R(bx, H - 3 - bh + 4, bw, 2, TRIM[E % 4]); R(bx + 1, H - 4 - bh, bw - 2, 1, '#cfc5b3'); R(bx + 2, H - 5 - bh, bw - 4 < 1 ? 1 : bw - 4, 1, '#c9482a');
-      R(bx + 1, H - 3, bw - 2, 2, '#3a3040');
-      R(s < 0 ? bx + bw : bx - 1, H - 3 - bh + 8, 1, 2, '#6b5e5a');
+      R(bx, H - 3 - bh + 4, bw, 2, TRIM[E % 4]); R(bx, H - 3 - bh + 9, bw, 1, '#9d927f'); R(bx + 1, H - 4 - bh, bw - 2, 1, '#cfc5b3'); R(bx + 2, H - 5 - bh, Math.max(1, bw - 4), 1, '#c9482a');
+      R(bx + 1, H - 3, bw - 2, 2, '#3a3040'); R(s < 0 ? bx + bw : bx - 1, H - 3 - bh + 8, 1, 2, '#6b5e5a');
     });
   }
-  if (E >= 2) [-1, 1].forEach(s => { for (let i = 0; i < 8; i++) R(s < 0 ? CX - hw - 1 - Math.min(5, 8 - i) : CX + hw, H - 10 + i - 0, Math.min(5, 8 - i), 1, '#c9482a'); });
-  y = H - eH - 3;
-  // Segmente
+  // Leitwerk
+  if (D.fin) [-1, 1].forEach(s => { const fh = 6 + D.fin * 2; for (let i = 0; i < fh; i++) { const w = Math.max(1, Math.round(D.fin * (1 - i / fh))); R(s < 0 ? CX - hw0 - w : CX + hw0, H - 10 - i + (E >= 1 ? 0 : 0), w, 1, i % 5 === 0 ? '#8a2d1a' : '#c9482a'); } fragments.push({ x: s < 0 ? CX - hw0 - D.fin : CX + hw0, y: H - 10 - fh, w: D.fin, h: fh }); });
+  let y = H - eH - 3;
+  // Segmente, nach oben schmaler (Stufenbau)
   r.parts.forEach((p, idx) => {
-    const ph = hs[idx], top = y - ph + 0, st = PART_STYLES[p.t][p.q === 0 ? 0 : 1];
+    const ph = hs[idx], top = y - ph, st = PART_STYLES[p.t][p.q === 0 ? 0 : 1], hw = segHw(idx);
     fragments.push({ x: CX - hw, y: top, w: hw * 2, h: ph });
     R(CX - hw, top, hw * 2, ph, st.b); R(CX - hw, top, 3, ph, st.hi); R(CX + hw - 3, top, 3, ph, st.lo); R(CX - hw, top, hw * 2, 1, st.lo); R(CX - hw, top + ph - 1, hw * 2, 1, st.lo);
-    if (p.q === 0) { // Schrott
+    if (idx > 0 && segHw(idx - 1) > hw) { R(CX - segHw(idx - 1), top + ph, segHw(idx - 1) * 2, 2, '#5d667a'); }
+    if (p.q === 0) {
       if (p.t === 'tank') { for (let b = 3; b < ph; b += 5) R(CX - hw, top + b, hw * 2, 1, st.band); if (ph > 10) { R(CX - 5 + idx % 3, top + 5, 7, 5, st.patch); R(CX - 5 + idx % 3, top + 5, 7, 1, '#40454f'); } }
       else { R(CX - 7, top + 2, 8, 6, st.patch); R(CX + 2, top + 5, 6, 5, '#7a6a5e'); for (let q = 0; q < 6; q++) R(CX - 8 + q * 3, top + 1 + (q % 2) * 9, 1, 1, '#d8cbb8'); R(CX - 9, top + 9, 18, 1, st.band); }
     } else {
       const tr = TRIM[(p.q) % 4];
-      if (p.t === 'tank') { R(CX - hw, top + Math.min(5, ph - 3), hw * 2, 2, tr); if (ph > 11) R(CX - hw, top + 9, hw * 2, 1, st.lo); }
+      if (p.t === 'tank') { R(CX - hw, top + Math.min(5, ph - 3), hw * 2, 2, tr); if (ph > 11) R(CX - hw, top + 9, hw * 2, 1, st.lo); for (let q = -hw + 3; q < hw - 2; q += 4) R(CX + q, top + 2, 1, 1, '#eef2f7'); }
       else { R(CX - hw, top + 5, hw * 2, 1, st.band); R(CX - 6, top + 2, 12, 2, st.hi); R(CX - hw, top + 8, hw * 2, 2, tr); for (let q = 0; q < 4; q++) R(CX - 7 + q * 5, top + 3, 1, 1, '#fff'); }
       if (p.q >= 4) R(CX - hw, top, hw * 2, 1, '#e2b24a');
     }
     y = top;
   });
-  // Kapsel + Kegel
-  const capTop = y - 8, scrap = r.parts[0].q === 0 && r.parts.length <= 3;
+  // Kapsel + Kegel (passend zur obersten Stufe)
+  const hw = segHw(r.parts.length - 1), capTop = y - 8, scrap = r.parts[0].q === 0 && r.parts.length <= 3;
   R(CX - hw, capTop, hw * 2, 8, scrap ? '#b8aca0' : '#d9d2c4'); R(CX - hw, capTop, 3, 8, '#e7ddd0'); R(CX + hw - 3, capTop, 3, 8, '#8e8374'); R(CX - hw, capTop + 7, hw * 2, 1, '#6c635e');
-  R(CX - 3, capTop + 1, 6, 6, '#2b2f5c'); R(CX - 2, capTop + 2, 4, 4, '#ffc15a'); R(CX - 2, capTop + 2, 2, 1, '#fff3c4'); R(CX + 4, capTop + 3, 3, 1, '#6c635e');
-  for (let i = 0; i < 12; i++) {
-    const w = Math.max(4, Math.round(hw * 2 * (1 - Math.pow(i / 12, 1.7)))), ry = capTop - 1 - i;
-    const sh = scrap && i > 3 ? -1 : 0;
+  const win = hw >= 12 ? 3 : 1, ww = hw >= 12 ? 4 : 6;
+  for (let k = 0; k < win; k++) { const wx = CX - (win === 1 ? ww / 2 : hw - 4 - k * ((hw * 2 - 8 - ww) / (win - 1))); R(wx, capTop + 1, ww, 6, '#2b2f5c'); R(wx + 1, capTop + 2, ww - 2, 4, '#ffc15a'); R(wx + 1, capTop + 2, Math.max(1, ww - 3), 1, '#fff3c4'); }
+  const cone = 12 + Math.floor(D.lvl / 3);
+  for (let i = 0; i < cone; i++) {
+    const w = Math.max(4, Math.round(hw * 2 * (1 - Math.pow(i / cone, 1.7)))), ry = capTop - 1 - i, sh = scrap && i > 3 ? -1 : 0;
     R(CX - w / 2 + sh, ry, w, 1, '#c94a28'); R(CX - w / 2 + sh, ry, 2, 1, '#e8663a'); R(CX + w / 2 - 2 + sh, ry, 2, 1, '#8a2d1a');
   }
   if (scrap) { R(CX - 3, capTop - 8, 3, 2, '#6e7480'); R(CX + 1, capTop - 5, 1, 4, '#3a2a2e'); }
-  R(CX - 1, capTop - 14, 2, 3, '#5d4f58');
+  R(CX - 1, capTop - cone - 2, 2, 3, '#5d4f58');
+  if (D.lvl >= 8) { R(CX + hw - 1, capTop - 4, 1, 14, '#8a8fa0'); R(CX + hw - 3, capTop - 5, 5, 1, '#d6dbe6'); }
   fragments.push({ x: CX - hw - 3, y: 0, w: hw * 2 + 6, h: y });
-  return { canvas: cv, W, H, CX, hw, eH, fragments };
+  return { canvas: cv, W, H, CX, hw: hw0, eH, fragments };
 }
 
 /* Rakete zeichnen: Ursprung = Düsenmitte unten. Lokales Koordinatensystem, y nach oben negativ. */
@@ -242,9 +256,9 @@ function drawFlame(ctx, r, level, t) {
   if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (22 + 26 * level) * big * (1 + E * .12) * (.9 + .2 * Math.sin(t * 60));
   const col = ['#e8552b', '#ffb347', '#fff3b0'];
   const tri = (cx, w, l, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx - w, 0); ctx.lineTo(cx + w, 0); ctx.lineTo(cx, l); ctx.closePath(); ctx.fill(); };
-  const sets = E >= 3 ? [[-18, .6], [0, 1], [18, .6]] : [[0, 1]];
+  const D = rocketDims(r), kk = D.n > 1 ? .62 : 1, sets = D.offs.map(o => [o * PX, kk]);
   sets.forEach(([dx, k]) => { tri(dx, 11 * k * big * (1 + E * .06), len * k, col[0]); tri(dx, 7 * k * big, len * .72 * k, col[1]); tri(dx, 3.5 * k * big, len * .45 * k, col[2]); });
-  if (E >= 1) [-1, 1].forEach(sd => { const bx = sd * (rocketHalfW(r) - 6); tri(bx, 5, len * .5, col[0]); tri(bx, 2.6, len * .32, col[1]); });
+  if (E >= 1) [-1, 1].forEach(sd => { const bx = sd * (D.hw + 1 + D.bw / 2) * PX; tri(bx, D.bw * 1.1, len * .5, col[0]); tri(bx, D.bw * .55, len * .32, col[1]); });
 }
 function drawLegs(ctx, r, ext, feet) {
   // feet: [{x,y}] Fußpunkte relativ zum Ursprung (Düse), ext 0..1

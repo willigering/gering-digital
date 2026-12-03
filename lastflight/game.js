@@ -62,22 +62,29 @@ function newGame() {
 /* ---------- Unbekannte Planeten ---------- */
 function genWorld(seed, home) {
   const rnd = mulberry32(seed + 4242), list = [], kinds = ['ice', 'metal', 'balanced', 'ice', 'metal', 'cells'];
-  const far = (p, minD) => list.every(q => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > minD + q.R0 * .9);
-  let tries = 0;
-  while (list.length < 52 && tries++ < 4000) {
-    const i = list.length, dist = i < 2 ? 1700 + rnd() * 700 : 2000 + Math.pow(rnd(), .75) * 15000, a = rnd() * TAU;
-    const tier = dist / 2500, big = rnd() < .18, tiny = rnd() < .2;
-    let R0 = 110 + rnd() * (90 + tier * 38); if (big) R0 *= 1.55; if (tiny) R0 *= .6; if (i < 2) R0 = 150 + rnd() * 90;
-    R0 = clamp(Math.round(R0), 85, 560);
-    const pos = { x: home.x + Math.cos(a) * dist, y: home.y + Math.sin(a) * dist };
-    if (!far(pos, 900 + R0) || Math.hypot(pos.x - home.x, pos.y - home.y) < 1500) continue;
+  const free = (p, R) => list.every(q => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > 620 + q.R0 * .9 + R * .9) && Math.hypot(p.x - home.x, p.y - home.y) > 1500;
+  const add = (pos, R0, dist) => {
     const kind = kinds[Math.floor(rnd() * kinds.length)], sc = R0 / 240, rich = .6 + rnd() * 1.1;
     const res = kind === 'ice' ? { ice: 52, metal: 26, cells: 14 } : kind === 'metal' ? { ice: 22, metal: 60, cells: 14 } : kind === 'cells' ? { ice: 26, metal: 30, cells: 34 } : { ice: 38, metal: 38, cells: 16 };
     for (const k in res) res[k] = Math.max(6, Math.round(res[k] * sc * rich));
-    const P = makePlanet({ index: i + 1, seed: seed + i * 131 + 7, kind, R0, pal: Math.floor(rnd() * PALS.length), pos, res });
+    const i = list.length, P = makePlanet({ index: i + 1, seed: seed + i * 131 + 7, kind, R0, pal: Math.floor(rnd() * PALS.length), pos, res });
     const tr = rnd(); P.trait = tr < .22 ? 'vulkan' : tr < .42 ? 'duenn' : tr < .62 ? 'eis' : '';
     if (P.trait === 'vulkan') P.res.cells = Math.round(P.res.cells * 1.6); if (P.trait === 'eis') P.res.ice = Math.round(P.res.ice * 1.5);
     P.dist = dist; list.push(P);
+  };
+  // zwei nahe Startziele
+  const a0 = rnd() * TAU;
+  for (let i = 0; i < 2; i++) { const d = 1750 + rnd() * 600, a = a0 + i * (2.2 + rnd() * .8); add({ x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d }, Math.round(150 + rnd() * 90), d); }
+  // Sternhaufen entlang einer Spirale: Gruppen mit großen und kleinen Planeten, dazwischen leerer Raum
+  for (let j = 0; j < 20; j++) {
+    const ca = a0 + j * 2.4 + (rnd() - .5) * .7, cd = 3300 + j * 740 + rnd() * 500, cc = { x: home.x + Math.cos(ca) * cd, y: home.y + Math.sin(ca) * cd };
+    const n = 1 + Math.floor(rnd() * 4) + (rnd() < .3 ? 1 : 0), tier = cd / 2500;
+    for (let k = 0, tries = 0; k < n && tries++ < 60;) {
+      const major = k === 0, oa = rnd() * TAU, od = major ? rnd() * 250 : 520 + rnd() * 760;
+      const pos = { x: cc.x + Math.cos(oa) * od, y: cc.y + Math.sin(oa) * od };
+      let R0 = major ? 150 + rnd() * (110 + tier * 40) * (rnd() < .25 ? 1.5 : 1) : 85 + rnd() * 90; R0 = clamp(Math.round(R0), 85, 560);
+      if (!free(pos, R0)) continue; add(pos, R0, cd); k++;
+    }
   }
   return list;
 }
@@ -672,7 +679,16 @@ function drawHazards(z, inView) {
     else { for (const k of h.rocks) { ctx.save(); ctx.translate(h.x + k.ox, h.y + k.oy); ctx.rotate(k.rot + animT * .1); ctx.fillStyle = '#6f6a7c'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * 1.6); ctx.fillStyle = '#8d889e'; ctx.fillRect(-k.r, -k.r * .8, k.r * 2, k.r * .5); ctx.fillStyle = '#4b4658'; ctx.fillRect(-k.r * .3, k.r * .1, k.r * .7, k.r * .5); ctx.restore(); } }
   }
 }
+function drawRing(P, front) {
+  const R = P.R0 * P.ring.w; ctx.save(); ctx.translate(P.pos.x, P.pos.y); ctx.rotate(P.ring.tilt); ctx.scale(1, .3); ctx.strokeStyle = P.ring.col; ctx.globalAlpha = front ? .85 : .5;
+  ctx.lineWidth = P.R0 * .12; ctx.beginPath(); ctx.arc(0, 0, R, front ? 0 : PI, front ? PI : TAU); ctx.stroke(); ctx.lineWidth = P.R0 * .04; ctx.globalAlpha *= .8; ctx.beginPath(); ctx.arc(0, 0, R * 1.12, front ? 0 : PI, front ? PI : TAU); ctx.stroke(); ctx.restore();
+}
 function drawPlanet(P, z) {
+  if (P.ring) drawRing(P, false);
+  drawPlanetBody(P, z);
+  if (P.ring) drawRing(P, true);
+}
+function drawPlanetBody(P, z) {
   if (P.dirty) renderPlanetTex(P); const S = P.tex.S * TEX_T;
   ctx.imageSmoothingEnabled = z < .45; ctx.drawImage(P.tex.canvas, P.pos.x - S / 2, P.pos.y - S / 2, S, S);
 }
