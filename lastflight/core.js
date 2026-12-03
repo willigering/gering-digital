@@ -51,7 +51,7 @@ const Snd = {
   play(key, vol, rate, gap) {
     const b = this.buf[key]; if (!this.ctx || !b) return false; if (this.muted) return true;
     const now = this.ctx.currentTime; if (gap && this.last[key] && now - this.last[key] < gap) return true; this.last[key] = now;
-    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? .8 : vol;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = (vol == null ? .8 : vol) * .45;
     s.connect(g); g.connect(this.ctx.destination); s.start(); return true;
   },
   loopLevel(key, level, base) {
@@ -65,13 +65,13 @@ const Snd = {
     if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime;
     const o = c.createOscillator(), g = c.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f + slide), t + dur);
-    g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    g.gain.setValueAtTime((vol || .08) * .45, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
   },
   noise(dur, vol, freq) {
     if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime;
     const s = c.createBufferSource(); s.buffer = this.nbuf; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 900;
-    const g = c.createGain(); g.gain.setValueAtTime(vol || .1, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime((vol || .1) * .4, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
   },
   thrust(level) {
@@ -82,7 +82,7 @@ const Snd = {
       const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; const g = c.createGain(); g.gain.value = 0;
       s.connect(f); f.connect(g); g.connect(c.destination); s.start(); this.thr = { g };
     }
-    this.thr.g.gain.setTargetAtTime(this.muted ? 0 : level * .12, this.ctx.currentTime, .05);
+    this.thr.g.gain.setTargetAtTime(this.muted ? 0 : level * .06, this.ctx.currentTime, .05);
   },
   mine() { if (this.play('mine_0' + (1 + Math.floor(Math.random() * 4)), .8, .92 + Math.random() * .16)) return; this.noise(.12, .12, 1400); this.tone(180, .08, 'square', .05, -80); },
   build() { if (this.play(Math.random() < .5 ? 'weld_hiss' : 'weld_sparks', .55, 1, .5)) return; this.tone(330, .09, 'square', .07); setTimeout(() => this.tone(495, .12, 'square', .07), 90); },
@@ -112,7 +112,7 @@ const Voice = {
     const now = performance.now(); if (now - (this.last[key] || -1e9) < (gap || 5000)) return false;
     if (this.cache[key] === 0) return false;
     let a = this.cache[key]; if (!a) { a = new Audio('assets/voice/' + key + '.mp3'); a.preload = 'auto'; a.onerror = () => { this.cache[key] = 0; }; this.cache[key] = a; }
-    this.last[key] = now; try { if (this.cur && !this.cur.paused && this.cur !== a) this.cur.pause(); a.currentTime = 0; a.volume = .9; const p = a.play(); if (p && p.catch) p.catch(() => {}); this.cur = a; } catch (e) {}
+    this.last[key] = now; try { if (this.cur && !this.cur.paused && this.cur !== a) this.cur.pause(); a.currentTime = 0; a.volume = .6; const p = a.play(); if (p && p.catch) p.catch(() => {}); this.cur = a; } catch (e) {}
     return true;
   }
 };

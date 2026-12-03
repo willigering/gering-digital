@@ -485,11 +485,18 @@ function makeGalaxyTile(size, count, seed) {
 
 
 /* Geräte auf Fundstellen */
+function drawMarker(ctx, d, t) {
+  const col = { ice: '#7ef5e0', metal: '#e6e2f2', cells: '#f4ff7a', gold: '#ffd24a', rare: '#f09aff' }[d.type] || '#fff';
+  ctx.fillStyle = '#4a3f3a'; ctx.fillRect(-1, -14, 2, 14); ctx.fillStyle = '#23273a'; ctx.fillRect(-4, -2, 8, 2);
+  const on = Math.sin(t * 5) > -.2; ctx.fillStyle = on ? col : '#3a3050'; ctx.fillRect(-3, -19, 6, 5);
+  if (on) { ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = col; ctx.fillRect(-7, -22, 14, 11); ctx.restore(); }
+}
 function drawRig(ctx, d, t, working) {
   const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   R(-9, -2, 18, 2, '#4a3f3a');
   if (d.type === 'ice') { R(-2, -22, 4, 20, '#8f99a8'); R(-2, -22, 1, 20, '#cdd6e2'); R(2, -22, 7, 3, '#8f99a8'); R(8, -22, 2, 10, '#6c7686'); R(7, -13 + (working ? Math.round(Math.sin(t * 8)) : 0), 4, 2, '#7ef5e0'); }
   else { R(-1, -28, 2, 26, '#6c5d58'); R(-6, -28, 12, 4, '#a65b2e'); R(-4, -22 + (working ? Math.round(Math.sin(t * 14) * 2) : 0), 8, 5, '#d0c6b4'); R(-3, -16, 6, 12, '#7a7f92'); }
+  if (d.pulse > 0) { const col = { ice: '#7ef5e0', metal: '#e6e2f2', cells: '#f4ff7a', gold: '#ffd24a', rare: '#f09aff' }[d.type] || '#fff'; ctx.save(); ctx.globalAlpha = Math.min(1, d.pulse * 1.4); ctx.fillStyle = col; ctx.fillRect(10, -6 - (1 - d.pulse) * 26, 4, 4); ctx.restore(); }
   R(-8, -9, 4, 4, '#23273a'); R(-7, -8, 2, 2, working && Math.sin(t * 6) > 0 ? '#7dffb0' : '#2a8f5a');
 }
 function drawIcon(c, name) {
