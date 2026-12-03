@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.23 · 03.12.2026';
+const VERSION = 'v0.24 · 03.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -242,10 +242,10 @@ function jobTick(dt) {
   const side = angDiff(ang, pl.ang) >= 0 ? 1 : -1, stand = ang + side * (j.kind === 'mod' ? 34 : 24) / R, dd = angDiff(pl.ang, stand);
   pl.dir = -side;
   if (Math.abs(dd) * R > 3) { const mx = 80 * dt / R; pl.ang += clamp(dd, -mx, mx); pl.walk += dt * 9; j.work = false; return; }
-  pl.walk = 0; j.work = true; pl.welding = true; j.t += dt; o.bt = Math.min(1, j.t / j.dur);
+  pl.walk = 0; j.work = true; pl.welding = true; (G.sfx ||= {}).weld = G.time; j.t += dt; o.bt = Math.min(1, j.t / j.dur);
   const tip = surfPoint(ang, j.h * o.bt, 0), st = weldStyle(), col = [['#fff7c2', '#7fd8ff', '#ffffff'], ['#ffd24a', '#ffffff', '#ffb347'], ['#cfc9de', '#9aa3b5', '#ffffff'], ['#b9aea0', '#8d8478', '#d0c6b4'], ['#ff9a3a', '#ffd24a', '#fff3b0']][st];
   if (Math.random() < dt * 50) { const a = Math.random() * TAU, sp = 40 + Math.random() * 120; spawn(tip.x + (Math.random() - .5) * 30, tip.y + (Math.random() - .5) * 8, Math.cos(a) * sp, Math.sin(a) * sp, .3 + Math.random() * .3, 2 + (Math.random() * 3 | 0), col[Math.random() * 3 | 0], true); }
-  j.snd = (j.snd || 0) - dt; if (j.snd <= 0) { j.snd = .13; Snd.noise(.04, .025, 2800 + Math.random() * 900); }
+  j.snd = (j.snd || 0) - dt; if (j.snd <= 0) { j.snd = .4; if (weldStyle() === 1) Snd.mine(); }
   if (o.bt >= 1) {
     G.job = null; G.stats.built++; G.stats.bonus += j.kind === 'mod' ? 40 : 20; Snd.build(); cam.shake = 2;
     for (let i = 0; i < 16; i++) spawn(tip.x + (Math.random() - .5) * 40, tip.y + (Math.random() - .5) * 20, (Math.random() - .5) * 140, -Math.random() * 120, .7, 3 + (Math.random() * 3 | 0), Math.random() < .5 ? '#ffd24a' : '#ffffff', true);
@@ -352,7 +352,7 @@ function doWeld(dt, side) {
     else { a = -PI / 2 + (Math.random() - .3) * 1.1; vx = Math.cos(a) * sp * 1.6 + up.x * 0; vy = Math.sin(a) * sp * 1.1 - 30; }
     spawn(tip.x, tip.y, vx, vy, .25 + Math.random() * (st === 4 ? .5 : .4), 2 + (Math.random() * (st === 3 ? 4 : 3) | 0), cols[Math.random() * 4 | 0], st !== 3 && st !== 2);
   }
-  w.snd = (w.snd || 0) - dt; if (w.snd <= 0) { w.snd = .11; Snd.noise(.04, .025, 3000 + Math.random() * 800); }
+  w.snd = (w.snd || 0) - dt; if (w.snd <= 0) { w.snd = .4; if (weldStyle() === 1) Snd.mine(); }
   if (w.p >= 1) {
     w.p = 0; G.inv.metal -= c.metal; G.water -= c.water; G.power -= c.power; G.stats.built++;
     growRocket(r);
@@ -432,9 +432,9 @@ function startLaunch() {
   G.power -= curP().trait === 'duenn' ? 4 : CFG.LAUNCH_POWER; spawnField();
   const P = curP(), pose = rocketPose(P, P.padAng, 0), r = G.rocket;
   r.pos = pose.pos; r.rot = pose.rot; r.vel = { x: 0, y: 0 }; r.leg = 1; r.flame = 0;
-  G.phase = 'launch'; G.launch = { t: 0, stage: 'ignite', alt: 0, ang: P.padAng }; G.flight = { t: 0, lastPt: { ...r.pos }, lostT: 0, note: '' };
+  Snd.play('hatch', .7); G.phase = 'launch'; G.launch = { t: 0, stage: 'ignite', alt: 0, ang: P.padAng }; G.flight = { t: 0, lastPt: { ...r.pos }, lostT: 0, note: '' };
   G.curPath = [{ x: P.pos.x, y: P.pos.y }]; G.player.vis = 0; G.map = false; G.weld.p = 0;
-  Snd.build(); Snd.play('ignition', 1); toast('Zündung…', '', 2000); showHint(99);
+  Snd.play('ignite', .9); toast('Zündung…', '', 2000); showHint(99);
 }
 function updateLaunch(dt) {
   const r = G.rocket, la = G.launch, P = curP(), s = rstats(r), up = { x: Math.cos(la.ang), y: Math.sin(la.ang) }, tn = { x: -up.y, y: up.x };
@@ -572,7 +572,7 @@ function capture(D) {
   const p1 = rocketPose(D, D.padAng, 300).pos;
   G.landing = { stage: 'align', t: 0, tr: 0, TR: clamp(Math.hypot(p1.x - r.pos.x, p1.y - r.pos.y) / 60, 3, 14), v0, p0: { x: r.pos.x, y: r.pos.y }, rot0: r.rot, alt: 300, vr: 0, pulse: 0, cool: 0, leg: 0 };
   missionLanding(D);
-  toast('Planet erreicht – Autopilot übernimmt.', 'good', 3000); Voice.say('autopilot', 3000); Snd.play('autopilot_beep', .7) || Snd.ok(); G.map = false; renderPlanetTex(D);
+  toast('Planet erreicht – Autopilot übernimmt.', 'good', 3000); Voice.say('autopilot', 3000); Snd.ok(); G.map = false; renderPlanetTex(D);
 }
 function updateLanding(dt) {
   const r = G.rocket, la = G.landing, P = curP(), s = rstats(r), a = P.padAng, A0 = 300;
@@ -594,7 +594,7 @@ function updateLanding(dt) {
       if (la.vr <= vt * .6) la.pulse = 0; else { la.pulse -= dt; la.vr -= 62 * dt; r.fuel = Math.max(0, r.fuel - s.burn * .5 * dt); thr = 1; }
     } else { la.cool -= dt; if (la.vr > vt + 3 && la.cool <= 0) { la.pulse = .3; la.cool = .12; } }
     r.flame += (thr * .8 - r.flame) * Math.min(1, dt * 18); Snd.thrust(thr * .4);
-    if (!la.gear && la.alt < 112) { la.gear = 1; Snd.play('gear_deploy', .8); }
+    if (!la.gear && la.alt < 112) { la.gear = 1; Snd.play('hatch', .5); }
     la.alt -= la.vr * dt; la.leg = smooth((110 - la.alt) / 80);
     const pose = rocketPose(P, a, Math.max(0, la.alt)); r.pos = pose.pos; r.rot = pose.rot; r.leg = la.leg; la.feet = pose.feet;
     if (thr) exhaust(dt, r.flame);
@@ -713,14 +713,18 @@ function updateSun(dt) {
   if (S.t > 3.6) { G.sunFx = null; cam.shake = 0; setOverlay('over'); Snd.play('highscore', .0); }
 }
 function updateLost(dt) {
-  const L = G.lostFx, r = G.rocket; L.t += dt; if (!L.z0) L.z0 = cam.zoom;
+  const L = G.lostFx, r = G.rocket, P = L.next.planets[0], menuShift = W * .2, endZoom = groundZoom(P, L.next.rocket); L.t += dt; if (!L.z0) L.z0 = cam.zoom;
   r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0;
-  cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 2); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 2);
   if (L.fade == null) {
-    L.lz = (L.lz == null ? Math.log(L.z0) : L.lz) - dt * (.12 + .22 * smooth(Math.min(1, L.t / 8))); cam.zoom = Math.exp(L.lz);
-    if (L.t > 3) { const z = cam.zoom; for (const B of G.planets.concat(G.field)) { if (B.Rmean * z < 5) continue; if (Math.abs(B.pos.x - cam.x) < W / 2 / z && Math.abs(B.pos.y - cam.y) < H / 2 / z) { L.fade = 0; break; } } }
-    if (L.t > 90) L.fade = 0;
-  } else { L.fade += dt; if (L.fade > 1.6) { G.lostFx = null; newGame(); setOverlay('menu'); Music.stop(); } }
+    cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 2); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 2);
+    L.lz = (L.lz == null ? Math.log(L.z0) : L.lz) - dt * (.12 + .2 * smooth(Math.min(1, L.t / 8))); cam.zoom = Math.exp(L.lz);
+    const z = cam.zoom;
+    if (L.t > 2 && P.Rmean * z >= 6 && Math.abs(P.pos.x - cam.x) < W / 2 / z - P.Rmean * z * .3 && Math.abs(P.pos.y - cam.y) < H / 2 / z) { L.fade = 0; L.from = { x: cam.x, y: cam.y, z: cam.zoom }; }
+  } else {
+    L.fade += dt; const k = smooth(Math.min(1, L.fade / 2.6));
+    cam.zoom = Math.exp(lerp(Math.log(L.from.z), Math.log(endZoom), k)); cam.x = lerp(L.from.x, P.pos.x - menuShift / endZoom, k); cam.y = lerp(L.from.y, P.pos.y, k);
+    if (L.fade > 2.7) { G = L.next; cam.x = P.pos.x; cam.shift = menuShift; cam.snap = false; Music.stop(); setOverlay('menu'); }
+  }
 }
 function snapRun() {
   const r = G.rocket;
@@ -757,7 +761,7 @@ function endGame(key, impactPlanet) {
   $('#overRecord').textContent = rec.join(' · '); $('#overName').value = store.get('name', ''); $('#overTop').innerHTML = ''; const sb = $('#oSubmit'); sb.disabled = false; sb.textContent = 'Eintragen';
   if (impactPlanet) { beginCrash(impactPlanet); return; }
   const ended = G;
-  if (key === 'lost') { G.lostFx = { t: 0 }; G.map = false; setOverlay(null); for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; return; }
+  if (key === 'lost') { const r0 = G.rocket, NP = PALS.length - 1, pal0 = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP, ang0 = Math.random() * TAU; G.lostFx = { t: 0, next: makeRun({ x: r0.pos.x + Math.cos(ang0) * 4200, y: r0.pos.y + Math.sin(ang0) * 4200 }, pal0) }; G.map = false; setOverlay(null); for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; return; }
   if (key !== 'sun') setTimeout(() => { if (G === ended && G.over) setOverlay('over'); }, 900);
   if (rec.length) setTimeout(() => Snd.play('highscore', .8), 1300);
   setOverlay(null);
@@ -1001,6 +1005,7 @@ function render() {
     if (G.ping && animT - G.ping.t < 1.1 && P === curP()) { const k = (animT - G.ping.t) / 1.1, pr = 40 + k * 720, pp = depWorldAng(P, G.ping.ang); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(125,255,176,${.7 * (1 - k)})`; ctx.lineWidth = 3 / z + 1; ctx.beginPath(); ctx.arc(pp.x, pp.y, pr, 0, TAU); ctx.stroke(); ctx.strokeStyle = `rgba(125,255,176,${.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(pp.x, pp.y, pr * .62, 0, TAU); ctx.stroke(); ctx.restore(); }
     P.modules.forEach(m => { const a = modAng(m), rr = surfAvg(P, a, 18, 5) - 1; ctx.save(); ctx.translate(P.pos.x + Math.cos(a) * rr, P.pos.y + Math.sin(a) * rr); ctx.rotate(a + PI / 2); const bu = !done_(m); if (bu) scaffold(ctx, m.bt, 56); drawModule(ctx, m.type, animT + Math.sin(animT * 23) * .15 + Math.sin(animT * 7.3) * .2, m.type === 'drill' && G.player.mining); if (bu) endScaffold(ctx, m.bt, 56, 30); ctx.restore(); });
   }
+  if (G.lostFx) { const st = G.lostFx.next.planets[0]; if (inView(st.pos, st.Rmean * 1.5)) drawCrashDestination(G.lostFx.next, st, z); }
   if (G.crash) {
     const next = G.crash.next, start = next.planets[0];
     if (inView(start.pos, start.Rmean * 1.5)) drawCrashDestination(next, start, z);
@@ -1038,7 +1043,7 @@ function render() {
   if (G.sunFx) { const S = G.sunFx, t = S.t; if (t < 1.4) { glow(S.x, S.y, 120 + t * 900, '255,200,90', clamp(1 - t / 1.4, 0, 1) * .9); glow(S.x, S.y, 60 + t * 300, '255,255,240', clamp(1 - t / .6, 0, 1)); } ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 2; k++) { const tt = t - k * .25; if (tt > 0 && tt < 1.8) { ctx.strokeStyle = `rgba(255,${170 - k * 50},80,${(1 - tt / 1.8) * .8})`; ctx.lineWidth = 10 * (1 - tt / 1.8) + 2; ctx.beginPath(); ctx.arc(S.x, S.y, tt * 1100, 0, TAU); ctx.stroke(); } } ctx.restore(); }
   G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); ctx.fillStyle = p.col; const s = p.size * (.5 + .5 * p.life / p.max); ctx.fillRect(Math.round(p.x / 2) * 2 - s / 2, Math.round(p.y / 2) * 2 - s / 2, s, s); }); ctx.globalAlpha = 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (G.lostFx && G.lostFx.fade != null) { ctx.fillStyle = `rgba(5,3,15,${clamp(G.lostFx.fade / 1.4, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+  
   const pl = G.player, ringAt = (wx, wy, frac, col) => { const sx = W / 2 + cam.shift + (wx - cam.x) * z, sy = H / 2 + (wy - cam.y) * z - 54 * z; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, TAU); ctx.stroke(); ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(sx, sy, 14, -PI / 2, -PI / 2 + TAU * frac); ctx.stroke(); };
   if (G.phase === 'ground' && pl.mining && pl.tgt && pl.tgt.kind === 'dep') { const w = depWorld(pl.tgt.d); ringAt(w.x, w.y, pl.mine, '#ffb454'); }
   if (G.phase === 'ground' && pl.welding) { const w = surfPoint(pl.ang, 0, 0); ringAt(w.x, w.y, G.weld.p, '#7fd8ff'); }
@@ -1203,7 +1208,7 @@ function craftUpgrade(t) {
   toast(u.name + ' gefertigt: ' + u.info, 'good', 4500); renderBuild();
 }
 function openBuild() { if (G && G.phase === 'ground' && !overlay) { buildTab = 0; selIdx.build = 0; setOverlay('build'); } }
-function renderVol() { const t = 'Musik: ' + Math.round(Music.vol * 100) + ' %'; ['#mVol', '#pVol'].forEach(s => { const e = $(s); if (e) e.textContent = t; }); }
+function renderVol() { const t = 'Musik: ' + Math.round(Music.vol * 100) + ' %'; ['#mVol', '#pVol'].forEach(s => { const e = $(s); if (e) e.textContent = t; }); const u = 'Effekte: ' + Math.round(Snd.v * 100) + ' %'; ['#mSfx', '#pSfx'].forEach(s => { const e = $(s); if (e) e.textContent = u; }); }
 function renderMenu() {
   renderVol();
   $('#mLastRun').classList.toggle('hidden', !lastRun);
@@ -1284,6 +1289,7 @@ $('#btnPause').onclick = () => { if (G && !overlay) setOverlay('pause'); };
 $('#btnBuild').onclick = openBuild;
 $('#tBuild').addEventListener('pointerdown', e => { e.preventDefault(); openBuild(); });
 $('#btnMap').onclick = () => { if (G) G.map = !G.map; };
+$('#mSfx').onclick = $('#pSfx').onclick = () => { const o = [.05, .1, .25, .5, 1, 0], i = o.findIndex(x => Math.abs(x - Snd.v) < .001); Snd.setV(o[(i + 1) % o.length]); renderVol(); Snd.ok(); };
 $('#mVol').onclick = $('#pVol').onclick = () => Music.set(Music.vol >= .95 ? 0 : Music.vol + .1);
 $('#pResume').onclick = () => setOverlay(null);
 $('#pRestart').onclick = () => { newGame(); setOverlay(null); Music.start(); showHint(0); };
@@ -1296,7 +1302,10 @@ addEventListener('resize', resize);
 /* ---------- Hauptschleife ---------- */
 function updateAudio() {
   if (!Snd.ctx) return; const live = G && !overlay && !G.over && !G.crash && !G.lostFx, ph = G && G.phase, t = G ? G.time : 0, rec = k => G && G.sfx && t - (G.sfx[k] ?? -9) < .2;
-  Snd.loopLevel('weld_loop', live && rec('weld') ? 1 : 0, .5); Snd.loopLevel('refuel_loop', live && rec('fuel') ? 1 : 0, .5);
+  const wst = G ? weldStyle() : 0, ww = live && rec('weld'), onG = live && (ph === 'ground' || ph === 'exit');
+  Snd.loopLevel('weld_loop', ww && wst === 0 ? 1 : 0, .9); Snd.loopLevel('screw_loop', ww && wst === 2 ? 1 : 0, .9); Snd.loopLevel('drill_loop', ww && wst === 3 ? 1 : 0, .9); Snd.loopLevel('flex_loop', ww && wst === 4 ? 1 : 0, .9);
+  Snd.loopLevel('fuel_loop', live && rec('fuel') ? 1 : 0, .8);
+  Snd.loopLevel('gen_loop', onG && hasMod('gen') ? .35 : 0, .8); Snd.loopLevel('conv_loop', onG && curP().deposits.some(d => d.rig && done_(d) && d.left > 0) && G.power > 5 ? .4 : 0, .7);
   Snd.loopLevel('wind_loop', live && (ph === 'ground' || ph === 'exit') ? 1 : 0, .3); Snd.loopLevel('space_loop', (live && (ph === 'flight' || ph === 'launch' || ph === 'landing')) || (G && G.lostFx) ? 1 : 0, .35);
   Snd.loopLevel('asteroid', live && rec('hail') ? 1 : 0, .35); if (!live && !(G && G.crash)) Snd.thrust(0);
 }

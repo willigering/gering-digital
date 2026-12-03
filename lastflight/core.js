@@ -30,7 +30,7 @@ const store = {
 
 /* ---------- Ton (WebAudio, keine Dateien) ---------- */
 const Snd = {
-  USE_FILES: false, ctx: null, muted: store.get('mute', false), thr: null, buf: {}, meta: {}, loops: {}, last: {},
+  USE_FILES: true, v: store.get('sfxv', .05), ctx: null, muted: store.get('mute', false), thr: null, buf: {}, meta: {}, loops: {}, last: {},
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
@@ -42,20 +42,20 @@ const Snd = {
     this.loadFiles();
   },
   loadFiles() {
-    if (!Snd.USE_FILES || !this.ctx || this.loading) return; this.loading = true;
-    fetch('assets/sfx/sfx-manifest.json').then(r => r.json()).then(m => (m.sounds || []).forEach(s => {
-      const key = s.file.split('/').pop().replace('.ogg', ''); this.meta[key] = s;
-      fetch('assets/sfx/' + s.file).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then(buf => { this.buf[key] = buf; }).catch(() => { });
+    if (!this.ctx || this.loading) return; this.loading = true;
+    fetch('assets/sfx2/manifest.json').then(r => r.json()).then(m => (m.sounds || []).forEach(s => {
+      fetch('assets/sfx2/' + s.file).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then(buf => { this.buf[s.key] = buf; }).catch(() => { });
     })).catch(() => { });
   },
+  setV(v) { this.v = v; store.set('sfxv', v); },
   play(key, vol, rate, gap) {
     const b = this.buf[key]; if (!this.ctx || !b) return false; if (this.muted) return true;
     const now = this.ctx.currentTime; if (gap && this.last[key] && now - this.last[key] < gap) return true; this.last[key] = now;
-    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = (vol == null ? .8 : vol) * .45;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = (vol == null ? .8 : vol) * this.v;
     s.connect(g); g.connect(this.ctx.destination); s.start(); return true;
   },
   loopLevel(key, level, base) {
-    const b = this.buf[key]; if (!this.ctx || !b) return false; let l = this.loops[key]; const target = this.muted ? 0 : Math.min(1, level) * (base == null ? .6 : base);
+    const b = this.buf[key]; if (!this.ctx || !b) return false; let l = this.loops[key]; const target = this.muted ? 0 : Math.min(1, level) * (base == null ? .6 : base) * this.v;
     if (!l) { if (level <= .01) return true; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), m = this.meta[key] || {}; s.buffer = b; s.loop = true; if (m.loopEnd) { s.loopStart = m.loopStart || 0; s.loopEnd = m.loopEnd; } g.gain.value = 0; s.connect(g); g.connect(this.ctx.destination); s.start(0, s.loopStart || 0); l = this.loops[key] = { g }; }
     l.g.gain.setTargetAtTime(target, this.ctx.currentTime, .15); return true;
   },
@@ -65,30 +65,30 @@ const Snd = {
     if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime;
     const o = c.createOscillator(), g = c.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f + slide), t + dur);
-    g.gain.setValueAtTime((vol || .08) * .45, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    g.gain.setValueAtTime((vol || .08) * this.v * 8, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
   },
   noise(dur, vol, freq) {
     if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime;
     const s = c.createBufferSource(); s.buffer = this.nbuf; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 900;
-    const g = c.createGain(); g.gain.setValueAtTime((vol || .1) * .4, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime((vol || .1) * this.v * 8, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
   },
   thrust(level) {
     if (!this.ctx) return;
-    if (this.buf.thrust_loop) { this.loopLevel('thrust_loop', level * 1.4, .75); if (this.thr) this.thr.g.gain.value = 0; return; }
+    if (this.buf.thrust_loop) { this.loopLevel('thrust_loop', level * 1.2, .8); this.loopLevel('flame_loop', level * level, .6); if (this.thr) this.thr.g.gain.value = 0; return; }
     if (!this.thr) {
       const c = this.ctx, s = c.createBufferSource(); s.buffer = this.nbuf; s.loop = true;
       const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; const g = c.createGain(); g.gain.value = 0;
       s.connect(f); f.connect(g); g.connect(c.destination); s.start(); this.thr = { g };
     }
-    this.thr.g.gain.setTargetAtTime(this.muted ? 0 : level * .06, this.ctx.currentTime, .05);
+    this.thr.g.gain.setTargetAtTime(this.muted ? 0 : level * .06 * this.v * 8, this.ctx.currentTime, .05);
   },
-  mine() { if (this.play('mine_0' + (1 + Math.floor(Math.random() * 4)), .8, .92 + Math.random() * .16)) return; this.noise(.12, .12, 1400); this.tone(180, .08, 'square', .05, -80); },
-  build() { if (this.play(Math.random() < .5 ? 'weld_hiss' : 'weld_sparks', .55, 1, .5)) return; this.tone(330, .09, 'square', .07); setTimeout(() => this.tone(495, .12, 'square', .07), 90); },
-  ok() { if (this.play('ui_confirm', .7)) return; this.tone(520, .1, 'triangle', .08); },
-  bad() { if (this.play('hull_creak', .8, 1, .4)) return; this.tone(160, .25, 'sawtooth', .07, -60); },
-  land() { if (this.play('touchdown', 1)) return; this.noise(.5, .2, 500); this.tone(90, .4, 'sine', .15, -40); },
+  mine() { if (this.play('hammer_0' + (1 + Math.floor(Math.random() * 6)), .9, .9 + Math.random() * .2)) return; this.noise(.12, .12, 1400); this.tone(180, .08, 'square', .05, -80); },
+  build() { if (this.play('hiss', .8, 1, .5)) return; this.tone(330, .09, 'square', .07); setTimeout(() => this.tone(495, .12, 'square', .07), 90); },
+  ok() { if (this.play('ok', .8)) return; this.tone(520, .1, 'triangle', .08); },
+  bad() { if (this.play('bad', .8, 1, .4)) return; this.tone(160, .25, 'sawtooth', .07, -60); },
+  land() { if (this.play('hatch', .8)) return; this.noise(.5, .2, 500); this.tone(90, .4, 'sine', .15, -40); },
   toggle() { this.muted = !this.muted; store.set('mute', this.muted); if (this.muted && this.thr) this.thr.g.gain.value = 0; }
 };
 
@@ -112,7 +112,7 @@ const Voice = {
     const now = performance.now(); if (now - (this.last[key] || -1e9) < (gap || 5000)) return false;
     if (this.cache[key] === 0) return false;
     let a = this.cache[key]; if (!a) { a = new Audio('assets/voice/' + key + '.mp3'); a.preload = 'auto'; a.onerror = () => { this.cache[key] = 0; }; this.cache[key] = a; }
-    this.last[key] = now; try { if (typeof Snd !== 'undefined') Snd.noise(.09, .06, 2600); if (this.cur && !this.cur.paused && this.cur !== a) this.cur.pause(); a.currentTime = 0; a.volume = .22; const p = a.play(); if (p && p.catch) p.catch(() => {}); this.cur = a; } catch (e) {}
+    this.last[key] = now; try { if (typeof Snd !== 'undefined') Snd.play('radio_0' + (1 + Math.floor(Math.random() * 3)), 1); if (this.cur && !this.cur.paused && this.cur !== a) this.cur.pause(); a.currentTime = 0; a.volume = .22; a.onended = () => { if (typeof Snd !== 'undefined') Snd.play('radio_b', .8); }; const p = a.play(); if (p && p.catch) p.catch(() => {}); this.cur = a; } catch (e) {}
     return true;
   }
 };

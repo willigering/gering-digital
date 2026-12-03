@@ -1,0 +1,186 @@
+{
+ "peak": "-1 dBFS",
+ "rms": "-20 dBFS",
+ "sounds": [
+  {
+   "file": "weld_loop.ogg",
+   "loop": true,
+   "dur": 3.2,
+   "key": "weld_loop"
+  },
+  {
+   "file": "screw_loop.ogg",
+   "loop": true,
+   "dur": 3.2,
+   "key": "screw_loop"
+  },
+  {
+   "file": "drill_loop.ogg",
+   "loop": true,
+   "dur": 2.7,
+   "key": "drill_loop"
+  },
+  {
+   "file": "flex_loop.ogg",
+   "loop": true,
+   "dur": 2.7,
+   "key": "flex_loop"
+  },
+  {
+   "file": "hammer_01.ogg",
+   "loop": false,
+   "dur": 0.45,
+   "key": "hammer_01"
+  },
+  {
+   "file": "hammer_02.ogg",
+   "loop": false,
+   "dur": 0.45,
+   "key": "hammer_02"
+  },
+  {
+   "file": "hammer_03.ogg",
+   "loop": false,
+   "dur": 0.45,
+   "key": "hammer_03"
+  },
+  {
+   "file": "hammer_04.ogg",
+   "loop": false,
+   "dur": 0.45,
+   "key": "hammer_04"
+  },
+  {
+   "file": "hammer_05.ogg",
+   "loop": false,
+   "dur": 0.45,
+   "key": "hammer_05"
+  },
+  {
+   "file": "hammer_06.ogg",
+   "loop": false,
+   "dur": 0.45,
+   "key": "hammer_06"
+  },
+  {
+   "file": "pick_01.ogg",
+   "loop": false,
+   "dur": 0.7,
+   "key": "pick_01"
+  },
+  {
+   "file": "pick_02.ogg",
+   "loop": false,
+   "dur": 0.7,
+   "key": "pick_02"
+  },
+  {
+   "file": "pick_03.ogg",
+   "loop": false,
+   "dur": 0.7,
+   "key": "pick_03"
+  },
+  {
+   "file": "pick_04.ogg",
+   "loop": false,
+   "dur": 0.7,
+   "key": "pick_04"
+  },
+  {
+   "file": "fuel_loop.ogg",
+   "loop": true,
+   "dur": 2.7,
+   "key": "fuel_loop"
+  },
+  {
+   "file": "nozzle.ogg",
+   "loop": false,
+   "dur": 1.6,
+   "key": "nozzle"
+  },
+  {
+   "file": "thrust_loop.ogg",
+   "loop": true,
+   "dur": 3.2,
+   "key": "thrust_loop"
+  },
+  {
+   "file": "flame_loop.ogg",
+   "loop": true,
+   "dur": 3.2,
+   "key": "flame_loop"
+  },
+  {
+   "file": "ignite.ogg",
+   "loop": false,
+   "dur": 2.6,
+   "key": "ignite"
+  },
+  {
+   "file": "gen_loop.ogg",
+   "loop": true,
+   "dur": 3.2,
+   "key": "gen_loop"
+  },
+  {
+   "file": "conv_loop.ogg",
+   "loop": true,
+   "dur": 3.2,
+   "key": "conv_loop"
+  },
+  {
+   "file": "hatch.ogg",
+   "loop": false,
+   "dur": 2.2,
+   "key": "hatch"
+  },
+  {
+   "file": "hiss.ogg",
+   "loop": false,
+   "dur": 1.4,
+   "key": "hiss"
+  },
+  {
+   "file": "ok.ogg",
+   "loop": false,
+   "dur": 0.6,
+   "key": "ok"
+  },
+  {
+   "file": "bad.ogg",
+   "loop": false,
+   "dur": 0.8,
+   "key": "bad"
+  },
+  {
+   "file": "radio_01.ogg",
+   "loop": false,
+   "dur": 0.7,
+   "key": "radio_01"
+  },
+  {
+   "file": "radio_02.ogg",
+   "loop": false,
+   "dur": 0.7,
+   "key": "radio_02"
+  },
+  {
+   "file": "radio_03.ogg",
+   "loop": false,
+   "dur": 0.7,
+   "key": "radio_03"
+  },
+  {
+   "file": "radio_b.ogg",
+   "loop": false,
+   "dur": 0.8,
+   "key": "radio_b"
+  },
+  {
+   "file": "static_loop.ogg",
+   "loop": true,
+   "dur": 2.7,
+   "key": "static_loop"
+  }
+ ]
+}
