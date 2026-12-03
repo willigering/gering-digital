@@ -6,10 +6,10 @@ const db=new Map();let calls=0;
 function browser(initial=[],quota=false){const storage=new Map([['projects',JSON.stringify(initial)]]),timers=[];let message;
  const window={addEventListener(){}};
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>{if(quota)throw Error('QuotaExceeded');storage.set(k,v)}};
- const fetch=async(u,o)=>{const a=JSON.parse(o.body);calls++;if(a.action==='list')return {ok:true,json:async()=>({ok:true,items:[...db.values()]})};const old=db.get(a.id);if((old?.version||0)!==a.version)return {ok:false,json:async()=>({error:'Konflikt'})};const row={id:a.id,version:a.version+1,deleted:a.action==='delete',entry:a.entry||null};db.set(a.id,row);return {ok:true,json:async()=>({ok:true,version:row.version})}};
+ const fetch=async(u,o)=>{const a=JSON.parse(o.body);assert.equal(a.account,'1');calls++;if(a.action==='list')return {ok:true,json:async()=>({ok:true,items:[...db.values()]})};const old=db.get(a.id);if((old?.version||0)!==a.version)return {ok:false,json:async()=>({error:'Konflikt'})};const row={id:a.id,version:a.version+1,deleted:a.action==='delete',entry:a.entry||null};db.set(a.id,row);return {ok:true,json:async()=>({ok:true,version:row.version})}};
  vm.runInNewContext(code,{window,localStorage,fetch,Map,Set,JSON,Error,Math,setTimeout:f=>(timers.push(f),timers.length),clearTimeout(){}});
  const read=()=>JSON.parse(storage.get('projects'));
- const store=window.GDMErProjectStore({key:'projects',csrf:'test',read,replace:list=>storage.set('projects',JSON.stringify(list)),validate:p=>assert(p.state.documents),status:s=>message=s,refreshed(){}});
+ const store=window.GDMErProjectStore({key:'projects',account:'1',csrf:'test',read,replace:list=>storage.set('projects',JSON.stringify(list)),validate:p=>assert(p.state.documents),status:s=>message=s,refreshed(){}});
  return {store,read,storage,set:list=>{storage.set('projects',JSON.stringify(list));store.changed()},status:()=>message};
 }
 (async()=>{

@@ -12,6 +12,7 @@ $csrf=(string)($_SESSION['csrf']??'');if($csrf===''||!hash_equals($csrf,(string)
 $raw=file_get_contents('php://input',false,null,0,8*1024*1024+1);if(strlen($raw)>8*1024*1024)er_reply(413,['error'=>'Projekt zu groß.']);
 $input=json_decode($raw,true);if(!is_array($input)||!in_array($input['action']??'', ['list','save','delete'],true))er_reply(400,['error'=>'Ungültige Anfrage.']);
 try {
+ er_projects_assert_owner((int)$learner['id'],$input['account']??null);
  $db=db();er_projects_schema($db);$owner=(int)$learner['id'];
  if($input['action']==='list'){
   $q=$db->prepare('SELECT id,version,payload,deleted FROM er_projects WHERE learner_id=?');$q->execute([$owner]);$items=[];
@@ -19,4 +20,4 @@ try {
   er_reply(200,['ok'=>true,'items'=>$items]);
  }
  $result=er_projects_apply($db,$owner,$input);er_reply($result['ok']?200:409,$result);
-}catch(InvalidArgumentException $e){er_reply(422,['error'=>$e->getMessage()]);}catch(LengthException $e){er_reply(413,['error'=>$e->getMessage()]);}catch(Throwable $e){error_log('ER projects: '.$e->getMessage());er_reply(500,['error'=>'Kontospeicherung fehlgeschlagen. Lokale Sicherung bleibt erhalten.']);}
+}catch(DomainException $e){er_reply(409,['error'=>$e->getMessage()]);}catch(InvalidArgumentException $e){er_reply(422,['error'=>$e->getMessage()]);}catch(LengthException $e){er_reply(413,['error'=>$e->getMessage()]);}catch(Throwable $e){error_log('ER projects: '.$e->getMessage());er_reply(500,['error'=>'Kontospeicherung fehlgeschlagen. Lokale Sicherung bleibt erhalten.']);}
