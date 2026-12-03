@@ -45,6 +45,27 @@ async function run() {
     assert.match(await source.textContent(), /SchlüsselSpalteDatentypFKKursNr/);
     assert.match(await target.textContent(), /KursNrINT/);
 
+    await source.locator('[data-row="2"][data-cell="1"]').dblclick();
+    const cell=page.getByRole('textbox',{name:'Tabelleninhalt bearbeiten'});
+    await cell.fill('Bezeichnung');await cell.press('Enter');
+    assert.match(await source.textContent(), /Bezeichnung/);
+    await source.locator('[data-row="1"][data-cell="1"]').dblclick();
+    await cell.fill('FachNr');
+    const from=await source.locator('[data-port="column:KursNr"]').last().boundingBox();
+    const to=await target.locator('[data-port="column:KursNr"]').first().boundingBox();
+    await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();
+    await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:10});await page.mouse.up();
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('er-werkstatt-chen-v1:account:0')));
+    assert.match(saved.state.documents.bibliothek.nodes.find(n=>n.id==='source').text,/FachNr/);
+    assert(saved.state.documents.bibliothek.edges.some(e=>e.id!=='fk'&&e.fromPort==='column:FachNr'&&e.toPort==='column:KursNr'));
+
+    await source.locator('[data-row="2"][data-cell="1"]').dblclick();
+    await cell.fill('Titel');
+    page.once('dialog',dialog=>dialog.accept('Zeilentest'));
+    await cell.press('Control+s');
+    const projects=await page.evaluate(()=>JSON.parse(localStorage.getItem('er-werkstatt-chen-v1:account:0:projects')));
+    assert.match(projects[0].state.documents.bibliothek.nodes.find(n=>n.id==='source').text,/Titel/);
+
     const edit = async () => {
       await page.locator('#lines [data-id=fk] .hit').dispatchEvent('dblclick');
       await page.locator('#edgeNotation').waitFor();
@@ -53,7 +74,7 @@ async function run() {
     await page.locator('#edgeNotation').selectOption('crow');
     await page.locator('#edgeLeft').selectOption('0..n');
     await page.locator('#edgeRight').selectOption('1');
-    await page.locator('#edgeFromPort').selectOption('column:KursNr');
+    await page.locator('#edgeFromPort').selectOption('column:FachNr');
     await page.locator('#edgeToPort').selectOption('column:KursNr');
     await page.locator('#edgeDone').click();
     const edge = page.locator('#lines [data-id=fk]');
@@ -75,6 +96,10 @@ async function run() {
     await showData(source, '', '2 | Müller\n1 | Becker');
     await showData(target, 'Shard 1', '1 | Mathematik\n2 | Deutsch');
     assert.match(await target.textContent(), /Shard 1KursKursNrName1Mathematik2Deutsch/);
+    await target.locator('[data-row="0"][data-cell="0"]').dblclick();
+    await cell.fill('KursID');await cell.press('Enter');
+    const renamed=await page.evaluate(()=>JSON.parse(localStorage.getItem('er-werkstatt-chen-v1:account:0')));
+    assert.match(renamed.state.documents.bibliothek.nodes.find(n=>n.id==='target').text,/PK\s*\|\s*KursID\s*\|\s*INT/);
     await edit();
     await page.locator('#edgeNotation').selectOption('reference');
     await page.locator('#edgeFromPort').selectOption('row:0');
