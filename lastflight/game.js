@@ -64,12 +64,13 @@ function newGame() {
 function genWorld(seed, home) {
   const rnd = mulberry32(seed + 4242), list = [], kinds = ['ice', 'metal', 'balanced', 'ice', 'metal', 'cells'];
   const free = (p, R) => list.every(q => Math.hypot(q.pos.x - p.x, q.pos.y - p.y) > 620 + q.R0 * .9 + R * .9) && Math.hypot(p.x - home.x, p.y - home.y) > 1500;
-  const add = (pos, R0, dist) => {
+  const add = (pos, R0, dist, meteor) => {
     const kind = kinds[Math.floor(rnd() * kinds.length)], sc = R0 / 240, rich = .6 + rnd() * 1.1;
     const res = kind === 'ice' ? { ice: 52, metal: 26, cells: 14 } : kind === 'metal' ? { ice: 22, metal: 60, cells: 14 } : kind === 'cells' ? { ice: 26, metal: 30, cells: 34 } : { ice: 38, metal: 38, cells: 16 };
     for (const k in res) res[k] = Math.max(6, Math.round(res[k] * sc * rich));
-    const i = list.length, P = makePlanet({ index: i + 1, seed: seed + i * 131 + 7, kind, R0, pal: Math.floor(rnd() * PALS.length), pos, res });
-    const tr = rnd(); P.trait = tr < .22 ? 'vulkan' : tr < .42 ? 'duenn' : tr < .62 ? 'eis' : '';
+    const i = list.length, P = makePlanet({ index: i + 1, seed: seed + i * 131 + 7, kind, R0, pal: meteor ? 3 : Math.floor(rnd() * PALS.length), pos, res, meteor });
+    if (meteor) { P.name = 'Meteorit ' + P.name; P.noRing = true; }
+    const tr = meteor ? 1 : rnd(); P.trait = tr < .22 ? 'vulkan' : tr < .42 ? 'duenn' : tr < .62 ? 'eis' : '';
     if (P.trait === 'vulkan') P.res.cells = Math.round(P.res.cells * 1.6); if (P.trait === 'eis') P.res.ice = Math.round(P.res.ice * 1.5);
     P.dist = dist; list.push(P);
   };
@@ -86,6 +87,11 @@ function genWorld(seed, home) {
       let R0 = major ? 150 + rnd() * (110 + tier * 40) * (rnd() < .25 ? 1.5 : 1) : 85 + rnd() * 90; R0 = clamp(Math.round(R0), 85, 560);
       if (!free(pos, R0)) continue; add(pos, R0, cd); k++;
     }
+  }
+  // Meteoriten: kleine, unregelmäßige Brocken im leeren Raum, ebenfalls landbar
+  for (let m = 0, tries = 0; m < 16 && tries++ < 400;) {
+    const a = rnd() * TAU, d = 2600 + rnd() * 15000, pos = { x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d }, R0 = Math.round(100 + rnd() * 60);
+    if (!free(pos, R0)) continue; add(pos, R0, d, true); m++;
   }
   return list;
 }
@@ -162,7 +168,7 @@ function lifeSupport(dt) {
   G.power = Math.max(0, G.power - dp * dt);
   if (G.power < 20 && !G.warned.pw) { G.warned.pw = 1; toast('Strom wird knapp! Zellen am Container laden (E).', 'warn', 4000); Snd.bad(); }
   if (G.power > 30) G.warned.pw = 0;
-  if (G.power <= 0) endGame('power');
+  if (G.power <= 0 && ground) endGame('power');
 }
 function findInteract() {
   const P = curP(), pl = G.player, R = Math.max(60, pl.r), hw = rocketHalfW(G.rocket);
@@ -345,7 +351,7 @@ function updateLaunch(dt) {
   r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.stats.dist += Math.hypot(r.vel.x, r.vel.y) * dt;
   exhaust(dt, r.flame, la.t < 1.5 ? 2 : 1); Snd.thrust(Math.min(1, r.flame) * .6);
   const alt = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean;
-  if (la.t > .7) { G.phase = 'flight'; G.launch = null; toast('W Schub · A / D Kurs ändern · S für den Orbit bremsen', 'good', 5000); }
+  if (la.t > .7) { G.phase = 'flight'; G.launch = null; toast('A / D drehen · W Schub (nur Schub ändert den Kurs) · S bremst und kostet Treibstoff', 'good', 5000); }
 }
 function exhaust(dt, level, k) {
   if (level < .1) return; const r = G.rocket, c = rocketUnitsH(r) * .4;
@@ -357,24 +363,18 @@ function exhaust(dt, level, k) {
 const zoneR = D => D.R0 * 1.05 + 380 + 60 * (G.planets.length - 1);
 function updateFlight(dt) {
   const r = G.rocket, f = G.flight, s = rstats(r), reserve = landReserve(r); f.t += dt;
-  const turn = Number(input.right) - Number(input.left);
+  const powered = G.power > 0, turn = powered ? Number(input.right) - Number(input.left) : 0;
   r.rot += turn * 1.9 * dt;
-  const speed = Math.hypot(r.vel.x, r.vel.y);
-  if (speed > .5) {
-    const course = Math.atan2(r.vel.x, -r.vel.y);
-    // Lenkhilfe: Der Impuls folgt der Nase mit Verzögerung, das Tempo bleibt dabei erhalten.
-    const delta = angDiff(course, r.rot);
-    const next = course + clamp(delta, -1.0 * dt, 1.0 * dt);
-    r.vel.x = Math.sin(next) * speed;
-    r.vel.y = -Math.cos(next) * speed;
-  }
+  if (!powered) { f.dark = (f.dark || 0) + dt; if (!G.warned.p0) { G.warned.p0 = 1; toast('Strom leer – Systeme aus, du gleitest.', 'warn', 4000); Snd.bad(); } if (f.dark > 80 && !G.crash) { endGame('lost'); return; } } else { f.dark = 0; G.warned.p0 = 0; }
   const usable = r.fuel - reserve; let thr = 0; f.note = '';
-  if (input.thrust && usable > 0) {
+  if (!powered) { f.note = 'Strom leer – du gleitest ohne Antrieb'; }
+  else if (input.thrust && usable > 0) {
     r.vel.x += Math.sin(r.rot) * s.a * 2.0 * dt; r.vel.y -= Math.cos(r.rot) * s.a * 2.0 * dt;
     r.fuel = Math.max(reserve, r.fuel - s.burn * .72 * dt); thr = 1;
-  } else if (input.brake) {
+  } else if (input.brake && usable > 0) {
     const sp = Math.hypot(r.vel.x, r.vel.y);
     if (sp > .2) {
+      r.fuel = Math.max(reserve, r.fuel - s.burn * .45 * dt);
       const dv = Math.min(sp, 75 * dt);
       r.vel.x -= r.vel.x / sp * dv; r.vel.y -= r.vel.y / sp * dv; thr = .4;
       if (Math.random() < dt * 30) { const k = 20 / sp; spawn(r.pos.x + r.vel.x * k, r.pos.y + r.vel.y * k, r.vel.x * .3, r.vel.y * .3, .5, 4, '#cfe', false); }
