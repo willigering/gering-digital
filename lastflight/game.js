@@ -10,7 +10,7 @@ const cv = $('#game'), ctx = cv.getContext('2d');
 let W = innerWidth, H = innerHeight, dpr = 1;
 let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT = 0, animT = 0;
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
-const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9) };
+const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
 const VERSION = 'v0.19 · 03.12.2026';
 let lastRun = null;
@@ -214,7 +214,7 @@ function findInteract() {
     const distance = Math.abs(angDiff(pl.ang, d.ang)) * R;
     if (distance < bd) { bd = distance; best = { kind: 'dep', d }; }
   }
-  if (bd < 13 && !(pl.tgt && pl.tgt.kind === 'rocket' && Math.abs(angDiff(pl.ang, P.padAng)) * R < hw + 40)) return best;
+  if (bd < 13) return best;
   if (hasHab() && Math.abs(angDiff(pl.ang, modAng())) * R < 26) return { kind: 'hab' };
   if (Math.abs(angDiff(pl.ang, P.padAng)) * R < hw + (pl.tgt && pl.tgt.kind === 'rocket' ? 44 : 30)) return { kind: 'rocket' };
   return best;
@@ -745,7 +745,7 @@ function drawCrash(c, z) {
 function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
 function drawBg() {
   const w = cv.width, h = cv.height; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
-  const s = Math.max(w / bg.neb.width, h / bg.neb.height); ctx.drawImage(bg.neb, 0, 0, bg.neb.width * s, bg.neb.height * s);
+  ctx.fillStyle = '#080315'; ctx.fillRect(0, 0, w, h);
   const cx = G ? cam.x : performance.now() * .004, cy = G ? cam.y : 0, z = G ? cam.zoom : .6;
   const tile = (t, f, scale, alpha, mode) => {
     const sz = t.width * scale * dpr, ox = -((cx * z * f * dpr) % sz + sz) % sz, oy = -((cy * z * f * dpr) % sz + sz) % sz;
@@ -753,7 +753,6 @@ function drawBg() {
     for (let x = ox - sz; x < w; x += sz) for (let y = oy - sz; y < h; y += sz) ctx.drawImage(t, x, y, sz, sz);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   };
-  tile(bg.c1, .012, 2.6, .85, 'lighter'); tile(bg.c2, .03, 2, .7, 'lighter');
   ctx.imageSmoothingEnabled = false;
   [[bg.t1, .05], [bg.t2, .11], [bg.t3, .2]].forEach(([t, f]) => {
     const sz = t.width * dpr, ox = -((cx * z * f * dpr) % sz + sz) % sz, oy = -((cy * z * f * dpr) % sz + sz) % sz;
@@ -867,9 +866,9 @@ function render() {
   G.paths.concat([G.curPath]).forEach((pts, i) => { if (pts.length < 1) return; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); pts.forEach(p => ctx.lineTo(p.x, p.y)); if (i < G.paths.length && G.trail[i + 1]) ctx.lineTo(G.trail[i + 1].x, G.trail[i + 1].y); else if (G.phase === 'flight' || G.phase === 'launch') ctx.lineTo(r.pos.x, r.pos.y); ctx.stroke(); });
   ctx.setLineDash([]);
   const bodies = G.crash ? [...new Set(G.planets.concat(G.crash.planet))]
-    : G.phase === 'flight' || G.phase === 'launch' ? G.planets.concat(G.field) : G.planets;
+    : G.phase === 'flight' || G.phase === 'launch' ? G.planets.concat(G.field) : G.planets.concat(G.field.filter(B => !G.planets.includes(B)));
   bodies.forEach(B => { if (B.Rmean * z > 4 && inView(B.pos, B.Rmean * 1.2)) drawPlanet(B, z); });
-  if (G.phase === 'flight' || G.phase === 'launch') drawHazards(z, inView);
+  drawHazards(z, inView);
   if (G.phase === 'flight' && !G.crash) {
     sensed().forEach(D => { const dd = D._d || 1e9; if (dd < zoneR(D) * 3) { ctx.lineWidth = 2 / z; ctx.setLineDash([16 / z, 12 / z]); ctx.strokeStyle = 'rgba(255,180,84,.4)'; ctx.beginPath(); ctx.arc(D.pos.x, D.pos.y, zoneR(D), 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
     const sp = Math.hypot(r.vel.x, r.vel.y); if (sp > 1) { ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(67,224,200,.7)'; ctx.setLineDash([8 / z, 8 / z]); ctx.beginPath(); ctx.moveTo(r.pos.x, r.pos.y); ctx.lineTo(r.pos.x + r.vel.x * 6, r.pos.y + r.vel.y * 6); ctx.stroke(); ctx.setLineDash([]); }
