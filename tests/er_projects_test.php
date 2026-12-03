@@ -4,6 +4,8 @@ require __DIR__.'/../er_projects_lib.php';
 $db=new PDO('sqlite::memory:');$db->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
 $db->exec('CREATE TABLE learners(id INTEGER PRIMARY KEY)');$db->exec('INSERT INTO learners VALUES(1),(2)');er_projects_schema($db);
 function check(bool $ok): void{if(!$ok)throw new RuntimeException('Assertion failed');}
+er_projects_assert_owner(1,'1');
+foreach(['2',null] as $wrong){try{er_projects_assert_owner(1,$wrong);throw new RuntimeException('accepted switched account');}catch(DomainException $expected){}}
 $p=['id'=>'test-1','name'=>'Kurs','state'=>['documents'=>['bibliothek'=>['nodes'=>[['text'=>'Altprojekt']],'edges'=>[]]]]];
 $a=['action'=>'save','id'=>$p['id'],'version'=>0,'entry'=>$p];
 check(er_projects_apply($db,1,$a)['version']===1);

@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+function er_projects_assert_owner(int $owner,mixed $expected): void {
+    if(!is_string($expected)||$expected!==(string)$owner)throw new DomainException('Das Lernkonto wurde gewechselt. Bitte die Werkstatt neu laden.');
+}
 // Additive schema: existing learner/project tables and local recovery copies stay intact.
 function er_projects_schema(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS er_projects(learner_id INTEGER NOT NULL REFERENCES learners(id) ON DELETE CASCADE,id TEXT NOT NULL,version INTEGER NOT NULL DEFAULT 1,payload TEXT NOT NULL,deleted INTEGER NOT NULL DEFAULT 0,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(learner_id,id))");

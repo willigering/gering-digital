@@ -1,11 +1,11 @@
 /* Account project storage. Local data stays available until acknowledged by the server. */
 (function(){
 'use strict';
-window.GDMErProjectStore=function({key,csrf,read,replace,validate,status,refreshed}){
+window.GDMErProjectStore=function({key,account,csrf,read,replace,validate,status,refreshed}){
  const known=new Map();let ready=false,running=false,timer=null,revision=0;
  const content=p=>JSON.stringify([p.name,p.state]);
  const api=async body=>{
-  const r=await fetch('../api/er-projects.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-DTP-CSRF':csrf},body:JSON.stringify(body)});
+  const r=await fetch('../api/er-projects.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-DTP-CSRF':csrf},body:JSON.stringify({...body,account})});
   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'Kontospeicherung fehlgeschlagen');return data;
  };
  function changed(){revision++;status('Kontospeicherung ausstehend');clearTimeout(timer);timer=setTimeout(flush,900)}
