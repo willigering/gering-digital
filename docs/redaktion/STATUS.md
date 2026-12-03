@@ -305,3 +305,10 @@ Nicht als live geprüft freigegeben. Keine redaktionelle Überarbeitung der Lern
 - Tabellen zeigen Schlüssel, Spaltennamen und Datentypen oder Beispieldatensätze. Gruppenbeschriftung und markierte Verteilungsschlüssel machen Shards sichtbar.
 - Kanten unterstützen Krähenfuß, UML-Multiplizitäten, Fremdschlüssel- und Verteilungspfeile mit auswählbaren Spalten- oder Zeilenankern. Vorhandene Tabellen bleiben lesbar.
 - Lokale Prüfungen für JavaScript-Syntax, Tabellenlayout, Altdaten, Anker und Kantensymbole bestanden. Browserprüfung für Bearbeitung, Wiederherstellung und Exporte in CI ergänzt.
+
+## ER-Werkstatt – Projekte im Benutzerkonto (03.12.2026)
+
+- Eigene Datenbanktabelle für ER-/Relationsprojekte je Lernkonto; Anmeldung und CSRF erforderlich. Versionsprüfung verhindert stilles Überschreiben durch andere Geräte.
+- Browserprojekte und der aktuelle Arbeitsstand werden übernommen; unterschiedliche Fassungen bleiben als Browser-Sicherung erhalten. Alte lokale Schlüssel werden nicht gelöscht.
+- Benannte Projekte speichern Änderungen verzögert im Konto. Anzeige unterscheidet lokal gesichert, ausstehend und vom Server bestätigt. JSON-Export bleibt verfügbar.
+- Synchronisation mit zwei Geräten, Konflikten, Migration und Löschmarkierungen lokal getestet. Datenbanktest und Browser-Regression in CI; Veröffentlichung und Liveprüfung noch offen. Keine redaktionelle Überarbeitung der Aufgaben.
