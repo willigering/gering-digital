@@ -365,7 +365,7 @@ function editTableCell(n,row,column,value){
  let finished=false;function finish(cancel=false){if(finished)return;finished=true;
  if(!cancel&&editor.value!==value){checkpoint();
  if(data&&row>0){const lines=(n.tableRows||'').split('\n');const cells=lines[index].split('|');cells[column]=editor.value.replace(/[|\r\n]/g,' ');lines[index]=cells.join(' | ');n.tableRows=lines.join('\n')}
- else{const old=layout.rows[index],next={...old};next[['key','name','type'][field]]=editor.value.replace(/[|\r\n]/g,' ');const lines=n.text.split('\n');lines[index+1]=[next.key,next.name,next.type].join(' | ');n.text=lines.join('\n');if(field===1)for(const e of doc().edges)for(const [endpoint,port] of [['from','fromPort'],['to','toPort']])if(e[endpoint]===n.id&&e[port]==='column:'+old.name)e[port]='column:'+next.name}
+ else{const old=(data?layout.columns:layout.rows)[index],next={...old};next[['key','name','type'][field]]=editor.value.replace(/[|\r\n]/g,' ');const lines=n.text.split('\n');lines[index+1]=[next.key,next.name,next.type].join(' | ');n.text=lines.join('\n');if(field===1)for(const e of doc().edges)for(const [endpoint,port] of [['from','fromPort'],['to','toPort']])if(e[endpoint]===n.id&&e[port]==='column:'+old.name)e[port]='column:'+next.name}
  render();save()}else host.remove()}
  editor.onblur=()=>finish();editor.addEventListener('keydown',e=>{if(e.key==='Enter')finish();if(e.key==='Escape')finish(true)});editor.focus();editor.select();
 }

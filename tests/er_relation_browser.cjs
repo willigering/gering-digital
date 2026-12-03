@@ -86,6 +86,10 @@ async function run() {
     await showData(source, '', '2 | Müller\n1 | Becker');
     await showData(target, 'Shard 1', '1 | Mathematik\n2 | Deutsch');
     assert.match(await target.textContent(), /Shard 1KursKursNrName1Mathematik2Deutsch/);
+    await target.locator('[data-row="0"][data-cell="0"]').dblclick();
+    await cell.fill('KursID');await cell.press('Enter');
+    const renamed=await page.evaluate(()=>JSON.parse(localStorage.getItem('er-werkstatt-chen-v1:account:0')));
+    assert.match(renamed.state.documents.bibliothek.nodes.find(n=>n.id==='target').text,/PK\s*\|\s*KursID\s*\|\s*INT/);
     await edit();
     await page.locator('#edgeNotation').selectOption('reference');
     await page.locator('#edgeFromPort').selectOption('row:0');
