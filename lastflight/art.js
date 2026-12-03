@@ -397,3 +397,27 @@ function makeGalaxyTile(size, count, seed) {
   }
   return c;
 }
+
+function makeGalaxySprite(S, kind, seed) {
+  const c = mkCanvas(S, S), x = c.getContext('2d'), rnd = mulberry32(seed * 977 + 5), h = S / 2;
+  const hues = [['255,214,170', '150,170,255'], ['215,190,255', '255,150,190'], ['175,230,255', '255,225,180']][seed % 3];
+  const blob = (px, py, r, col, a) => { const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); };
+  x.translate(h, h); x.rotate(rnd() * TAU);
+  const tilt = kind === 'edge' ? .16 : kind === 'ellip' ? .55 + rnd() * .3 : .5 + rnd() * .35; x.scale(1, tilt);
+  blob(0, 0, h * .95, hues[1], .16);
+  if (kind === 'spiral' || kind === 'bar') {
+    const arms = kind === 'bar' ? 2 : 2 + (rnd() < .4 ? 1 : 0), wind = 4.4 + rnd() * 1.6;
+    for (let a = 0; a < arms; a++) for (let k = 0; k < 2600; k++) {
+      const t = k / 2600, ang = a * TAU / arms + t * wind, rr = (.12 + t * .78) * h, j = (rnd() - .5) * h * .09 * (.4 + t), px = Math.cos(ang) * rr - Math.sin(ang) * j, py = Math.sin(ang) * rr + Math.cos(ang) * j;
+      x.fillStyle = `rgba(${rnd() < .75 ? hues[0] : hues[1]},${(1 - t * .75) * (.35 + rnd() * .55)})`; const sz = rnd() < .05 ? 2.2 : 1.1; x.fillRect(px, py, sz, sz);
+      if (k % 45 === 0) blob(px, py, h * (.04 + rnd() * .06), hues[1], .16); if (k % 11 === 0) blob(px, py, h * .03, hues[0], .1);
+    }
+    if (kind === 'bar') { x.save(); x.scale(1, .22); blob(0, 0, h * .42, hues[0], .55); x.restore(); }
+  } else {
+    for (let k = 0; k < 4500; k++) { const a = rnd() * TAU, rr = Math.pow(rnd(), 1.7) * h * (kind === 'edge' ? .92 : .8); x.fillStyle = `rgba(${hues[0]},${(.1 + rnd() * .5) * (1 - rr / h)})`; x.fillRect(Math.cos(a) * rr, Math.sin(a) * rr * (kind === 'edge' ? .35 : 1), 1.1, 1.1); }
+    blob(0, 0, h * .55, hues[0], .18);
+    if (kind === 'edge') { x.fillStyle = 'rgba(10,5,25,.55)'; x.fillRect(-h * .8, -1.5, h * 1.6, 3); }
+  }
+  blob(0, 0, h * .3, hues[0], .8); blob(0, 0, h * .12, '255,255,245', .95);
+  return c;
+}
