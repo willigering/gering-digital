@@ -112,7 +112,7 @@ const Voice = {
     const now = performance.now(); if (now - (this.last[key] || -1e9) < (gap || 5000)) return false;
     if (this.cache[key] === 0) return false;
     let a = this.cache[key]; if (!a) { a = new Audio('assets/voice/' + key + '.mp3'); a.preload = 'auto'; a.onerror = () => { this.cache[key] = 0; }; this.cache[key] = a; }
-    this.last[key] = now; try { if (this.cur && !this.cur.paused && this.cur !== a) this.cur.pause(); a.currentTime = 0; a.volume = .6; const p = a.play(); if (p && p.catch) p.catch(() => {}); this.cur = a; } catch (e) {}
+    this.last[key] = now; try { if (typeof Snd !== 'undefined') Snd.noise(.09, .06, 2600); if (this.cur && !this.cur.paused && this.cur !== a) this.cur.pause(); a.currentTime = 0; a.volume = .22; const p = a.play(); if (p && p.catch) p.catch(() => {}); this.cur = a; } catch (e) {}
     return true;
   }
 };

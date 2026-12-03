@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.22 · 03.12.2026';
+const VERSION = 'v0.23 · 03.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -715,8 +715,12 @@ function updateSun(dt) {
 function updateLost(dt) {
   const L = G.lostFx, r = G.rocket; L.t += dt; if (!L.z0) L.z0 = cam.zoom;
   r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0;
-  cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 3); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 3); cam.zoom = L.z0 * Math.exp(-4.2 * smooth(Math.min(1, L.t / 6)));
-  if (L.t > 7.5) { G.lostFx = null; newGame(); setOverlay('menu'); Music.stop(); }
+  cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 2); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 2);
+  if (L.fade == null) {
+    L.lz = (L.lz == null ? Math.log(L.z0) : L.lz) - dt * (.12 + .22 * smooth(Math.min(1, L.t / 8))); cam.zoom = Math.exp(L.lz);
+    if (L.t > 3) { const z = cam.zoom; for (const B of G.planets.concat(G.field)) { if (B.Rmean * z < 5) continue; if (Math.abs(B.pos.x - cam.x) < W / 2 / z && Math.abs(B.pos.y - cam.y) < H / 2 / z) { L.fade = 0; break; } } }
+    if (L.t > 90) L.fade = 0;
+  } else { L.fade += dt; if (L.fade > 1.6) { G.lostFx = null; newGame(); setOverlay('menu'); Music.stop(); } }
 }
 function snapRun() {
   const r = G.rocket;
@@ -873,8 +877,9 @@ function drawBg() {
 }
 function drawStar(h, z) {
   const t = animT, c = h.col, core = h.core;
-  ctx.save(); ctx.lineWidth = 2 / z; ctx.setLineDash([14 / z, 18 / z]); ctx.strokeStyle = 'rgba(190,205,255,.13)';
-  for (const o of h.orbits) { ctx.beginPath(); ctx.arc(h.x, h.y, o, 0, TAU); ctx.stroke(); }
+  ctx.save(); ctx.lineWidth = 1.5 / z; ctx.setLineDash([14 / z, 18 / z]); ctx.strokeStyle = 'rgba(190,205,255,.07)';
+  const dr = Math.hypot(G.rocket.pos.x - h.x, G.rocket.pos.y - h.y);
+  for (const o of h.orbits) { if (Math.abs(dr - o) > 700 || G.phase !== 'flight') continue; ctx.beginPath(); ctx.arc(h.x, h.y, o, 0, TAU); ctx.stroke(); }
   ctx.setLineDash([]); ctx.restore();
   glow(h.x, h.y, core * 4.2, c[3], .22 + .04 * Math.sin(t * 1.3)); glow(h.x, h.y, core * 2.3, c[3], .4);
   const g = ctx.createRadialGradient(h.x, h.y, core * .1, h.x, h.y, core); g.addColorStop(0, c[0]); g.addColorStop(.55, c[1]); g.addColorStop(1, c[2]);
@@ -887,7 +892,7 @@ function drawStar(h, z) {
   for (let k = 0; k < st.fl; k++) { const a = t * .12 * st.pf + k * TAU / st.fl + h.seed, len = .3 + .25 * Math.sin(t * 1.1 * st.pf + k * 2); ctx.strokeStyle = `rgba(${c[3]},${.28 + .2 * Math.sin(t * 1.7 + k)})`; ctx.lineWidth = core * .09; ctx.beginPath(); ctx.arc(h.x, h.y, core * 1.07 + core * .05 * Math.sin(t * st.pf + k), a, a + len); ctx.stroke(); }
   for (let k = 0; k < st.ray; k++) { const a = t * .08 * st.pf + k * TAU / st.ray + h.seed, L = core * (1.9 + .8 * Math.sin(t * 1.3 * st.pf + k * 1.7)); const g2 = ctx.createLinearGradient(h.x, h.y, h.x + Math.cos(a) * L, h.y + Math.sin(a) * L); g2.addColorStop(0, `rgba(${c[3]},.45)`); g2.addColorStop(1, `rgba(${c[3]},0)`); ctx.strokeStyle = g2; ctx.lineWidth = core * .07; ctx.beginPath(); ctx.moveTo(h.x + Math.cos(a) * core, h.y + Math.sin(a) * core); ctx.lineTo(h.x + Math.cos(a) * L, h.y + Math.sin(a) * L); ctx.stroke(); }
   ctx.restore();
-  ctx.save(); ctx.setLineDash([10 / z, 12 / z]); ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(255,90,70,.55)'; ctx.beginPath(); ctx.arc(h.x, h.y, core * 1.1 + 650, 0, TAU); ctx.stroke(); ctx.restore();
+  if (G.phase === 'flight' && Math.hypot(G.rocket.pos.x - h.x, G.rocket.pos.y - h.y) < core * 1.1 + 900) { ctx.save(); ctx.setLineDash([10 / z, 12 / z]); ctx.lineWidth = 1.5 / z; ctx.strokeStyle = 'rgba(255,90,70,.2)'; ctx.beginPath(); ctx.arc(h.x, h.y, core * 1.1 + 650, 0, TAU); ctx.stroke(); ctx.restore(); }
 }
 function salvage(h) {
   h.taken = true; const L = h.loot, r = G.rocket, cap = rstats(r).cap, parts = [];
@@ -941,7 +946,7 @@ function drawRing(P, front, z) {
 }
 const ringLate = [];
 function drawPlanet(P, z) {
-  { const col = P.pal.base[3], rr = P.Rmean * 1.5, gh = ctx.createRadialGradient(P.pos.x, P.pos.y, P.Rmean * .85, P.pos.x, P.pos.y, rr); gh.addColorStop(0, col + '55'); gh.addColorStop(1, col + '00'); ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(P.pos.x, P.pos.y, rr, 0, TAU); ctx.fill(); }
+  { const col = P.pal.base[3], rr = P.Rmean * 1.5, gh = ctx.createRadialGradient(P.pos.x, P.pos.y, P.Rmean * .85, P.pos.x, P.pos.y, rr); const gs = P.total ? Math.max(0, 1 - P.done / P.total) : 1; gh.addColorStop(0, col + Math.round(0x55 * gs).toString(16).padStart(2, '0')); gh.addColorStop(1, col + '00'); ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(P.pos.x, P.pos.y, rr, 0, TAU); ctx.fill(); }
   if (P.ring) drawRing(P, false, z);
   drawPlanetBody(P, z);
   if (P.ring) { if (G && P === curP() && (G.phase === 'ground' || G.phase === 'exit' || G.phase === 'launch' || G.phase === 'landing')) ringLate.push([P, z]); else drawRing(P, true, z); }
@@ -980,14 +985,14 @@ function render() {
   ctx.setTransform(sc, 0, 0, sc, cv.width / 2 + cam.shift * dpr - cam.x * sc + shx, cv.height / 2 - cam.y * sc + shy);
   const z = cam.zoom, P = curP(), r = G.rocket, inView = (p, rad) => Math.abs(p.x - cam.x) - rad < W / 2 / z && Math.abs(p.y - cam.y) - rad < H / 2 / z;
   ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(255,200,140,.28)'; ctx.setLineDash([10 / z, 12 / z]);
-  G.paths.concat([G.curPath]).forEach((pts, i) => { if (pts.length < 1) return; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); pts.forEach(p => ctx.lineTo(p.x, p.y)); if (i < G.paths.length && G.trail[i + 1]) ctx.lineTo(G.trail[i + 1].x, G.trail[i + 1].y); else if (G.phase === 'flight' || G.phase === 'launch') ctx.lineTo(r.pos.x, r.pos.y); ctx.stroke(); });
+  if (false) G.paths.concat([G.curPath]).forEach((pts, i) => { if (pts.length < 1) return; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); pts.forEach(p => ctx.lineTo(p.x, p.y)); if (i < G.paths.length && G.trail[i + 1]) ctx.lineTo(G.trail[i + 1].x, G.trail[i + 1].y); else if (G.phase === 'flight' || G.phase === 'launch') ctx.lineTo(r.pos.x, r.pos.y); ctx.stroke(); });
   ctx.setLineDash([]);
   const bodies = G.crash ? [...new Set(G.planets.concat(G.crash.planet))]
     : G.phase === 'flight' || G.phase === 'launch' ? G.planets.concat(G.field) : G.planets.concat(G.field.filter(B => !G.planets.includes(B)));
   bodies.forEach(B => { if (B.Rmean * z > 4 && inView(B.pos, B.Rmean * 1.2)) drawPlanet(B, z); });
   drawHazards(z, inView);
   if (G.phase === 'flight' && !G.crash) {
-    sensed().forEach(D => { const dd = D._d || 1e9; if (dd < zoneR(D) * 3) { ctx.lineWidth = 2 / z; ctx.setLineDash([16 / z, 12 / z]); ctx.strokeStyle = 'rgba(255,180,84,.4)'; ctx.beginPath(); ctx.arc(D.pos.x, D.pos.y, zoneR(D), 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
+    sensed().forEach(D => { const dd = D._d || 1e9; if (dd < zoneR(D) * 1.3) { ctx.lineWidth = 1.5 / z; ctx.setLineDash([16 / z, 12 / z]); ctx.strokeStyle = 'rgba(255,180,84,.16)'; ctx.beginPath(); ctx.arc(D.pos.x, D.pos.y, zoneR(D), 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
     const sp = Math.hypot(r.vel.x, r.vel.y); if (sp > 1) { ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(67,224,200,.7)'; ctx.setLineDash([8 / z, 8 / z]); ctx.beginPath(); ctx.moveTo(r.pos.x, r.pos.y); ctx.lineTo(r.pos.x + r.vel.x * 6, r.pos.y + r.vel.y * 6); ctx.stroke(); ctx.setLineDash([]); }
   }
   if (G.phase === 'launch') drawGroundFire(P, G.launch, animT);
@@ -1033,14 +1038,14 @@ function render() {
   if (G.sunFx) { const S = G.sunFx, t = S.t; if (t < 1.4) { glow(S.x, S.y, 120 + t * 900, '255,200,90', clamp(1 - t / 1.4, 0, 1) * .9); glow(S.x, S.y, 60 + t * 300, '255,255,240', clamp(1 - t / .6, 0, 1)); } ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 2; k++) { const tt = t - k * .25; if (tt > 0 && tt < 1.8) { ctx.strokeStyle = `rgba(255,${170 - k * 50},80,${(1 - tt / 1.8) * .8})`; ctx.lineWidth = 10 * (1 - tt / 1.8) + 2; ctx.beginPath(); ctx.arc(S.x, S.y, tt * 1100, 0, TAU); ctx.stroke(); } } ctx.restore(); }
   G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); ctx.fillStyle = p.col; const s = p.size * (.5 + .5 * p.life / p.max); ctx.fillRect(Math.round(p.x / 2) * 2 - s / 2, Math.round(p.y / 2) * 2 - s / 2, s, s); }); ctx.globalAlpha = 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (G.lostFx && G.lostFx.t > 5) { ctx.fillStyle = `rgba(5,3,15,${clamp((G.lostFx.t - 5) / 2.2, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+  if (G.lostFx && G.lostFx.fade != null) { ctx.fillStyle = `rgba(5,3,15,${clamp(G.lostFx.fade / 1.4, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
   const pl = G.player, ringAt = (wx, wy, frac, col) => { const sx = W / 2 + cam.shift + (wx - cam.x) * z, sy = H / 2 + (wy - cam.y) * z - 54 * z; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, TAU); ctx.stroke(); ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(sx, sy, 14, -PI / 2, -PI / 2 + TAU * frac); ctx.stroke(); };
   if (G.phase === 'ground' && pl.mining && pl.tgt && pl.tgt.kind === 'dep') { const w = depWorld(pl.tgt.d); ringAt(w.x, w.y, pl.mine, '#ffb454'); }
   if (G.phase === 'ground' && pl.welding) { const w = surfPoint(pl.ang, 0, 0); ringAt(w.x, w.y, G.weld.p, '#7fd8ff'); }
   G.texts.forEach(t => { const sx = W / 2 + cam.shift + (t.x - cam.x) * z, sy = H / 2 + (t.y - cam.y) * z; ctx.globalAlpha = clamp(t.life, 0, 1); ctx.font = 'bold 14px "Courier New",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#12062b'; ctx.fillText(t.txt, sx + 1, sy + 1); ctx.fillStyle = t.col; ctx.fillText(t.txt, sx, sy); }); ctx.globalAlpha = 1;
   const marks = G.planets.map(B => ({ B, old: true }));
   if (G.phase === 'flight') marks.push(...G.field.map(B => ({ B, old: false })));
-  marks.forEach(({ B, old }) => {
+  if (!G.lostFx) marks.forEach(({ B, old }) => {
     const sr = B.Rmean * z; if (sr > 7) return; const sx = W / 2 + cam.shift + (B.pos.x - cam.x) * z, sy = H / 2 + (B.pos.y - cam.y) * z; if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) return;
     ctx.strokeStyle = old ? 'rgba(241,231,255,.7)' : '#ffb454'; ctx.fillStyle = old ? B.pal.base[2] : '#ffb454'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(sx, sy, 8, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, TAU); ctx.fill();
