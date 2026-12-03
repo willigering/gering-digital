@@ -388,12 +388,16 @@ function edgeGeometry(e){
  const a=findNode(e.from),b=findNode(e.to);if(!a||!b)return null;
  const meta=routeCache.get(e.id)||{index:0,count:1},index=meta.index,offset=(index-(meta.count-1)/2)*70;
  let p1,p2,c1,c2,mid,path;
- const direction=b.x>=a.x?1:-1,start=tableAnchor(a,e.fromPort,direction),finish=tableAnchor(b,e.toPort,-direction);
+ const stacked=Math.abs(b.x-a.x)<(a.w+b.w)/2;
+ const direction=stacked?-1:b.x>=a.x?1:-1,targetDirection=stacked?direction:-direction;
+ const start=tableAnchor(a,e.fromPort,direction),finish=tableAnchor(b,e.toPort,targetDirection);
  if(start||finish){
-  p1=start||anchor(a,b.x,b.y);p2=finish||anchor(b,a.x,a.y);
+  p1=start||{x:a.x+direction*a.w/2,y:a.y};p2=finish||{x:b.x+targetDirection*b.w/2,y:b.y};
   const reach=Math.max(32,Math.abs(p2.x-p1.x)*.5);
-  c1={x:p1.x+direction*reach,y:p1.y};c2={x:p2.x-direction*reach,y:p2.y};
-  mid={x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2};
+  const outside=Math.min(p1.x,p2.x)-48-index*24;
+  c1={x:stacked?outside:p1.x+direction*reach,y:p1.y};
+  c2={x:stacked?outside:p2.x+targetDirection*reach,y:p2.y};
+  mid={x:(p1.x+p2.x+3*c1.x+3*c2.x)/8,y:(p1.y+p2.y)/2};
   path=`M ${p1.x} ${p1.y} C ${c1.x} ${c1.y} ${c2.x} ${c2.y} ${p2.x} ${p2.y}`;
   return {a,b,p1,p2,c1,c2,mid,path};
  }
