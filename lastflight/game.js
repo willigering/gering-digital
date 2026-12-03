@@ -171,12 +171,13 @@ function findInteract() {
     const distance = Math.abs(angDiff(pl.ang, d.ang)) * R;
     if (distance < bd) { bd = distance; best = { kind: 'dep', d }; }
   }
-  if (bd < 13) return best;
+  if (bd < 13 && !(pl.tgt && pl.tgt.kind === 'rocket' && Math.abs(angDiff(pl.ang, P.padAng)) * R < hw + 40)) return best;
   if (hasHab() && Math.abs(angDiff(pl.ang, modAng())) * R < 26) return { kind: 'hab' };
-  if (Math.abs(angDiff(pl.ang, P.padAng)) * R < hw + 30) return { kind: 'rocket' };
+  if (Math.abs(angDiff(pl.ang, P.padAng)) * R < hw + (pl.tgt && pl.tgt.kind === 'rocket' ? 44 : 30)) return { kind: 'rocket' };
   return best;
 }
-function weldTip(pl) { const P = curP(), R = Math.max(60, pl.r), s = angDiff(P.padAng, pl.ang) >= 0 ? 1 : -1; return surfPoint(P.padAng + s * (rocketHalfW(G.rocket) + 2) / R, 26, 0); }
+const weldStyle = () => G.rocket.lvl % 4;
+function weldTip(pl) { const P = curP(), R = Math.max(60, pl.r), s = angDiff(P.padAng, pl.ang) >= 0 ? 1 : -1, st = weldStyle(), reach = Math.min(rocketUnitsH(G.rocket) * .5, 150); const up = st === 1 ? 26 + (.5 + .5 * Math.sin(G.time * 2.4)) * reach : st === 3 ? 26 + (G.weld.p) * reach : 26; return surfPoint(P.padAng + s * (rocketHalfW(G.rocket) + 2) / R, up, 0); }
 function updateGround(dt) {
   const P = curP(), pl = G.player, R = Math.max(60, pl.r), r = G.rocket;
   pl.t += dt;
@@ -201,7 +202,7 @@ function updateGround(dt) {
         if (pl.mine >= 1) { pl.mine = 0; mineHit(P, tgt.d); }
       }
     } else if (tgt.kind === 'rocket') {
-      const side = angDiff(P.padAng, pl.ang) >= 0 ? 1 : -1; pl.dir = -side;
+      const dA = angDiff(P.padAng, pl.ang), side = dA >= 0 ? 1 : -1; if (Math.abs(dA) * R > 8) pl.dir = -side;
       if (input.boardEdge) {
         tryLaunch();
         if (G.phase === 'launch') return;
@@ -228,12 +229,17 @@ function doWeld(dt, side) {
   const R = Math.max(60, pl.r), stand = P.padAng + side * (rocketHalfW(r) + 18) / R, dd = angDiff(pl.ang, stand), mx = 60 * dt / R; if (Math.abs(dd) > .01) pl.ang += clamp(dd, -mx, mx);
   w.p += dt / STEP_T;
   const tip = weldTip(pl);
-  for (let i = 0; i < 3; i++) if (Math.random() < dt * 60) {
-    const a = Math.random() * TAU, sp = 60 + Math.random() * 160;
-    spawn(tip.x, tip.y, Math.cos(a) * sp, Math.sin(a) * sp - 40, .35 + Math.random() * .4, 2 + (Math.random() * 3 | 0), ['#fff7c2', '#7fd8ff', '#ffd24a', '#ffffff'][Math.random() * 4 | 0], true);
+  const st = weldStyle(), cols = [['#fff7c2', '#7fd8ff', '#ffd24a', '#ffffff'], ['#bfe9ff', '#7fd8ff', '#ffffff', '#5ec8ff'], ['#ffb347', '#ff7a3a', '#ffd24a', '#fff3b0'], ['#d6ffd0', '#7dffb0', '#ffffff', '#43e0c8']][st];
+  const n = st === 0 ? 3 : st === 1 ? 2 : st === 2 ? 4 : 2, up = { x: Math.cos(P.padAng), y: Math.sin(P.padAng) };
+  for (let i = 0; i < n; i++) if (Math.random() < dt * 60) {
+    let a = Math.random() * TAU, sp = 60 + Math.random() * 160, vx, vy;
+    if (st === 0) { vx = Math.cos(a) * sp; vy = Math.sin(a) * sp - 40; }                       // Funkenregen
+    else if (st === 1) { a = -PI / 2 + (Math.random() - .5) * 1.2; vx = Math.cos(a) * sp * .8 + up.x * 0; vy = Math.sin(a) * sp * .8; } // Fahrbahn: Funken streichen mit
+    else if (st === 2) { vx = Math.cos(a) * sp * 1.5; vy = Math.sin(a) * sp * 1.5; }           // Nietenschlag: kurze, kräftige Spritzer
+    else { vx = Math.cos(a) * sp * .5; vy = Math.sin(a) * sp * .5 - 70; }                       // Perlkette: langsame, aufsteigende Perlen
+    spawn(tip.x, tip.y, vx, vy, .3 + Math.random() * (st === 3 ? .8 : .4), 2 + (Math.random() * 3 | 0), cols[Math.random() * 4 | 0], true);
   }
   w.snd = (w.snd || 0) - dt; if (w.snd <= 0) { w.snd = .07; Snd.noise(.05, .08, 3800 + Math.random() * 1500); }
-  cam.shake = Math.max(cam.shake, .5);
   if (w.p >= 1) {
     w.p = 0; G.inv.metal -= c.metal; G.water -= c.water; G.power -= c.power; G.stats.built++;
     growRocket(r);
@@ -511,7 +517,8 @@ function camGoal() {
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(W * .9 / sx, H * .8 / sy) };
   }
   const rh = rocketUnitsH(r);
-  const focus = G.phase === 'ground' && G.player.tgt && G.player.tgt.kind === 'rocket';
+  if (G.phase === 'ground' && G.player.tgt && G.player.tgt.kind === 'rocket') G.focusT = G.time + 1.4;
+  const focus = G.phase === 'ground' && (G.focusT || 0) > G.time;
   if (focus) {
     const a = P.padAng, pp = surfPoint(a, rh * .3, 0);
     return { x: pp.x, y: pp.y, z: clamp(.42 * Math.min(W, H) / (rh * .7 + 130), groundZoom(P), 1.5) };
@@ -757,7 +764,7 @@ function render() {
     drawAstro(ctx, fr, dir);
     if (pl.welding) { ctx.save(); ctx.scale(dir, 1); ctx.fillStyle = '#1b1530'; ctx.fillRect(-10, -33, 22, 8); ctx.fillStyle = '#5ec8ff'; ctx.fillRect(-2, -31, 12, 3); ctx.restore(); }
     ctx.restore();
-    if (pl.welding) { const tip = weldTip(pl), fl = .6 + Math.random() * .4; glow(tip.x, tip.y, 70 * fl, '170,225,255', .9); glow(tip.x, tip.y, 26, '255,255,255', .9 * fl); ctx.fillStyle = '#fff'; ctx.fillRect(tip.x - 3, tip.y - 3, 6, 6); }
+    if (pl.welding) { const tip = weldTip(pl), fl = .6 + Math.random() * .4, st = weldStyle(), rgb = ['170,225,255', '120,200,255', '255,190,110', '150,255,190'][st]; if (st === 1 || st === 3) { const h0 = surfPoint(pl.ang, 26, 0); ctx.strokeStyle = `rgba(${rgb},${.5 + .4 * fl})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(h0.x, h0.y); ctx.lineTo(tip.x, tip.y); ctx.stroke(); } if (st === 2 && Math.sin(G.time * 22) > 0) glow(tip.x, tip.y, 110, '255,220,150', .8); glow(tip.x, tip.y, 70 * fl, rgb, .9); glow(tip.x, tip.y, 26, '255,255,255', .9 * fl); ctx.fillStyle = '#fff'; ctx.fillRect(tip.x - 3, tip.y - 3, 6, 6); }
     if (pl.drinking) { ctx.fillStyle = '#9be8ff'; for (let i = 0; i < 3; i++) { const q = (G.time * 3 + i / 3) % 1; ctx.globalAlpha = 1 - q; const px = P.pos.x + Math.cos(pl.ang) * (pl.r + 36 + q * 14), py = P.pos.y + Math.sin(pl.ang) * (pl.r + 36 + q * 14); ctx.fillRect(px - 2, py - 2, 4, 4); } ctx.globalAlpha = 1; }
   }
   G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); ctx.fillStyle = p.col; const s = p.size * (.5 + .5 * p.life / p.max); ctx.fillRect(Math.round(p.x / 2) * 2 - s / 2, Math.round(p.y / 2) * 2 - s / 2, s, s); }); ctx.globalAlpha = 1;
