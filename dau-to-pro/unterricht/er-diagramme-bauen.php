@@ -208,7 +208,7 @@ body{font-family:"Space Grotesk", "Trebuchet MS", "Segoe UI",sans-serif}
 (()=>{'use strict';
 const $=id=>document.getElementById(id), svgNS='http://www.w3.org/2000/svg', clone=x=>JSON.parse(JSON.stringify(x));
 const KEY='er-werkstatt-chen-v1:account:'+String(<?=json_encode($account)?>); let state={exercise:'bibliothek',documents:{},answers:{}}; let selected=null,multi=new Set(),mode='select',connectStart=null,drag=null,viewport={x:110,y:95,z:1},history=[],future=[],grid=true,spaceHeld=false,dirty=false;
-let projectStore=null;
+let projectStore=null,cachedProjects=null;
 const PROJECTS_KEY=KEY+":projects";let activeProjectId=null;let clipboard=null,guideX=null,guideY=null,connectPointer=null;
 const COLORS=['#100d18','#21182d','#363046','#60417f','#b49cff','#214979','#3f86b8','#145b5b','#49a994','#eab448','#f5f0df','#e36d78'];
 const MIN_ZOOM=.001,MAX_ZOOM=3;
@@ -218,7 +218,7 @@ const themeDefaults={background:'#100d18',gridDot:'#b49cff',edgeColor:'#b49cff',
 const defaults={table:[320,84,'Tabelle\nPK | ID | INT'],entity:[150,76,'Entität'],weak:[160,82,'Schwache Entität'],relation:[144,88,'Beziehung'],identifying:[150,94,'Beziehung'],attribute:[154,66,'Attribut'],key:[154,66,'ID'],multivalued:[154,66,'Attribut'],text:[170,52,'Notiz'],image:[400,300,'Aufgabenbild']};
 function doc(){return state.documents[state.exercise]||(state.documents[state.exercise]={nodes:[],edges:[],theme:{...themeDefaults}})}
 function newid(){return 'n'+Math.random().toString(36).slice(2,10)}
-function save(){ $('projectName').textContent=state.name||'Unbenanntes Projekt';try{doc().viewport={...viewport};doc().grid=grid;localStorage.setItem(KEY,JSON.stringify({state,viewport,grid,activeProjectId}));if(projectStore&&activeProjectId){const list=readProjects(),entry=list.find(p=>p.id===activeProjectId);if(entry)writeProjects([{...entry,state:clone(state),name:state.name||entry.name,updated:Date.now()},...list.filter(p=>p.id!==activeProjectId)])}if(!projectStore)$('saveStatus').textContent='Im Browser gesichert'}catch(e){$('saveStatus').textContent='Speichern fehlgeschlagen · JSON sichern';$('saveStatus').title=e.message;toast('Browser konnte nicht speichern. Bitte Projekt als JSON exportieren.')} }
+function save(){ $('projectName').textContent=state.name||'Unbenanntes Projekt';try{doc().viewport={...viewport};doc().grid=grid;try{localStorage.setItem(KEY,JSON.stringify({state,viewport,grid,activeProjectId}))}catch(e){if(!projectStore)throw e}if(projectStore&&activeProjectId){const list=readProjects(),entry=list.find(p=>p.id===activeProjectId);if(entry)writeProjects([{...entry,state:clone(state),name:state.name||entry.name,updated:Date.now()},...list.filter(p=>p.id!==activeProjectId)])}if(!projectStore)$('saveStatus').textContent='Im Browser gesichert'}catch(e){$('saveStatus').textContent='Speichern fehlgeschlagen · JSON sichern';$('saveStatus').title=e.message;toast('Browser konnte nicht speichern. Bitte Projekt als JSON exportieren.')} }
 function checkpoint(){history.push(JSON.stringify({state,selected,multi:[...multi]}));if(history.length>70)history.shift();future=[];dirty=false}
 function restore(s){try{const x=JSON.parse(s);state=x.state;selected=x.selected;multi=new Set(x.multi||[]);renderTask();render();save()}catch(e){toast('Wiederherstellung fehlgeschlagen')}}
 function undo(){if(!history.length)return;closeMenus();finishInlineEditor();future.push(JSON.stringify({state,selected,multi:[...multi]}));restore(history.pop())}
@@ -607,8 +607,9 @@ function setMode(m){mode=m;connectStart=null;render()}
 function renderTask(){$('taskSelect').value=state.exercise;const t=TASKS.find(x=>x.id===state.exercise);const body=$('taskBody');body.replaceChildren();const desc=document.createElement('div');desc.className='task-desc';const h=document.createElement('h2');h.textContent=t.title;const p=document.createElement('p');p.textContent=t.intro;desc.append(h,p);body.append(desc);if(t.note){const n=document.createElement('div');n.className='note';n.textContent=t.note;body.append(n)}const e=document.createElement('div');e.className='eyebrow';e.textContent='Ausgangssituation';body.append(e);t.facts.forEach((f,i)=>{const row=document.createElement('div');row.className='fact';const b=document.createElement('b');b.textContent=String(i+1).padStart(2,'0');const p=document.createElement('span');p.textContent=f;row.append(b,p);body.append(row)});if(t.questions.length){const e=document.createElement('div');e.className='eyebrow';e.textContent='Arbeitsauftrag';body.append(e);t.questions.forEach(q=>{const p=document.createElement('p');p.className='question';p.textContent=q;body.append(p);const key=q[0];if(t.answers.includes(key)){const label=document.createElement('div');label.className='small';label.style.color='#8ba7cd';label.style.marginBottom='6px';label.textContent='Antwort '+key+')';const ta=document.createElement('textarea');ta.className='answer';ta.setAttribute('aria-label','Begründung '+key+' zu '+t.title);ta.placeholder='Hier deine Begründung eingeben …';const a=state.answers[state.exercise]||(state.answers[state.exercise]={});ta.value=a[key]||'';ta.addEventListener('input',()=>{a[key]=ta.value;save()});body.append(label,ta)}})}}
 function switchTask(id){finishInlineEditor();closeMenus();save();cancelPlacement();state.exercise=id;selected=null;multi.clear();closePicker();connectStart=null;history=[];future=[];renderTask();viewport=doc().viewport||{x:110,y:95,z:1};grid=doc().grid!==false;render();save()}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-function readProjects(){const raw=localStorage.getItem(PROJECTS_KEY);if(!raw)return [];const list=JSON.parse(raw);if(!Array.isArray(list))throw Error('Projektliste beschädigt');return list}
-function writeProjects(list){localStorage.setItem(PROJECTS_KEY,JSON.stringify(list));projectStore?.changed()}
+function readProjects(){if(cachedProjects)return cachedProjects;const raw=localStorage.getItem(PROJECTS_KEY);if(!raw)return [];const list=JSON.parse(raw);if(!Array.isArray(list))throw Error('Projektliste beschädigt');return cachedProjects=list}
+function replaceProjectCache(list){cachedProjects=list;try{localStorage.setItem(PROJECTS_KEY,JSON.stringify(list))}catch(e){toast('Browser-Speicher voll. Kontospeicherung läuft; JSON als zusätzliche Sicherung exportieren.')}}
+function writeProjects(list){replaceProjectCache(list);projectStore?.changed()}
 function exportProject(asNew=false){
  finishInlineEditor();let name=state.name||'';
  if(asNew||!name){const entered=window.prompt('Projektname:',name||'');if(entered===null)return false;name=entered.trim().slice(0,120);if(!name){toast('Bitte einen Projektnamen eingeben');return false}}
@@ -792,13 +793,13 @@ if(window.GDMErProjectStore){
   if(Object.values(state.documents).some(d=>d.nodes.length||d.edges.length)||Object.values(state.answers).some(a=>Object.values(a).some(Boolean))){
    if(!entry||JSON.stringify(entry.state)!==JSON.stringify(state)){
     const id=newid(),name=state.name||'Wiederhergestellter Arbeitsstand';
-    localStorage.setItem(PROJECTS_KEY,JSON.stringify([{id,name,state:{...clone(state),name},updated:Date.now()},...list]));
+    replaceProjectCache([{id,name,state:{...clone(state),name},updated:Date.now()},...list]);
     activeProjectId=id;state.name=name;
    }
   }
  }catch(e){toast('Browser-Sicherung prüfen: '+e.message)}
  projectStore=window.GDMErProjectStore({key:PROJECTS_KEY,csrf:<?=json_encode($projectCsrf)?>,
- read:readProjects,validate:p=>validateProject(p.state),
+ read:readProjects,replace:replaceProjectCache,validate:p=>validateProject(p.state),
  status:message=>{$('saveStatus').textContent=message},
  refreshed:recovered=>{activeProjectId=recovered.get(activeProjectId)||activeProjectId;if($('projectsDialog').open)renderProjects()}});
  projectStore.start();

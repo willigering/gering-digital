@@ -1,14 +1,14 @@
 /* Account project storage. Local data stays available until acknowledged by the server. */
 (function(){
 'use strict';
-window.GDMErProjectStore=function({key,csrf,read,validate,status,refreshed}){
+window.GDMErProjectStore=function({key,csrf,read,replace,validate,status,refreshed}){
  const known=new Map();let ready=false,running=false,timer=null,revision=0;
  const content=p=>JSON.stringify([p.name,p.state]);
  const api=async body=>{
   const r=await fetch('../api/er-projects.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-DTP-CSRF':csrf},body:JSON.stringify(body)});
   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'Kontospeicherung fehlgeschlagen');return data;
  };
- function changed(){revision++;status('Lokal gesichert · Kontospeicherung ausstehend');clearTimeout(timer);timer=setTimeout(flush,900)}
+ function changed(){revision++;status('Kontospeicherung ausstehend');clearTimeout(timer);timer=setTimeout(flush,900)}
  async function flush(){
   if(!ready||running)return;running=true;const snapshot=revision;
   try{
@@ -18,7 +18,7 @@ window.GDMErProjectStore=function({key,csrf,read,validate,status,refreshed}){
    }
    for(const [id,old] of known){if(ids.has(id)||old.deleted)continue;const r=await api({action:'delete',id,version:old.version});known.set(id,{version:r.version,deleted:true});}
    status(snapshot===revision?'Im Benutzerkonto gespeichert':'Weitere Änderungen werden gespeichert');
-  }catch(e){status(e.message+' · lokal gesichert');}
+  }catch(e){status(e.message+' · bitte JSON sichern');}
   finally{running=false;if(snapshot!==revision){clearTimeout(timer);timer=setTimeout(flush,900)}}
  }
  async function start(){
@@ -26,7 +26,7 @@ window.GDMErProjectStore=function({key,csrf,read,validate,status,refreshed}){
   try{
    const remote=await api({action:'list'}),local=read();
    // Retain a separate pre-migration copy; never clear old browser keys.
-   if(!localStorage.getItem(key+':before-database'))localStorage.setItem(key+':before-database',JSON.stringify(local));
+   try{if(!localStorage.getItem(key+':before-database'))localStorage.setItem(key+':before-database',JSON.stringify(local))}catch{/* Existing browser originals remain untouched if the extra backup exceeds quota. */}
    const merged=new Map(),recovered=new Map();
    for(const row of remote.items){known.set(row.id,{version:row.version,deleted:row.deleted,content:row.entry?content(row.entry):null});if(!row.deleted){validate(row.entry);merged.set(row.id,row.entry)}}
    for(const p of local){validate(p);const row=known.get(p.id);
@@ -41,7 +41,7 @@ window.GDMErProjectStore=function({key,csrf,read,validate,status,refreshed}){
    }
    // Read local again if the user saved while the list request was running.
    if(revision)for(const p of read())if(!known.has(p.id))merged.set(p.id,p);
-   localStorage.setItem(key,JSON.stringify([...merged.values()]));ready=true;refreshed(recovered);await flush();
+   replace([...merged.values()]);ready=true;refreshed(recovered);await flush();
   }catch(e){status(e.message+' · Browserprojekte erhalten');}
  }
  window.addEventListener('online',()=>{if(ready)flush();else start()});
