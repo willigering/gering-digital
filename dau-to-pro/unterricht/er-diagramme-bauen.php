@@ -356,7 +356,7 @@ function drawTable(g,n){
 }
 let activeCellFinish=null;
 function editTableCell(n,row,column,value){
- if(activeCellFinish)activeCellFinish();
+ finishInlineEditor();
  const layout=tableLayout(n),data=layout.data,index=data&&row===0?column:row-1;
  if(row===0&&!data)return;
  const field=data&&row===0?1:column;
