@@ -225,7 +225,7 @@ function createComposer(){
     '<p class="gdm-small">Anrede im PDF: Sehr geehrte Damen und Herren,</p>',
     '<label>E-Mail-Begleittext<textarea id="gdm-message" rows="7" maxlength="6000" required></textarea></label>',
     '<div class="gdm-attachments"><strong>Anhänge</strong>',
-    '<div><span class="gdm-file-icon">PDF</span><span><strong id="gdm-map-attachment">Bewerbungsmappe_Willi_Gering.pdf · Prüfung ausstehend</strong><small>Nur Seite 2 wird für den Betrieb beschriftet. Deckblatt, Lebenslauf, Arbeitszeugnis und Unterschrift bleiben unverändert.</small></span></div>',
+    '<div><span class="gdm-file-icon">PDF</span><span><strong id="gdm-map-attachment">Bewerbungsmappe_Willi_Gering.pdf · Prüfung ausstehend</strong><small>Seite 2 wird für den Betrieb beschriftet. Auf dem Deckblatt wird „Arbeitszeugnis“ unter Anlagen ergänzt. Lebenslauf, Zeugnisse und Unterschrift bleiben unverändert.</small></span></div>',
     '<label class="gdm-check" id="gdm-cv-choice"><input type="checkbox" id="gdm-attach-cv"><span>Lebenslauf und Zeugnisse sind bereits in der Mappe enthalten</span></label>',
     '<label>Weitere PDFs (optional, höchstens 3 Dateien / insgesamt 8 MB)',
     '<input id="gdm-other-pdfs" type="file" accept=".pdf,application/pdf" multiple></label></div>',
