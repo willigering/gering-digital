@@ -20,5 +20,6 @@ function browser(initial=[],quota=false){const storage=new Map([['projects',JSON
  const c=browser(b.read());await c.store.start();assert.equal(c.read().length,2);assert(c.read().some(p=>p.name.includes('Browser-Sicherung')));
  a.set([]);await a.store.flush();assert(db.get('one').deleted);
  const d=browser();await d.store.start();assert(!d.read().some(p=>p.id==='one'));
- const full=browser([p('quota','Browser voll')],true);await full.store.start();assert.equal(db.get('quota').entry.name,'Browser voll');assert.match(full.status(),/Benutzerkonto gespeichert/);\n assert(calls>0);console.log('ER store: migration, second device, conflict recovery, acknowledged saves and tombstones OK');
+ const full=browser([p('quota','Browser voll')],true);await full.store.start();assert.equal(db.get('quota').entry.name,'Browser voll');assert.match(full.status(),/Benutzerkonto gespeichert/);
+ assert(calls>0);console.log('ER store: migration, second device, conflict recovery, acknowledged saves and tombstones OK');
 })().catch(e=>{console.error(e);process.exit(1)});
