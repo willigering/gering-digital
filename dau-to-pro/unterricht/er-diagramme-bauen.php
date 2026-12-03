@@ -363,13 +363,13 @@ function editTableCell(n,row,column,value){
  const editor=document.createElement('input');editor.value=value;editor.setAttribute('aria-label','Tabelleninhalt bearbeiten');
  const host=svg('foreignObject',{x:-n.w/2,y:-n.h/2+layout.heading+row*layout.rowHeight,width:n.w,height:layout.rowHeight},$('nodes').querySelector('[data-id="'+n.id+'"]'));
  editor.style.cssText='width:100%;height:100%;box-sizing:border-box;background:#100d18;color:#fff;border:1px solid #b49cff;font-size:14px';host.append(editor);
- for(const event of ['pointerdown','dblclick','keydown'])editor.addEventListener(event,e=>e.stopPropagation());
+ for(const event of ['pointerdown','dblclick'])editor.addEventListener(event,e=>e.stopPropagation());
  let finished=false;function finish(cancel=false){if(finished)return;finished=true;if(activeCellFinish===finish)activeCellFinish=null;
  if(!cancel&&editor.value!==value){checkpoint();
  if(data&&row>0){const lines=layout.rows.map(row=>row.join(' | '));const cells=layout.rows[index].slice();cells[column]=editor.value.replace(/[|\r\n]/g,' ');lines[index]=cells.join(' | ');n.tableRows=lines.join('\n')}
  else{const old=(data?layout.columns:layout.rows)[index],next={...old};next[['key','name','type'][field]]=editor.value.replace(/[|\r\n]/g,' ');const lines=n.text.split('\n');lines[index+1]=[next.key,next.name,next.type].join(' | ');n.text=lines.join('\n');if(field===1)for(const e of doc().edges)for(const [endpoint,port] of [['from','fromPort'],['to','toPort']])if(e[endpoint]===n.id&&e[port]==='column:'+old.name)e[port]='column:'+next.name}
  render();save()}else host.remove()}
- activeCellFinish=finish;editor.onblur=()=>finish();editor.addEventListener('keydown',e=>{if(e.key==='Enter')finish();if(e.key==='Escape')finish(true)});editor.focus();editor.select();
+ activeCellFinish=finish;editor.onblur=()=>finish();editor.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.stopPropagation();e.preventDefault()}if(e.key==='Enter')finish();if(e.key==='Escape')finish(true)});editor.focus();editor.select();
 }
 function tablePortAt(n,point){if(n.type!=='table')return '';const l=tableLayout(n),index=Math.floor((point.y-(n.y-n.h/2)-l.heading)/l.rowHeight)-1;return tablePortOptions(n)[index]?.[0]||''}
 function tablePortOptions(n){

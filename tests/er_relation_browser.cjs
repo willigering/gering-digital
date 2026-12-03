@@ -62,7 +62,7 @@ async function run() {
     await source.locator('[data-row="2"][data-cell="1"]').dblclick();
     await cell.fill('Titel');
     page.once('dialog',dialog=>dialog.accept('Zeilentest'));
-    await page.locator('#exportJson').click();
+    await cell.press('Control+s');
     const projects=await page.evaluate(()=>JSON.parse(localStorage.getItem('er-werkstatt-chen-v1:account:0:projects')));
     assert.match(projects[0].state.documents.bibliothek.nodes.find(n=>n.id==='source').text,/Titel/);
 
