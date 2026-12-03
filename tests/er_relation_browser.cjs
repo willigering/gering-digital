@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const {chromium} = require('playwright');
+const {chromium, expect} = require('playwright');
 
 async function run() {
   const file = path.join(__dirname, '../dau-to-pro/unterricht/er-diagramme-bauen.php');
@@ -70,9 +70,11 @@ async function run() {
       await page.locator('#tableGroup').fill(group);
       await page.locator('#tableRows').fill(rows);
       await page.locator('#tableForm button[type=submit]').click();
+      await expect(page.locator('#tableDialog')).not.toBeVisible();
     };
     await showData(source, '', '2 | Müller\n1 | Becker');
     await showData(target, 'Shard 1', '1 | Mathematik\n2 | Deutsch');
+    await expect(target).toContainText('Shard 1');
     assert.match(await target.textContent(), /Shard 1KursKursNrName1Mathematik2Deutsch/);
     await edit();
     await page.locator('#edgeNotation').selectOption('reference');
