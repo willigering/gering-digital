@@ -344,7 +344,7 @@ function drawTable(g,n){
    const value=cells[i]||'';
    const x=left+w*fractions[i],width=w*(fractions[i+1]-fractions[i]);
    const shard=data&&/\bSHARD\b/i.test(columns[i]?.key||'');
-   svg('rect',{'data-row':index,'data-cell':i,x,y,width,height:rowHeight,fill:shard?'#c2973c44':index===0?'#62aaa744':index%2?'#ffffff0d':'none',stroke,'stroke-opacity':.38,'pointer-events':'all'},g).addEventListener('dblclick',ev=>{ev.stopPropagation();editTableCell(n,index,i,value)});
+   const cell=svg('rect',{'data-row':index,'data-cell':i,x,y,width,height:rowHeight,fill:shard?'#c2973c44':index===0?'#62aaa744':index%2?'#ffffff0d':'none',stroke,'stroke-opacity':.38,'pointer-events':'all'},g);cell.addEventListener('pointerdown',ev=>ev.stopPropagation());cell.addEventListener('dblclick',ev=>{ev.stopPropagation();editTableCell(n,index,i,value)});
    label(value,x+5,y+rowHeight/2,width-10,Math.min((n.fontSize||16)-2,rowHeight*.74),index===0||!data&&i===0?700:400);
   });
   if(index>0)for(const side of [-1,1]){
