@@ -10,7 +10,8 @@ const cv = $('#game'), ctx = cv.getContext('2d');
 let W = innerWidth, H = innerHeight, dpr = 1;
 let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT = 0, animT = 0;
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
-const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255') };
+const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9), gal: makeGalaxyTile(768, 5, 21) };
+const shoots = [];
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -669,14 +670,29 @@ function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWi
 function drawBg() {
   const w = cv.width, h = cv.height; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
   const s = Math.max(w / bg.neb.width, h / bg.neb.height); ctx.drawImage(bg.neb, 0, 0, bg.neb.width * s, bg.neb.height * s);
-  ctx.imageSmoothingEnabled = false;
   const cx = G ? cam.x : performance.now() * .004, cy = G ? cam.y : 0, z = G ? cam.zoom : .6;
+  const tile = (t, f, scale, alpha, mode) => {
+    const sz = t.width * scale * dpr, ox = -((cx * z * f * dpr) % sz + sz) % sz, oy = -((cy * z * f * dpr) % sz + sz) % sz;
+    ctx.globalAlpha = alpha; ctx.globalCompositeOperation = mode || 'source-over';
+    for (let x = ox - sz; x < w; x += sz) for (let y = oy - sz; y < h; y += sz) ctx.drawImage(t, x, y, sz, sz);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  };
+  tile(bg.c1, .012, 2.6, .85, 'lighter'); tile(bg.gal, .03, 1.4, .9, 'lighter'); tile(bg.c2, .03, 2, .7, 'lighter');
+  ctx.imageSmoothingEnabled = false;
   [[bg.t1, .05], [bg.t2, .11], [bg.t3, .2]].forEach(([t, f]) => {
     const sz = t.width * dpr, ox = -((cx * z * f * dpr) % sz + sz) % sz, oy = -((cy * z * f * dpr) % sz + sz) % sz;
     ctx.globalAlpha = f < .1 ? .8 + .2 * Math.sin(animT * 1.3 + f * 40) : f < .15 ? .75 + .25 * Math.sin(animT * 2.1 + 3) : .7 + .3 * Math.sin(animT * 3.1 + 1);
     for (let x = ox - sz; x < w; x += sz) for (let y = oy - sz; y < h; y += sz) ctx.drawImage(t, x, y, sz, sz);
     ctx.globalAlpha = 1;
   });
+  tile(bg.cs, .08, 1, .55 + .45 * Math.sin(animT * 1.7), 'source-over'); tile(bg.cs, .16, 1, .5 + .5 * Math.sin(animT * 2.6 + 2), 'source-over');
+  // Sternschnuppen
+  if (Math.random() < .004 && shoots.length < 2) shoots.push({ x: Math.random() * w, y: Math.random() * h * .5, vx: (300 + Math.random() * 300) * dpr * (Math.random() < .5 ? 1 : -1), vy: (120 + Math.random() * 160) * dpr, t: 0 });
+  for (let i = shoots.length - 1; i >= 0; i--) { const q = shoots[i]; q.t += 1 / 60; q.x += q.vx / 60; q.y += q.vy / 60; if (q.t > 1.1) { shoots.splice(i, 1); continue; }
+    const gr = ctx.createLinearGradient(q.x, q.y, q.x - q.vx * .12, q.y - q.vy * .12); gr.addColorStop(0, `rgba(255,255,255,${1 - q.t / 1.1})`); gr.addColorStop(1, 'rgba(180,200,255,0)'); ctx.strokeStyle = gr; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx * .12, q.y - q.vy * .12); ctx.stroke(); }
+  // Geschwindigkeit im Flug: feine Staubstreifen
+  if (G && G.phase === 'flight') { const r = G.rocket, sp = Math.hypot(r.vel.x, r.vel.y); if (sp > 25) { ctx.strokeStyle = 'rgba(200,215,255,.22)'; ctx.lineWidth = dpr; const L = Math.min(40, sp * .22) * dpr * z * 1.6, dx = -r.vel.x / sp, dy = -r.vel.y / sp; ctx.beginPath();
+    for (let i = 0; i < 26; i++) { const px = ((i * 977 + (cx * z * .55 * dpr)) % w + w) % w, py = ((i * 613 + (cy * z * .55 * dpr)) % h + h) % h; ctx.moveTo(px, py); ctx.lineTo(px + dx * L, py + dy * L); } ctx.stroke(); } }
 }
 function drawHazards(z, inView) {
   for (const h of G.haz) {
@@ -691,6 +707,7 @@ function drawRing(P, front) {
   ctx.lineWidth = P.R0 * .12; ctx.beginPath(); ctx.arc(0, 0, R, front ? 0 : PI, front ? PI : TAU); ctx.stroke(); ctx.lineWidth = P.R0 * .04; ctx.globalAlpha *= .8; ctx.beginPath(); ctx.arc(0, 0, R * 1.12, front ? 0 : PI, front ? PI : TAU); ctx.stroke(); ctx.restore();
 }
 function drawPlanet(P, z) {
+  { const col = P.pal.base[3], rr = P.Rmean * 1.5, gh = ctx.createRadialGradient(P.pos.x, P.pos.y, P.Rmean * .85, P.pos.x, P.pos.y, rr); gh.addColorStop(0, col + '55'); gh.addColorStop(1, col + '00'); ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(P.pos.x, P.pos.y, rr, 0, TAU); ctx.fill(); }
   if (P.ring) drawRing(P, false);
   drawPlanetBody(P, z);
   if (P.ring) drawRing(P, true);
