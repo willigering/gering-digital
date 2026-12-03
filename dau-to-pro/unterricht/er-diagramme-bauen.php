@@ -489,7 +489,7 @@ function editTable(n){
  $('tableDialog').showModal();
 }
 $('tableCancel').onclick=()=>$('tableDialog').close();
-$('tableDialog').addEventListener('close',()=>{editingTable=null;$('canvas').focus({preventScroll:true})});
+$('tableDialog').addEventListener('close',()=>{if(!$('tableDialog').open){editingTable=null;$('canvas').focus({preventScroll:true})}});
 $('tableForm').addEventListener('submit',ev=>{
  ev.preventDefault();
  const n=findNode(editingTable),name=$('tableName').value.trim();
