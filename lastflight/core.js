@@ -93,13 +93,26 @@ const Snd = {
 };
 
 /* ---------- Eingabe ---------- */
-const input = { left: false, right: false, thrust: false, brake: false, act: false, actEdge: false, fuelk: false, fuelkEdge: false, drink: false, board: false, boardEdge: false, cyc: false, cycEdge: false, alt: false, altEdge: false };
+const input = { left: false, right: false, thrust: false, brake: false, act: false, actEdge: false, fuelk: false, fuelkEdge: false, drink: false, board: false, boardEdge: false, cyc: false, cycEdge: false, alt: false, altEdge: false, rig: false, rigEdge: false };
 const keyState = {}; const touchState = {};
 function recomputeInput() {
   const k = keyState, t = touchState, es = (key, on) => { if (on && !input[key]) input[key + 'Edge'] = true; input[key] = on; };
   input.left = !!(k.ArrowLeft || k.a || k.A || t.left); input.right = !!(k.ArrowRight || k.d || k.D || t.right);
   es('act', !!(k.e || k.E || t.act)); es('fuelk', !!(k.r || k.R || t.fuelk)); es('board', !!(k.f || k.F || t.board));
-  es('cyc', !!(k.q || k.Q || t.cyc)); es('alt', !!(k.x || k.X || t.alt));
+  es('cyc', !!(k.q || k.Q || t.cyc)); es('rig', !!(k.g || k.G || t.rig)); es('alt', !!(k.x || k.X || t.alt));
   input.drink = !!(k.t || k.T || t.drink);
   input.thrust = !!(k.w || k.W || k.ArrowUp || k[' '] || t.thrust); input.brake = !!(k.ArrowDown || k.s || k.S || t.brake);
 }
+
+/* Frauenstimme für Warnungen: Dateien unter assets/voice/<name>.mp3 (fehlt eine, bleibt es still) */
+const Voice = {
+  on: true, last: {}, cache: {}, cur: null,
+  say(key, gap) {
+    if (!this.on || typeof Audio === 'undefined') return false;
+    const now = performance.now(); if (now - (this.last[key] || -1e9) < (gap || 5000)) return false;
+    if (this.cache[key] === 0) return false;
+    let a = this.cache[key]; if (!a) { a = new Audio('assets/voice/' + key + '.mp3'); a.preload = 'auto'; a.onerror = () => { this.cache[key] = 0; }; this.cache[key] = a; }
+    this.last[key] = now; try { if (this.cur && !this.cur.paused && this.cur !== a) this.cur.pause(); a.currentTime = 0; a.volume = .9; const p = a.play(); if (p && p.catch) p.catch(() => {}); this.cur = a; } catch (e) {}
+    return true;
+  }
+};

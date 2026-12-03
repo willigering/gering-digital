@@ -267,13 +267,38 @@ function drawRocketBody(ctx, r) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(s.canvas, -s.CX * PX, -s.H * PX, s.W * PX, s.H * PX);
 }
+function plume(ctx, w, len, t, seed, ion, level) {
+  const wob = k => Math.sin(t * 38 + seed + k * 2.1) * w * .14 + Math.sin(t * 91 + seed * 3 + k) * w * .06, fl = 1 + Math.sin(t * 57 + seed) * .06 + Math.sin(t * 23 + seed * 2) * .05;
+  const pal = ion ? [['rgba(43,143,232,.75)', 'rgba(20,60,200,0)'], ['rgba(127,232,255,.85)', 'rgba(60,160,255,0)'], ['rgba(220,250,255,.95)', 'rgba(150,220,255,0)'], ['#ffffff', 'rgba(255,255,255,0)']] : [['rgba(240,80,30,.7)', 'rgba(150,20,10,0)'], ['rgba(255,160,50,.85)', 'rgba(255,90,20,0)'], ['rgba(255,235,150,.95)', 'rgba(255,170,60,0)'], ['#ffffff', 'rgba(255,230,160,0)']];
+  const sc = [[1, 1], [.74, .8], [.46, .58], [.2, .34]];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const gl = ctx.createRadialGradient(0, len * .15, 1, 0, len * .15, len * .8); gl.addColorStop(0, ion ? 'rgba(90,190,255,.4)' : 'rgba(255,150,60,.4)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.fillRect(-len * .8, -len * .6, len * 1.6, len * 1.6);
+  sc.forEach(([ws, ls], li) => {
+    const ww = w * ws, ll = len * ls * fl, g = ctx.createLinearGradient(0, 0, 0, ll); g.addColorStop(0, pal[li][0]); g.addColorStop(1, pal[li][1]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-ww, 0);
+    ctx.bezierCurveTo(-ww * 1.2 + wob(li), ll * .25, -ww * .5 + wob(li + 1), ll * .68, wob(li + 2) * (li + 1) * .5, ll);
+    ctx.bezierCurveTo(ww * .5 + wob(li + 3), ll * .68, ww * 1.2 + wob(li + 4), ll * .25, ww, 0); ctx.closePath(); ctx.fill();
+  });
+  if (level > .45) for (let k = 0; k < 3; k++) { const yy = len * (.22 + k * .2) * fl, rr = w * (.34 - k * .07); ctx.fillStyle = ion ? `rgba(200,240,255,${.5 - k * .12})` : `rgba(255,250,210,${.55 - k * .14})`; ctx.beginPath(); ctx.ellipse(0, yy, rr, rr * 1.6, 0, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
 function drawFlame(ctx, r, level, t) {
-  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (22 + 26 * level) * big * (1 + E * .12) * (.9 + .2 * Math.sin(t * 60));
-  const col = r.up && r.up.ion ? ['#2b8fe8', '#7fe8ff', '#ffffff'] : ['#e8552b', '#ffb347', '#fff3b0'];
-  const tri = (cx, w, l, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx - w, 0); ctx.lineTo(cx + w, 0); ctx.lineTo(cx, l); ctx.closePath(); ctx.fill(); };
-  const D = rocketDims(r), kk = D.n > 1 ? .62 : 1, sets = D.offs.map(o => [o * PX, kk]);
-  sets.forEach(([dx, k]) => { tri(dx, 11 * k * big * (1 + E * .06), len * k, col[0]); tri(dx, 7 * k * big, len * .72 * k, col[1]); tri(dx, 3.5 * k * big, len * .45 * k, col[2]); });
-  if (E >= 1) [-1, 1].forEach(sd => { const bx = sd * (D.hw + 1 + D.bw / 2) * PX; tri(bx, D.bw * 1.1, len * .5, col[0]); tri(bx, D.bw * .55, len * .32, col[1]); });
+  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (24 + 30 * level) * big * (1 + E * .12), ion = !!(r.up && r.up.ion);
+  const D = rocketDims(r), kk = D.n > 1 ? .62 : 1;
+  D.offs.forEach((o, i) => { ctx.save(); ctx.translate(o * PX, 0); plume(ctx, 10 * kk * big * (1 + E * .05), len * kk, t, i * 1.7, ion, level); ctx.restore(); });
+  if (E >= 1) [-1, 1].forEach(sd => { ctx.save(); ctx.translate(sd * (D.hw + 1 + D.bw / 2) * PX, 0); plume(ctx, D.bw * 1.0, len * .52, t, sd * 4.1, ion, level); ctx.restore(); });
+}
+// Lageregelungs-Düsen: Bremsen (Flamme zeigt in Flugrichtung) und Drehen
+function drawJets(ctx, r, H2, t) {
+  const hw = rocketHalfW(r), ion = !!(r.up && r.up.ion);
+  if (r.brk > .05) {
+    const lx = r.brkL.x, ly = r.brkL.y; [-1, 1].forEach(sd => { ctx.save(); ctx.translate(sd * (hw - 2), -H2 * .78); ctx.rotate(Math.atan2(ly, lx) - Math.PI / 2); plume(ctx, 4.5, 30 * r.brk, t, sd * 2.3, ion, .3); ctx.restore(); });
+  }
+  if (Math.abs(r.turnJ) > .05) {
+    const s = Math.sign(r.turnJ), k = Math.abs(r.turnJ);
+    ctx.save(); ctx.translate(-s * (hw - 1), -H2 * .9); ctx.rotate(-s * Math.PI / 2 + Math.PI); plume(ctx, 3, 18 * k, t, 7.7, ion, .2); ctx.restore();
+    ctx.save(); ctx.translate(s * (hw - 1), -H2 * .08); ctx.rotate(s * Math.PI / 2 + Math.PI); plume(ctx, 3, 18 * k, t, 3.3, ion, .2); ctx.restore();
+  }
 }
 function drawLegs(ctx, r, ext, feet) {
   // feet: [{x,y}] Fußpunkte relativ zum Ursprung (Düse), ext 0..1
@@ -341,18 +366,27 @@ function drawDeposit(ctx, d, t) {
 
 /* ---------- Basismodule ---------- */
 const MOD = {
-  hab: { name: 'Basis-Container', cost: { metal: 10, cells: 2 }, info: 'Grundversorgung: senkt Wasser- und Stromverbrauch um 35 %.' },
-  gen: { name: 'Solargenerator', cost: { metal: 8, cells: 1 }, info: 'Senkt den Stromverbrauch an Land um 40 %.' },
-  rec: { name: 'Wasserrecycler', cost: { metal: 7 }, info: 'Eis wird zu 40 % mehr Wasser verarbeitet.' },
-  drill: { name: 'Bohrturm', cost: { metal: 9, cells: 1 }, info: 'Abbau geht schneller und bringt mehr Ertrag.' },
+  hab: { name: 'Basis-Container', cost: { metal: 10, cells: 2 }, info: 'Wohnmodul: −35 % Wasser- und Stromverbrauch an Land.' },
+  solar: { name: 'Solarpanel', cost: { metal: 6, cells: 1 }, info: 'Senkt den Stromverbrauch an Land um 40 %.' },
+  gen: { name: 'Generator', cost: { metal: 8, gold: 1 }, info: 'Verbrennt Energiezellen automatisch zu Strom, wenn er knapp wird.' },
+  wat: { name: 'Trinkwasser-Generator', cost: { metal: 7, cells: 1 }, info: 'Wandelt Eis automatisch in Trinkwasser um.' },
+  cfab: { name: 'Zellenfabrik', cost: { metal: 10, gold: 2 }, info: 'Stellt aus 2 Metall + 1 Eis neue Energiezellen her.' },
+  drill: { name: 'Bohrturm', cost: { metal: 9, cells: 1 }, info: 'Handabbau schneller, mehr Ertrag; Geräte arbeiten schneller.' },
   fab: { name: 'Werkstatt', cost: { metal: 14, cells: 2, gold: 2 }, info: 'Schaltet die Fertigung von Schiffsteilen frei.' }
 };
+const RIG = {
+  ice: { name: 'Pumpe', cost: { metal: 4 } },
+  metal: { name: 'Bohrer', cost: { metal: 5, cells: 1 } },
+  cells: { name: 'Zellensammler', cost: { metal: 4, ice: 1 } },
+  gold: { name: 'Präzisionsbohrer', cost: { metal: 8, cells: 2 } },
+  rare: { name: 'Präzisionsbohrer', cost: { metal: 8, cells: 2 } }
+};
 const UPG = {
-  armor: { name: 'Titanpanzerung', cost: { metal: 12, gold: 3 }, info: 'Goldene Panzerplatten: Rumpfschaden −40 %.' },
-  ion: { name: 'Ionentriebwerk', cost: { metal: 10, rare: 4, cells: 2 }, info: 'Blauer Antrieb: +25 % Schub, −20 % Verbrauch.' },
-  sail: { name: 'Solarzellen-Hülle', cost: { gold: 4, rare: 2, metal: 6 }, info: 'Zellen auf dem Rumpf: im Flug −60 % Stromverbrauch.' },
-  radar: { name: 'Fernradar', cost: { rare: 5, metal: 8, gold: 2 }, info: 'Parabolantenne: Sensorreichweite +60 %.' },
-  shield: { name: 'Meteoritenschild', cost: { rare: 6, gold: 4, cells: 3 }, info: 'Energiefeld am Bug: Hagelschaden −75 %.' }
+  armor: { name: 'Titanpanzerung', cost: { metal: 12, gold: 3 }, req: [], info: 'Goldene Platten: Rumpfschaden −40 %.' },
+  radar: { name: 'Fernradar', cost: { rare: 5, metal: 8, gold: 2 }, req: [], info: 'Parabolantenne: Sensorreichweite +60 %.' },
+  sail: { name: 'Solarzellen-Hülle', cost: { gold: 4, rare: 2, metal: 6 }, req: ['armor'], info: 'Zellen auf dem Rumpf: im Flug −60 % Strom.' },
+  ion: { name: 'Ionentriebwerk', cost: { metal: 10, rare: 4, cells: 2 }, req: ['radar'], info: 'Blauer Antrieb: +25 % Schub, −20 % Verbrauch.' },
+  shield: { name: 'Meteoritenschild', cost: { rare: 6, gold: 4, cells: 3 }, req: ['armor', 'sail'], info: 'Energiefeld am Bug: Hagelschaden −75 %.' }
 };
 function drawModule(ctx, type, t, active) {
   const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * 2, y * 2, w * 2, h * 2); };
@@ -369,7 +403,14 @@ function drawModule(ctx, type, t, active) {
     R(-6, -9, 6, 5, '#23273a'); R(-5, -8, 4, 3, active || Math.sin(t * 6) > 0 ? '#ffb347' : '#8a5a2a');
     R(2, -16, 2, 4, '#6c5d58'); R(0, -20, 8, 2, '#c9482a'); R(6, -18, 1, 6, '#6c5d58');
     if (Math.sin(t * 9) > .6) { R(5, -10, 1, 1, '#fff3b0'); R(3, -9, 1, 1, '#ffd24a'); }
-  } else if (type === 'rec') {
+  } else if (type === 'solar') {
+    R(-1, -8, 2, 8, '#6c5d58'); R(-3, -1, 6, 1, '#4a3f3a');
+    for (let i = 0; i < 3; i++) { const x = -12 + i * 8; R(x, -17 + i, 7, 8, '#27408f'); R(x, -17 + i, 7, 1, '#9ab4ff'); R(x + 3, -17 + i, 1, 8, '#5f82e0'); R(x, -13 + i, 7, 1, '#5f82e0'); }
+  } else if (type === 'cfab') {
+    R(-11, -2, 22, 2, '#5b4a44'); R(-10, -11, 20, 9, '#8a7a4a'); R(-10, -11, 20, 2, '#d8c36a'); R(-10, -11, 2, 9, '#bba74e');
+    const pu = .5 + .5 * Math.sin(t * 5); R(-6, -8, 12, 4, '#2a2410'); R(-5, -7, 3 + (pu * 6 | 0), 2, '#f4ff7a');
+    R(4, -17, 3, 6, '#6c5d58'); R(3, -18, 5, 1, '#d8c36a'); if (Math.sin(t * 7) > .3) R(5, -20, 1, 2, '#f4ff7a');
+  } else if (type === 'rec' || type === 'wat') {
     R(-7, -2, 14, 2, '#5b4a44'); R(-6, -15, 12, 13, '#8f99a8'); R(-6, -15, 2, 13, '#b9c2d0'); R(4, -15, 2, 13, '#5f6978'); R(-6, -15, 12, 1, '#5f6978');
     R(-3, -11, 6, 6, '#1d4f66'); R(-3, -8 - Math.round(1 + Math.sin(t * 2)), 6, 3, '#43e0c8'); R(6, -10, 5, 1, '#6c5d58'); R(10, -10, 1, 8, '#6c5d58');
   } else {
@@ -442,3 +483,33 @@ function makeGalaxyTile(size, count, seed) {
   return c;
 }
 
+
+/* Geräte auf Fundstellen */
+function drawRig(ctx, d, t, working) {
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  R(-9, -2, 18, 2, '#4a3f3a');
+  if (d.type === 'ice') { R(-2, -22, 4, 20, '#8f99a8'); R(-2, -22, 1, 20, '#cdd6e2'); R(2, -22, 7, 3, '#8f99a8'); R(8, -22, 2, 10, '#6c7686'); R(7, -13 + (working ? Math.round(Math.sin(t * 8)) : 0), 4, 2, '#7ef5e0'); }
+  else { R(-1, -28, 2, 26, '#6c5d58'); R(-6, -28, 12, 4, '#a65b2e'); R(-4, -22 + (working ? Math.round(Math.sin(t * 14) * 2) : 0), 8, 5, '#d0c6b4'); R(-3, -16, 6, 12, '#7a7f92'); }
+  R(-8, -9, 4, 4, '#23273a'); R(-7, -8, 2, 2, working && Math.sin(t * 6) > 0 ? '#7dffb0' : '#2a8f5a');
+}
+function drawIcon(c, name) {
+  c.clearRect(0, 0, 16, 16); const P = (pts, f, s) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = f; c.fill(); if (s) { c.strokeStyle = s; c.lineWidth = 1; c.stroke(); } };
+  const Rr = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
+  if (name === 'ice') { P([[8, 1], [14, 7], [8, 15], [2, 7]], '#7ef5e0', '#1d8f86'); P([[8, 1], [2, 7], [8, 8]], '#d6fff8'); P([[8, 8], [14, 7], [8, 15]], '#3cc4b4'); }
+  else if (name === 'metal') { P([[4, 3], [12, 3], [13, 6], [3, 6]], '#eeeaf7', '#5a5470'); P([[3, 6], [13, 6], [15, 13], [1, 13]], '#b4adc8', '#5a5470'); Rr(5, 8, 6, 1, '#ece8f5'); }
+  else if (name === 'gold') { P([[4, 3], [12, 3], [13, 6], [3, 6]], '#fff0a0', '#7a5a10'); P([[3, 6], [13, 6], [15, 13], [1, 13]], '#f2c640', '#7a5a10'); Rr(5, 8, 6, 1, '#fff6c0'); }
+  else if (name === 'rare') { P([[8, 1], [12, 5], [12, 11], [8, 15], [4, 11], [4, 5]], '#e264ff', '#5e1a86'); P([[8, 1], [4, 5], [4, 11], [8, 8]], '#fde6ff'); P([[8, 8], [12, 5], [12, 11], [8, 15]], '#a838d8'); }
+  else if (name === 'cells') { Rr(5, 1, 6, 2, '#a89c40'); Rr(3, 3, 10, 12, '#2a2410'); Rr(4, 4, 8, 10, '#f4ff7a'); P([[9, 5], [6, 9], [8, 9], [7, 13], [11, 8], [9, 8]], '#5a4a10'); }
+  else if (name === 'water') { P([[8, 1], [13, 9], [13, 11], [11, 14], [5, 14], [3, 11], [3, 9]], '#4aa8ff', '#1d4f99'); P([[6, 8], [5, 11], [6, 12], [7, 10]], '#d6efff'); }
+  else if (name === 'power') { P([[9, 1], [3, 9], [7, 9], [6, 15], [13, 6], [9, 6]], '#ffd24a', '#7a5a10'); }
+  else if (name === 'fuel') { Rr(4, 2, 7, 12, '#e8552b'); Rr(4, 2, 7, 2, '#ffb347'); Rr(11, 5, 3, 2, '#9a8fb8'); Rr(6, 6, 3, 5, '#fff3b0'); Rr(3, 14, 9, 1, '#4a2a2a'); }
+  else if (name === 'hull') { P([[8, 1], [14, 3], [14, 9], [8, 15], [2, 9], [2, 3]], '#e08a5a', '#7a3a1a'); P([[8, 3], [12, 4], [12, 8], [8, 12]], '#f2b48a'); }
+  else if (name === 'armor') { P([[8, 1], [14, 3], [14, 9], [8, 15], [2, 9], [2, 3]], '#f2c640', '#7a5a10'); Rr(7, 3, 2, 9, '#fff0a0'); Rr(4, 6, 8, 2, '#fff0a0'); }
+  else if (name === 'radar') { P([[2, 4], [10, 4], [7, 11], [5, 11]], '#d6dbe6', '#555a6c'); Rr(7, 11, 2, 3, '#6c5d58'); Rr(5, 14, 6, 1, '#6c5d58'); Rr(10, 2, 2, 2, '#ff5a4a'); }
+  else if (name === 'sail') { Rr(2, 3, 12, 10, '#27408f'); for (let x = 2; x < 14; x += 4) Rr(x, 3, 1, 10, '#9ab4ff'); for (let y = 3; y < 13; y += 4) Rr(2, y, 12, 1, '#9ab4ff'); }
+  else if (name === 'ion') { P([[5, 2], [11, 2], [10, 7], [6, 7]], '#9aa3b5', '#4a5062'); P([[6, 7], [10, 7], [8, 15]], '#43c8e8'); P([[7, 7], [9, 7], [8, 12]], '#ffffff'); }
+  else if (name === 'shield') { c.beginPath(); c.arc(8, 9, 6, Math.PI, 0); c.lineTo(14, 9); c.arc(8, 9, 6, 0, Math.PI, false); c.closePath(); c.fillStyle = 'rgba(120,220,255,.25)'; c.fill(); c.strokeStyle = '#7fe8ff'; c.lineWidth = 1.5; c.beginPath(); c.arc(8, 9, 6, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); P([[8, 5], [10, 9], [8, 13], [6, 9]], '#cfeeff'); }
+  else { Rr(3, 3, 10, 10, '#888'); }
+}
+function iconCanvas(name, px) { const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.className = 'ic'; if (px) cv.style.width = cv.style.height = px + 'px'; drawIcon(cv.getContext('2d'), name); return cv; }
+function moduleThumb(type) { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 56; cv.className = 'thumb'; const x = cv.getContext('2d'); x.translate(32, 52); x.scale(.9, .9); drawModule(x, type, 1, false); return cv; }
