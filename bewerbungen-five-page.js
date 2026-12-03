@@ -169,6 +169,28 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
   });
   if(replaced.size!==rows.size)throw new Error(LAYOUT_ERROR);
 
+  // Add the missing third attachment in the existing cover font and list column.
+  // Legacy/synthetic PDFs without this cover layout retain their own first page.
+  const cover=pages[0];
+  const [coverRef,...coverExtra]=contentRefs(cover);
+  const coverStream=doc.context.lookup(coverRef);
+  if(coverStream instanceof PDFRawStream&&!coverExtra.length){
+    const coverSource=decode(coverStream);
+    const previous=coverSource.match(/\/F1 16\.000601 Tf\s+1 0 0\.000000 -1 94\.559998 907\.840027 Tm\s*\[([^\]]*)\] TJ/);
+    if(previous&&previous[1].includes("<037B>")){
+      const coverFont=cover.node.Resources()?.lookup(key("Font"))?.get(key("F1"));
+      if(String(coverFont)!==String(page.node.Resources().lookup(key("Font")).get(key("F1"))))throw new Error(LAYOUT_ERROR);
+      const label="• Arbeitszeugnis";
+      const absent=[...label].filter(char=>!glyphs.has(char));
+      if(absent.length)throw new Error("Der Anlagenhinweis kann nicht in der Originalschrift ergänzt werden.");
+      // Position in the existing Anlagen column, below Lebenslauf.
+      const hex=[...label].map(char=>glyphs.get(char)).join("");
+      const blank=/(\/F1 16\.000601 Tf\s+1 0 0\.000000 -1 94\.559998 928\.960022 Tm\s*)\[[^\]]*\] TJ/;
+      if(!blank.test(coverSource))throw new Error(LAYOUT_ERROR);
+      doc.context.assign(coverRef,doc.context.flateStream(coverSource.replace(blank,(_,start)=>start.replace("94.559998 928.960022", "472.121419 928.960022")+"[<"+hex+">] TJ")));
+    }
+  }
+
   // Replace the stream itself so the former address is absent from the export.
   doc.context.assign(ref,doc.context.flateStream(updated));
   const output=await doc.save({useObjectStreams:false,updateFieldAppearances:false});
