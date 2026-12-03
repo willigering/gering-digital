@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { neb: makeNebula(1100, 700, 77), t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), c1: makeCloudTile(512, 31, ['150,60,220', '60,120,230', '220,70,170'], .34), c2: makeCloudTile(512, 57, ['60,170,200', '120,70,210', '230,110,90'], .26), cs: makeColorStarTile(512, 34, 9), gals: ['spiral', 'bar', 'ellip', 'edge', 'spiral', 'ellip'].map((k, i) => makeGalaxySprite(512, k, i + 1)) };
 const shoots = [];
-const VERSION = 'v0.15 · 03.12.2026';
+const VERSION = 'v0.16 · 03.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -820,15 +820,27 @@ function drawHazards(z, inView) {
     }
   }
 }
-function drawRing(P, front) {
-  const R = P.R0 * P.ring.w; ctx.save(); ctx.translate(P.pos.x, P.pos.y); ctx.rotate(P.ring.tilt); ctx.scale(1, .3); ctx.strokeStyle = P.ring.col; ctx.globalAlpha = front ? .85 : .5;
-  ctx.lineWidth = P.R0 * .12; ctx.beginPath(); ctx.arc(0, 0, R, front ? 0 : PI, front ? PI : TAU); ctx.stroke(); ctx.lineWidth = P.R0 * .04; ctx.globalAlpha *= .8; ctx.beginPath(); ctx.arc(0, 0, R * 1.12, front ? 0 : PI, front ? PI : TAU); ctx.stroke(); ctx.restore();
+function ringParts(P) {
+  if (P.ring.pp) return P.ring.pp; const rnd = mulberry32(P.seed * 7 + 3), pp = [], bands = [[.9, 1.02], [1.06, 1.16], [1.2, 1.3]];
+  for (let i = 0; i < 1300; i++) { const bd = bands[i % 3], k = bd[0] + rnd() * (bd[1] - bd[0]), r = P.R0 * P.ring.w * k / 1.1; pp.push({ a: rnd() * TAU, r, w: .16 / Math.pow(k, 1.5) * (.9 + rnd() * .2), s: .8 + rnd() * 1.2, l: rnd() < .25 }); }
+  return P.ring.pp = pp;
 }
+function drawRing(P, front, z) {
+  const pp = ringParts(P), cs = Math.cos(P.ring.tilt), sn = Math.sin(P.ring.tilt), u = Math.max(1.4 / (z || .5), P.R0 * .011);
+  ctx.save(); ctx.translate(P.pos.x, P.pos.y); ctx.fillStyle = P.ring.col;
+  for (const q of pp) {
+    const a = q.a + animT * q.w, sa = Math.sin(a); if ((sa > 0) !== front) continue;
+    const x = Math.cos(a) * q.r, y = sa * q.r * .3, px = x * cs - y * sn, py = x * sn + y * cs, d = u * q.s;
+    ctx.globalAlpha = q.l ? 1 : front ? .85 : .55; ctx.fillRect(px - d / 2, py - d / 2, d, d);
+  }
+  ctx.restore();
+}
+const ringLate = [];
 function drawPlanet(P, z) {
   { const col = P.pal.base[3], rr = P.Rmean * 1.5, gh = ctx.createRadialGradient(P.pos.x, P.pos.y, P.Rmean * .85, P.pos.x, P.pos.y, rr); gh.addColorStop(0, col + '55'); gh.addColorStop(1, col + '00'); ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(P.pos.x, P.pos.y, rr, 0, TAU); ctx.fill(); }
-  if (P.ring) drawRing(P, false);
+  if (P.ring) drawRing(P, false, z);
   drawPlanetBody(P, z);
-  if (P.ring) drawRing(P, true);
+  if (P.ring) { if (G && P === curP() && (G.phase === 'ground' || G.phase === 'exit' || G.phase === 'launch' || G.phase === 'landing')) ringLate.push([P, z]); else drawRing(P, true, z); }
 }
 function drawPlanetBody(P, z) {
   if (P.dirty) renderPlanetTex(P); const S = P.tex.S * TEX_T;
@@ -902,6 +914,7 @@ function render() {
     if (pl.welding) { const tip = weldTip(pl), fl = .6 + Math.random() * .4, st = weldStyle(), rgb = ['170,225,255', '120,200,255', '255,190,110', '150,255,190'][st]; if (st === 1 || st === 3) { const h0 = surfPoint(pl.ang, 26, 0); ctx.strokeStyle = `rgba(${rgb},${.5 + .4 * fl})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(h0.x, h0.y); ctx.lineTo(tip.x, tip.y); ctx.stroke(); } if (st === 2 && Math.sin(G.time * 22) > 0) glow(tip.x, tip.y, 110, '255,220,150', .8); glow(tip.x, tip.y, 70 * fl, rgb, .9); glow(tip.x, tip.y, 26, '255,255,255', .9 * fl); ctx.fillStyle = '#fff'; ctx.fillRect(tip.x - 3, tip.y - 3, 6, 6); }
     if (pl.drinking) { ctx.fillStyle = '#9be8ff'; for (let i = 0; i < 3; i++) { const q = (G.time * 3 + i / 3) % 1; ctx.globalAlpha = 1 - q; const px = P.pos.x + Math.cos(pl.ang) * (pl.r + 36 + q * 14), py = P.pos.y + Math.sin(pl.ang) * (pl.r + 36 + q * 14); ctx.fillRect(px - 2, py - 2, 4, 4); } ctx.globalAlpha = 1; }
   }
+  for (const [Q, zz] of ringLate) drawRing(Q, true, zz); ringLate.length = 0; ctx.globalAlpha = 1;
   G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); ctx.fillStyle = p.col; const s = p.size * (.5 + .5 * p.life / p.max); ctx.fillRect(Math.round(p.x / 2) * 2 - s / 2, Math.round(p.y / 2) * 2 - s / 2, s, s); }); ctx.globalAlpha = 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const pl = G.player, ringAt = (wx, wy, frac, col) => { const sx = W / 2 + cam.shift + (wx - cam.x) * z, sy = H / 2 + (wy - cam.y) * z - 54 * z; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, TAU); ctx.stroke(); ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(sx, sy, 14, -PI / 2, -PI / 2 + TAU * frac); ctx.stroke(); };
