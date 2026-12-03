@@ -1013,7 +1013,7 @@ const matrix=n=>(n.tableRows||'').split('\n').map(l=>l.split('|').map(v=>v.trim(
 function writeMatrix(n,rows){n.tableRows=rows.map(r=>r.map(v=>String(v||'').replace(/[|\r\n]/g,' ')).join(' | ')).join('\n');}
 function writeColumns(n,cols){n.text=[n.text.split('\n')[0],...cols.map(c=>[c.key,c.name,c.type].join(' | '))].join('\n');}
 function sheetResize(n,cols,rows){
- const old=tableColumns(n),data=matrix(n);while(old.length<cols)old.push({key:'',name:'Spalte'+(old.length+1),type:'VARCHAR(100)'});
+ const old=tableColumns(n),data=matrix(n);cols=Math.min(20,cols);rows=Math.min(50,rows);while(old.length<cols){let i=old.length+1;while(old.some(c=>c.name==='Spalte'+i))i++;old.push({key:'',name:'Spalte'+i,type:'VARCHAR(100)'});}
  while(data.length<rows)data.push(Array(old.length).fill(''));
  for(const row of data)while(row.length<old.length)row.push('');
  writeColumns(n,old);writeMatrix(n,data);n.w=old.length*CELL_W;n.h=(data.length+2)*CELL_H;n.tableView='data';
@@ -1032,6 +1032,7 @@ function cellPort(row,col){return 'cell:'+row+':'+col;}
 const oldTablePortOptions=tablePortOptions;tablePortOptions=function(n){const options=oldTablePortOptions(n);if(n.type!=='table'||!isCodd())return options;const cols=tableColumns(n);return [...options,...cols.map(c=>['column:'+c.name,'Spalte · '+c.name]),...Array.from({length:matrix(n).length+1},(_,r)=>cols.map((c,i)=>[cellPort(r,i),(r===0?'Spaltenkopf':'Zeile '+r)+' · '+c.name])).flat()];};
 const oldTableAnchor=tableAnchor;
 tableAnchor=function(n,port,direction){
+ if(isCodd()&&n.type==='table'&&port?.startsWith('row:')){const r=Number(port.slice(4));if(Number.isInteger(r)&&r>=0&&r<matrix(n).length)return{x:n.x+direction*n.w/2,y:n.y-n.h/2+(r+2.5)*CELL_H};}
  if(n.type==='table'&&port?.startsWith('cell:')){const [,r,c]=port.split(':').map(Number),cols=tableColumns(n).length;if(!Number.isInteger(r)||!Number.isInteger(c)||r<0||c<0||c>=cols)return null;return{x:n.x-n.w/2+(c+(direction>0?1:0))*n.w/cols,y:n.y-n.h/2+CELL_H+(r+.5)*CELL_H};}
  if(n.type==='table'&&n.tableView==='data'&&port?.startsWith('column:')){const col=tableColumns(n).findIndex(c=>c.name===port.slice(7));if(col>=0)return tableAnchor(n,cellPort(0,col),direction);}
  return oldTableAnchor(n,port,direction);
@@ -1061,6 +1062,7 @@ sheetInput.addEventListener('paste',e=>{
  const raw=e.clipboardData.getData('text/plain');if(!/[\t\n]/.test(raw)||!sheetEditing||sheetEditing.kind==='title')return;e.preventDefault();const at=sheetEditing,n=findNode(at.id);if(!n||isGiven(n))return;
  const values=raw.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));const cols=tableColumns(n),rows=matrix(n);
  if(at.col+Math.max(...values.map(r=>r.length))>20||at.row+values.length>51){toast('Bitte höchstens 20 Spalten und 50 Datenzeilen einfügen.');return;}
+ if(values.flat().some(v=>v.length>200)||raw.length+(n.tableRows||'').length>4000){toast('Bitte kleinere Datenblöcke einfügen (höchstens 4000 Zeichen je Tabelle).');return;}
  checkpoint();sheetEditing=null;sheetInput.hidden=true;sheetResize(n,Math.max(cols.length,at.col+Math.max(...values.map(r=>r.length))),Math.max(rows.length,at.row+values.length-1));
  const nextCols=tableColumns(n),data=matrix(n);values.forEach((r,ri)=>r.forEach((v,ci)=>{const row=at.row+ri,col=at.col+ci;if(row===0){const name=v.trim().replace(/[|\n]/g,' ')||'Spalte'+(col+1);nextCols[col].name=name;}else data[row-1][col]=v;}));
  const seen=new Set();for(const c of nextCols){const stem=c.name;let i=2;while(seen.has(c.name))c.name=stem+'_'+i++;seen.add(c.name)}writeColumns(n,nextCols);writeMatrix(n,data);render();save();
