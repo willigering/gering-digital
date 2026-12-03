@@ -28,19 +28,19 @@ function makePlanet(o) {
     padAng: -PI / 2
   };
   p.name = p.name.charAt(0).toUpperCase() + p.name.slice(1);
-  const sr = mulberry32(o.seed + 99), types = ['round', 'lumpy', 'lumpy', 'egg', 'jagged', 'crater', 'crater', 'banded', 'ringed', 'ringed'];
-  const style = { type: first ? 'lumpy' : types[Math.floor(sr() * types.length)], k: 3 + Math.floor(sr() * 3), ph: sr() * TAU, amp: .1 + sr() * .08, ell: .14 + sr() * .1, bands: 5 + Math.floor(sr() * 7), ring: sr() };
+  const sr = mulberry32(o.seed + 99), types = o.meteor ? ['jagged', 'egg', 'lumpy', 'jagged'] : ['round', 'round', 'crater', 'banded', 'ringed', 'round', 'banded', 'ringed'];
+  const style = { type: first ? 'round' : types[Math.floor(sr() * types.length)], k: 3 + Math.floor(sr() * 3), ph: sr() * TAU, amp: .1 + sr() * .08, ell: .16 + sr() * .1, bands: 5 + Math.floor(sr() * 7), ring: sr() };
   const craters = Array.from({ length: 4 + Math.floor(sr() * 4) }, () => ({ a: sr() * TAU, w: .1 + sr() * .1, d: .1 + sr() * .1 }));
-  p.style = style; p.craters = craters;
+  p.style = style; p.craters = craters; p.meteor = !!o.meteor;
   if (style.type === 'ringed') p.ring = { tilt: sr() * PI, w: 1.32 + sr() * .3, col: ['#d9c9a0', '#9fd8e8', '#e8a0c0', '#c8c8d8'][Math.floor(sr() * 4)] };
   if (style.type === 'banded' && sr() < .5) p.ring = { tilt: sr() * PI, w: 1.4, col: '#c8c8d8' };
   for (let i = 0; i < N; i++) {
     const a = i / N * TAU, c = Math.cos(a), s = Math.sin(a);
-    let sm = (vnoise(c * 1.7 + 9, s * 1.7 + 9, o.seed) - .5) * .16 + (vnoise(c * 4 + 3, s * 4 + 3, o.seed + 5) - .5) * .05, rg = 1;
+    const nk = o.meteor ? 1 : .3; let sm = ((vnoise(c * 1.7 + 9, s * 1.7 + 9, o.seed) - .5) * .16 + (vnoise(c * 4 + 3, s * 4 + 3, o.seed + 5) - .5) * .05) * nk, rg = 1;
     if (style.type === 'lumpy') sm += Math.cos(style.k * a + style.ph) * style.amp;
     else if (style.type === 'egg') sm += Math.cos(2 * a + style.ph) * style.ell + Math.cos(a + style.ph * 2) * .05;
     else if (style.type === 'jagged') { rg = 1.8; sm += (vnoise(c * 14 + 7, s * 14 + 7, o.seed + 41) - .5) * .22; }
-    else if (style.type === 'crater') craters.forEach(cr => { const d = angDiff(cr.a, a) / cr.w; sm -= cr.d * Math.exp(-d * d); });
+    else if (style.type === 'crater') craters.forEach(cr => { const d = angDiff(cr.a, a) / cr.w; sm -= cr.d * .5 * Math.exp(-d * d); });
     p.smoothN[i] = sm;
     p.rug[i] = ((vnoise(c * 9 + 5, s * 9 + 5, o.seed + 9) - .5) * .36 + (vnoise(c * 22 + 1, s * 22 + 1, o.seed + 13) - .5) * .26) * rg;
     p.core[i] = p.Rcore * (.8 + .5 * (vnoise(c * 11 + 2, s * 11 + 2, o.seed + 21) - .1) + .12 * hash2(i, 3, o.seed));
