@@ -97,6 +97,7 @@
       <button class="opt sm hidden" id="mLastRun">Letzter Flug</button>
       <button class="opt sm" id="mScoresBtn">Bestenliste</button>
       <button class="opt sm" id="mLogBtn">Flugbuch</button>
+      <button class="opt sm" id="mProfile">Profil</button>
       <button class="opt sm" id="mHow">Anleitung</button>
       <button class="opt sm" id="mVol">Musik: 10 %</button>
       <button class="opt sm" id="mSfx">Effekte: 5 %</button>
@@ -151,11 +152,40 @@
   </div>
 </div>
 
+<div id="profile" class="screen hidden">
+  <div class="panel center prof-panel">
+    <h2>Profil</h2>
+    <p class="prof-status" id="profStatus">Nur auf diesem Gerät gespeichert</p>
+    <section class="prof-box" id="profAcct">
+      <h3>Konto</h3>
+      <div class="prof-in" id="profForm">
+        <input id="profNick" maxlength="14" placeholder="NICKNAME" autocomplete="username" aria-label="Nickname (3–14 Zeichen)" data-enter="profLogin">
+        <input id="profPw" type="password" maxlength="200" placeholder="PASSWORT" autocomplete="current-password" aria-label="Passwort (mindestens 8 Zeichen)" data-enter="profLogin">
+      </div>
+      <div class="list row prof-row">
+        <button class="opt small" id="profLogin">Anmelden</button>
+        <button class="opt small" id="profReg">Registrieren</button>
+        <button class="opt small hidden" id="profOut">Abmelden</button>
+      </div>
+    </section>
+    <section class="prof-box">
+      <h3>Speichercode</h3>
+      <p class="prof-code hidden" id="profCode"></p>
+      <div class="list row prof-row"><button class="opt small" id="profNewCode">Speichercode erzeugen</button></div>
+      <div class="prof-in"><input id="profCodeIn" maxlength="16" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Speichercode" data-enter="profLoad"></div>
+      <div class="list row prof-row"><button class="opt small" id="profLoad">Mit Code laden</button></div>
+    </section>
+    <p class="prof-msg" id="profMsg" role="status" aria-live="polite"></p>
+    <p class="keys prof-note">Gespeichert werden Nickname, Bestwerte, Flugbuch und Einstellungen (Musik, Effekte, Ton) – keine E-Mail; das Passwort nur als nicht umkehrbarer Hash. Kein „Passwort vergessen“: notiere dir einen Speichercode als Ersatz. <a href="/datenschutz.php" target="_blank" rel="noopener">Datenschutz</a></p>
+    <div class="list"><button class="opt" id="profClose">Zurück</button></div>
+  </div>
+</div>
+
 <div id="logbook" class="screen hidden">
   <div class="panel center">
     <h2>Flugbuch</h2>
     <div class="logbody" id="logBody"></div>
-    <p class="keys">Wird nur auf diesem Gerät gespeichert · Bestenliste bleibt unverändert</p>
+    <p class="keys">Auf diesem Gerät gespeichert – mit Profil (Menü) auch auf dem Server · Bestenliste bleibt unverändert</p>
     <div class="list"><button class="opt" id="logClose">Zurück</button></div>
   </div>
 </div>
@@ -194,7 +224,7 @@
         <li><kbd>B</kbd> Forschung (auch per Maus/Tipp: Karte anklicken, dann „Erforschen“).</li>
         <li>Am Boden <b>läuft das Spiel weiter</b>, solange Forschung, Flugbuch oder Anleitung offen sind: Maschinen fördern, Strom sinkt. Wird der Strom knapp, schließt sich das Menü. Echte Pause: <kbd>Esc</kbd>.</li>
         <li>Technologien mit Stufen I–V: Solarpanel, Generator, Trinkwasser, Uran-Aufbereitung, Bohrtechnik, Werkstatt (I–III).</li>
-        <li>Erforscht wird am Landemodul; danach gilt die Stufe <b>auf jeder Welt</b> – die Anlagen bauen sich bei jeder Landung selbst auf.</li>
+        <li>Erforscht wird am <b>Forschungs-Modul</b> direkt an der Basis; danach gilt die Stufe <b>auf jeder Welt</b>. Das Modul wächst mit jeder Stufe (Paneele, Kamin, Antenne, Tankkuppel, Uran-Container, Bohrturm) und baut sich bei jeder Landung selbst auf.</li>
         <li>Jede Stufe kostet etwa doppelt so viel, höhere zusätzlich Gold und Seltene Erden.</li>
         <li><b>Werkstatt</b>: schaltet Schiffsteile frei (Panzerung, Radar, Solar-Ausleger, Ionentriebwerk, Schild).</li></ul></section>
       <section class="hcard"><h3>Rakete</h3><ul>
@@ -209,12 +239,14 @@
         <li>Gepunktete Bahn: <span class="c-ok">grün</span> Orbit · <span class="c-warn">gelb</span> zu schnell · grau verfehlt.</li>
         <li>Tempo ≤ 85 im Orbit → Autopilot landet rückwärts.</li>
         <li>Nur noch Landereserve: Schub und Bremse gesperrt.</li>
+        <li>Verloren ist die Rakete erst, wenn ihre Flugbahn <b>keinen Orbit mehr erreicht</b> – auch ohne Treibstoff oder Strom fliegt sie weiter, solange ein Planet auf Kurs liegt.</li>
         <li>Gefährlich: Sterne, Schwarze Löcher, Hagel, jeder Aufprall. Wracks langsam anfliegen.</li>
         <li><kbd>M</kbd> Übersicht (nur im Flug): zoomt heraus auf Route, besuchte Welten und Radarkontakte.</li></ul></section>
       <section class="hcard"><h3>Anzeigen &amp; Flugbuch</h3><ul>
         <li>Oben: Rohstoffe · links: Rumpf, Strom, Wasser, Treibstoff · rechts: Missionsziele und Aktionen.</li>
         <li>Unten links: Radar (am Boden Planetenkarte).</li>
         <li>Flugbuch im Menü: Welten, Wracks, Schiffsteile, längster Sprung.</li>
+        <li><b>Profil</b> im Menü: mit Konto (Nickname + Passwort) oder Speichercode sicherst du Bestwerte, Flugbuch und Einstellungen – automatisch nach jedem Flug, auch auf anderen Geräten.</li>
         <li>Nach einem Flug: Name im Hauptmenü eintragen.</li></ul></section>
     </div>
     </div>

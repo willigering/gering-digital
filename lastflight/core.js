@@ -25,7 +25,7 @@ const fmt = n => Math.round(n).toLocaleString('de-DE');
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem('lastflight.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('lastflight.' + k, JSON.stringify(v)); } catch (e) { } }
+  set(k, v) { try { localStorage.setItem('lastflight.' + k, JSON.stringify(v)); if (k === 'vol' || k === 'sfxv' || k === 'mute' || k === 'name') localStorage.setItem('lastflight.pt', String(Date.now())); } catch (e) { } } // pt: Zeitpunkt der letzten Profil-Änderung (Name/Einstellungen) für das Zusammenführen
 };
 
 /* ---------- Ton (WebAudio, keine Dateien) ---------- */

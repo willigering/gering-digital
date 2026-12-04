@@ -433,6 +433,52 @@ function drawModule(ctx, type, t, active) {
   }
 }
 
+/* ---------- Forschungs-Modul (v0.38): EIN Block direkt an der Basisstation, wächst mit jeder Stufe ----------
+   Einheiten wie drawModule (1 = 2 px). Zweige: solar = Paneele auf dem Dach, gen = Generator-Kamin mit Spule,
+   fab = Antennenmast (ab II Schüssel), wat = Tankkuppel, cfab = Uran-Container, drill = Bohrturm. Ab Stufe IV leuchtet das Teil. */
+const LAB_BR = ['solar', 'gen', 'wat', 'cfab', 'drill', 'fab'];
+function labLayout(lv) {
+  const L = k => (lv && lv[k]) || 0, S = LAB_BR.reduce((a, k) => a + L(k), 0);
+  const bw = S ? 16 + Math.min(14, S) : 12, bh = S ? 10 + Math.min(5, S / 5 | 0) : 3;
+  const parts = []; let x = bw;
+  if (L('wat')) { const r = 3 + L('wat'); parts.push({ k: 'wat', x: x + 1, w: r * 2 }); x += r * 2 + 1; }
+  if (L('cfab')) { const n = Math.min(3, L('cfab')); parts.push({ k: 'cfab', x: x + 1, w: n * 4 }); x += n * 4 + 1; }
+  if (L('drill')) { parts.push({ k: 'drill', x: x + 1, w: 8 }); x += 9; }
+  return { S, bw, bh, W: x, parts, L };
+}
+function drawLab(ctx, lv, t, sel) { // sel: 'body' oder ein Anbau-Schlüssel → nur dieses Teil, zentriert (jedes Teil steht einzeln auf der Krümmung)
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * 2, y * 2, w * 2, h * 2); };
+  const Y = labLayout(lv), { S, bw, bh, W, L } = Y, x0 = sel === 'body' ? -bw / 2 : 0, body = !sel || sel === 'body', glow = (cx, cy, r, rgb, a) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(cx * 2, cy * 2, 1, cx * 2, cy * 2, r * 2); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect((cx - r) * 2, (cy - r) * 2, r * 4, r * 4); ctx.restore(); };
+  if (!S && body) { // Stufe 0: Rohbau-Stumpf mit Fundament, Armierung und Schild
+    R(x0, -2, bw, 2, '#5b4a44'); R(x0 + 1, -4, bw - 2, 2, '#8d8478'); for (let i = 0; i < 4; i++) R(x0 + 2 + i * 3, -8 + (i % 2), 1, 4 - (i % 2), '#a65b2e');
+    R(x0 + bw - 4, -9, 1, 5, '#6c5d58'); R(x0 + bw - 6, -11, 6, 3, '#ffd24a'); R(x0 + bw - 5, -10, 4, 1, '#3a2a1a'); return;
+  }
+  if (!body) { for (const p of Y.parts) if (p.k === sel) labPart(ctx, p, -p.w / 2, L, t, R, glow); return; }
+  if (S >= 10) glow(x0 + (sel ? bw : W) / 2, -bh / 2 - 2, W * .7 + 6, '255,190,110', Math.min(.28, .1 + S * .006));
+  // Verbindungsschleuse zur Basis (links) + Hauptblock
+  R(x0 - 2, -7, 3, 5, '#8d6f57'); R(x0 - 2, -7, 3, 1, '#e3cdb0');
+  R(x0, -2, bw, 2, '#5b4a44'); R(x0, -2 - bh, bw, bh, '#bfa384'); R(x0, -2 - bh, bw, 2, '#e3cdb0'); R(x0, -4, bw, 2, '#8d6f57'); R(x0 + bw - 1, -2 - bh, 1, bh, '#8d6f57');
+  const nw = 1 + Math.min(4, S / 4 | 0); for (let i = 0; i < nw; i++) { const wx = x0 + 3 + i * Math.max(4, (bw - 6) / nw); R(wx, -bh + 1, 3, 3, (Math.sin(t * 1.3 + i * 2) > -.7) ? '#7fd8ff' : '#3a6f96'); R(wx, -bh + 1, 3, 1, '#d8f6ff'); }
+  for (let i = 0; i < Math.min(6, S / 3 | 0); i++) R(x0 + 2 + i * 3, -3, 1, 1, Math.sin(t * 4 + i) > 0 ? '#5dff3a' : '#2a6a1a'); // Statuslämpchen
+  const roof = -2 - bh;
+  if (L('solar')) { const n = L('solar'); for (let i = 0; i < n; i++) { const px = x0 + 1 + i * 5; if (px + 4 > x0 + bw * .55 + 6) break; R(px + 2, roof - 3, 1, 3, '#6c5d58'); R(px, roof - 6 - (i % 2), 4, 3, '#27408f'); R(px, roof - 6 - (i % 2), 4, 1, '#9ab4ff'); R(px + 2, roof - 6 - (i % 2), 1, 3, '#5f82e0'); }
+    if (n >= 4) glow(x0 + 6, roof - 5, 10, '120,170,255', .18); }
+  if (L('fab')) { const n = L('fab'), mx = x0 + bw * .55 | 0, mh = 6 + n * 4; R(mx, roof - mh, 1, mh, '#8f99a8'); for (let y = 2; y < mh; y += 3) R(mx - 1, roof - y, 3, 1, '#6c7488');
+    if (n >= 2) { R(mx + 1, roof - mh + 1, 4, 1, '#cdd6e2'); R(mx + 3, roof - mh - 1, 2, 4, '#e3e8f2'); } const on = Math.sin(t * 5) > 0; R(mx, roof - mh - 2, 1, 2, on ? '#ff5a4a' : '#7a2a24'); if (on && n >= 3) glow(mx + .5, roof - mh - 1, 4, '255,90,74', .45); }
+  if (L('gen')) { const n = L('gen'), gx = x0 + bw - 6, gh = 3 + n * 2; R(gx, roof - gh, 4, gh, '#6c5d58'); R(gx, roof - gh, 4, 1, '#9b8c86'); for (let i = 0; i < n; i++) R(gx - 1, roof - 2 - i * 2, 6, 1, i % 2 ? '#3f58b8' : '#ffb347');
+    if (Math.sin(t * 9) > .5 && n >= 3) { R(gx + 1, roof - gh - 2, 1, 1, '#fff3b0'); R(gx + 3, roof - gh - 1, 1, 1, '#ffd24a'); } if (n >= 4) glow(gx + 2, roof - gh / 2, 8, '255,180,80', .3); }
+  if (!sel) for (const p of Y.parts) labPart(ctx, p, x0 + p.x, L, t, R, glow);
+}
+function labPart(ctx, p, px, L, t, R, glow) {
+  {
+    if (p.k === 'wat') { const n = L('wat'), r = 3 + n; R(px, -2, p.w, 2, '#5b4a44'); for (let y = 0; y < r; y++) { const hw = Math.round(Math.sqrt(r * r - y * y)); R(px + r - hw, -3 - y, hw * 2, 1, y < r * .45 + Math.sin(t * 2) * .5 ? '#43e0c8' : '#8f99a8'); } R(px + r - 1, -3 - r, 2, 1, '#cdd6e2'); if (n >= 4) glow(px + r, -3 - r / 2, r + 5, '67,224,200', .25); }
+    else if (p.k === 'cfab') { const n = L('cfab'), pu = .5 + .5 * Math.sin(t * 5); for (let i = 0; i < n; i++) { const c = i % 3, row = i / 3 | 0, bx = px + c * 4, by = -2 - row * 5; R(bx, by - 5, 3, 5, '#8a7a4a'); R(bx, by - 5, 3, 1, '#d8c36a'); R(bx + 1, by - 3, 1, 1, pu > .5 ? '#f4ff7a' : '#9aa040'); }
+      if (n >= 4) glow(px + p.w / 2, -5, 9, '230,255,110', .2 + .15 * pu); }
+    else if (p.k === 'drill') { const n = L('drill'), th = 6 + n * 3, ph = Math.sin(t * 6) * .8; R(px, -2, 8, 2, '#5b4a44'); for (let i = 0; i < th / 3; i++) { R(px + 1 + (i * .3 | 0), -3 - i * 3, 1, 3, '#a65b2e'); R(px + 6 - (i * .3 | 0), -3 - i * 3, 1, 3, '#a65b2e'); R(px + 1, -3 - i * 3, 6, 1, '#c97a3f'); }
+      R(px + 2, -th - 4, 4, 2, '#8a5a3a'); R(px + 3, -8 + (ph | 0), 2, 6, '#8f99a8'); if (n >= 4) glow(px + 4, -th - 3, 6, '255,150,80', .3); }
+  }
+}
+
 /* ---------- Sternenhimmel ---------- */
 function makeStarTile(size, count, seed, maxR, tint) {
   const c = mkCanvas(size, size), x = c.getContext('2d'), rnd = mulberry32(seed);
