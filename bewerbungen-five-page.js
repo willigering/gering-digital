@@ -106,7 +106,9 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
   // Keep the embedded original font, size, colour, and existing baselines.
   // Never apply fixed glyph IDs to a different PDF.
   const originalDigest=await crypto.subtle.digest("SHA-256",originalBytes);
-  if(Array.from(new Uint8Array(originalDigest),n=>n.toString(16).padStart(2,"0")).join("")===ORIGINAL_SHA256){
+  // The layout-specific checksum remains fixed even when synthetic fixtures override the upload validator.
+  const CV_LAYOUT_SHA256="197a2acc7369d74ac572bff544236917aa76d94ba2bb1f93b9eaaede089a2b22";
+  if(Array.from(new Uint8Array(originalDigest),n=>n.toString(16).padStart(2,"0")).join("")===CV_LAYOUT_SHA256){
     const cv=pages[2];
     const [cvRef,...cvExtra]=contentRefs(cv);
     const cvStream=doc.context.lookup(cvRef);
