@@ -11,6 +11,10 @@ class RoutingTests(unittest.TestCase):
     def test_isolated_static_changes(self):
         self.assertEqual(scope.classify([('M', 'lastflight/game.js'), ('A', 'lastflight/music/new.mp3')]), 'lastflight')
 
+    def test_zombies_static_changes(self):
+        self.assertEqual(scope.classify([('M', 'zombies/index.html')]), 'zombies')
+        self.assertEqual(scope.classify([('M', 'zombies/api.php')]), 'full')
+
     def test_shared_or_unknown_changes_are_full(self):
         for changes in ([], [('M', 'lib.php')], [('M', 'lastflight/api.php')],
                         [('M', 'lastflight/game.js'), ('M', 'zombies/index.html')],
