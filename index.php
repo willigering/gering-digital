@@ -3,6 +3,7 @@ require __DIR__.'/dau_lib.php';
 $db = db();
 $apps = $db->query("SELECT * FROM apps WHERE published=1 ORDER BY sort_order, id DESC")->fetchAll(PDO::FETCH_ASSOC);
 $zombieDescription='Retro-Zombie-Survival im Koop: Runde für Runde überleben, Waffen verbessern und gemeinsam möglichst spät sterben.';
+$lastFlightDescription='Sammle Rohstoffe auf schrumpfenden Mini-Planeten, baue deine Rakete und starte ins Ungewisse.';
 // DAU-TO-PRO-Lernmodule erscheinen nur auf /dau-to-pro/, hier steht stattdessen die eine DAU-TO-PRO-Karte unter „Sonstiges“.
 $webPages = $db->query("SELECT * FROM html_pages WHERE published=1 AND (IFNULL(category,'')<>'lernen' OR slug='speed') ORDER BY updated_at DESC,id DESC")->fetchAll(PDO::FETCH_ASSOC);
 foreach ($webPages as $page) {
@@ -13,13 +14,16 @@ foreach ($webPages as $page) {
     if ($page['slug']==='zombies') {
         $preview=['src'=>'zombies/menu_bg.webp','fit'=>'cover','x'=>50,'y'=>50];
     }
+    if ($page['slug']==='lastflight') {
+        $preview=['src'=>'lastflight/kachel.webp','fit'=>'cover','x'=>50,'y'=>50];
+    }
     if ($page['slug']==='perlenwahn') {
         $preview['fit']='contain';
         $preview['x']=$preview['y']=50;
     }
     $apps[]=['is_html'=>true,'name'=>$page['slug']==='zombies'?'Are You Dead Yet?':$page['title'],
        'short_description'=>$page['slug']==='zombies'?$zombieDescription:$page['description'],
-       'category'=>in_array($page['slug'],['speed','zombies'],true)?'spiele':$page['category'],'status'=>'web','icon'=>'assets/gering-digital-logo-icon.png',
+       'category'=>in_array($page['slug'],['speed','zombies','lastflight'],true)?'spiele':$page['category'],'status'=>'web','icon'=>'assets/gering-digital-logo-icon.png',
        'play_url'=>'','apple_url'=>'','slug'=>$page['slug'],'preview_image'=>$preview['src'],
        'preview_fit'=>$preview['fit']==='contain'?'contain':'cover','preview_x'=>$preview['x'],'preview_y'=>$preview['y']];
 }
@@ -39,6 +43,15 @@ if (!in_array('contra', array_column($apps,'slug'), true)) {
         'category'=>'spiele','status'=>'web','icon'=>'assets/gering-digital-logo-icon.png',
         'play_url'=>'','apple_url'=>'','slug'=>'contra',
         'preview_image'=>'contra/kachel.webp','preview_fit'=>'cover','preview_x'=>50,'preview_y'=>50
+    ];
+}
+if (!in_array('lastflight', array_column($apps,'slug'), true)) {
+    $apps[]=[
+        'is_html'=>true,'name'=>'Last Flight',
+        'short_description'=>$lastFlightDescription,
+        'category'=>'spiele','status'=>'web','icon'=>'assets/gering-digital-logo-icon.png',
+        'play_url'=>'','apple_url'=>'','slug'=>'lastflight',
+        'preview_image'=>'lastflight/kachel.webp','preview_fit'=>'cover','preview_x'=>50,'preview_y'=>50
     ];
 }
 if (!in_array('zombies', array_column($apps,'slug'), true)) {
@@ -208,7 +221,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           <?php if($isSharpLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/sharplab/')?>" aria-label="SharpLab – Windows-App öffnen"></a>
           <?php elseif($isDeskControl): ?><a class="html-card-link" href="/deskcontrol/" aria-label="Desk Control – Windows-App öffnen"></a>
           <?php elseif($isHtml): ?><a class="html-card-link" href="/<?=rawurlencode($app['slug'])?>/" aria-label="<?=e($app['name'])?> – im Browser öffnen"></a><?php endif; ?>
-          <div class="icon-wrap<?=($isSharpLab||$isDeskControl||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||in_array($app['slug']??'',['speed','perlenwahn','zombies','contra'],true)?' project-preview-wide':''):''?>">
+          <div class="icon-wrap<?=($isSharpLab||$isDeskControl||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||in_array($app['slug']??'',['speed','perlenwahn','zombies','contra','lastflight'],true)?' project-preview-wide':''):''?>">
             <?php if($isSharpLab): ?>
               <canvas class="sharplab-matrix" width="640" height="360" aria-hidden="true"></canvas>
               <img class="html-preview-image" loading="lazy" decoding="async" src="assets/sharplab-screenshot.webp" alt="SharpLab mit C#-Editor und Konsole">
