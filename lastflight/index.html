@@ -44,11 +44,13 @@
     <div class="row"><span>Treibstoff</span><div class="bar fuel"><i></i><u></u></div><b id="fFuel">0</b></div>
     <div class="row"><span>Tempo</span><div class="bar speed"><i></i><u></u></div><b id="fSpeed">0</b></div>
     <div class="row"><span>Radar</span><b id="fDist" class="wide">–</b></div>
+    <div class="row"><span>Lage</span><b id="fHead" class="wide">–</b></div>
     <div class="row note" id="fNote"></div>
   </div>
 </div>
 
 <div id="prompt" class="hidden"></div>
+<div id="ask" class="hidden"><b>Startcheck</b><p></p><div class="ask-btns"><button id="askFetch"><kbd>E</kbd> Maschine holen</button><button id="askGo"><kbd>F</kbd> Trotzdem starten</button></div></div>
 <div id="toast" class="hidden"></div>
 <div id="hint" class="hidden"></div>
 <div id="mission"></div>
@@ -59,6 +61,7 @@
     <button data-k="cyc" class="t-ground" aria-label="Detektor">Q</button>
     <button data-k="rig" class="t-ground" aria-label="Abbaumaschine">G</button>
     <button data-k="act" class="t-ground">E</button>
+    <button data-k="fuelk" class="t-ground" aria-label="Tank ausbauen">R</button>
     <button id="tBuild" class="t-ground" aria-label="Bauen">B</button>
     <button data-k="alt" class="t-ground" aria-label="Rumpf reparieren">X</button>
     <button data-k="board" class="t-ground big">F</button>
@@ -75,12 +78,14 @@
       <button class="opt" id="mPlay">Start</button>
       <button class="opt sm hidden" id="mLastRun">Letzter Flug</button>
       <button class="opt sm" id="mScoresBtn">Bestenliste</button>
+      <button class="opt sm" id="mLogBtn">Flugbuch</button>
       <button class="opt sm" id="mHow">Anleitung</button>
       <button class="opt sm" id="mVol">Musik: 10 %</button>
       <button class="opt sm" id="mSfx">Effekte: 5 %</button>
       <button class="opt sm" id="mSound">Ton: an</button>
     </div>
     <div class="scores" id="mScores"></div>
+    <div class="runsum hidden" id="mSum"></div>
     <p class="keys">W S wählen · ENTER · A D Lautstärke</p>
   </div>
 </div>
@@ -107,6 +112,7 @@
     <p class="reason" id="overReason"></p>
     <div class="stats" id="overStats"></div>
     <p class="record" id="overRecord"></p>
+    <p class="runsum" id="overSum"></p>
     <canvas id="overMap" width="480" height="240"></canvas><p class="legend" id="overLegend"></p>
     <div class="name-row"><input id="overName" maxlength="14" placeholder="NAME" autocomplete="nickname"><button class="opt small" id="oSubmit">Eintragen</button></div>
     <div class="top" id="overTop"></div>
@@ -126,6 +132,15 @@
   </div>
 </div>
 
+<div id="logbook" class="screen hidden">
+  <div class="panel center">
+    <h2>Flugbuch</h2>
+    <div class="logbody" id="logBody"></div>
+    <p class="keys">Wird nur auf diesem Gerät gespeichert · Bestenliste bleibt unverändert</p>
+    <div class="list"><button class="opt" id="logClose">Zurück</button></div>
+  </div>
+</div>
+
 <div id="build" class="screen hidden">
   <div class="panel build-panel">
     <h2>Bauen</h2>
@@ -138,11 +153,12 @@
   <div class="panel how-panel">
     <h2>Anleitung</h2>
     <div class="how-grid">
-      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. Rohstoffe liegen verborgen unter der Erde: Packe den Detektor mit <b>Q</b> aus (bei jeder Landung ist er wieder eingepackt) und geh langsam – je schneller das Signal piept, desto näher bist du. Fundstellen sind nicht markiert: Nur wenn du mit eingeschaltetem Detektor direkt darüber stehst, zeigt er, wie ergiebig das Vorkommen ist, und nur dann kannst du mit <b>G</b> eine Abbaumaschine aufstellen. Danach ist der Detektor wieder eingepackt – für die nächste Fundstelle erneut <b>Q</b>. Von deinen Maschinen hast du eine dabei; eine hast du dabei, weitere kosten Metall und Zellen. Die Maschine fördert allein und legt die Rohstoffe als Stapel daneben ab – <b>E</b> sammelt ihn ein. Ist der Puffer voll, pausiert sie. Mit <b>G</b> baust du sie wieder ab und nimmst sie mit; geförderte Stapel bleiben liegen. Je mehr gefördert wird, desto blasser wird der Planet. Sind alle Vorkommen leer, bekommst du 2 Energiezellen, 4 Metall und Zusatzpunkte. Vorräte reisen mit. Die Rakete wächst nur begrenzt: mehr Größe durch neue Welten und die Werkstatt. Im All treiben Wracks – langsam heranfliegen zum Bergen.</p></section>
-      <section><h3>Überleben</h3><p>Der Strom sinkt ständig – ist er leer, ist es vorbei. <b>E halten am Container</b>: Eis zu Wasser schmelzen, Zellen laden.</p></section>
+      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. Rohstoffe liegen verborgen unter der Erde: Packe den Detektor mit <b>Q</b> aus (bei jeder Landung ist er eingepackt) und geh langsam – je schneller das Signal piept, desto näher bist du. Stehst du direkt über einer Fundstelle, zeigt ein Pfeil auf dem Planeten das <b>aktive Vorkommen</b> mit Material, Restmenge und Fortschritt bis zum nächsten Stapel. Dort stellst du mit <b>G</b> eine Abbaumaschine auf (danach ist der Detektor wieder eingepackt) oder baust mit <b>E halten</b> langsam <b>von Hand</b> ab – das geht auf jeder Welt, auch ohne Maschine und ohne Metall. Die Maschine fördert allein und legt Stapel daneben ab; <b>E</b> sammelt ein, <b>G halten</b> baut sie wieder ab. Während sie arbeitet, kannst du weitere Vorkommen suchen, von Hand abbauen oder die Rakete vorbereiten. Ist eine Welt <b>vollständig</b> abgebaut, gibt es neben 2 Zellen und 4 Metall eine Belohnung – <b>Reservetank</b> (+20 Tank) oder <b>Abbaumaschine</b>; welche, steht oben neben dem Abbau-Fortschritt.</p></section>
+      <section><h3>Überleben</h3><p>Der Strom sinkt ständig – ist er leer, ist es vorbei. <b>E halten am Container</b>: Eis zu Wasser schmelzen, Zellen laden. Im Startsystem sendet ein <b>verlassenes Bohrfeld</b> ein Funkfeuer: Wer dort landet, kann eine zweite Abbaumaschine bergen.</p></section>
       <section><h3>Basis &amp; Werkstatt</h3><p><b>B</b> öffnet das Bauen-Menü: Solargenerator, Wasserrecycler, Bohrturm und die <b>Werkstatt</b>. Dort fertigst du aus <b>Gold</b> und <b>Seltenen Erden</b> Schiffsteile, die Look und Fähigkeiten deiner Rakete verändern.</p></section>
-      <section><h3>Rakete bauen</h3><p><b>E halten</b> an der Rakete tankt (Wasser + Strom; der Strom für den Start bleibt reserviert). Ist genug Treibstoff für den Start drin, baut E halten die Rakete zusätzlich aus (Metall, Wasser, Strom). Vorräte sind knapp: Wer schlecht wirtschaftet, kommt nicht mehr weg. Beim Start werden aufgestellte Maschinen automatisch eingepackt. <b>X halten</b> repariert den Rumpf mit Metall – getrennt, du entscheidest vor dem Start. <b>F</b> startet.</p></section>
-      <section><h3>Start &amp; Flug</h3><p><b>F</b> startet an der Rakete ins Unbekannte. Das Radar meldet Planeten erst im Flug. <b>A / D</b> dreht die Rakete, <b>W</b> gibt Schub – nur Schub ändert den Kurs. <b>S</b> bremst und verbraucht Treibstoff. Ohne Strom gleitest du antriebslos weiter. Bei höchstens Tempo 85 landet der Autopilot, schneller zerschellst du. Meteoriten sind kleine Brocken, auf denen du landen und Ressourcen abbauen kannst. Planeten kreisen in Sonnensystemen um einen Stern: Wer dem Stern zu nah kommt, verglüht. Meteoritenhagel richtet Schaden an, zieht aber nach einer Weile vorbei – dann ist der Weg wieder frei. Steinchen sind harmlos. Prallst du auf einen Planeten oder Meteoriten, zerschellst du.</p></section>
+      <section><h3>Rakete</h3><p>An der Rakete siehst du Treibstoff, Tankgröße, Startminimum und die Landereserve. <b>E halten</b> tankt (Wasser + Strom; der Strom für den Start bleibt reserviert) – die Tankgröße ändert sich dabei nie. <b>R halten</b> baut den Tank aus: Kosten und Wirkung (neue Größe, Reichweite, Landereserve) stehen vorher da, fehlendes Material wird genannt. Der neue Platz ist leer und füllt sich erst beim Tanken. <b>X halten</b> repariert den Rumpf mit Metall. <b>F</b> startet – steht noch eine Abbaumaschine, fragt der Startcheck: Maschine holen (E) oder trotzdem starten (F). Ein allgemeiner Hinweis sagt, ob für den nächsten Sprung mehr Reserve nötig ist – wohin es geht, verrät er nicht.</p></section>
+      <section><h3>Start &amp; Flug</h3><p>Es gibt keine Zielauswahl: Das Radar meldet neue Kontakte erst im Flug, und die Welt wächst in jede Richtung endlos weiter. Je weiter du kommst, desto größer werden die Lücken – größerer Tank, gründlicher Abbau und voller Strom lohnen sich. <b>A / D</b> dreht (die Lage-Zeile zeigt, wohin die Nase zeigt), <b>W</b> gibt Schub – nur Schub ändert den Kurs. Die gepunktete Bahn zeigt die Bewegung: <b>grün</b> = Orbit wird erreicht, <b>gelb</b> = erreicht, aber zu schnell, <b>grau</b> = verfehlt. <b>S</b> bremst. Der Autopilot übernimmt im Orbit bei angezeigtem Tempo 85 oder weniger und landet rückwärts. Ist nur noch die Landereserve übrig, sind Schub und Bremse gesperrt. Wracks langsam anfliegen zum Bergen. Sterne, Schwarze Löcher und Meteoritenhagel sind gefährlich; prallst du auf einen Himmelskörper – auch eine schon besuchte Welt – zerschellst du.</p></section>
+      <section><h3>Flugbuch</h3><p>Im Hauptmenü sammelt das <b>Flugbuch</b> lokal auf diesem Gerät besuchte Welten, geborgene Wracks, gebaute Schiffsteile, den längsten Sprung und die längste Reise. Nach einem gescheiterten Flug steht dort, wie weit du gekommen bist und was dich gestoppt hat.</p></section>
     </div>
     <p class="keys">Esc / P Pause · M Karte · Touch: Tasten erscheinen automatisch</p>
     <div class="list"><button class="opt" id="howClose">Zurück</button></div>
