@@ -437,3 +437,6 @@ body.talking #hint{display:none!important}
   .fl-info .coords{display:none}
 }
 .stats b,.stats span,.name-row input,.opt.small,.top,.btab,.bhint,.cst,.btx b{font-family:var(--ui)}
+#mNameRow{justify-content:flex-start;margin:8px 0 0}#mNameRow input{width:170px;font-family:var(--ui)}
+.mtop{max-width:360px;max-height:180px;overflow:auto;font-size:12px;pointer-events:auto}.mtop li{padding:3px 8px}
+.menu-box{pointer-events:auto}
