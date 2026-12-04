@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.35 · 04.12.2026';
+const VERSION = 'v0.36 · 04.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -215,6 +215,11 @@ const gravTxt = g => 'Schwerkraft ' + String(g.toFixed(2)).replace(/0$/, '').rep
 /* Springen: Leertaste am Boden. Gipfelhöhe und Flugzeit hängen von der Schwerkraft ab, der Sprung geht radial von der Oberfläche weg. */
 const JUMP = { H1: 24, HMAX: 110, A1: 260 };
 const jumpH = g => Math.min(JUMP.HMAX, JUMP.H1 * Math.pow(g, -1.6));
+function astroPose(pl) {
+  if (pl.h > 0) { const g = curP().grav || 1, v0 = Math.sqrt(2 * JUMP.A1 * g * jumpH(g)) || 1, k = (pl.vh || 0) / v0; return k > .3 ? 'rise' : k < -.3 ? 'fall' : 'apex'; }
+  if (pl.land > .45) return 'land'; // Landung: kurz in die Knie
+  return pl.walk ? (Math.floor(pl.walk) % 2 ? 'w1' : 'w2') : 'idle';
+}
 function jumpTick(dt, canJump) {
   const pl = G.player, g = curP().grav || 1, a = JUMP.A1 * g;
   if (input.jumpEdge && canJump && !(pl.h > 0)) { pl.vh = Math.sqrt(2 * a * jumpH(g)); pl.h = .01; pl.air = 0; Snd.tone(300 + 120 / g, .07, 'triangle', .04, 120); (G.jumpLog ||= []).push({ g, t: G.time }); }
@@ -526,7 +531,11 @@ function update(dt) {
   if (G?.crash) { updateCrash(dt); return; }
   if (G?.sunFx) { updateSun(dt); return; }
   if (G?.lostFx) { updateLost(dt); return; }
-  if (!G || overlay || G.over) return;
+  // Forschung/Flugbuch/Anleitung im Spiel: am Boden läuft die Welt weiter (Spieler steht still); echte Pause, Hauptmenü und Flug pausieren
+  const live = liveOverlay(); setC('#runsOn', 'hidden', !live);
+  if (!G || (overlay && !live) || G.over) return;
+  if (live && (G.power < 8 || G.strandTimer > 0)) { setOverlay(null); toast(G.power < 8 ? 'Menü geschlossen – der Strom wird kritisch! Uran am Container in Strom umwandeln.' : 'Menü geschlossen – keine Vorräte mehr für einen Start.', 'warn', 4500); Snd.bad(); return; }
+  if (live && overlay === 'build') { const key = JSON.stringify(G.inv) + (G.job ? G.job.kind : '') + JSON.stringify(G.research); if (key !== G._bk) { G._bk = key; renderBuild(); } }
   if (G.dlg && G.dlg.pause) return; // Entscheidung offen: Spiel wartet
   G.time += dt; worldTick(dt); driftHazards(dt); orbitPlanets(dt);
   if (G.tq && G.tq.length && G.time >= G.tq[0].t) { const q = G.tq.shift(); toast(q.msg, q.kind, q.ms); }
@@ -720,8 +729,10 @@ function updateGround(dt) {
   if (G.phase === 'exit' && pl.lock <= 0) G.phase = 'ground';
   const tgt = G.phase === 'ground' ? findInteract() : null; pl.tgt = tgt;
   if (mv) {
-    pl.dir = mv; pl.walk += dt * 9; pl.ang += mv * 92 * dt / R;
-  } else pl.walk = 0;
+    if (pl.h > 0) { pl.jv = (pl.jv || 0) * (1 - .3 * dt) + mv * 92 * .25 * dt * 4; pl.jv = clamp(pl.jv, -92, 92); if (mv) pl.dir = mv; } // in der Luft: Schwung, A/D lenkt nur leicht, keine Schritte
+    else { pl.dir = mv; pl.walk += dt * 9; pl.ang += mv * 92 * dt / R; pl.jv = mv * 92; }
+  } else { pl.walk = 0; if (!(pl.h > 0)) pl.jv = 0; }
+  if (pl.h > 0) { pl.ang += (pl.jv || 0) * dt / R; pl.walk = 0; }
   pl.r += (surfAvg(P, pl.ang, 10, 3) - pl.r) * Math.min(1, dt * 14);
   jumpTick(dt, G.phase === 'ground' && !G.job && !G.fetch && !G.dlg && !G.ask);
   pl.mining = pl.welding = pl.fueling = pl.supply = pl.drinking = false;
@@ -935,7 +946,7 @@ function startLaunch() {
   G.power -= curP().trait === 'duenn' ? 4 : CFG.LAUNCH_POWER;
   const P = curP(), pose = rocketPose(P, P.padAng, 0), r = G.rocket;
   r.pos = pose.pos; r.rot = pose.rot; r.vel = { x: 0, y: 0 }; r.leg = 1; r.flame = 0;
-  Snd.play('hatch', .7); G.phase = 'launch'; G.launch = { t: 0, stage: 'ignite', alt: 0, ang: P.padAng }; G.flight = { t: 0, lastPt: { ...r.pos }, lostT: 0, note: '', from: { ...P.pos }, fromName: P.name, predT: 0 };
+  Snd.play('hatch', .7); G.launchT0 = G.time; G.phase = 'launch'; G.launch = { t: 0, stage: 'ignite', alt: 0, ang: P.padAng }; G.flight = { t: 0, lastPt: { ...r.pos }, lostT: 0, note: '', from: { ...P.pos }, fromName: P.name, predT: 0 };
   G.curPath = [{ x: P.pos.x, y: P.pos.y }]; G.player.vis = 0; G.map = false; G.weld.p = 0;
   Snd.play('ignite', .9); toast('Zündung…', '', 2000); showHint(99);
 }
@@ -945,12 +956,8 @@ function updateLaunch(dt) {
   if (la.stage === 'ignite') {
     const pose = rocketPose(P, la.ang, 0); r.pos = pose.pos; r.rot = pose.rot; r.flame = clamp(la.t / 1.6, 0, 1) * 2.4; cam.shake = Math.max(cam.shake, r.flame * 3.2);
     Snd.thrust(Math.min(1, r.flame) * .9);
-    const base = { x: P.pos.x + up.x * (pose.ps + 3), y: P.pos.y + up.y * (pose.ps + 3) };
-    for (let i = 0; i < 2; i++) if (Math.random() < dt * 34 * r.flame) {
-      const sd = Math.random() < .5 ? -1 : 1, sp = 50 + Math.random() * 150 * r.flame;
-      smoke(base.x + tn.x * (Math.random() - .5) * 24, base.y + tn.y * (Math.random() - .5) * 12, tn.x * sd * sp + up.x * (20 + Math.random() * 50), tn.y * sd * sp + up.y * (20 + Math.random() * 50), 8 + Math.random() * 10, 1.6 + Math.random() * 1.4, Math.random() < .35);
-    }
-    if (Math.random() < dt * 40 * r.flame) { const sd = Math.random() < .5 ? -1 : 1; spawn(base.x + tn.x * sd * 8, base.y + tn.y * sd * 8, tn.x * sd * 120 + up.x * 30, tn.y * sd * 120 + up.y * 30, .35, 3, ['#ff9a2a', '#ffd84a'][Math.random() * 2 | 0], false, 1); }
+    launchFx(dt, 'ignite', Math.min(1, la.t / 1.6) * .7 + (la.t > 1.0 ? .3 : 0), la.t);
+    if (la.t >= 1.0 && !la.flash) { la.flash = animT; Snd.play('ignite', .8) || Snd.boom(); } // Lichtblitz beim vollen Zünden
     if (la.t >= 1.45) { la.stage = 'lift'; la.t = 0; cam.shake = 7; Snd.play('launch_thunder', 1) || Snd.land(); }
     return;
   }
@@ -958,12 +965,16 @@ function updateLaunch(dt) {
   const sp = Math.hypot(r.vel.x, r.vel.y);
   if (sp < CFG.LAUNCH_SPEED) { r.vel.x += up.x * s.a * 2.8 * dt; r.vel.y += up.y * s.a * 2.8 * dt; r.fuel = Math.max(0, r.fuel - s.burn * dt); } else r.flame = Math.max(0, r.flame - dt * 3);
   r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.stats.dist += Math.hypot(r.vel.x, r.vel.y) * dt;
-  exhaust(dt, r.flame, la.t < 1.5 ? 2 : 1); Snd.thrust(Math.min(1, r.flame) * .6);
+  launchFx(dt, 'lift', 1, la.t); Snd.thrust(Math.min(1, r.flame) * .6);
   const alt = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean;
   if (la.t > .7) { G.phase = 'flight'; G.launch = null; toast('A / D drehen · W Schub (nur Schub ändert den Kurs) · S bremst und kostet Treibstoff', 'good', 5000); }
 }
 function exhaust(dt, level, k) {
   if (level < .1) return; const r = G.rocket, c = rocketUnitsH(r) * .4;
+  if (G.phase === 'flight') { const down = { x: -Math.sin(r.rot), y: Math.cos(r.rot) }, nz = { x: r.pos.x + down.x * c, y: r.pos.y + down.y * c }; // im All: kleine helle Abgas-Wölkchen
+    if (Math.random() < dt * 26 * level) fxAdd({ type: 'trail', x: nz.x + down.x * 14, y: nz.y + down.y * 14, vx: down.x * 70 + r.vel.x * .3 + (Math.random() - .5) * 30, vy: down.y * 70 + r.vel.y * .3 + (Math.random() - .5) * 30, t: 0, life: .9 + Math.random() * .9, s: 4 + Math.random() * 5, k: .5 });
+    if (Math.random() < dt * 30 * level) fxAdd({ type: 'ember', x: nz.x + down.x * 8, y: nz.y + down.y * 8, vx: down.x * 110 + r.vel.x * .5 + (Math.random() - .5) * 30, vy: down.y * 110 + r.vel.y * .5 + (Math.random() - .5) * 30, t: 0, life: .2 + Math.random() * .25, s: PX });
+    return; }
   const down = { x: -Math.sin(r.rot), y: Math.cos(r.rot) }, nozzle = { x: r.pos.x + down.x * c, y: r.pos.y + down.y * c };
   if (Math.random() < dt * 22 * level * (k || 1)) smoke(nozzle.x + down.x * 18 + (Math.random() - .5) * 6, nozzle.y + down.y * 18 + (Math.random() - .5) * 6, down.x * 30 + r.vel.x * .3 + (Math.random() - .5) * 26, down.y * 30 + r.vel.y * .3 + (Math.random() - .5) * 26, 5 + Math.random() * 6, 1.4 + Math.random() * 1.4, Math.random() < .4);
   if (Math.random() < dt * 14 * level) spawn(nozzle.x + down.x * 6 + (Math.random() - .5) * 6, nozzle.y + down.y * 6 + (Math.random() - .5) * 6, down.x * 60 + r.vel.x * .5 + (Math.random() - .5) * 20, down.y * 60 + r.vel.y * .5 + (Math.random() - .5) * 20, .3, 3, ['#ff9a2a', '#ffd84a'][Math.random() * 2 | 0], false, 1);
@@ -973,6 +984,8 @@ function exhaust(dt, level, k) {
 const zoneR = D => D.R0 * 1.05 + 380 + 60 * Math.min(10, G.planets.length - 1);
 function updateFlight(dt) {
   const r = G.rocket, f = G.flight, s = rstats(r), reserve = landReserve(r); f.t += dt;
+  if (f.t < 4) launchFx(dt, 'climb', Math.max(0, 1 - f.t / 4), f.t); // Spur nach dem Abheben läuft aus
+  f.after = f.t < 2.5 ? (1 - f.t / 2.5) * 1.4 : 0; // Nachbrennen nur optisch
   const powered = G.power > 0, turn = powered ? Number(input.right) - Number(input.left) : 0;
   r.rot += turn * 1.9 * dt;
   if (!powered) { f.dark = (f.dark || 0) + dt; if (!G.warned.p0) { G.warned.p0 = 1; toast('Strom leer – Systeme aus, du gleitest.', 'warn', 4000); Snd.play('power_low', .9) || Snd.bad(); } if (f.dark > 80 && !G.crash) { G.cause = { type: 'lost', power: true }; endGame('lost'); return; } } else { f.dark = 0; G.warned.p0 = 0; }
@@ -994,7 +1007,7 @@ function updateFlight(dt) {
       if (Math.random() < dt * 30) { const k = 20 / sp; spawn(r.pos.x + r.vel.x * k, r.pos.y + r.vel.y * k, r.vel.x * .3, r.vel.y * .3, .5, 4, '#cfe', false); }
     }
   } else if (input.thrust && usable <= 0) { f.note = 'Landereserve gesperrt – kein Schub mehr'; Snd.play('fuel_reserve', .8, 1, 4); }
-  r.fuel = Math.max(0, r.fuel); r.flame += ((input.brake && !input.thrust ? 0 : thr) - r.flame) * Math.min(1, dt * 10);
+  r.fuel = Math.max(0, r.fuel); r.flame += ((input.brake && !input.thrust ? 0 : Math.max(thr, f.after || 0)) - r.flame) * Math.min(1, dt * 10);
   { const wantB = powered && input.brake && !input.thrust && usable > 0 && Math.hypot(r.vel.x, r.vel.y) > .5 ? 1 : 0, k = Math.min(1, dt * 10); r.brk = (r.brk || 0) + (wantB - (r.brk || 0)) * k; r.turnJ = (r.turnJ || 0) + (turn - (r.turnJ || 0)) * k;
     const sp = Math.hypot(r.vel.x, r.vel.y) || 1, vx = r.vel.x / sp, vy = r.vel.y / sp, c = Math.cos(r.rot), sn = Math.sin(r.rot); r.brkL = { x: vx * c + vy * sn, y: -vx * sn + vy * c }; }
   Snd.thrust(thr * .5);
@@ -1177,7 +1190,60 @@ function updateLanding(dt) {
 }
 
 /* ---------- Partikel ---------- */
+/* ---------- Start-Effekte (v0.36): Dampfwalzen, Bodenjets, helle Spur, Glut – planetenlokal ----------
+   dust/jet: in Planetenkoordinaten (Winkel a, Höhe h über der Oberfläche) → folgen der Krümmung; trail/ember: Weltkoordinaten. */
+const FX_HOT = [255, 176, 90], FX_WARM = [250, 214, 170], FX_GREY = [238, 236, 244], FX_DARK = [150, 150, 184], FX_MAX = 180, FXK = 3.4;
+const fxMix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+function fxAdd(p) { const L = G.fx || (G.fx = []); if (L.length >= FX_MAX) { if (p.type === 'ember') return; L.shift(); } L.push(p); }
+function fxPos(p) { if (p.P) { const r = surfAt(p.P, p.a) + p.h; return { x: p.P.pos.x + Math.cos(p.a) * r, y: p.P.pos.y + Math.sin(p.a) * r }; } return p; }
+function fxUpdate(dt) {
+  const L = G.fx; if (!L || !L.length) return;
+  for (let i = L.length - 1; i >= 0; i--) {
+    const p = L[i]; p.t += dt; if (p.t >= p.life) { L.splice(i, 1); continue; }
+    if (p.P) { const R = Math.max(60, surfAt(p.P, p.a) + p.h), g = p.P.grav || 1; p.a += p.vt / R * dt; p.h = Math.max(0, p.h + p.vh * dt);
+      if (p.type === 'jet') p.vt *= 1 - 3 * dt; else { p.vt *= 1 - 1.1 * dt; p.vh += (20 / g - 6 * g) * dt * .6; p.s += dt * 5 * FXK * (g < 1 ? 1.15 : 1 / (.5 + .5 * g)); } }
+    else { p.x += p.vx * dt; p.y += p.vy * dt; if (p.type === 'trail') { p.vx *= 1 - .6 * dt; p.vy *= 1 - .6 * dt; p.s += dt * 6 * FXK * p.k; } else { p.vx *= .97; p.vy *= .97; } }
+  }
+}
+// Emission beim Start und kurz danach (Höhe über dem Planeten bestimmt Bodennähe)
+function launchFx(dt, stage, fl, t) {
+  const P = curP(), r = G.rocket, ang = G.launch ? G.launch.ang : P.padAng, alt = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - surfAt(P, ang) - CFG.LEG - rocketUnitsH(r) * .4;
+  const rr = (a, b) => a + Math.random() * (b - a), base = 2 / Math.max(60, P.R0), tint = P.pal.base[2];
+  if (alt < 60 * FXK) for (let i = 0; i < 3; i++) if (Math.random() < dt * 60 * fl * Math.max(.2, 1 - alt / (60 * FXK))) { const d = Math.random() < .5 ? -1 : 1; fxAdd({ type: 'dust', P, a: ang + d * rr(4, 10) * FXK / Math.max(60, P.R0), h: rr(0, 6), vt: d * rr(25, 70) * (1 + fl) * FXK * .55, vh: rr(1, 6) * FXK * .4, t: 0, life: rr(2, 4.2), s: rr(3, 6) * FXK, tint }); }
+  if ((stage !== 'ignite' || t > 1.0) && alt < 40 * FXK && Math.random() < dt * 160 * fl) { const d = Math.random() < .5 ? -1 : 1; fxAdd({ type: 'jet', P, a: ang + d * rr(3, 8) * FXK / Math.max(60, P.R0), h: rr(0, 4), vt: d * rr(90, 170) * FXK * .55, vh: rr(-1, 3), t: 0, life: rr(.25, .55), s: rr(2, 3.5) * FXK }); }
+  const down = { x: -Math.sin(r.rot), y: Math.cos(r.rot) }, c = rocketUnitsH(r) * .4, nz = { x: r.pos.x + down.x * c, y: r.pos.y + down.y * c };
+  if (stage !== 'ignite' && alt < 900 && Math.random() < dt * 70) fxAdd({ type: 'trail', x: nz.x + rr(-6, 6), y: nz.y + rr(-6, 6), vx: down.x * rr(24, 50) * FXK * .5 + r.vel.x * .15 + rr(-14, 14) * FXK * .4, vy: down.y * rr(24, 50) * FXK * .5 + r.vel.y * .15 + rr(-14, 14) * FXK * .4, t: 0, life: rr(1.5, 3.2), s: rr(2.5, 5) * FXK, k: 1 });
+  if (Math.random() < dt * 90 * fl) fxAdd({ type: 'ember', x: nz.x + rr(-4, 4) + down.x * rr(12, 40), y: nz.y + rr(-4, 4) + down.y * rr(12, 40), vx: down.x * rr(30, 70) * 2 + rr(-9, 9) * 2 + r.vel.x * .5, vy: down.y * rr(30, 70) * 2 + rr(-9, 9) * 2 + r.vel.y * .5, t: 0, life: rr(.25, .55), s: rr(1, 2.2) * PX });
+}
+// Wolken werden in einen Puffer in Pixelart-Auflösung (1 Puffer-Pixel = PX Welteinheiten) gezeichnet und unscharf-frei hochskaliert: schnell und pixelig
+const fxBuf = { cv: document.createElement('canvas') }; fxBuf.cx = fxBuf.cv.getContext('2d');
+let fxC = ctx;
+function fxDisc(x, y, r, col, a) { const c = fxC; c.globalAlpha = a; c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(PX, r), 0, TAU); c.fill(); }
+function fxDraw(types) {
+  const L = G.fx; if (!L || !L.length || !L.some(p => types.includes(p.type))) return;
+  const sc = cam.zoom * dpr, pxs = Math.max(1, PX * sc), bw = Math.ceil(cv.width / pxs) + 2, bh = Math.ceil(cv.height / pxs) + 2, B = fxBuf;
+  if (B.cv.width !== bw || B.cv.height !== bh) { B.cv.width = bw; B.cv.height = bh; } else B.cx.clearRect(0, 0, bw, bh);
+  const k = sc / pxs; B.cx.setTransform(k, 0, 0, k, (cv.width / 2 + cam.shift * dpr - cam.x * sc) / pxs, (cv.height / 2 - cam.y * sc) / pxs);
+  fxC = B.cx; fxDrawInto(types); fxC = ctx;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.drawImage(B.cv, 0, 0, bw * pxs, bh * pxs); ctx.restore();
+}
+function fxDrawInto(types) {
+  const L = G.fx; const rgb = c => 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+  for (const p of L) {
+    if (!types.includes(p.type)) continue; const u = p.t / p.life, q = fxPos(p);
+    if (p.type === 'ember') { fxDisc(q.x, q.y, p.s * (1 - u * .4), rgb(fxMix([255, 230, 140], [255, 90, 20], u)), 1 - u); continue; }
+    if (p.type === 'jet') { const c = rgb(fxMix([255, 244, 200], [255, 120, 30], u)), tx = -Math.sin(p.a) * Math.sign(p.vt), ty = Math.cos(p.a) * Math.sign(p.vt); for (let k = 0; k < 3; k++) fxDisc(q.x - tx * k * p.s * .7, q.y - ty * k * p.s * .7, p.s * (1 - u * .5) * (1 - k * .2), c, (1 - u) * (.9 - k * .2)); continue; }
+    if (u > .97) continue;
+    let c = u < .07 ? fxMix(FX_HOT, FX_WARM, u / .07) : u < .3 ? fxMix(FX_WARM, FX_GREY, (u - .07) / .23) : fxMix(FX_GREY, FX_DARK, (u - .3) / .7);
+    if (p.tint && u > .3) { const tc = hexRGB(p.tint); c = fxMix(c, tc, .1); } // Staub dezent in Planetenfarbe
+    const a = p.type === 'dust' ? Math.min(.9, (1 - u) * 1.1) : (1 - u) * .85, s = p.s, n = p.P ? { x: Math.cos(p.a), y: Math.sin(p.a) } : { x: 0, y: -1 }, t = { x: -n.y, y: n.x };
+    const at = (dx, dy) => [q.x + t.x * dx + n.x * dy, q.y + t.y * dx + n.y * dy];
+    fxDisc(q.x, q.y, s, rgb(c), a); let w = at(-s * .5, -s * .15); fxDisc(w[0], w[1], s * .7, rgb(c), a * .9); w = at(s * .55, -s * .1); fxDisc(w[0], w[1], s * .65, rgb(fxMix(c, [255, 230, 200], .12)), a * .9); w = at(-s * .2, s * .3); fxDisc(w[0], w[1], s * .5, rgb(fxMix(c, [255, 235, 215], .22)), a * .8);
+  }
+  fxC.globalAlpha = 1;
+}
 function updateParts(dt) {
+  fxUpdate(dt);
   const P = G.planets[G.cur];
   if (G.flyFx) for (let i = G.flyFx.length - 1; i >= 0; i--) { const f = G.flyFx[i]; f.t += dt; if (f.t >= f.dur) G.flyFx.splice(i, 1); }
   for (let i = G.parts.length - 1; i >= 0; i--) {
@@ -1210,6 +1276,14 @@ function camGoal() {
     return { x: pp.x, y: pp.y, z: clamp(.42 * Math.min(W, H) / (rh * .7 + 130), groundZoom(P), 1.5) };
   }
   if (G.phase === 'ground' || G.phase === 'exit') return { x: P.pos.x, y: P.pos.y, z: groundZoom(P) };
+  // Startkamera: nah an der Rakete (wie die Vorschau), dann weich in die normale Flugkamera
+  const lt = G.launchT0 != null ? G.time - G.launchT0 : 99;
+  if ((G.phase === 'launch' || G.phase === 'flight') && lt < 7.5) {
+    const zc = clamp(.42 * Math.min(W, H) / (rh * .7 + 160), groundZoom(P) * 1.2, 1.3), a = G.launch ? G.launch.ang : P.padAng, gp = surfPoint(a, rh * .45, 0), k = smooth((lt - 2.6) / 4.9);
+    const tgt = { x: lerp(gp.x, r.pos.x, .55), y: lerp(gp.y, r.pos.y, .55) };
+    const nz = G.phase === 'flight' ? Math.min(clamp(.62 / (1 + Math.hypot(r.vel.x, r.vel.y) / 28), .12, .62), groundZoom(P)) : groundZoom(P);
+    return { x: lerp(tgt.x, r.pos.x + r.vel.x * .9, k), y: lerp(tgt.y, r.pos.y + r.vel.y * .9, k), z: Math.exp(lerp(Math.log(zc), Math.log(nz), k)) };
+  }
   if (G.phase === 'flight') {
     const sp = Math.hypot(r.vel.x, r.vel.y); let nd = 1e9;
     G.planets.concat(G.field).forEach(B => { nd = Math.min(nd, Math.hypot(r.pos.x - B.pos.x, r.pos.y - B.pos.y) - B.Rmean); });
@@ -1217,7 +1291,7 @@ function camGoal() {
     const nf = G.flight && G.flight.noFuelT ? G.flight.noFuelT : 0;
     return { x: r.pos.x + r.vel.x * .9, y: r.pos.y + r.vel.y * .9, z: Math.max(.02, Math.min(zS, zN) * Math.exp(-.085 * (nf * nf / (nf + 5)))) };
   }
-  if (G.phase === 'launch' && G.launch.stage === 'ignite') return { x: P.pos.x, y: P.pos.y, z: groundZoom(P) * 1.1 };
+
   const dist = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y), zG = groundZoom(P), zN = Math.min(zG, .4 * Math.min(W, H) / (dist + rh * .6 + 30));
   return { x: P.pos.x, y: P.pos.y, z: zN };
 }
@@ -1273,7 +1347,7 @@ function updateSun(dt) {
 }
 function updateLost(dt) {
   const L = G.lostFx, r = G.rocket, P = L.next.planets[0], menuShift = W * .2, endZoom = groundZoom(P, L.next.rocket); L.t += dt; if (!L.z0) L.z0 = cam.zoom;
-  if (L.keep) { updateParts(dt); G.time += dt; driftHazards(dt); orbitPlanets(dt); cam.shake = Math.max(0, cam.shake - dt * 8); } else { r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0; } // Trümmer und Glut klingen beim Auszoomen ab
+  if (L.keep) { updateParts(dt); G.time += dt; driftHazards(dt); orbitPlanets(dt); cam.shake = Math.max(0, cam.shake - dt * 8); } else { r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0; G.fx = []; } // Trümmer und Glut klingen beim Auszoomen ab
   if (L.delay > 0) { L.delay -= dt; L.t = 0; return; } // kurzer Nachhall vor dem Auszoom
   if (L.fade == null) {
     cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 2); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 2);
@@ -1620,7 +1694,7 @@ function render() {
     }
     { const L = rocketUnitsH(r) * .9 + 26 / z; ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(246,233,207,.55)'; ctx.beginPath(); ctx.moveTo(r.pos.x + Math.sin(r.rot) * L * .6, r.pos.y - Math.cos(r.rot) * L * .6); ctx.lineTo(r.pos.x + Math.sin(r.rot) * L * 1.25, r.pos.y - Math.cos(r.rot) * L * 1.25); ctx.stroke(); }
   }
-  if (G.phase === 'launch') drawGroundFire(P, G.launch, animT);
+  fxDraw(['dust', 'trail', 'jet']);
   if (P.Rmean * z > 20) {
     P.deposits.forEach(d => { if (!depVisible(P, d)) return; const rr = surfAt(P, d.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * rr, P.pos.y + Math.sin(d.ang) * rr); ctx.rotate(d.ang + PI / 2); if (d.rig) { const bu = !done_(d); if (bu) scaffold(ctx, d.bt, 34); drawRig(ctx, d, animT, done_(d) ? rigState(d) : 'nopow'); if (bu) endScaffold(ctx, d.bt, 34, 14); } if (d.flag) { if (d.rig) { ctx.save(); ctx.translate(-17, 0); drawFlag(ctx, d, animT, d.left <= 0); ctx.restore(); } else drawFlag(ctx, d, animT, d.left <= 0); } drawPile(ctx, d, animT, P.grav || 1); ctx.restore(); });
     if (P.bohr) { const b = P.bohr, rr = surfAt(P, b.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(b.ang) * rr, P.pos.y + Math.sin(b.ang) * rr); ctx.rotate(b.ang + PI / 2); drawBohr(ctx, b.taken, animT); ctx.restore(); }
@@ -1637,14 +1711,17 @@ function render() {
   if (G.phase === 'ground' || G.phase === 'exit') { const pose = rocketPose(P, P.padAng, 0); drawRocketAt(r, pose.pos, pose.rot, { leg: 1, feet: pose.feet, flame: 0, icon: 1 }); }
   else if (!G.crash && G.phase === 'landing') drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.landing.feet, flame: r.flame, icon });
   else if (!G.crash && G.over !== 'sun' && !(G.over === 'hull' && G.lostFx)) {
-    if (G.phase === 'launch' && G.launch.stage === 'ignite') { const up = { x: Math.cos(G.launch.ang), y: Math.sin(G.launch.ang) }, b = { x: P.pos.x + up.x * (P.Rmean + 8), y: P.pos.y + up.y * (P.Rmean + 8) }; glow(b.x, b.y, 170 * r.flame, '255,170,70', .55 * Math.min(1, r.flame)); }
+    { // Flammenlicht auf Boden und Rakete, skaliert mit Nähe zum Planeten
+      const alt = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean, near = clamp(1 - alt / 420, 0, 1), fl = Math.min(1, r.flame);
+      if (fl > .05 && near > 0 && (G.phase === 'launch' || G.phase === 'flight')) { const a = G.launch ? G.launch.ang : P.padAng, b = { x: P.pos.x + Math.cos(a) * (surfAt(P, a) + 4), y: P.pos.y + Math.sin(a) * (surfAt(P, a) + 4) }; glow(b.x, b.y, 120 + 160 * fl, '255,140,50', .3 * fl * near); glow(r.pos.x, r.pos.y, rocketUnitsH(r) * .8, '255,170,90', .22 * fl * near); } }
+    { const alt = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean; FLAME_EX = G.phase === 'launch' || G.phase === 'flight' ? clamp(alt / 520, 0, 1) : .35; }
     drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.phase === 'launch' ? rocketPose(curP(), G.launch.ang, Math.max(0, Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean - 10 - rocketUnitsH(r) * .4)).feet : null, flame: r.flame, icon });
   }
   if (G.player.vis && (G.phase === 'ground' || G.phase === 'exit') && P.Rmean * z > 20) {
     const pl = G.player, ph = pl.h || 0; ctx.save(); ctx.translate(P.pos.x + Math.cos(pl.ang) * (pl.r + ph), P.pos.y + Math.sin(pl.ang) * (pl.r + ph)); ctx.rotate(pl.ang + PI / 2);
     { const g = P.grav || 1, base = 1 + .12 * clamp(g - 1, -.7, 1.5), v0 = Math.sqrt(2 * JUMP.A1 * g * jumpH(g)) || 1, st = ph > 0 ? 1 + .14 * clamp(Math.abs(pl.vh || 0) / v0, 0, 1) / Math.max(.6, g) : 1, la = pl.land || 0;
       const sy = (1 / base) * st * (1 - .28 * la), sx = base / st * (1 + .22 * la); ctx.scale(sx, sy); } // schwer = gequetscht, leicht = gestreckt, Landung federt
-    const fr = pl.walk ? (Math.floor(pl.walk) % 2 ? 'w1' : 'w2') : 'idle', dir = pl.dir; if (!pl.walk && !pl.mining && !pl.welding) ctx.translate(0, Math.sin(animT * 2.2) * -.8 - .8);
+    const fr = astroPose(pl), dir = pl.dir; pl.pose = fr; if (!pl.walk && !pl.mining && !pl.welding && !(ph > 0)) ctx.translate(0, Math.sin(animT * 2.2) * -.8 - .8);
     if (pl.mining) { ctx.save(); ctx.scale(dir, 1); const sw = Math.sin(pl.t * 18) * .7 - .6; ctx.translate(8, -16); ctx.rotate(sw); ctx.fillStyle = '#6c5d58'; ctx.fillRect(0, -2, 14, 3); ctx.fillStyle = '#cfc9de'; ctx.fillRect(10, -7, 4, 11); ctx.restore(); }
     if (pl.welding) { // Werkzeug wechselt: Schweißen, Hämmern, Schrauben, Bohren, Flexen
       const st = weldStyle(), tt = animT; ctx.save(); ctx.scale(dir, 1);
@@ -1666,9 +1743,11 @@ function render() {
   for (const [Q, zz] of ringLate) drawRing(Q, true, zz); ringLate.length = 0; ctx.globalAlpha = 1;
   if (G.sunFx) { const S = G.sunFx, t = S.t; if (t < 1.4) { glow(S.x, S.y, 120 + t * 900, '255,200,90', clamp(1 - t / 1.4, 0, 1) * .9); glow(S.x, S.y, 60 + t * 300, '255,255,240', clamp(1 - t / .6, 0, 1)); } ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 2; k++) { const tt = t - k * .25; if (tt > 0 && tt < 1.8) { ctx.strokeStyle = `rgba(255,${170 - k * 50},80,${(1 - tt / 1.8) * .8})`; ctx.lineWidth = 10 * (1 - tt / 1.8) + 2; ctx.beginPath(); ctx.arc(S.x, S.y, tt * 1100, 0, TAU); ctx.stroke(); } } ctx.restore(); }
   if (G.flyFx && G.flyFx.length && G.phase !== 'flight') { const pl = G.player, tp = surfPoint(pl.ang, 20, 0); for (const f of G.flyFx) { if (f.t < 0) continue; const k = smooth(f.t / f.dur), x = lerp(f.x, tp.x, k), y = lerp(f.y, tp.y, k) - Math.sin(k * PI) * 26, sc = 1 - .75 * k; ctx.save(); ctx.translate(x, y); ctx.rotate(f.rot + k * 3); ctx.scale(sc, sc); ctx.globalAlpha = 1 - .4 * k; drawPileItem(ctx, f.type, 0, 0, 0); ctx.restore(); } ctx.globalAlpha = 1; }
+  fxDraw(['ember']);
   G.parts.forEach(p => { if (p.puff) { const k = 1 - p.life / p.max, rr = p.size * (.6 + k * 1.9); ctx.globalAlpha = clamp(p.life / p.max * 1.1, 0, .85) * (k < .1 ? k * 10 : 1); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, TAU); ctx.fill(); ctx.globalAlpha *= .55; ctx.fillStyle = 'rgba(255,248,230,1)'; ctx.beginPath(); ctx.arc(p.x - rr * .25, p.y - rr * .25, rr * .55, 0, TAU); ctx.fill(); return; } ctx.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); ctx.fillStyle = p.col; const s = p.size * (.5 + .5 * p.life / p.max); ctx.fillRect(Math.round(p.x / 2) * 2 - s / 2, Math.round(p.y / 2) * 2 - s / 2, s, s); }); ctx.globalAlpha = 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   
+  if (G.launch && G.launch.flash) { const k = (animT - G.launch.flash) / .25; if (k < 1) { ctx.fillStyle = `rgba(255,220,160,${.25 * (1 - k)})`; ctx.fillRect(0, 0, W, H); } }
   const pl = G.player, ringAt = (wx, wy, frac, col) => { const sx = W / 2 + cam.shift + (wx - cam.x) * z, sy = H / 2 + (wy - cam.y) * z - 54 * z; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, TAU); ctx.stroke(); ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(sx, sy, 14, -PI / 2, -PI / 2 + TAU * frac); ctx.stroke(); };
   if (G.phase === 'ground' && pl.welding) { const w = surfPoint(pl.ang, 0, 0); ringAt(w.x, w.y, G.weld.p, '#7fd8ff'); }
   drawDepCallout(P, z);
@@ -1973,7 +2052,8 @@ function drawPlanetRadar() {
 
 /* ---------- Oberflächen: Overlays ---------- */
 const OVERLAYS = ['menu', 'pause', 'over', 'howto', 'scores', 'build', 'logbook'];
-let howBack = 'menu'; const selIdx = {};
+let howBack = 'menu', logBack = 'menu'; const selIdx = {};
+const liveOverlay = () => !!(G && !G.over && (G.phase === 'ground' || G.phase === 'exit') && !G.dlg && (overlay === 'build' || (overlay === 'howto' && howBack === 'game') || (overlay === 'logbook' && logBack === 'game')));
 function listItems(name) { return [...document.querySelectorAll('#' + name + ' .opt:not(.hidden)')]; }
 function setSel(name, i) { const it = listItems(name); if (!it.length) return; selIdx[name] = (i + it.length) % it.length; it.forEach((b, j) => b.classList.toggle('sel', j === selIdx[name])); }
 document.getElementById('ver').textContent = 'Last Flight ' + VERSION;
@@ -2127,7 +2207,7 @@ addEventListener('keydown', e => {
   if (!e.repeat) keyState[k.length === 1 ? k.toLowerCase() : k] = true; recomputeInput();
 });
 addEventListener('keyup', e => { const k = e.key; keyState[k.length === 1 ? k.toLowerCase() : k] = false; recomputeInput(); });
-addEventListener('blur', () => { Object.keys(keyState).forEach(k => keyState[k] = false); recomputeInput(); if (G && !overlay && !G.over) setOverlay('pause'); });
+addEventListener('blur', () => { Object.keys(keyState).forEach(k => keyState[k] = false); recomputeInput(); if (G && (!overlay || liveOverlay()) && !G.over) setOverlay('pause'); });
 document.querySelectorAll('#touch button').forEach(b => {
   const k = b.dataset.k, on = e => { e.preventDefault(); touchState[k] = true; b.classList.add('on'); Snd.init(); recomputeInput(); }, off = e => { e.preventDefault(); touchState[k] = false; b.classList.remove('on'); recomputeInput(); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off); b.addEventListener('contextmenu', e => e.preventDefault());
@@ -2135,7 +2215,6 @@ document.querySelectorAll('#touch button').forEach(b => {
 document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.opt'); if (!b) return; const scr = b.closest('.screen'); if (!scr) return; const i = listItems(scr.id).indexOf(b); if (i >= 0) setSel(scr.id, i); });
 $('#mPlay').onclick = startGame; $('#mScoresBtn').onclick = showScores; $('#scoresClose').onclick = () => setOverlay('menu'); $('#oSubmit').onclick = submitScore;
 $('#mLastRun').onclick = () => { if (lastRun) setOverlay('over'); };
-let logBack = 'menu';
 $('#mLogBtn').onclick = () => { logBack = 'menu'; setOverlay('logbook'); }; $('#logClose').onclick = () => setOverlay(logBack === 'game' && G && !G.over ? null : 'menu');
 $('#prompt').addEventListener('click', () => { if (matchMedia('(max-width:860px),(max-height:480px)').matches) { $('#prompt').classList.toggle('open'); hudRects && (_hrT = -9); } });
 $('#btnLog').onclick = () => { if (G && !overlay) { logBack = 'game'; setOverlay('logbook'); } };
