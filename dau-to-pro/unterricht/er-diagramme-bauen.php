@@ -3,12 +3,11 @@
 declare(strict_types=1);
 require_once __DIR__.'/../material-access.php';
 header('X-Workshop-Version: codd-grid-20261204');
-dtp_material_require_access();
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex');
 header('X-Content-Type-Options: nosniff');
 $account=(int)(learner_current()['id']??0);
-$projectCsrf=csrf();
+$projectCsrf=$account ? csrf() : null;
 ?>
 <!DOCTYPE html>
 
@@ -312,7 +311,8 @@ html.intro-on body{overflow:hidden}
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), svgNS='http://www.w3.org/2000/svg', clone=x=>JSON.parse(JSON.stringify(x));
-const KEY='er-werkstatt-chen-v1:account:'+String(<?=json_encode($account)?>); let state={exercise:'bibliothek',documents:{},answers:{}}; let selected=null,multi=new Set(),mode='select',connectStart=null,drag=null,viewport={x:110,y:95,z:1},history=[],future=[],grid=true,spaceHeld=false,dirty=false;
+const account = <?=json_encode($account)?>;
+const KEY='er-werkstatt-chen-v1:account:'+String(account); let state={exercise:'bibliothek',documents:{},answers:{}}; let selected=null,multi=new Set(),mode='select',connectStart=null,drag=null,viewport={x:110,y:95,z:1},history=[],future=[],grid=true,spaceHeld=false,dirty=false;
 let projectStore=null,cachedProjects=null;
 const PROJECTS_KEY=KEY+":projects";let activeProjectId=null;let clipboard=null,guideX=null,guideY=null,connectPointer=null;
 const COLORS=['#100d18','#21182d','#363046','#60417f','#b49cff','#214979','#3f86b8','#145b5b','#49a994','#eab448','#f5f0df','#e36d78'];
@@ -323,7 +323,7 @@ const themeDefaults={background:'#100d18',gridDot:'#b49cff',edgeColor:'#b49cff',
 const defaults={table:[320,84,'Tabelle\nPK | ID | INT'],entity:[150,76,'Entität'],weak:[160,82,'Schwache Entität'],relation:[144,88,'Beziehung'],identifying:[150,94,'Beziehung'],attribute:[154,66,'Attribut'],key:[154,66,'ID'],multivalued:[154,66,'Attribut'],text:[170,52,'Notiz'],image:[400,300,'Aufgabenbild']};
 function doc(){return state.documents[state.exercise]||(state.documents[state.exercise]={nodes:[],edges:[],theme:{...themeDefaults}})}
 function newid(){return 'n'+Math.random().toString(36).slice(2,10)}
-function save(){ $('projectName').textContent=state.name||'Unbenanntes Projekt';try{doc().viewport={...viewport};doc().grid=grid;try{localStorage.setItem(KEY,JSON.stringify({state,viewport,grid,activeProjectId}))}catch(e){if(!projectStore)throw e}if(projectStore&&activeProjectId){const list=readProjects(),entry=list.find(p=>p.id===activeProjectId);if(entry)writeProjects([{...entry,state:clone(state),name:state.name||entry.name,updated:Date.now()},...list.filter(p=>p.id!==activeProjectId)])}if(!projectStore)$('saveStatus').textContent='Im Browser gesichert'}catch(e){$('saveStatus').textContent='Speichern fehlgeschlagen · JSON sichern';$('saveStatus').title=e.message;toast('Browser konnte nicht speichern. Bitte Projekt als JSON exportieren.')} }
+function save(){ $('projectName').textContent=state.name||'Unbenanntes Projekt';try{doc().viewport={...viewport};doc().grid=grid;try{localStorage.setItem(KEY,JSON.stringify({state,viewport,grid,activeProjectId}))}catch(e){if(!projectStore)throw e}if(activeProjectId){const list=readProjects(),entry=list.find(p=>p.id===activeProjectId);if(entry)writeProjects([{...entry,state:clone(state),name:state.name||entry.name,updated:Date.now()},...list.filter(p=>p.id!==activeProjectId)])}if(!projectStore)$('saveStatus').textContent='Im Browser gesichert'}catch(e){$('saveStatus').textContent='Speichern fehlgeschlagen · JSON sichern';$('saveStatus').title=e.message;toast('Browser konnte nicht speichern. Bitte Projekt als JSON exportieren.')} }
 function checkpoint(){history.push(JSON.stringify({state,selected,multi:[...multi]}));if(history.length>70)history.shift();future=[];dirty=false}
 function restore(s){try{const x=JSON.parse(s);state=x.state;selected=x.selected;multi=new Set(x.multi||[]);renderTask();render();save()}catch(e){toast('Wiederherstellung fehlgeschlagen')}}
 function undo(){if(!history.length)return;closeMenus();finishInlineEditor();future.push(JSON.stringify({state,selected,multi:[...multi]}));restore(history.pop())}
@@ -776,7 +776,11 @@ renderTask=function(){baseTaskRender();const t=TASKS.find(x=>x.id===state.exerci
    const r=data.result;const h=document.createElement('h3');h.textContent=r.assessable?r.earned+' / '+r.maximum+' Punkte':'Noch nicht bewertbar';out.append(h);
    for(const [title,key] of [['Rückmeldung','explanation'],['Punkteverteilung','rubric'],['Verbesserungsvorschlag','correction']]){const d=document.createElement('details'),sum=document.createElement('summary'),p=document.createElement('p');sum.textContent=title;p.textContent=r[key];d.append(sum,p);if(key==='explanation')d.open=true;out.append(d)}
   }catch(e){out.textContent=e.message||'Die KI-Auswertung ist gerade nicht erreichbar.';}finally{gradeBusy=false;btn.disabled=false;btn.textContent='Mit KI auswerten';}
- };b.append(btn,note,out);
+ };
+ if(account){b.append(btn,note,out)}else{
+  const login=document.createElement('a');login.href='../konto.php';login.textContent='Für die KI-Auswertung anmelden';
+  note.replaceChildren(login);b.append(note);
+ }
  const sources=document.createElement('details'),sum=document.createElement('summary');sum.textContent='Aufgabenquellen';sources.append(sum);for(const [name,url] of [['ER-Modellierung: WSF','https://info-wsf.de/uebungsaufgaben-datenmodellierung/'],['ER-Übungen: FISI','https://fisi.b-maus.de/datenbanken/theorie/erm/uebungen/'],['Normalisierung: TU Dresden','https://dditools.inf.tu-dresden.de/ovk/Informatik/Datenbanken/Umsetzung/Uebung_Normalisierung.html'],['Normalisierung: TU Berlin','https://dima.gitlab-pages.tu-berlin.de/isda/isda-sose26/04_normalisierung/normalisierung_intro.html']]){const p=document.createElement('p'),a=document.createElement('a');a.textContent=name;a.href=url;a.target='_blank';a.rel='noopener';p.append(a);sources.append(p)}const desc=document.createElement('p');desc.textContent='Neue Aufgaben sind eigenständig formulierte Fälle nach recherchierten Aufgabentypen. Die vier ursprünglichen ER-Aufgaben bleiben erhalten.';sources.append(desc);b.append(sources);
 };
 
@@ -1156,7 +1160,7 @@ function openCellMenu(e,n,row,col){
 $('canvas').addEventListener('contextmenu',e=>{const cell=e.target.closest('.sheet-cell');if(!cell)return;const n=findNode(cell.dataset.table);if(n)openCellMenu(e,n,Number(cell.dataset.row),Number(cell.dataset.col));e.stopImmediatePropagation()},true);
 
 try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw?.state?.documents){state=validateProject(raw.state);activeProjectId=typeof raw.activeProjectId==='string'?raw.activeProjectId:null;viewport=raw.viewport||viewport;grid=raw.grid!==false}}catch(e){toast('Gespeicherte Daten konnten nicht geladen werden. JSON-Sicherung importieren.')}if(!TASKS.some(t=>t.id===state.exercise))state.exercise=TASKS[0].id;chooseModel(!!TASKS.find(t=>t.id===state.exercise)?.rel);renderTask();render();$('projectName').textContent=state.name||'Unbenanntes Projekt';$('gridToggle').textContent=(grid?'✓ ':'')+'Raster';
-if(window.GDMErProjectStore){
+if(account && window.GDMErProjectStore){
  // Keep an unsaved working drawing as a recoverable account project, too.
  try{
   const list=readProjects(),entry=list.find(p=>p.id===activeProjectId);
@@ -1168,7 +1172,7 @@ if(window.GDMErProjectStore){
    }
   }
  }catch(e){toast('Browser-Sicherung prüfen: '+e.message)}
- projectStore=window.GDMErProjectStore({key:PROJECTS_KEY,account:KEY.split(':').pop(),csrf:<?=json_encode($projectCsrf)?>,
+ projectStore=window.GDMErProjectStore({key:PROJECTS_KEY,account:String(account),csrf:<?=json_encode($projectCsrf)?>,
  read:readProjects,replace:replaceProjectCache,validate:p=>validateProject(p.state),
  status:message=>{$('saveStatus').textContent=message},
  refreshed:recovered=>{activeProjectId=recovered.get(activeProjectId)||activeProjectId;if($('projectsDialog').open)renderProjects()}});

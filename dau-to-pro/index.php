@@ -229,7 +229,20 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
         <span class="module-category">Datenmodellierung</span>
         <h2>ER-Diagramme bauen</h2>
         <p>ER-Modelle nach Peter Chen frei zeichnen: Formen platzieren, direkt beschriften und verbinden. Vier Aufgaben sowie Projekt-, PNG-, PDF- und SVG-Export.</p>
-        <div class="module-footer"><span>Mit Lernkonto öffnen</span><b aria-hidden="true">↗</b></div>
+        <div class="module-footer"><span>Werkstatt öffnen</span><b aria-hidden="true">↗</b></div>
+      </div>
+    </a>
+    <a class="module-card" style="--mod:#79e2ce" href="unterricht/csharp-schleifen.php" aria-label="C# Schleifenlabor öffnen">
+      <div class="module-art unterricht-art">
+        <span class="unterricht-art-orbit" aria-hidden="true"></span>
+        <span class="module-art-symbol" aria-hidden="true">i<span>++</span></span>
+        <span class="unterricht-art-label">SCHLEIFENLABOR <b>09</b></span>
+      </div>
+      <div class="module-body">
+        <span class="module-category">C#</span>
+        <h2>Schleifenlabor</h2>
+        <p>for, while, do … while und foreach Schritt für Schritt ausführen, Ausgaben vorhersagen und typische Fehler finden.</p>
+        <div class="module-footer"><span>4 SCHLEIFEN · 8 ÜBUNGEN</span><b aria-hidden="true">↗</b></div>
       </div>
     </a>
     <article class="module-card is-coming-soon" style="--mod:#e8b84a">

@@ -1,7 +1,5 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__.'/../material-access.php';
-dtp_material_require_access();
 header('Cache-Control: no-store, private');
 ?><!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
