@@ -167,8 +167,13 @@ const ASTRO_HEAD = ['...KKKKK....', '..KWWWWWK...', '.KWWKKKKKK..', '.KWWKVVAVK.
 const ASTRO = {
   idle: spriteFrom(ASTRO_HEAD.concat(['...KWWKWWK..', '...KWK.KWK..', '..KGGK.KGGK.', '..KKKK.KKKK.']), ASTRO_PAL),
   w1: spriteFrom(ASTRO_HEAD.concat(['...KWWKWWK..', '..KWK..KWK..', '.KGGK..KGGK.', '.KKKK..KKKK.']), ASTRO_PAL),
-  w2: spriteFrom(ASTRO_HEAD.concat(['...KWWWWK...', '...KWWWK....', '...KGGGK....', '...KKKKK....']), ASTRO_PAL)
+  w2: spriteFrom(ASTRO_HEAD.concat(['...KWWWWK...', '...KWWWK....', '...KGGGK....', '...KKKKK....']), ASTRO_PAL),
+  // Sprungposen (v0.36): Aufstieg Beine angezogen, Scheitel leicht gespreizt, Abstieg Beine gestreckt
+  rise: spriteFrom(ASTRO_HEAD.concat(['..KWWKKWWK..', '..KGGK.KGGK.', '..KKKK.KKKK.', '............']), ASTRO_PAL),
+  apex: spriteFrom(ASTRO_HEAD.concat(['...KWWKWWK..', '..KWK...KWK.', '.KGGK...KGGK', '.KKKK...KKKK']), ASTRO_PAL),
+  fall: spriteFrom(ASTRO_HEAD.concat(['...KWWKWWK..', '...KWK.KWK..', '...KGK.KGK..', '...KKK.KKK..']), ASTRO_PAL)
 };
+ASTRO.land = ASTRO.rise; // Landung: in die Knie (Stauchung kommt aus pl.land)
 
 /* ---------- Rakete ---------- */
 const PART_STYLES = {
@@ -270,24 +275,29 @@ function drawRocketBody(ctx, r) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(s.canvas, -s.CX * PX, -s.H * PX, s.W * PX, s.H * PX);
 }
+/* Flamme nach echten Starts (v0.36): rundes, mehrschichtiges Teardrop Orange→Gelb→Weiß→Hellblau, Flackern,
+   Stoßdiamanten in Bodennähe; mit zunehmender Höhe (FLAME_EX 0…1) breiter, länger und diffuser. Pixel-Raster in Zeilen. */
+let FLAME_EX = 1;
 function plume(ctx, w, len, t, seed, ion, level) {
-  const fl = 1 + Math.sin(t * 31 + seed) * .05 + Math.sin(t * 17 + seed * 2) * .04, sw = Math.sin(t * 23 + seed * 1.3) * w * .08;
-  const pal = ion ? ['#2b8fe8', '#5fd0ff', '#c8f4ff', '#ffffff'] : ['#e8501a', '#ff9a2a', '#ffd84a', '#fff6cf'];
-  const sc = [[1, 1, .85], [.72, .78, .95], [.46, .56, 1], [.24, .34, 1]];
-  ctx.save();
-  const gl = ctx.createRadialGradient(0, len * .1, 1, 0, len * .1, len * .6); gl.addColorStop(0, ion ? 'rgba(90,190,255,.22)' : 'rgba(255,150,60,.22)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, len * .1, len * .6, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
-  sc.forEach(([ws, ls, al], li) => {
-    const ww = w * ws, ll = len * ls * fl, x1 = sw * (li + 1) * .5;
-    ctx.globalAlpha = al; ctx.fillStyle = pal[li]; ctx.beginPath(); ctx.moveTo(-ww, -1);
-    ctx.bezierCurveTo(-ww * 1.08, ll * .3, -ww * .42 + x1, ll * .82, x1, ll);
-    ctx.bezierCurveTo(ww * .42 + x1, ll * .82, ww * 1.08, ll * .3, ww, -1); ctx.closePath(); ctx.fill();
-  });
-  ctx.restore();
+  const ex = FLAME_EX, q = PX, L = len * (1 + .1 * Math.sin(t * 40 + seed) + .06 * Math.sin(t * 93 + seed * 2)), Wd = w * (.85 + .5 * ex);
+  const layers = ion ? [[1, '#1f6fd8'], [.82, '#3fa8ff'], [.6, '#8fd8ff'], [.38, '#e6f8ff'], [.2, '#ffffff']] : [[1, '#ff5614'], [.82, '#ff9628'], [.6, '#ffd25a'], [.38, '#fff6c8'], [.2, '#bee6ff']];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(0, L * .25, 1, 0, L * .25, L * .9); gl.addColorStop(0, ion ? 'rgba(90,190,255,.28)' : 'rgba(255,140,50,.28)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.fillRect(-L, -L * .65, L * 2, L * 1.8); ctx.restore();
+  for (const [k, c] of layers) {
+    const l = L * k, ww = Wd * (k * .9 + .1); ctx.fillStyle = c;
+    for (let j = 0; j < l; j += q) {
+      const u = j / l, prof = Math.pow(Math.sin(Math.PI * Math.min(1, u * .9 + .12)), .55) * (1 - Math.pow(u, 1.7)), wob = Math.sin(t * 30 + j * .18 + seed) * 1.4 * u, hw = Math.round(Math.max(0, ww * prof) / q) * q;
+      if (hw > 0) ctx.fillRect(Math.round((wob - hw) / q) * q, j, hw * 2, q);
+    }
+  }
+  if (ex < .8 && !ion) for (let i = 0; i < 4; i++) { // Stoßdiamanten
+    const jy = 10 + i * 15 + Math.sin(t * 25) * 2; if (jy > L * .8) break; const hw = Wd * .5 * (1 - i * .22); ctx.fillStyle = `rgba(255,252,220,${.85 * (1 - ex / .8)})`;
+    for (let j = -6; j <= 6; j += q) { const w2 = Math.round(hw * (1 - Math.abs(j) / 7) / q) * q; if (w2 > 0) ctx.fillRect(-w2, jy + j, w2 * 2, q); }
+  }
 }
 function drawFlame(ctx, r, level, t) {
-  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (13 + 15 * level) * big * (1 + E * .1), ion = !!(r.up && r.up.ion);
+  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (16 + 22 * level) * big * (1 + E * .1) * (1 + .5 * FLAME_EX), ion = !!(r.up && r.up.ion);
   const D = rocketDims(r), kk = D.n > 1 ? .62 : 1;
-  D.offs.forEach((o, i) => { ctx.save(); ctx.translate(o * PX, 0); plume(ctx, 6.5 * kk * big * (1 + E * .05), len * kk, t, i * 1.7, ion, level); ctx.restore(); });
+  D.offs.forEach((o, i) => { ctx.save(); ctx.translate(o * PX, 0); plume(ctx, 8 * kk * big * (1 + E * .05), len * kk, t, i * 1.7, ion, level); ctx.restore(); });
   if (E >= 1) [-1, 1].forEach(sd => { ctx.save(); ctx.translate(sd * (D.hw + 1 + D.bw / 2) * PX, 0); plume(ctx, D.bw * 1.0, len * .52, t, sd * 4.1, ion, level); ctx.restore(); });
 }
 // Lageregelungs-Düsen: Bremsen (Flamme zeigt in Flugrichtung) und Drehen
