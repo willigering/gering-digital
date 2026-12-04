@@ -499,6 +499,17 @@ function edgeGeometry(e){
  const stacked=Math.abs(b.x-a.x)<(a.w+b.w)/2;
  const direction=stacked?-1:b.x>=a.x?1:-1,targetDirection=stacked?direction:-direction;
  const start=tableAnchor(a,e.fromPort,direction),finish=tableAnchor(b,e.toPort,targetDirection);
+ if(isCodd()&&a.type==='table'&&b.type==='table'){
+  p1=start||{x:a.x+direction*a.w/2,y:a.y};p2=finish||{x:b.x+targetDirection*b.w/2,y:b.y};
+  const leftA=a.x-a.w/2,leftB=b.x-b.w/2,rightA=a.x+a.w/2,rightB=b.x+b.w/2;
+  const lane=stacked?Math.min(leftA,leftB)-48-index*24
+    : direction>0?rightA+(leftB-rightA)*(index+1)/(meta.count+1)
+    : rightB+(leftA-rightB)*(meta.count-index)/(meta.count+1);
+  c1={x:lane,y:p1.y};c2={x:lane,y:p2.y};
+  mid={x:lane,y:(p1.y+p2.y)/2};
+  path=`M ${p1.x} ${p1.y} H ${lane} V ${p2.y} H ${p2.x}`;
+  return {a,b,p1,p2,c1,c2,mid,path};
+ }
  if(start||finish){
   p1=start||{x:a.x+direction*a.w/2,y:a.y};p2=finish||{x:b.x+targetDirection*b.w/2,y:b.y};
   const reach=Math.max(32,Math.abs(p2.x-p1.x)*.5);
@@ -1017,10 +1028,28 @@ const matrix=n=>(n.tableRows||'').split('\n').map(l=>l.split('|').map(v=>v.trim(
 function writeMatrix(n,rows){n.tableRows=rows.map(r=>r.map(v=>String(v||'').replace(/[|\r\n]/g,' ')).join(' | ')).join('\n');}
 function writeColumns(n,cols){n.text=[n.text.split('\n')[0],...cols.map(c=>[c.key,c.name,c.type].join(' | '))].join('\n');}
 function sheetResize(n,cols,rows){
- const old=tableColumns(n),data=matrix(n);cols=Math.min(20,cols);rows=Math.min(50,rows);while(old.length<cols){let i=old.length+1;while(old.some(c=>c.name==='Spalte'+i))i++;old.push({key:'',name:'Spalte'+i,type:'VARCHAR(100)'});}
+ const old=tableColumns(n).slice(0,Math.min(20,cols)),data=matrix(n).slice(0,Math.min(50,rows)).map(row=>row.slice(0,cols));while(old.length<cols){let i=old.length+1;while(old.some(c=>c.name==='Spalte'+i))i++;old.push({key:'',name:'Spalte'+i,type:'VARCHAR(100)'});}
  while(data.length<rows)data.push(Array(old.length).fill(''));
  for(const row of data)while(row.length<old.length)row.push('');
  writeColumns(n,old);writeMatrix(n,data);n.w=old.length*CELL_W;n.h=(data.length+2)*CELL_H;n.tableView='data';
+}
+function sheetResizeMinimum(n){
+ const columns=tableColumns(n);
+ let cols=1,rows=1;
+ columns.forEach((column,index)=>{
+  if(column.key||!/^Spalte\d+$/.test(column.name)||column.type!=='VARCHAR(100)')cols=index+1;
+ });
+ matrix(n).forEach((row,r)=>row.forEach((value,c)=>{
+  if(value){rows=Math.max(rows,r+1);cols=Math.max(cols,c+1);}
+ }));
+ for(const edge of doc().edges)for(const [end,portKey] of [['from','fromPort'],['to','toPort']]){
+  if(edge[end]!==n.id)continue;
+  const [kind,row,col]=(edge[portKey]||'').split(':');
+  if(kind==='cell'){rows=Math.max(rows,Number(row));cols=Math.max(cols,Number(col)+1);}
+  if(kind==='row')rows=Math.max(rows,Number(row)+1);
+  if(kind==='column')cols=Math.max(cols,columns.findIndex(column=>column.name===edge[portKey].slice(7))+1);
+ }
+ return {cols,rows};
 }
 function ensureGiven(){
  if(!isCodd())return;const t=TASKS.find(t=>t.id===state.exercise);if(!t.table)return;
@@ -1091,15 +1120,15 @@ function drawSheet(g,n){
  if(locked)return;
  const makeButton=(label,x,y,action)=>{const b=svg('g',{class:'sheet-action',role:'button',tabindex:0,'aria-label':label},g);svg('rect',{x,y,width:26,height:24,rx:4,fill:'#225e56',stroke:'#85e8d7'},b);textEl(b,'+',x+13,y+12,{fill:'#fff','font-size':20,'pointer-events':'none'});b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();commitSheet();checkpoint();action();render();save()});return b;};
  makeButton('Datenzeile hinzufügen',left,top+n.h+4,()=>sheetResize(n,cols.length,rows.length+1));makeButton('Spalte hinzufügen',left+n.w+4,top+CELL_H,()=>sheetResize(n,cols.length+1,rows.length));
- const resize=svg('rect',{class:'sheet-size',x:left+n.w-9,y:top+n.h-9,width:12,height:12,fill:'#c8ffe3',stroke:'#183f3b','aria-label':'Tabellengröße am Raster ziehen'},g);resize.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();commitSheet();checkpoint();sheetGesture={kind:'resize',id:n.id,left:n.x-n.w/2,top:n.y-n.h/2,cols:cols.length,rows:rows.length};$('canvas').setPointerCapture(e.pointerId)});
+ const resize=svg('rect',{class:'sheet-size',x:left+n.w-9,y:top+n.h-9,width:12,height:12,fill:'#c8ffe3',stroke:'#183f3b','aria-label':'Tabellengröße am Raster ziehen'},g);resize.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();commitSheet();checkpoint();sheetGesture={kind:'resize',id:n.id,left:n.x-n.w/2,top:n.y-n.h/2,start:pos(e),width:n.w,height:n.h,original:{text:n.text,tableRows:n.tableRows},minimum:sheetResizeMinimum(n)};$('canvas').setPointerCapture(e.pointerId)});
 }
 const oldDrawTable=drawTable;drawTable=function(g,n){if(isCodd())return drawSheet(g,n);oldDrawTable(g,n)};
 function sheetDraft(){document.querySelectorAll('.sheet-draft,.sheet-wire').forEach(e=>e.remove());const q=sheetGesture;if(!q)return;
  if(q.kind==='draw'){const left=Math.min(q.start.x,q.point.x),top=Math.min(q.start.y,q.point.y),w=Math.max(CELL_W,Math.abs(q.point.x-q.start.x)),h=Math.max(CELL_H*3,Math.abs(q.point.y-q.start.y));svg('rect',{class:'sheet-draft',x:left,y:top,width:w,height:h,fill:'#68d7bd33',stroke:'#a4f6da','stroke-width':2,'pointer-events':'none'},$('scene'));}
- if(q.kind==='connect'){const n=findNode(q.id),start=tableAnchor(n,cellPort(q.row,q.col),1);svg('path',{class:'sheet-wire',d:`M${start.x},${start.y} L${q.point.x},${q.point.y}`,stroke:'#b9ffdf','stroke-width':2,fill:'none','pointer-events':'none'},$('scene'));}
+ if(q.kind==='connect'){const n=findNode(q.id),start=tableAnchor(n,cellPort(q.row,q.col),1);svg('path',{class:'sheet-wire',d:`M${start.x},${start.y} H${(start.x+q.point.x)/2} V${q.point.y} H${q.point.x}`,stroke:'#b9ffdf','stroke-width':2,fill:'none','pointer-events':'none'},$('scene'));}
 }
 const previousRender=render;
-render=function(){if(isCodd()){ensureGiven();for(const n of doc().nodes)if(n.type==='table'){n.tableView='data';n.w=Math.max(1,tableColumns(n).length)*CELL_W;n.h=(matrix(n).length+2)*CELL_H;if(drag?.kind==='nodes')gridSnap(n);}}previousRender();$('boardwrap').classList.toggle('codd-grid',isCodd());$('boardwrap').classList.toggle('sheet-drawing',sheetDrawMode&&isCodd());$('boardwrap').style.setProperty('--sheet-w',CELL_W*viewport.z+'px');$('boardwrap').style.setProperty('--sheet-h',CELL_H*viewport.z+'px');if(isCodd())$('hint').textContent=sheetDrawMode?'Rasterbereich aufziehen: Spalten und Datenzeilen entstehen beim Loslassen.':'Zelle anklicken: schreiben · grüne Punkte: verbinden · Tabellenkopf ziehen: verschieben · PK/FK per kleiner Marke umschalten';sheetDraft();};
+render=function(){if(isCodd()){ensureGiven();for(const n of doc().nodes)if(n.type==='table'){n.tableView='data';n.w=Math.max(1,tableColumns(n).length)*CELL_W;n.h=(matrix(n).length+2)*CELL_H;if(drag?.kind==='nodes')gridSnap(n);}}previousRender();$('boardwrap').classList.toggle('codd-grid',isCodd());$('boardwrap').classList.toggle('sheet-drawing',sheetDrawMode&&isCodd());$('boardwrap').style.setProperty('--sheet-w',CELL_W*viewport.z+'px');$('boardwrap').style.setProperty('--sheet-h',CELL_H*viewport.z+'px');if(isCodd())$('hint').textContent=sheetDrawMode?'Rasterbereich aufziehen: Spalten und Datenzeilen entstehen beim Loslassen.':'Zelle anklicken: schreiben · grüne Punkte: verbinden · Tabellenkopf ziehen: verschieben · Eckgriff ziehen: leere Ränder anpassen · PK/FK per kleiner Marke umschalten';sheetDraft();};
 function startSheetMode(e){e?.preventDefault();e?.stopImmediatePropagation();if(!isCodd())chooseModel(true);commitSheet();cancelPlacement();sheetDrawMode=true;drag=null;render();toast('Ziehe auf der Spielwiese ein Rechteck für deine neue Tabelle auf.');}
 const tableTool=document.querySelector('[data-shape="table"]');tableTool.addEventListener('pointerdown',startSheetMode,true);tableTool.addEventListener('click',startSheetMode,true);
 $('canvas').addEventListener('pointerdown',e=>{
@@ -1107,7 +1136,7 @@ $('canvas').addEventListener('pointerdown',e=>{
 },true);
 $('canvas').addEventListener('pointermove',e=>{
  if(!sheetGesture)return;e.preventDefault();e.stopImmediatePropagation();const p=pos(e),q=sheetGesture;
- if(q.kind==='resize'){const n=findNode(q.id);if(!n)return;sheetResize(n,Math.min(20,Math.max(q.cols,Math.ceil((p.x-q.left)/CELL_W))),Math.min(50,Math.max(q.rows,Math.ceil((p.y-q.top)/CELL_H)-2)));n.x=q.left+n.w/2;n.y=q.top+n.h/2;render();}
+ if(q.kind==='resize'){const n=findNode(q.id);if(!n)return;Object.assign(n,q.original);sheetResize(n,Math.max(q.minimum.cols,Math.round((q.width+p.x-q.start.x)/CELL_W)),Math.max(q.minimum.rows,Math.round((q.height+p.y-q.start.y)/CELL_H)-2));n.x=q.left+n.w/2;n.y=q.top+n.h/2;render();}
  else {q.point=p;sheetDraft();}
 },true);
 $('canvas').addEventListener('pointerup',e=>{
