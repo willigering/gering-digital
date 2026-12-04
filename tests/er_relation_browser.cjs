@@ -40,7 +40,7 @@ async function run() {
     await page.goto('http://workshop.test/');
     await page.getByRole('button',{name:'Codd – Relationsmodell aktivieren'}).click();
     assert.equal(await page.locator('#chenTasks option').count(),12);
-    assert.equal(await page.locator('#coddTasks option').count(),18);
+    assert.equal(await page.locator('#coddTasks option').count(),19);
     assert.equal(await page.locator('[data-shape=table]').isVisible(), true);
     assert.equal(await page.locator('#nodes > g').count(), 4);
     await page.locator('#fitBtn').click();
@@ -139,6 +139,17 @@ async function run() {
     assert.equal(await page.locator('#sheetCellEditor').isVisible(),true);
     await page.locator('#sheetCellEditor').fill('Rastertest');await page.locator('#sheetCellEditor').press('Tab');await page.locator('#sheetCellEditor').press('Escape');
     assert.equal(await page.locator('#nodes > g').count(),5);
+    const coddTasks = page.locator('#coddTasks');
+    assert.equal(await coddTasks.locator('option').first().textContent(), 'Freies Experimentieren');
+    await coddTasks.selectOption('codd-free');
+    assert.equal(await page.locator('#nodes > g').count(), 0);
+    assert.equal(await page.getByRole('button', {name:'Mit KI auswerten'}).count(), 0);
+    await page.reload();
+    assert.equal(await coddTasks.inputValue(), 'codd-free');
+    assert.equal(await page.locator('#nodes > g').count(), 0);
+    await coddTasks.selectOption('nf1');
+    assert.equal(await given.count(), 1);
+    assert.equal(await page.locator('#nodes > g').count(), 5);
     assert.deepEqual(errors, []);
     console.log('ER-Werkstatt: Altprojekt, Schema, Kardinalitäten, Zeilenverweise, Sharding und Grafikexporte geprüft.');
   } finally {
