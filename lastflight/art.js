@@ -485,17 +485,61 @@ function makeGalaxyTile(size, count, seed) {
 
 
 /* Geräte auf Fundstellen */
-function drawMarker(ctx, d, t) {
-  const col = RES_COL[d.type] || '#fff';
-  ctx.fillStyle = '#4a3f3a'; ctx.fillRect(-1, -14, 2, 14); ctx.fillStyle = '#23273a'; ctx.fillRect(-4, -2, 8, 2);
-  const on = Math.sin(t * 5) > -.2; ctx.fillStyle = on ? col : '#3a3050'; ctx.fillRect(-3, -19, 6, 5);
-  if (on) { ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = col; ctx.fillRect(-7, -22, 14, 11); ctx.restore(); }
-  const tr = richTier(d); for (let i = 0; i <= 3; i++) { ctx.fillStyle = i <= tr ? col : 'rgba(255,255,255,.18)'; ctx.fillRect(-7 + i * 4, -26, 3, 3); }
+/* ---------- Rohstoff-Brocken: jede Ressource eigene Form + Farbe (Pixelkarten) ---------- */
+const PILE_SPR = {
+  ice: { m: ['..a..', '.abA.', 'abbbA', 'abbbA', '.bbA.', '..A..'], p: { a: '#effffd', b: '#8fe8f8', A: '#2a8fb0' } },          // Eissplitter
+  metal: { m: ['.aaaa.', 'abbbbA', 'bbcbbA', '.AAAA.'], p: { a: '#f2f0ff', b: '#aaa4c2', c: '#d8d4ea', A: '#55506a' } },         // Erzbarren
+  cells: { m: ['.aa.', 'bbbb', 'bccb', 'bddb', 'bccb', 'AAAA'], p: { a: '#f4ff7a', b: '#9fc21c', c: '#e6ff6a', d: '#5a7a10', A: '#3e5208' } }, // Zelle
+  gold: { m: ['.aa..', 'abbbA', 'bbbbA', 'bbbAA', '.AAA.'], p: { a: '#fff6c0', b: '#ffcc33', A: '#a86e0c' } },                   // Nugget
+  rare: { m: ['..a..', '.abA.', '.abA.', 'abbbA', '.bbA.', '..A..'], p: { a: '#ffe0ff', b: '#c45cf0', A: '#5e2290' } }           // Kristall
+};
+const PILE_U = 1.25; // Welteinheiten je Pixel
+// Schwere je Rohstoff (Eis/Zellen leicht und springfreudig, Metall/Gold schwer und kompakt); die Planetengravitation skaliert das
+const RES_W = { ice: .65, cells: .75, rare: 1, metal: 1.3, gold: 1.45 };
+const pileE = (type, g) => (g || 1) * (RES_W[type] || 1);
+function drawPileItem(c, type, x, y, seed, sx, sy) {
+  const S = PILE_SPR[type] || PILE_SPR.metal, m = S.m, h = m.length, w = m[0].length, u = PILE_U, fx = (seed || 0) % 2 ? -1 : 1, kx = sx == null ? 1 : sx, ky = sy == null ? 1 : sy;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const ch = m[j][i]; if (ch === '.') continue; c.fillStyle = S.p[ch]; c.fillRect(x + ((fx > 0 ? i : w - 1 - i) - w / 2) * u * kx, y + (j - h) * u * ky, u * kx + .05, u * ky + .05); }
 }
-function drawPile(ctx, d, t) {
-  if (!d.pile) return; const col = RES_COL[d.type] || '#fff', cap = PILE_CAP[d.type] || 12, n = Math.min(d.pile, cap), per = 6;
-  ctx.fillStyle = '#2a2230'; ctx.fillRect(18, -2, per * 4 + 4, 2);
-  for (let i = 0; i < n; i++) { const c = i % per, r = Math.floor(i / per), x = 20 + c * 4 + (r % 2) * 2, y = -4 - r * 4; ctx.fillStyle = '#23273a'; ctx.fillRect(x - 1, y - 1, 5, 5); ctx.fillStyle = col; ctx.fillRect(x, y, 3, 3); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x, y, 3, 1); }
+// Pyramidenförmiger Haufen: unterste Reihe am breitesten, Höhe wächst mit dem Stapel
+function pileLayout(type, n, g) {
+  const cap = PILE_CAP[type] || 12, e = pileE(type, g); let B = 1; while (B * (B + 1) / 2 < cap) B++; if (cap > 10) B = Math.max(4, B - 1);
+  B += e > 1.5 ? 1 : 0; B += e > 2.2 ? 1 : 0; // schwer: breiter, flacher
+  const loose = Math.max(0, .8 - e), fl = pileFlat(e), S = PILE_SPR[type] || PILE_SPR.metal, sx = S.m[0].length * PILE_U * (.82 + loose * .45) * (e > 1.5 ? 1.05 : 1), sy = S.m.length * PILE_U * .62 * fl.ky * (1 + loose * .9), out = []; // leicht: locker, Lücken, höher
+  for (let k = 0, i = 0; i < n; k++) { const wr = Math.max(1, B - k); for (let q = 0; q < wr && i < n; q++, i++) { const jit = ((i * 37) % 7 - 3) * (.25 + loose * 1.2); out.push({ x: 30 + (q - (wr - 1) / 2) * sx + jit, y: -k * sy - loose * (((i * 53) % 5) * .8 + (k ? 1.5 : 0)), i }); } }
+  return out;
+}
+// Plattdrücken: hohe effektive Schwere = flachere, breitere Brocken
+function pileFlat(e) { const f = clamp((e - 1) / 1.6, -.5, 1); return { kx: 1 + .22 * Math.max(0, f), ky: 1 - .38 * Math.max(0, f) }; }
+const PILE_HOLE = 15;
+function drawPile(ctx, d, t, g) {
+  // Öffnung im Boden (Schacht), aus der die Brocken herausgedrückt werden
+  if (d.rig || d.pile > 0) { ctx.fillStyle = '#4a3f3a'; ctx.fillRect(PILE_HOLE - 6, -2, 12, 2); ctx.fillStyle = '#120a1a'; ctx.fillRect(PILE_HOLE - 4, -2, 8, 2); ctx.fillStyle = '#6c5d58'; ctx.fillRect(PILE_HOLE - 6, -3, 2, 1); ctx.fillRect(PILE_HOLE + 4, -3, 2, 1); }
+  const n = d.pile | 0;
+  if (d._pn == null) d._pn = n;                     // beim ersten Anblick ohne Animation
+  const e = pileE(d.type, g), fl = pileFlat(e), hop = 9 * Math.pow(e, -.9), slow = clamp(Math.pow(e, -.5), .55, 1.9), T1 = .16 * slow, T2 = .39 * slow;
+  if (n > d._pn) { const pt = d._pt || (d._pt = []); for (let i = d._pn; i < n; i++) pt[i] = t + (i - d._pn) * .14 * slow; }
+  if (n < d._pn) d._pt = [];
+  d._pn = n; if (!n) return;
+  const L = pileLayout(d.type, n, g), pt = d._pt || [], bob = e < .75 ? (.75 - e) * 4 : 0;
+  for (const q of L) {
+    const a = pt[q.i] != null ? t - pt[q.i] : 9, wob = bob ? Math.sin(t * 2.1 + q.i * 1.7) * bob * (1 + q.y / -20) : 0; // leicht: Brocken schweben halb und wippen
+    if (a < 0) continue;                             // noch im Schacht
+    if (a >= T1 + T2) { drawPileItem(ctx, d.type, q.x, q.y - Math.abs(wob), q.i, fl.kx, fl.ky); continue; }
+    if (a < T1) { const k = a / T1; drawPileItem(ctx, d.type, PILE_HOLE, 2 - k * 9, q.i, .55 + .45 * k, fl.ky); continue; } // aus dem engen Loch drücken
+    const k = (a - T1) / T2, ee = 1 - (1 - k) * (1 - k), x = PILE_HOLE + (q.x - PILE_HOLE) * ee, y = -7 + (q.y + 7) * ee - Math.sin(k * Math.PI) * hop - (k > .8 ? Math.sin((k - .8) / .2 * Math.PI) * 1.5 / e : 0);
+    drawPileItem(ctx, d.type, x, y, q.i, fl.kx, fl.ky);   // Hüpfer auf den Haufen (leicht: hoch und langsam, schwer: kurz und flach)
+  }
+}
+/* Fähnchen an bekannter Fundstelle: Farbe + Rohstoff-Symbol; ploppt beim Setzen hoch; ausgeblichen, wenn leer */
+function drawFlag(c, d, t, faded) {
+  const k = Math.min(1, Math.max(0, (t - (d.flag.t || 0)) / .35)), s = k >= 1 ? 1 : 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); // Plopp mit Überschwingen
+  const col = faded ? '#7a7488' : (RES_COL[d.type] || '#fff'); c.save(); if (faded) c.globalAlpha = .55;
+  c.fillStyle = '#4a3f3a'; c.fillRect(-4, -2, 8, 2);
+  c.scale(1, s); c.fillStyle = '#2b2438'; c.fillRect(-1, -28, 2, 28); c.fillStyle = '#cfc9de'; c.fillRect(-1, -28, 1, 28); c.fillStyle = '#ffd24a'; c.fillRect(-2, -30, 3, 2);
+  for (let i = 0; i < 14; i++) { const wv = faded ? 0 : Math.round(Math.sin(t * 5 - i * .6) * .8); c.fillStyle = i === 13 ? 'rgba(0,0,0,.25)' : col; c.fillRect(1 + i, -27 + wv, 1, 10); c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(1 + i, -18 + wv, 1, 1); }
+  c.fillStyle = 'rgba(18,6,43,.55)'; c.fillRect(4, -25, 8, 7); c.save(); c.translate(8, -18.5); c.scale(.62, .62); drawPileItem(c, d.type, 0, 0, 0); c.restore();
+  c.restore();
 }
 function drawRig(ctx, d, t, st) {
   const working = st === 'work', R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };

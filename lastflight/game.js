@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.31 · 04.12.2026';
+const VERSION = 'v0.32 · 04.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -60,7 +60,7 @@ function makeRun(pos = { x: 0, y: 0 }, pal = 0, seedIn) {
   const p = makePlanet({ index: 0, seed, kind: 'balanced', R0: 240, pal, pos, res: { ...HOME_RES }, first: true });
   p.modules = [{ type: 'hab' }]; p.padAng = -PI / 2;
   const homeDesc = { id: 'home', seed, kind: 'balanced', R0: 240, pal, x: pos.x, y: pos.y, res: { ...HOME_RES }, core: true, reward: 'tank' };
-  p.id = 'home'; p.desc = homeDesc; p.visited = true; p.reward = 'tank';
+  p.grav = 1; p.id = 'home'; p.desc = homeDesc; p.visited = true; p.reward = 'tank';
   const world = makeWorld(seed, pos, homeDesc);
   const run = {
     seed, time: 0, phase: 'ground', machines: 1, det: false, detD: 0, detHit: null, inv: { ice: 0, metal: 12, cells: 3, gold: 0, rare: 0 }, thirst: 90, water: 30, power: 75, hull: 72,
@@ -199,8 +199,30 @@ function bodyFromDesc(W, d) {
   if (d.meteor) { P.name = 'Meteorit ' + P.name; P.noRing = true; }
   P.id = d.id; P.desc = d; P.trait = d.trait; P.dist = d.dist; P.reward = d.reward; P.bridge = d.bridge;
   if (d.orb) { const s = W.starObjs.get(d.orb.star); P.orb = { s: s || { x: d.orb.sx, y: d.orb.sy }, r: d.orb.r, a0: d.orb.a0, w: d.orb.w, a: d.orb.a0 }; }
+  P.grav = gravOf(d);
   if (d.special === 'bohrfeld') { const rr = mulberry32(d.seed + 5); P.special = 'bohrfeld'; P.bohr = { ang: rr() * TAU, taken: false, hold: 0 }; P.bohr.ang = freeAng(P, P.bohr.ang); }
   W.ids.add(d.id); W.bodies.push(P); return P;
+}
+/* Schwerkraft je Welt (deterministisch aus Startwert + Planet): größere und dichtere Welten ziehen stärker. Rein Bewegung/Optik – Start, Treibstoff und Reichweitenmodell bleiben unverändert. */
+function gravOf(d) {
+  const size = clamp((d.R0 - 85) / (420 - 85), 0, 1), dens = { metal: 1.22, gold: 1.3, rare: 1.08, cells: .95, ice: .8, balanced: 1 }[d.kind] || 1;
+  const g = (.5 + 1.25 * size) * dens * (d.meteor ? .55 : 1) * Math.exp((hash2(d.seed | 0, 77, 9) - .5) * .7);
+  return Math.round(clamp(g, .3, 2.5) * 20) / 20;
+}
+const gravName = g => g < .6 ? 'sehr leicht' : g < .85 ? 'leicht' : g < 1.2 ? 'normal' : g < 1.7 ? 'schwer' : 'sehr schwer';
+const gravTxt = g => 'Schwerkraft ' + String(g.toFixed(2)).replace(/0$/, '').replace('.', ',') + ' g · ' + gravName(g);
+/* Springen: Leertaste am Boden. Gipfelhöhe und Flugzeit hängen von der Schwerkraft ab, der Sprung geht radial von der Oberfläche weg. */
+const JUMP = { H1: 24, HMAX: 110, A1: 260 };
+const jumpH = g => Math.min(JUMP.HMAX, JUMP.H1 * Math.pow(g, -1.6));
+function jumpTick(dt, canJump) {
+  const pl = G.player, g = curP().grav || 1, a = JUMP.A1 * g;
+  if (input.jumpEdge && canJump && !(pl.h > 0)) { pl.vh = Math.sqrt(2 * a * jumpH(g)); pl.h = .01; pl.air = 0; Snd.tone(300 + 120 / g, .07, 'triangle', .04, 120); (G.jumpLog ||= []).push({ g, t: G.time }); }
+  if (pl.h > 0) {
+    pl.vh -= a * dt; pl.h += pl.vh * dt; pl.air = (pl.air || 0) + dt; pl.peak = Math.max(pl.peak || 0, pl.h);
+    if (pl.h <= 0) { const imp = Math.min(1, Math.abs(pl.vh) / 160); pl.h = 0; pl.vh = 0; pl.land = .5 + .5 * imp; G.lastJump = { peak: pl.peak, air: pl.air, g }; pl.peak = 0;
+      const w = surfPoint(pl.ang, 0, 0), P = curP(); for (let i = 0; i < 10; i++) spawn(w.x, w.y, (Math.random() - .5) * 90, -Math.random() * 40 * g, .5, 3, P.pal.base[Math.random() * 2 + 1 | 0], true); Snd.tone(110 + 40 * g, .08, 'sine', .05, -40); }
+  }
+  if (pl.land > 0) pl.land = Math.max(0, pl.land - dt * 3.5);
 }
 function freeAng(P, a) { for (let k = 0; k < 24; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .09, md = Math.min(...P.deposits.map(d => Math.abs(angDiff(b, d.ang)) * P.R0), 999); if (md > 55) return b; } return a; }
 function makeWorld(seed, home, homeDesc) {
@@ -477,7 +499,7 @@ function update(dt) {
     case 'flight': updateFlight(dt); break;
     case 'landing': updateLanding(dt); break;
   }
-  input.actEdge = input.boardEdge = input.cycEdge = input.altEdge = input.fuelkEdge = input.rigEdge = false;
+  input.actEdge = input.boardEdge = input.cycEdge = input.altEdge = input.fuelkEdge = input.rigEdge = input.jumpEdge = false;
   if (G.over) return;
   G.planets.forEach(p => { if (updateShape(p, dt)) p.dirty = true; });
   updateParts(dt); updateCamera(dt);
@@ -499,8 +521,10 @@ function lifeSupport(dt) {
   if (G.power <= 0 && ground) endGame('power');
 }
 // Lagerstätten sind unsichtbar: nur Maschinen, Stapel und die gerade vom Detektor getroffene Fundstelle sind zu sehen
-const detAt = d => !!(G && G.det && G.detHit === d && !d.rig && d.left > 0);
-const depVisible = (P, d) => d.rig || d.pile > 0 || detAt(d);
+// Bekannte Fundstelle: dort steht ein Fähnchen (vom Detektor gesetzt) – Maschine bauen und Handabbau gehen dann ohne Detektor
+const detAt = d => !!(G && !d.rig && d.left > 0 && (d.flag || (G.det && G.detHit === d)));
+const depVisible = (P, d) => d.rig || d.pile > 0 || !!d.flag || detAt(d);
+function plantFlag(d) { if (d.flag) return; d.flag = { t: animT }; Snd.tone(880, .05, 'square', .05, 0); setTimeout(() => Snd.tone(1320, .07, 'triangle', .05, 0), 70); const w = depWorld(d); for (let i = 0; i < 8; i++) spawn(w.x + (Math.random() - .5) * 10, w.y - 4, (Math.random() - .5) * 70, -20 - Math.random() * 60, .5, 3, RES_COL[d.type], true); }
 function depWorldAng(P, a) { const rr = surfAt(P, a); return { x: P.pos.x + Math.cos(a) * rr, y: P.pos.y + Math.sin(a) * rr }; }
 function toggleDetector() {
   G.det = !G.det; G.detT = 0; G.detHit = null; Snd.ok();
@@ -511,22 +535,33 @@ function detectorTick(dt) {
   if (G.power < 1) { G.det = false; G.detHit = null; toast('Detektor ohne Strom.', 'warn', 2000); return; }
   G.power -= .04 * dt;
   let best = null, bd = 1e9;
-  for (const d of P.deposits) { if (d.left <= 0 || d.rig) continue; const dist = Math.abs(angDiff(pl.ang, d.ang)) * R; if (dist < bd) { bd = dist; best = d; } }
+  for (const d of P.deposits) { if (d.left <= 0 || d.rig || d.flag) continue; const dist = Math.abs(angDiff(pl.ang, d.ang)) * R; if (dist < bd) { bd = dist; best = d; } } // Fähnchen = schon bekannt
   G.detD = bd;
   if (G.detHit && (G.detHit.rig || G.detHit.left <= 0 || Math.abs(angDiff(pl.ang, G.detHit.ang)) * R > 40)) G.detHit = null; // Fundstelle verlassen
   if (!best) return;
   if (G.detHit) return;
-  if (bd < 26) { G.detHit = best; Snd.ok(); Snd.tone(1320, .22, 'sine', .08, 0); const tr = richTier(best); toast('Fündig! ' + RES_N[best.type] + '-Vorkommen: ' + TIER_N[tr] + ' (' + '●'.repeat(tr + 1) + '○'.repeat(3 - tr) + ') – G: Abbaumaschine hier aufstellen.', 'good', 4200); return; }
+  if (bd < 26) { G.detHit = best; plantFlag(best); Snd.ok(); Snd.tone(1320, .22, 'sine', .08, 0); const tr = richTier(best); toast('Fündig! ' + RES_N[best.type] + '-Vorkommen: ' + TIER_N[tr] + ' (' + '●'.repeat(tr + 1) + '○'.repeat(3 - tr) + ') – Fähnchen gesetzt. G: Abbaumaschine aufstellen.', 'good', 4200); return; }
   G.detT -= dt;
   if (G.detT <= 0 && bd < 520) { const near = 1 - Math.min(1, bd / 520); G.detT = .12 + (1 - near) * (1 - near) * 1.1; Snd.tone(520 + near * 900, .06 + .03 * near, 'sine', .06, 0); }
 }
-function startJob(kind, type, obj, angFn, h, dur) { G.job = { kind, type, obj, angFn, h, dur, work: false, t: 0 }; toast('Bauarbeiten …', 'good', 1800); }
+function startJob(kind, type, obj, angFn, h, dur) { G.job = { kind, type, obj, angFn, h, dur, work: false, t: 0 }; if (kind !== 'unrig') toast('Bauarbeiten …', 'good', 1800); }
 function jobTick(dt) {
   const j = G.job; if (!j) return; const P = curP(), pl = G.player, R = Math.max(60, pl.r), ang = j.angFn(), o = j.obj;
   const side = angDiff(ang, pl.ang) >= 0 ? 1 : -1, stand = ang + side * (j.kind === 'mod' ? 34 : 24) / R, dd = angDiff(pl.ang, stand);
   pl.dir = -side;
   if (Math.abs(dd) * R > 3) { const mx = 80 * dt / R; pl.ang += clamp(dd, -mx, mx); pl.walk += dt * 9; j.work = false; return; }
-  pl.walk = 0; j.work = true; pl.welding = true; (G.sfx ||= {}).weld = G.time; j.t += dt; o.bt = Math.min(1, j.t / j.dur);
+  pl.walk = 0; j.work = true; pl.welding = true; (G.sfx ||= {}).weld = G.time; j.t += dt; o.bt = j.kind === 'unrig' ? Math.max(0, 1 - j.t / j.dur) : Math.min(1, j.t / j.dur);
+  if (j.kind === 'unrig') { // Abbauen: dieselbe Animation rückwärts
+    const tip = surfPoint(ang, j.h * o.bt, 0); if (Math.random() < dt * 50) { const a = Math.random() * TAU, sp = 40 + Math.random() * 120; spawn(tip.x + (Math.random() - .5) * 30, tip.y + (Math.random() - .5) * 8, Math.cos(a) * sp, Math.sin(a) * sp, .3 + Math.random() * .3, 2 + (Math.random() * 3 | 0), ['#fff7c2', '#7fd8ff', '#ffd24a', '#cdd6e2'][Math.random() * 4 | 0], true); }
+    j.snd = (j.snd || 0) - dt; if (j.snd <= 0) { j.snd = .4; if (weldStyle() === 1) Snd.mine(); }
+    if (j.t >= j.dur) {
+      G.job = null; o.rig = 0; o.bt = 1; G.machines++; const w = depWorld(o); gain('mach', 1, { x: w.x, y: w.y - 40 }, { src: 'pack' }); Snd.build(); cam.shake = 1.5;
+      for (let i = 0; i < 12; i++) spawn(w.x + (Math.random() - .5) * 30, w.y - Math.random() * 20, (Math.random() - .5) * 90, -Math.random() * 90, .7, 3 + (Math.random() * 3 | 0), '#cdd6e2', true);
+      if (o.left > 0) o.flag = o.flag || { t: animT }; // Fähnchen kehrt zurück
+      toast('Abbaumaschine abgebaut – im Gepäck.' + (o.pile > 0 ? ' Der Stapel bleibt liegen – hinlaufen sammelt ihn ein.' : ''), 'good', 3200);
+    }
+    return;
+  }
   const tip = surfPoint(ang, j.h * o.bt, 0), st = weldStyle(), col = [['#fff7c2', '#7fd8ff', '#ffffff'], ['#ffd24a', '#ffffff', '#ffb347'], ['#cfc9de', '#9aa3b5', '#ffffff'], ['#b9aea0', '#8d8478', '#d0c6b4'], ['#ff9a3a', '#ffd24a', '#fff3b0']][st];
   if (Math.random() < dt * 50) { const a = Math.random() * TAU, sp = 40 + Math.random() * 120; spawn(tip.x + (Math.random() - .5) * 30, tip.y + (Math.random() - .5) * 8, Math.cos(a) * sp, Math.sin(a) * sp, .3 + Math.random() * .3, 2 + (Math.random() * 3 | 0), col[Math.random() * 3 | 0], true); }
   j.snd = (j.snd || 0) - dt; if (j.snd <= 0) { j.snd = .4; if (weldStyle() === 1) Snd.mine(); }
@@ -550,20 +585,20 @@ function placeRig(d) {
   if (G.job) return;
   if (d.rig) {
     if (!done_(d)) return;
-    d.rig = 0; d.pulse = 0; G.machines++; const w = depWorld(d); gain('mach', 1, { x: w.x, y: w.y - 40 }, { src: 'pack' });
-    for (let i = 0; i < 10; i++) spawn(w.x + (Math.random() - .5) * 30, w.y - Math.random() * 20, (Math.random() - .5) * 90, -Math.random() * 90, .7, 3 + (Math.random() * 3 | 0), '#cdd6e2', true);
-    toast('Abbaumaschine abgebaut – im Gepäck.' + (d.pile > 0 ? ' Der Stapel bleibt liegen – hinlaufen sammelt ihn ein.' : ''), 'good', 3200); return;
+    startJob('unrig', d.type, d, () => d.ang, 34, 2.0); d.pulse = 0; toast('Abbaumaschine wird abgebaut …', 'good', 1800); return; // Bauanimation rückwärts, Maschine erst am Ende im Gepäck
   }
   if (d.left <= 0) { toast('Dieses Vorkommen ist erschöpft.', 'warn', 2200); Snd.bad(); return; }
   const carried = G.machines > 0, t = RIG[d.type];
   if (!carried && !canPay(t.cost)) { toast('Material fehlt: ' + costStr(t.cost) + ' (im Gepäck keine Maschine).', 'warn', 3200); Snd.bad(); return; }
-  if (!detAt(d)) { toast('Hier ist keine Fundstelle – erst mit dem Detektor (Q) suchen.', 'warn', 2400); Snd.bad(); return; }
-  d.rig = 1; d.rigT = 0; d.bt = 0; startJob('rig', d.type, d, () => d.ang, 34, 2.4); G.job.carried = carried;
+  if (!detAt(d)) { toast('Hier ist keine bekannte Fundstelle – erst mit dem Detektor (Q) suchen, dann steht dort ein Fähnchen.', 'warn', 2400); Snd.bad(); return; }
+  d.flag = d.flag || { t: animT }; d.rig = 1; d.rigT = 0; d.bt = 0; startJob('rig', d.type, d, () => d.ang, 34, 2.4); G.job.carried = carried;
   G.det = false; G.detHit = null; // Detektor wird zum Aufbau eingepackt – für die nächste Fundstelle wieder mit Q einschalten
 }
 function collectPile(d) {
-  if (!(d.pile > 0)) return; const n = d.pile, w = depWorld(d); G.inv[d.type] += n; d.pile = 0; gain(d.type, n, { x: w.x, y: w.y - 30 }, { src: 'pile' });
-  for (let i = 0; i < 8; i++) spawn(w.x + 26 + (Math.random() - .5) * 20, w.y - 4 - Math.random() * 10, (Math.random() - .5) * 60, -30 - Math.random() * 60, .6, 3, RES_COL[d.type], true);
+  if (!(d.pile > 0)) return; const n = d.pile, w = depWorld(d), P = curP(), r0 = surfAt(P, d.ang) - 2, ca = Math.cos(d.ang + PI / 2), sa = Math.sin(d.ang + PI / 2), bx = P.pos.x + Math.cos(d.ang) * r0, by = P.pos.y + Math.sin(d.ang) * r0;
+  // Brocken fliegen sichtbar zum Astronauten und schrumpfen
+  pileLayout(d.type, n, P.grav || 1).forEach((q, i) => (G.flyFx ||= []).push({ type: d.type, x: bx + q.x * ca - q.y * sa, y: by + q.x * sa + q.y * ca, rot: d.ang + PI / 2, t: -i * .03, dur: .42 + Math.random() * .12 }));
+  G.inv[d.type] += n; d.pile = 0; gain(d.type, n, { x: w.x, y: w.y - 30 }, { src: 'pile' });
 }
 const REWARD_N = { tank: 'Reservetank (+20 Tankkapazität)', machine: 'zusätzliche Abbaumaschine' };
 function checkCleared(P) {
@@ -611,12 +646,13 @@ function findInteract() {
   for (const d of P.deposits) {
     if (d.pile > 0) { const dp = Math.abs(angDiff(pl.ang, d.ang + 26 / R)) * R; if (dp < bd && dp < 24) { bd = dp; best = { kind: 'pile', d }; } }
     if (!(d.rig || detAt(d))) continue;
-    const distance = Math.abs(angDiff(pl.ang, d.ang)) * R * (d.rig ? 1 : .4); // frischer Detektorfund hat Vorrang vor benachbarten Maschinen
+    const distance = Math.abs(angDiff(pl.ang, d.ang)) * R * (!d.rig && G.det && G.detHit === d ? .4 : 1); // frischer Detektorfund hat Vorrang; Fähnchen zählen normal
     if (distance < bd) { bd = distance; best = { kind: 'dep', d }; }
   }
-  if (bd < 13) return best;
+  const dHab = hasHab() ? Math.abs(angDiff(pl.ang, modAng())) * R : 1e9;
+  if (bd < 13 && !(dHab < 12 && dHab < bd)) return best; // direkt am Container hat der Container Vorrang
   if (P.bohr && !P.bohr.taken && Math.abs(angDiff(pl.ang, P.bohr.ang)) * R < 30) return { kind: 'bohr' };
-  if (hasHab() && Math.abs(angDiff(pl.ang, modAng())) * R < 26) return { kind: 'hab' };
+  if (dHab < 26) return { kind: 'hab' };
   if (Math.abs(angDiff(pl.ang, P.padAng)) * R < hw + (pl.tgt && pl.tgt.kind === 'rocket' ? 44 : 30)) return { kind: 'rocket' };
   return best;
 }
@@ -637,6 +673,7 @@ function updateGround(dt) {
     pl.dir = mv; pl.walk += dt * 9; pl.ang += mv * 92 * dt / R;
   } else pl.walk = 0;
   pl.r += (surfAvg(P, pl.ang, 10, 3) - pl.r) * Math.min(1, dt * 14);
+  jumpTick(dt, G.phase === 'ground' && !G.job && !G.fetch && !G.dlg && !G.ask);
   pl.mining = pl.welding = pl.fueling = pl.supply = pl.drinking = false;
   const ready = G.phase === 'ground' && !mv && !G.job && !G.fetch;
   pl.mine = 0;
@@ -691,7 +728,7 @@ function bohrTick(dt) {
 /* ---------- Adventure-Dialog: Antwortzeilen im Spiel statt Dialogfenster ----------
    talk(titel, [{ t: 'Text', k: 'schlüssel', safe: true }], rückruf, { pause }) – Auswahl mit ↑/↓ bzw. W/S, Enter/E, Ziffern 1–9,
    Klick/Tipp auf die Zeile; Esc/Q wählt die sichere Option. Entscheidungen zum Start pausieren das Spiel. */
-function clearKeys() { Object.keys(keyState).forEach(k => keyState[k] = false); Object.keys(touchState).forEach(k => touchState[k] = false); recomputeInput(); input.actEdge = input.boardEdge = input.cycEdge = input.altEdge = input.fuelkEdge = input.rigEdge = false; }
+function clearKeys() { Object.keys(keyState).forEach(k => keyState[k] = false); Object.keys(touchState).forEach(k => touchState[k] = false); recomputeInput(); input.actEdge = input.boardEdge = input.cycEdge = input.altEdge = input.fuelkEdge = input.rigEdge = input.jumpEdge = false; }
 function talk(title, options, cb, opt = {}) {
   if (!G) return; G.dlg = { title, options, cb, sel: 0, pause: opt.pause !== false }; clearKeys(); Snd.thrust(0);
   Snd.play('radio_0' + (1 + Math.floor(Math.random() * 3)), .5) || Snd.tone(660, .06, 'triangle', .05);
@@ -826,6 +863,7 @@ function jumpHint() {
 
 /* ---------- Start ---------- */
 function tryLaunch(force) {
+  if (G.job) { toast('Erst die laufenden Arbeiten abschließen.', 'warn', 2200); Snd.bad(); return; }
   const pr = launchProblems(); if (pr.length) { toast(pr[0], 'warn', 3500); Snd.bad(); return; }
   const P = curP(), piles = P.deposits.filter(d => d.pile > 0), rigs = P.deposits.filter(d => d.rig && done_(d));
   if ((rigs.length || piles.length) && !force) {
@@ -1077,11 +1115,11 @@ function updateLanding(dt) {
   if (la.stage === 'touch') {
     const pose = rocketPose(P, a, 0); r.pos = pose.pos; r.rot = pose.rot;
     if (la.t > 2.2) {
-      G.phase = 'exit'; G.landing = null; const pl = G.player; pl.dir = 1; pl.vis = 1; pl.lock = 1.2; pl.r = surfAt(P, a); pl.ang = a;
+      G.phase = 'exit'; G.landing = null; const pl = G.player; pl.h = 0; pl.vh = 0; pl.land = 0; pl.dir = 1; pl.vis = 1; pl.lock = 1.2; pl.r = surfAt(P, a); pl.ang = a;
       G.stats.planets = G.planets.length; G.warned = {}; G.strandTimer = 0; G.weld.p = 0; G.weld.lock = false;
       P.modules = [{ type: 'hab' }]; P.landed = true;
       const li = G.landInfo || {}, fu = Math.max(0, (li.fuel0 || r.fuel) - r.fuel), hu = Math.max(0, (li.hull0 || G.hull) - G.hull);
-      G.landMsg = { t: G.time + 14, txt: 'Landung: ' + (fu >= .5 ? '−' + Math.round(fu) + ' Treibstoff aus der Landereserve (Tank ' + fuelU(r.fuel) + ')' : 'kein Treibstoff verbraucht') + (hu >= .5 ? ' · Rumpf −' + Math.round(hu) + ' % durch Aufsetzen und Flugstrecke (X an der Rakete repariert)' : ' · Rumpf unbeschädigt') };
+      G.landMsg = { t: G.time + 14, txt: gravTxt(P.grav || 1) + ' · Landung: ' + (fu >= .5 ? '−' + Math.round(fu) + ' Treibstoff aus der Landereserve (Tank ' + fuelU(r.fuel) + ')' : 'kein Treibstoff verbraucht') + (hu >= .5 ? ' · Rumpf −' + Math.round(hu) + ' % durch Aufsetzen und Flugstrecke (X an der Rakete repariert)' : ' · Rumpf unbeschädigt') };
       toast('Gelandet auf ' + P.name + ' (' + sizeName(P.R0) + ')' + (P.trait ? ' · ' + TRAITS[P.trait][0] + ': ' + TRAITS[P.trait][1] : '') + '. ' + G.landMsg.txt + '.', 'good', 7000);
       if (P.bohr && !P.bohr.taken) toastLater('Funkfeuer: Auf ' + P.name + ' steht ein verlassenes Bohrfeld – dort lässt sich eine Abbaumaschine bergen (Richtung siehe unten).', 'good', 6000, 7);
     }
@@ -1091,6 +1129,7 @@ function updateLanding(dt) {
 /* ---------- Partikel ---------- */
 function updateParts(dt) {
   const P = G.planets[G.cur];
+  if (G.flyFx) for (let i = G.flyFx.length - 1; i >= 0; i--) { const f = G.flyFx[i]; f.t += dt; if (f.t >= f.dur) G.flyFx.splice(i, 1); }
   for (let i = G.parts.length - 1; i >= 0; i--) {
     const p = G.parts[i]; p.life -= dt; if (p.life <= 0) { G.parts.splice(i, 1); continue; }
     if (p.grav && P) { const dx = P.pos.x - p.x, dy = P.pos.y - p.y, d = Math.hypot(dx, dy) || 1; p.vx += dx / d * 150 * dt; p.vy += dy / d * 150 * dt; if (d < P.Rcore * .6) { G.parts.splice(i, 1); continue; } }
@@ -1163,13 +1202,14 @@ async function lfApi(body) {
   } catch (e) { return null; }
 }
 async function submitScore() {
-  const name = $('#overName').value.trim().slice(0, 14); store.set('name', name); const b = $('#oSubmit'); b.disabled = true; b.textContent = 'Sende…';
+  if (!lastRun || lastRun.submitted) return;
+  const name = $('#overName').value.trim().slice(0, 14); if (!name) { $('#overName').focus(); return; } store.set('name', name); const b = $('#oSubmit'); b.disabled = true; b.textContent = 'Sende…'; lastRun.submitted = 'pending';
   const run = lastRun;
   if (!run) return;
   const res = await lfApi({ name, score: run.score, planets: run.planets, dist: run.dist });
   if (run !== lastRun) return;
-  if (res && res.err) { $('#overTop').innerHTML = '<p class="msg">' + res.err + '</p>'; b.disabled = false; b.textContent = 'Erneut versuchen'; return; }
-  renderTop($('#overTop'), res, name); b.textContent = res ? 'Eingetragen ✓' : 'Nicht erreichbar'; b.disabled = !!res;
+  if (res && res.err) { $('#overTop').innerHTML = '<p class="msg">' + res.err + '</p>'; b.disabled = false; b.textContent = 'Erneut versuchen'; run.submitted = false; return; }
+  renderTop($('#overTop'), res, name); b.textContent = res ? 'Eingetragen ✓' : 'Nicht erreichbar'; b.disabled = !!res; run.submitted = !!res; // nur einmal pro Lauf
 }
 async function showScores() { setOverlay('scores'); $('#scoresTop').textContent = 'Lade…'; renderTop($('#scoresTop'), await lfApi(null), store.get('name', '')); }
 function updateSun(dt) {
@@ -1179,7 +1219,7 @@ function updateSun(dt) {
   if (!S.b2 && S.t > .55) { S.b2 = 1; for (let i = 0; i < 120; i++) { const a = Math.random() * TAU, sp2 = 30 + Math.random() * 380; spawn(S.x, S.y, Math.cos(a) * sp2, Math.sin(a) * sp2, 1 + Math.random() * 2.4, 4 + Math.random() * 12, cols[2 + i % 3], false); } }
   updateParts(dt); cam.shake = Math.max(0, cam.shake - dt * 5);
   cam.x += (S.x - cam.x) * Math.min(1, dt * 2); cam.y += (S.y - cam.y) * Math.min(1, dt * 2); cam.zoom *= 1 + dt * .05;
-  if (S.t > 3.6) { G.sunFx = null; cam.shake = 0; setOverlay('over'); Snd.play('highscore', .0); }
+  if (S.t > 3.6) { G.sunFx = null; cam.shake = 0; toMenuNextRun(); }
 }
 function updateLost(dt) {
   const L = G.lostFx, r = G.rocket, P = L.next.planets[0], menuShift = W * .2, endZoom = groundZoom(P, L.next.rocket); L.t += dt; if (!L.z0) L.z0 = cam.zoom;
@@ -1246,15 +1286,20 @@ function endGame(key, impactPlanet) {
   const nb = { planets: Math.max(best.planets, reached), dist: Math.max(best.dist, dist), score: Math.max(best.score || 0, score), runs: best.runs + 1 }; store.set('best', nb);
   $('#overTitle').textContent = REASONS[key][0]; $('#overReason').textContent = REASONS[key][1];
   $('#overStats').innerHTML = `<div><b>${fmt(score)}</b><span>Punkte</span></div><div><b>${reached}</b><span>Erreichte Planeten</span></div><div><b>${fmt(dist)} km</b><span>Distanz</span></div><div><b>${fmt(nb.score)}</b><span>Bestwert</span></div>`;
-  $('#overRecord').textContent = rec.join(' · '); $('#overSum').textContent = lastRun.sum; $('#overName').value = store.get('name', ''); $('#overTop').innerHTML = ''; const sb = $('#oSubmit'); sb.disabled = false; sb.textContent = 'Eintragen';
+  $('#overRecord').textContent = rec.join(' · '); $('#overSum').textContent = lastRun.sum; $('#overName').value = store.get('name', ''); $('#overTop').innerHTML = ''; const sb = $('#oSubmit'); sb.disabled = false; sb.textContent = 'Eintragen'; lastRun.submitted = false;
   if (impactPlanet) { beginCrash(impactPlanet); return; }
   const ended = G;
   if (key === 'lost') { const r0 = G.rocket, NP = PALS.length - 1, pal0 = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP, ang0 = Math.random() * TAU; G.lostFx = { t: 0, next: makeRun({ x: r0.pos.x + Math.cos(ang0) * 4200, y: r0.pos.y + Math.sin(ang0) * 4200 }, pal0) }; G.map = false; setOverlay(null); for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; return; }
-  if (key !== 'sun') setTimeout(() => { if (G === ended && G.over) setOverlay('over'); }, 900);
+  // Kein Auszoom und keine Namenseingabe: nach kurzer Endsequenz direkt ins Hauptmenü auf den Startplaneten des nächsten Laufs
+  if (key !== 'sun') setTimeout(() => { if (G === ended && G.over && !G.crash && !G.lostFx) toMenuNextRun(); }, 1800);
   if (rec.length) setTimeout(() => Snd.play('highscore', .8), 1300);
   setOverlay(null);
 }
 
+function toMenuNextRun() {
+  const r0 = G.rocket, NP = PALS.length - 1, pal = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP;
+  G = makeRun({ x: r0.pos.x + 6000, y: r0.pos.y }, pal); cam.x = G.planets[0].pos.x; cam.y = G.planets[0].pos.y; cam.snap = true; Music.stop(); setOverlay('menu');
+}
 function beginCrash(planet) {
   const r = G.rocket;
   const nx = r.pos.x - planet.pos.x, ny = r.pos.y - planet.pos.y;
@@ -1518,7 +1563,7 @@ function render() {
   }
   if (G.phase === 'launch') drawGroundFire(P, G.launch, animT);
   if (P.Rmean * z > 20) {
-    P.deposits.forEach(d => { if (!depVisible(P, d) || (d.left <= 0 && !d.rig && !d.pile)) return; const rr = surfAt(P, d.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * rr, P.pos.y + Math.sin(d.ang) * rr); ctx.rotate(d.ang + PI / 2); if (d.rig) { const bu = !done_(d); if (bu) scaffold(ctx, d.bt, 34); drawRig(ctx, d, animT, done_(d) ? rigState(d) : 'nopow'); if (bu) endScaffold(ctx, d.bt, 34, 14); } else if (detAt(d)) drawMarker(ctx, d, animT); drawPile(ctx, d, animT); ctx.restore(); });
+    P.deposits.forEach(d => { if (!depVisible(P, d)) return; const rr = surfAt(P, d.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(d.ang) * rr, P.pos.y + Math.sin(d.ang) * rr); ctx.rotate(d.ang + PI / 2); if (d.rig) { const bu = !done_(d); if (bu) scaffold(ctx, d.bt, 34); drawRig(ctx, d, animT, done_(d) ? rigState(d) : 'nopow'); if (bu) endScaffold(ctx, d.bt, 34, 14); } else if (d.flag) drawFlag(ctx, d, animT, d.left <= 0); drawPile(ctx, d, animT, P.grav || 1); ctx.restore(); });
     if (P.bohr) { const b = P.bohr, rr = surfAt(P, b.ang) - 2; ctx.save(); ctx.translate(P.pos.x + Math.cos(b.ang) * rr, P.pos.y + Math.sin(b.ang) * rr); ctx.rotate(b.ang + PI / 2); drawBohr(ctx, b.taken, animT); ctx.restore(); }
     if (G.ping && animT - G.ping.t < 1.1 && P === curP()) { const k = (animT - G.ping.t) / 1.1, pr = 40 + k * 720, pp = depWorldAng(P, G.ping.ang); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(125,255,176,${.7 * (1 - k)})`; ctx.lineWidth = 3 / z + 1; ctx.beginPath(); ctx.arc(pp.x, pp.y, pr, 0, TAU); ctx.stroke(); ctx.strokeStyle = `rgba(125,255,176,${.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(pp.x, pp.y, pr * .62, 0, TAU); ctx.stroke(); ctx.restore(); }
     P.modules.forEach(m => { const a = modAng(m), rr = surfAvg(P, a, 18, 5) - 1; ctx.save(); ctx.translate(P.pos.x + Math.cos(a) * rr, P.pos.y + Math.sin(a) * rr); ctx.rotate(a + PI / 2); const bu = !done_(m); if (bu) scaffold(ctx, m.bt, 56); drawModule(ctx, m.type, animT + Math.sin(animT * 23) * .15 + Math.sin(animT * 7.3) * .2, m.type === 'drill' && G.player.mining); if (bu) endScaffold(ctx, m.bt, 56, 30); ctx.restore(); });
@@ -1537,7 +1582,9 @@ function render() {
     drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.phase === 'launch' ? rocketPose(curP(), G.launch.ang, Math.max(0, Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean - 10 - rocketUnitsH(r) * .4)).feet : null, flame: r.flame, icon });
   }
   if (G.player.vis && (G.phase === 'ground' || G.phase === 'exit') && P.Rmean * z > 20) {
-    const pl = G.player; ctx.save(); ctx.translate(P.pos.x + Math.cos(pl.ang) * pl.r, P.pos.y + Math.sin(pl.ang) * pl.r); ctx.rotate(pl.ang + PI / 2);
+    const pl = G.player, ph = pl.h || 0; ctx.save(); ctx.translate(P.pos.x + Math.cos(pl.ang) * (pl.r + ph), P.pos.y + Math.sin(pl.ang) * (pl.r + ph)); ctx.rotate(pl.ang + PI / 2);
+    { const g = P.grav || 1, base = 1 + .12 * clamp(g - 1, -.7, 1.5), v0 = Math.sqrt(2 * JUMP.A1 * g * jumpH(g)) || 1, st = ph > 0 ? 1 + .14 * clamp(Math.abs(pl.vh || 0) / v0, 0, 1) / Math.max(.6, g) : 1, la = pl.land || 0;
+      const sy = (1 / base) * st * (1 - .28 * la), sx = base / st * (1 + .22 * la); ctx.scale(sx, sy); } // schwer = gequetscht, leicht = gestreckt, Landung federt
     const fr = pl.walk ? (Math.floor(pl.walk) % 2 ? 'w1' : 'w2') : 'idle', dir = pl.dir; if (!pl.walk && !pl.mining && !pl.welding) ctx.translate(0, Math.sin(animT * 2.2) * -.8 - .8);
     if (pl.mining) { ctx.save(); ctx.scale(dir, 1); const sw = Math.sin(pl.t * 18) * .7 - .6; ctx.translate(8, -16); ctx.rotate(sw); ctx.fillStyle = '#6c5d58'; ctx.fillRect(0, -2, 14, 3); ctx.fillStyle = '#cfc9de'; ctx.fillRect(10, -7, 4, 11); ctx.restore(); }
     if (pl.welding) { // Werkzeug wechselt: Schweißen, Hämmern, Schrauben, Bohren, Flexen
@@ -1559,6 +1606,7 @@ function render() {
   }
   for (const [Q, zz] of ringLate) drawRing(Q, true, zz); ringLate.length = 0; ctx.globalAlpha = 1;
   if (G.sunFx) { const S = G.sunFx, t = S.t; if (t < 1.4) { glow(S.x, S.y, 120 + t * 900, '255,200,90', clamp(1 - t / 1.4, 0, 1) * .9); glow(S.x, S.y, 60 + t * 300, '255,255,240', clamp(1 - t / .6, 0, 1)); } ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 2; k++) { const tt = t - k * .25; if (tt > 0 && tt < 1.8) { ctx.strokeStyle = `rgba(255,${170 - k * 50},80,${(1 - tt / 1.8) * .8})`; ctx.lineWidth = 10 * (1 - tt / 1.8) + 2; ctx.beginPath(); ctx.arc(S.x, S.y, tt * 1100, 0, TAU); ctx.stroke(); } } ctx.restore(); }
+  if (G.flyFx && G.flyFx.length && G.phase !== 'flight') { const pl = G.player, tp = surfPoint(pl.ang, 20, 0); for (const f of G.flyFx) { if (f.t < 0) continue; const k = smooth(f.t / f.dur), x = lerp(f.x, tp.x, k), y = lerp(f.y, tp.y, k) - Math.sin(k * PI) * 26, sc = 1 - .75 * k; ctx.save(); ctx.translate(x, y); ctx.rotate(f.rot + k * 3); ctx.scale(sc, sc); ctx.globalAlpha = 1 - .4 * k; drawPileItem(ctx, f.type, 0, 0, 0); ctx.restore(); } ctx.globalAlpha = 1; }
   G.parts.forEach(p => { if (p.puff) { const k = 1 - p.life / p.max, rr = p.size * (.6 + k * 1.9); ctx.globalAlpha = clamp(p.life / p.max * 1.1, 0, .85) * (k < .1 ? k * 10 : 1); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, TAU); ctx.fill(); ctx.globalAlpha *= .55; ctx.fillStyle = 'rgba(255,248,230,1)'; ctx.beginPath(); ctx.arc(p.x - rr * .25, p.y - rr * .25, rr * .55, 0, TAU); ctx.fill(); return; } ctx.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); ctx.fillStyle = p.col; const s = p.size * (.5 + .5 * p.life / p.max); ctx.fillRect(Math.round(p.x / 2) * 2 - s / 2, Math.round(p.y / 2) * 2 - s / 2, s, s); }); ctx.globalAlpha = 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   
@@ -1724,10 +1772,10 @@ function updateHud() {
   setBar('#mWater', G.water, CFG.WATER_CAP, 15); setBar('#mPower', G.power, 100, 20); setBar('#mHull', G.hull, 100, 25); setBar('#mFuel', r.fuel, s.cap, landReserve(r) + 4); $('#mFuel b').textContent = fuelU(r.fuel);
   goalsHud(fl); startHud(); drawPortrait(); setC('#hud', 'fly', fl); setT('#actTitle', actTitle(fl)); setC('#btnSound', 'off', Snd.muted);
   setT('#iIce', G.inv.ice); setT('#iMetal', G.inv.metal); setT('#iCell', G.inv.cells); setT('#iGold', G.inv.gold); setT('#iMach', G.machines); setT('#iRare', G.inv.rare); setT('#iScore', fmt(calcScore()));
-  setT('#stWorld', 'Welt ' + (G.cur + 1) + ' · ' + P.name); setT('#stage', fl ? (G.phase === 'landing' ? 'Landeanflug' : 'Flug ins Ungewisse') : sizeName(P.R0) + (P.trait ? ' · ' + TRAITS[P.trait][0] : '') + ' · Abbau ' + Math.floor(100 * P.done / P.total) + ' %'); setW('#stMine', 100 * P.done / P.total);
+  setT('#stWorld', 'Welt ' + (G.cur + 1) + ' · ' + P.name); setT('#stage', fl ? (G.phase === 'landing' ? 'Landeanflug' : 'Flug ins Ungewisse') : String((P.grav || 1).toFixed(2)).replace(/0$/, '').replace('.', ',') + ' g · ' + sizeName(P.R0) + (P.trait ? ' · ' + TRAITS[P.trait][0] : '') + ' · Abbau ' + Math.floor(100 * P.done / P.total) + ' %'); setW('#stMine', 100 * P.done / P.total);
   setC('#flightHud', 'hidden', !!G.lostFx); setC('#flightHud', 'ground', !fl);
   { const W = G.world, px = fl ? r.pos.x : G.planets[G.cur].pos.x, py = fl ? r.pos.y : G.planets[G.cur].pos.y, i = Math.floor((px - W.ox) / SEC), j = Math.floor((py - W.oy) / SEC);
-    setT('#rCoords', 'X ' + kmT(px - W.ox) + '  Y ' + kmT(py - W.oy) + ' Tkm\nSektor ' + i + ' | ' + j); }
+    setT('#rCoords', (fl ? '' : gravTxt(G.planets[G.cur].grav || 1) + '\n') + 'X ' + kmT(px - W.ox) + '  Y ' + kmT(py - W.oy) + ' Tkm\nSektor ' + i + ' | ' + j); }
   if (!fl) { setT('#fDist', P.name + ' · Welt ' + (G.cur + 1) + ' / ?'); drawNav(); }
   const t = $('#touch'); t.classList.toggle('flight', G.phase === 'flight'); t.classList.toggle('ground', G.phase !== 'flight');
   if (fl) {
@@ -1760,7 +1808,7 @@ function updateHud() {
     else if (t2 && t2.kind === 'dep') {
       const d = t2.d;
       if (d.rig) txt = `Abbaumaschine · ${ST_TXT[rigState(d)]} · ${dn(d)}<br>Puffer ${d.pile}/${PILE_CAP[d.type]}${d.left > 0 ? ' · nächster Stapel ' + Math.floor(nextStack(d) * 100) + ' %' : ''}${d.pile > 0 ? ` · Stapel ${d.pile} (hinlaufen)` : ''}<br><kbd>G</kbd>halten: Maschine abbauen (mitnehmen)${G.rigHold > 0 ? ' ' + '▮'.repeat(Math.ceil(G.rigHold / .3)) : ''}`;
-      else txt = 'Fündig! ' + dn(d) + '<br>' + (G.machines > 0 ? `<kbd>G</kbd>Abbaumaschine aufstellen (aus dem Gepäck · ${G.machines} dabei)` : `<kbd>G</kbd>Abbaumaschine bauen – Kosten: ${costHtml(RIG[d.type].cost)}`) + '<br>' + handTxt(d);
+      else txt = (G.detHit === d ? 'Fündig! ' : 'Fähnchen · ') + dn(d) + '<br>' + (G.machines > 0 ? `<kbd>G</kbd>Abbaumaschine aufstellen (aus dem Gepäck · ${G.machines} dabei)` : `<kbd>G</kbd>Abbaumaschine bauen – Kosten: ${costHtml(RIG[d.type].cost)}`) + '<br>' + handTxt(d);
     }
     else if (t2 && t2.kind === 'bohr') txt = 'Verlassenes Bohrfeld · eine intakte Abbaumaschine steht noch hier<br><kbd>E</kbd>halten: Maschine bergen' + (Pn.bohr.hold > 0 ? ' ' + '▮'.repeat(Math.ceil(Pn.bohr.hold / .3)) : '');
     else if (t2 && t2.kind === 'rocket') {
@@ -1809,7 +1857,9 @@ function drawPlanetRadar() {
   if (sg) { sg.addColorStop(0, 'rgba(255,154,42,0)'); sg.addColorStop(.14, 'rgba(255,154,42,.28)'); sg.addColorStop(.145, 'rgba(255,154,42,0)'); c.fillStyle = sg; c.beginPath(); c.arc(h, h, 124, 0, TAU); c.fill(); }
   c.fillStyle = P.pal.base[1]; c.beginPath(); c.arc(h, h, R0 - 6, 0, TAU); c.fill(); c.strokeStyle = P.pal.base[3]; c.lineWidth = 3; c.beginPath(); c.arc(h, h, R0 - 6, 0, TAU); c.stroke();
   const dot = (a, col, sz, out) => { const [x, y] = [h + Math.cos(a) * (R0 + (out || 8)), h + Math.sin(a) * (R0 + (out || 8))]; c.fillStyle = col; c.fillRect(x - sz / 2, y - sz / 2, sz, sz); return [x, y]; };
-  for (const d of P.deposits) { if (d.rig) dot(d.ang, '#7dffb0', 9); if (d.pile > 0) dot(d.ang + 26 / Math.max(60, P.Rmean), RES_COL[d.type], 7, 20); }
+  for (const d of P.deposits) {
+    if (d.flag && !d.rig) { const x = h + Math.cos(d.ang) * (R0 + 6), y = h + Math.sin(d.ang) * (R0 + 6); c.save(); c.translate(x, y); c.rotate(d.ang + PI / 2); c.globalAlpha = d.left > 0 ? 1 : .4; c.fillStyle = '#cfc9de'; c.fillRect(-1, -14, 2, 14); c.fillStyle = d.left > 0 ? RES_COL[d.type] : '#7a7488'; c.fillRect(1, -14, 9, 6); c.restore(); }
+    if (d.rig) dot(d.ang, '#7dffb0', 9); if (d.pile > 0) dot(d.ang + 26 / Math.max(60, P.Rmean), RES_COL[d.type], 7, 20); }
   const ad = G.activeDep; if (ad && (ad.left > 0 || ad.pile > 0)) { const [x, y] = [h + Math.cos(ad.ang) * (R0 + 10), h + Math.sin(ad.ang) * (R0 + 10)]; c.strokeStyle = RES_COL[ad.type]; c.lineWidth = 2; c.strokeRect(x - 8, y - 8, 16, 16); }
   if (P.bohr && !P.bohr.taken && Math.sin(animT * 6) > -.3) dot(P.bohr.ang, '#ff6b57', 10);
   if (hasHab()) dot(modAng(), '#ffc65c', 8);
@@ -1833,7 +1883,7 @@ function setOverlay(name) {
   if (name === 'build') renderBuild();
   if (name === 'logbook') renderLog();
   if (name) setSel(name, 0);
-  if (name !== null) { input.actEdge = input.boardEdge = input.cycEdge = input.altEdge = input.fuelkEdge = input.rigEdge = false; Object.keys(keyState).forEach(k => keyState[k] = false); Object.keys(touchState).forEach(k => touchState[k] = false); recomputeInput(); Snd.thrust(0); }
+  if (name !== null) { input.actEdge = input.boardEdge = input.cycEdge = input.altEdge = input.fuelkEdge = input.rigEdge = input.jumpEdge = false; Object.keys(keyState).forEach(k => keyState[k] = false); Object.keys(touchState).forEach(k => touchState[k] = false); recomputeInput(); Snd.thrust(0); }
 }
 
 /* ---------- Bauen-Menü: Basis + Werkstatt ---------- */
@@ -1889,10 +1939,11 @@ function renderMenu() {
   renderVol();
   $('#mLastRun').classList.toggle('hidden', !lastRun);
   const b = store.get('best', null); $('#mScores').innerHTML = b ? `BESTWERT <b>${fmt(b.score || 0)}</b> · <b>${b.planets}</b> WELTEN · <b>${fmt(b.dist)}</b> KM` : 'NOCH KEIN FLUG';
-  const fresh = lastRun && lastRun.fresh; $('#mSum').classList.toggle('hidden', !fresh); if (fresh) $('#mSum').textContent = 'Letzter Flug – ' + lastRun.title + ': ' + lastRun.sum + (lastRun.rec ? ' · ' + lastRun.rec : ''); $('#mPlay').textContent = fresh ? 'Neustart' : 'Start';
+  const fresh = lastRun && lastRun.fresh; $('#mSum').classList.toggle('hidden', !fresh); $('#mNameRow').classList.toggle('hidden', !fresh); $('#overTop').classList.toggle('hidden', !fresh);
+  if (fresh && !lastRun.submitted && !$('#overName').value) $('#overName').value = store.get('name', ''); if (fresh) $('#mSum').textContent = 'Letzter Flug – ' + lastRun.title + ': ' + lastRun.sum + (lastRun.rec ? ' · ' + lastRun.rec : ''); $('#mPlay').textContent = fresh ? 'Neustart' : 'Start';
   $('#mSound').textContent = 'Ton: ' + (Snd.muted ? 'aus' : 'an'); setC('#btnSound', 'off', Snd.muted);
 }
-const HINTS = ['A / D laufen · Q Detektor auspacken (Signal suchen) · G Abbaumaschine aufstellen · Stapel: einfach hinlaufen · E von Hand abbauen · B Bauen', 'Container: E versorgen · Rakete: E tanken, R Tank ausbauen, X reparieren · F startet ins Unbekannte'];
+const HINTS = ['A / D laufen · Leertaste springen · Q Detektor auspacken (Signal suchen) · G Abbaumaschine aufstellen · Stapel: einfach hinlaufen · E von Hand abbauen · B Bauen', 'Container: E versorgen · Rakete: E tanken, R Tank ausbauen, X reparieren · F startet ins Unbekannte'];
 function showHint(i) { clearTimeout(showHint.h); const h = $('#hint'); if (i >= HINTS.length) { h.classList.add('hidden'); return; } h.textContent = HINTS[i]; h.classList.remove('hidden'); h.style.animation = 'none'; h.offsetWidth; h.style.animation = ''; showHint.h = setTimeout(() => showHint(i + 1), 7000); }
 function dissolveMenu() {
   const box = $('.menu-box'), rc = box.getBoundingClientRect(), c = document.createElement('canvas'); c.id = 'fx'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
@@ -2017,6 +2068,6 @@ window.LF = {
   // v0.28: Welt/Reichweite
   hopNeed, reachFor, prepOf, hopDist, natNear, natSector, finSector, routeTargets, planBridges, refreshActive, worldTick, pseudoRocket, descC, fuelU, launchMin, orbitOK, spdU,
   predictCourse, jumpHint, solarGain, routeSolarE, gain, talk, talkKey, talkAnswer, get gainLog() { return gain.log || []; }, upgradeEffect, buildCheck, logbook, startFetch, checkCleared, SEC, CORE_R, get lastRun() { return lastRun; },
-  hudRects: () => hudRects(), sensed: () => sensed(), onCourse: (r, T) => onCourse(r, T), capture: D => capture(D), endGame: (k, p) => endGame(k, p), ensureFromHere: P => ensureFromHere(P)
+  hudRects: () => hudRects(), gravOf, jumpH, JUMP, sensed: () => sensed(), onCourse: (r, T) => onCourse(r, T), capture: D => capture(D), endGame: (k, p) => endGame(k, p), ensureFromHere: P => ensureFromHere(P)
 };
 drawTitle(); resize(); newGame(); setOverlay('menu'); requestAnimationFrame(frame);
