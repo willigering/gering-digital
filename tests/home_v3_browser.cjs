@@ -114,9 +114,15 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const rect=preview.getBoundingClientRect();
       return rect.width/rect.height;
     }));
-    assert.equal(landscape.length,8,'The catalog includes eight landscape previews');
+    assert.equal(landscape.length,9,'The catalog includes nine landscape previews (incl. PythonLab)');
     assert.ok(landscape.every(ratio=>Math.abs(ratio-16/9)<.035),'All landscape preview frames are 16:9');
     assert.equal(await page.locator('#apps .sharplab-portal-card .project-preview-wide').count(),1,'SharpLab uses the same wide 16:9 preview frame');
+    const py=page.locator('#apps .pythonlab-portal-card');
+    assert.equal(await py.count(),1,'One PythonLab portal');
+    assert.equal(await py.getAttribute('data-category'),'windows');
+    assert.equal(await py.locator('a.html-card-link').getAttribute('href'),'/pythonlab/');
+    assert.equal(await py.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/pythonlab-kachel.webp');
+    assert.equal(await py.locator('h3').innerText(),'PythonLab');
     const desk=page.locator('#apps .desk-control-portal-card');
     assert.equal(await desk.count(),1,'One Desk Control portal');
     assert.equal(await desk.getAttribute('data-category'),'windows');

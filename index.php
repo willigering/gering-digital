@@ -63,7 +63,7 @@ if (!in_array('zombies', array_column($apps,'slug'), true)) {
         'preview_image'=>'zombies/menu_bg.webp','preview_fit'=>'cover','preview_x'=>50,'preview_y'=>50
     ];
 }
-foreach($apps as &$app){if(strcasecmp($app['name']??'','Desk Control')===0 || ($app['details_url']??'')==='/deskcontrol/'){$app['category']='windows';}}unset($app);
+foreach($apps as &$app){if(strcasecmp($app['name']??'','Desk Control')===0 || ($app['details_url']??'')==='/deskcontrol/' || ($app['details_url']??'')==='/pythonlab/'){$app['category']='windows';}}unset($app);
 $statusLabels=['entwicklung'=>'In Entwicklung','bald_verfuegbar'=>'Bald verfügbar','google'=>'Bei Google Play','apple'=>'Im Apple App Store','both'=>'Google Play & Apple App Store','download'=>'Kostenloser Download','web'=>'Online im Browser'];
 $categories=project_categories();
 unset($categories['lernen']); // kein eigener Filter mehr: DAU TO PRO läuft unter „Sonstiges“
@@ -209,22 +209,26 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
       <?php foreach($apps as $app): $preview='assets/app-previews/'.basename($app['icon']).'.webp'; $icon=is_file(__DIR__.'/'.$preview)?$preview:$app['icon']; $st=$app['status']??($app['play_url']?'google':'bald_verfuegbar');
         $isSharpLab=(($app['name']??'')==='SharpLab' || ($app['details_url']??'')==='/sharplab/') && is_file(__DIR__.'/assets/sharplab-screenshot.webp');
         $isDeskControl=strcasecmp($app['name']??'','Desk Control')===0 || ($app['details_url']??'')==='/deskcontrol/';
-        $isHtml=!empty($app['is_html']); $isPortal=$isHtml||$isSharpLab||$isDeskControl;
+        $isPythonLab=(($app['name']??'')==='PythonLab' || ($app['details_url']??'')==='/pythonlab/') && is_file(__DIR__.'/assets/pythonlab-kachel.webp');
+        $isHtml=!empty($app['is_html']); $isPortal=$isHtml||$isSharpLab||$isDeskControl||$isPythonLab;
         $category=$app['category']??'apps';
         $projectType=match(true) {
-          $category==='windows'||$isSharpLab||$isDeskControl => 'windows',
+          $category==='windows'||$isSharpLab||$isDeskControl||$isPythonLab => 'windows',
           $category==='spiele' => 'game',
           $isHtml => 'website',
           default => 'android',
         }; ?>
-        <article class="card glass-card app-card<?=$isPortal?' html-clickable-card':''?><?=$isSharpLab?' sharplab-portal-card':''?><?=$isDeskControl?' desk-control-portal-card':''?><?=($app['slug']??'')==='perlenwahn'?' perlenwahn-project-card':''?>" data-project-type="<?=$projectType?>" data-category="<?=e(array_key_exists($app['category']??'apps',$categories)?$app['category']:'apps')?>">
+        <article class="card glass-card app-card<?=$isPortal?' html-clickable-card':''?><?=$isSharpLab?' sharplab-portal-card':''?><?=$isDeskControl?' desk-control-portal-card':''?><?=$isPythonLab?' pythonlab-portal-card':''?><?=($app['slug']??'')==='perlenwahn'?' perlenwahn-project-card':''?>" data-project-type="<?=$projectType?>" data-category="<?=e(array_key_exists($app['category']??'apps',$categories)?$app['category']:'apps')?>">
           <?php if($isSharpLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/sharplab/')?>" aria-label="SharpLab – Windows-App öffnen"></a>
           <?php elseif($isDeskControl): ?><a class="html-card-link" href="/deskcontrol/" aria-label="Desk Control – Windows-App öffnen"></a>
+          <?php elseif($isPythonLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/pythonlab/')?>" aria-label="PythonLab – Windows-App öffnen"></a>
           <?php elseif($isHtml): ?><a class="html-card-link" href="/<?=rawurlencode($app['slug'])?>/" aria-label="<?=e($app['name'])?> – im Browser öffnen"></a><?php endif; ?>
-          <div class="icon-wrap<?=($isSharpLab||$isDeskControl||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||in_array($app['slug']??'',['speed','perlenwahn','zombies','contra','lastflight'],true)?' project-preview-wide':''):''?>">
+          <div class="icon-wrap<?=($isSharpLab||$isDeskControl||$isPythonLab||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||$isPythonLab||in_array($app['slug']??'',['speed','perlenwahn','zombies','contra','lastflight'],true)?' project-preview-wide':''):''?>">
             <?php if($isSharpLab): ?>
               <canvas class="sharplab-matrix" width="640" height="360" aria-hidden="true"></canvas>
               <img class="html-preview-image" loading="lazy" decoding="async" src="assets/sharplab-screenshot.webp" alt="SharpLab mit C#-Editor und Konsole">
+            <?php elseif($isPythonLab): ?>
+              <img class="html-preview-image pythonlab-cover" loading="lazy" decoding="async" src="assets/pythonlab-kachel.webp" width="1280" height="720" alt="PythonLab – Code-Fenster mit Python-Beispielen in schräger Ansicht über einem Terminal">
             <?php elseif($isDeskControl): ?>
               <img class="html-preview-image desk-control-cover" loading="lazy" decoding="async" src="assets/desk-control-preview.webp" width="1280" height="720" alt="Desk Control – drei verschränkte Silberrahmen">
             <?php elseif($isHtml&&!empty($app['preview_image'])): ?>
@@ -237,7 +241,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           </div>
           <div class="card-body"><h3><?=e($app['name'])?></h3><p><?=e($app['short_description'])?></p>
           <button type="button" class="project-read-more" aria-haspopup="dialog" aria-controls="project-description" hidden>Weiterlesen</button>
-          <?php if($isSharpLab||$isDeskControl): ?>
+          <?php if($isSharpLab||$isDeskControl||$isPythonLab): ?>
           <span class="html-card-cta" aria-hidden="true">Windows-App öffnen <b>↗</b></span>
           <?php elseif(empty($app['is_html'])): ?>
           <div class="app-status status-<?=e($st)?>"><?=e($statusLabels[$st]??$st)?></div>

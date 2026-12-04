@@ -511,6 +511,33 @@ body{
 #apps .gdv3-project-grid .desk-control-portal-card .html-card-cta,
 #apps .gdv3-project-grid .desk-control-portal-card .project-read-more{color:#ceb5ff;}
 
+/* PythonLab: near-black card with the Python yellow (#FFD43B) and blue (#4B8BBE). */
+#apps .gdv3-project-grid .pythonlab-portal-card{
+  --gold:#FFD43B;--gold2:#FFE073;
+  border-color:#ffd43b66;
+  background:linear-gradient(155deg,#141a26 0%,#0e121b 48%,#090b10 100%)!important;
+}
+#apps .gdv3-project-grid .pythonlab-portal-card:hover,
+#apps .gdv3-project-grid .pythonlab-portal-card:focus-within{
+  border-color:#ffd43b!important;
+  box-shadow:0 12px 36px #04060b99,0 0 24px #ffd43b24;
+}
+#apps .gdv3-project-grid .pythonlab-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#090B10;
+  border-bottom:1px solid #4b8bbe66;
+}
+#apps .gdv3-project-grid .pythonlab-portal-card h3{color:#FFE073;}
+#apps .gdv3-project-grid .pythonlab-portal-card .category-badge{
+  color:#FFD43B;border-color:#ffd43b66;background:#ffd43b14;
+}
+#apps .gdv3-project-grid .pythonlab-portal-card .html-card-cta,
+#apps .gdv3-project-grid .pythonlab-portal-card .project-read-more{color:#8FC1E8;}
+#apps .gdv3-project-grid .pythonlab-portal-card .project-preview-wide>.pythonlab-cover{
+  object-fit:cover;
+  object-position:center;
+}
+
 /* Project type emblems pair distinct colors with distinct symbols. */
 #apps .gdv3-project-grid [data-project-type] {
   --type-accent:#64edda;

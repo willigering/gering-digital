@@ -17,6 +17,18 @@ function catalog_sync(PDO $db): void {
         'download',
         'windows',
     ]);
+    catalog_sync_app($db, 'catalog_sync_pythonlab', 'PythonLab', [
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.1.0 mit Lektion 1, weitere folgen.',
+        'https://github.com/willigering/PythonLab/releases/latest/download/PythonLab-Setup.exe',
+        '',
+        'https://github.com/willigering/PythonLab',
+        '/pythonlab/',
+        'assets/uploads/pythonlab.png',
+        1,
+        0,
+        'download',
+        'windows',
+    ]);
     catalog_sync_app($db, 'catalog_sync_desk_control', 'Desk Control', [
         'Virtuelle Desktops unter Windows 11 verwalten. Speichere deine Zuordnungen als Profil und verteile offene Fenster mit einem Klick.',
         'https://github.com/willigering/DeskRecall/releases/latest',

@@ -1,0 +1,106 @@
+/* PythonLab-Detailseite: gleiche Struktur wie SharpLab, in Python-Farben (fast schwarz, Gelb #FFD43B, Blau #4B8BBE). */
+.pythonlab-page{--pl-accent:#FFD43B;--pl-blue:#4B8BBE;--pl-green:#4CC27A;--content:1400px;position:relative;}
+.pythonlab-page main{overflow:visible;position:relative;z-index:1;}
+.pl-page-matrix{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.27;mix-blend-mode:screen;}
+.section-shell{width:min(100%,var(--content));margin-inline:auto;padding-inline:32px;}
+.pythonlab-page .hero{padding:34px 0 56px;position:relative;z-index:1;}
+.pythonlab-page .hero-inner{width:min(100%,var(--content));margin:auto;padding-inline:32px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(30px,4vw,64px);align-items:center;}
+.pythonlab-page .hero-copy{position:relative;z-index:2;min-width:0;max-width:1050px;}
+.pythonlab-page .kicker,.pythonlab-page .eyebrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:10px;font-weight:850;letter-spacing:.24em;text-transform:uppercase;color:#95abb4;margin-bottom:22px;}
+.pythonlab-page .live-dot{height:6px;width:6px;flex:0 0 6px;border-radius:50%;background:var(--pl-accent);box-shadow:0 0 10px #ffd43b99;}
+.pythonlab-page .hero h1{font-size:clamp(34px,4.4vw,56px);font-weight:1000;line-height:1.02;letter-spacing:-.055em;text-transform:uppercase;margin:0 0 24px;text-wrap:balance;color:#f4f4ed;}
+.pythonlab-page .hero h1 span{color:var(--pl-accent);display:block;}
+.pythonlab-page .hero-strip{display:flex;gap:11px;align-items:center;flex-wrap:wrap;font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--pl-accent);margin-bottom:16px;}
+.pythonlab-page .hero-strip i{width:15px;height:1px;background:#4b8bbe99;}
+.pythonlab-page .hero-lead{font-size:16px;line-height:1.75;color:#afc2c5;max-width:520px;margin-bottom:26px;}
+.pythonlab-page .hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;}
+.pythonlab-page .primary-action,.pythonlab-page .portable-action,.pythonlab-page .secondary-action{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:48px;padding:12px 19px;font-size:13px;font-weight:850;border-radius:10px;transition:transform .2s,background .2s,box-shadow .2s;}
+.pythonlab-page .primary-action{color:#07130b;background:var(--pl-green);border:1px solid var(--pl-green);}
+.pythonlab-page .primary-action:hover{background:#63d68d;transform:translateY(-2px);box-shadow:0 8px 24px #0004;}
+.pythonlab-page .portable-action{color:#161406;background:#FFD43B;border:1px solid #FFD43B;}
+.pythonlab-page .portable-action:hover{background:#FFE073;transform:translateY(-2px);box-shadow:0 8px 24px #ffd43b33;}
+.pythonlab-page .secondary-action{color:#f4f4ed;background:#10151d;border:1px solid #ffffff26;}
+.pythonlab-page .secondary-action:hover{background:#1a2230;transform:translateY(-2px);}
+.pythonlab-page .hero-meta{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:20px;color:#95abb4;font-size:11px;}
+.pythonlab-page .hero-meta span{display:inline-flex;align-items:center;gap:5px;}
+.pythonlab-page .hero-meta b{color:#f3f3ed;font-weight:650;}
+.pythonlab-page .hero-meta span+span:before{content:"";width:3px;height:3px;background:#6e8188;border-radius:50%;margin-right:8px;}
+.pythonlab-page .hero-visual{position:relative;min-width:0;width:100%;max-width:560px;justify-self:center;}
+.pythonlab-page .hero-art-wrap{display:block;position:relative;width:100%;overflow:hidden;border:1px solid #ffd43b33;border-radius:14px;background:#090B10;box-shadow:0 28px 60px #0008,0 0 0 1px #ffd43b14;cursor:zoom-in;}
+.pythonlab-page .hero-art-wrap:focus-visible{outline:3px solid #ffde64;outline-offset:5px;}
+.pythonlab-page .hero-art-wrap img{display:block;width:100%;height:auto;}
+.pythonlab-page .hero-caption{margin:12px 0 0;font-size:14px;color:#afc2c5;text-align:center;}
+.pythonlab-page .section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:24px;}
+.pythonlab-page .section-heading h2,.pythonlab-page .pl-facts h2{font-size:clamp(26px,3.3vw,38px);font-weight:1000;line-height:1.08;letter-spacing:-.05em;text-transform:uppercase;margin:10px 0 12px;text-wrap:balance;}
+.pythonlab-page .section-heading h2 span{color:var(--gold);}
+.pythonlab-page .section-heading p{color:#afc2c5;line-height:1.7;max-width:670px;font-size:14px;margin-bottom:0;}
+.pythonlab-page .section-count{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#95abb4;white-space:nowrap;}
+.pl-section{padding:64px 0;position:relative;z-index:1;}
+.pythonlab-page .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.pythonlab-page .step{border:1px solid var(--line);padding:22px 22px 20px;background:linear-gradient(160deg,rgba(75,139,190,.10),rgba(9,11,16,.78));}
+.pythonlab-page .step-no{display:block;font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:800;font-size:11px;letter-spacing:.12em;color:var(--pl-accent);margin-bottom:12px;}
+.pythonlab-page .step h3{font-size:18px;margin:0 0 10px;letter-spacing:-.02em;font-weight:800;}
+.pythonlab-page .step p{margin:0;color:#afc2c5;font-size:14px;line-height:1.65;}
+.pythonlab-page .step code{font-family:ui-monospace,Consolas,monospace;color:var(--pl-blue);font-size:13px;}
+.pl-facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);}
+.pl-facts ul{margin:0 0 16px;padding-left:1.1em;color:#afc2c5;}
+.pl-facts li{margin:0 0 8px;}
+.pl-facts a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;}
+.pythonlab-page .pl-install-actions{margin-top:19px;}
+.pl-facts p{color:#afc2c5;}
+.pl-sum-intro{color:#afc2c5;max-width:70ch;margin:0 0 22px;}
+.pl-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.pl-sum-card{border:1px solid var(--line);padding:22px 24px 18px;background:linear-gradient(160deg,rgba(75,139,190,.10),rgba(9,11,16,.78));}
+.pl-sum-card h3{margin:0 0 6px;font-size:18px;letter-spacing:-.02em;}
+.pl-sum-meta{font-size:12px;letter-spacing:.04em;color:var(--pl-accent);margin:0 0 12px;}
+.pl-sum-card p{color:#afc2c5;margin:0 0 12px;line-height:1.65;}
+.pl-sum-card a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;}
+.pl-sum-card a:hover{color:var(--gold2);}
+.pl-hash{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin:0;}
+.pl-hash span{font-size:11px;letter-spacing:.1em;color:var(--gold);font-weight:700;}
+.pl-hash code{display:block;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;color:#ffe19a;overflow-wrap:anywhere;word-break:break-all;user-select:all;background:#0006;padding:10px 12px;}
+@media (max-width:900px){
+  .pl-sum-grid{grid-template-columns:1fr;}
+}
+.pythonlab-page .pl-back-section{padding:20px 0 68px;position:relative;z-index:1;}
+.pythonlab-page .pl-back-wrap{display:flex;justify-content:center;}
+.pythonlab-page .pl-back-button{display:inline-flex;align-items:center;justify-content:center;min-width:168px;min-height:48px;padding:12px 24px;border:1px solid #ffffff45;border-radius:10px;background:#10151dd9;color:#eef7f4;font-size:14px;font-weight:800;text-decoration:none;transition:transform .2s,background .2s,border-color .2s;}
+.pythonlab-page .pl-back-button:hover{transform:translateY(-2px);background:#1b2433;border-color:#ffd43b99;}
+.pythonlab-page .pl-back-button:focus-visible{outline:3px solid #ffde64;outline-offset:3px;}
+@media (prefers-reduced-motion:reduce){
+  .pythonlab-page .primary-action,.pythonlab-page .portable-action,.pythonlab-page .secondary-action,  .pythonlab-page .primary-action:hover,.pythonlab-page .portable-action:hover,.pythonlab-page .secondary-action:hover{transform:none;}
+}
+@media (max-width:900px){
+  .pythonlab-page .hero-inner,.pl-facts-grid,.pythonlab-page .steps{grid-template-columns:1fr;}
+  .pythonlab-page .hero{padding:36px 0 28px;}
+  .pl-section{padding:44px 0;}
+  .section-shell,.pythonlab-page .hero-inner{padding-inline:20px;}
+}
+@media (max-width:600px){
+  .pythonlab-page .hero-actions .primary-action,.pythonlab-page .hero-actions .portable-action,.pythonlab-page .hero-actions .secondary-action{width:100%;}
+}
+
+
+/* Compact app window and same-tab, native modal preview. */
+.pythonlab-page .pl-window-bar{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:#0E1218;color:#afc2c5;font-size:14px;border-bottom:1px solid #ffd43b33;}
+.pythonlab-page .hero-art-wrap:hover{border-color:#ffd43b99;}
+.pl-preview{box-sizing:border-box;width:min(1600px,calc(100vw - 40px));max-width:none;max-height:calc(100dvh - 40px);padding:0;border:1px solid #ffd43b88;border-radius:14px;background:#090B10;color:#f4f4ed;box-shadow:0 30px 100px #000b;overflow:auto;}
+.pl-preview::backdrop{background:#04050ad9;backdrop-filter:blur(6px);}
+.pl-preview-header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:8px 16px;font-size:16px;}
+.pl-preview-close{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#f4f4ed;font-size:30px;cursor:pointer;}
+.pl-preview-close:hover{background:#ffffff14;}
+.pl-preview-close:focus-visible{outline:2px solid #ffde64;outline-offset:-2px;}
+.pl-preview img{display:block;width:100%;height:auto;max-height:calc(100dvh - 104px);object-fit:contain;}
+html.pl-preview-open{overflow:hidden;}
+@media(max-width:600px){.pl-preview{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);}.pl-preview-header{font-size:14px;padding-inline:12px;}.pl-preview img{max-height:calc(100dvh - 80px);}}
+
+/* Hinweis zur frühen Version */
+.pythonlab-page .pl-note{margin:0 0 24px;padding:14px 18px;border:1px solid #4b8bbe66;background:#4b8bbe14;color:#c9d6e4;font-size:14px;line-height:1.6;max-width:78ch;}
+.pythonlab-page .pl-note b{color:#FFD43B;}
+.pythonlab-page .hero h1 span{color:var(--pl-accent);}
+.pythonlab-page .pl-logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:3px solid #FFD43B;background:#121722;color:#f6f2e4;font:800 15px ui-monospace,Consolas,monospace;position:relative;margin-right:12px;vertical-align:middle;}
+.pythonlab-page .pl-logo:before{content:"";position:absolute;inset:4px;border:1px solid #4B8BBE;}
+.pythonlab-page .pl-logo span{position:relative;text-shadow:1px 1px 0 #2B5A85;}
+.pl-credit{padding:8px 0 24px;}
+.pl-sum-intro a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;}
+.pl-sum-intro code{font-family:ui-monospace,Consolas,monospace;color:#A8D4F2;}
