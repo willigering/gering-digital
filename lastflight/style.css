@@ -54,12 +54,16 @@ b{font-weight:700}
 #prompt{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;
   background:rgba(18,6,43,.82);border:1px solid var(--amber);color:var(--cream);padding:7px 16px;border-radius:14px;font-size:13px;line-height:1.45;pointer-events:none;white-space:normal;text-align:center;width:max-content;max-width:min(96vw,1000px)}
 #prompt .ok{color:#7dffb0}#prompt .miss{color:#ff9a8a}#prompt i{color:var(--amber);font-style:normal}
-#ask{position:fixed;left:50%;bottom:calc(200px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;background:rgba(28,11,60,.96);border:2px solid var(--red);border-radius:12px;padding:10px 16px;max-width:min(92vw,520px);text-align:center;font-size:13px}
-#ask p{margin:6px 0 10px;color:var(--cream)}
-#ask .ask-btns{display:flex;gap:10px;justify-content:center}
-#ask button{background:#2c1560;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px}
-#ask button:hover{background:#3b1d80}
-#ask kbd{background:var(--amber);color:#2b1200;border-radius:4px;padding:0 5px;margin-right:4px}
+/* Adventure-Dialog: Sprechzeile über dem Astronauten, Antwortzeilen unten */
+#talk{position:fixed;inset:0;z-index:8;pointer-events:none}
+#talkSay{position:fixed;transform:translate(-50%,-100%);max-width:min(80vw,460px);text-align:center;color:#fff3c4;font-size:14px;line-height:1.4;
+  text-shadow:2px 0 0 #12062b,-2px 0 0 #12062b,0 2px 0 #12062b,0 -2px 0 #12062b,2px 2px 0 #12062b}
+#talkOpts{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:auto;
+  background:linear-gradient(to top,rgba(10,3,26,.85),rgba(10,3,26,0));padding:40px 12px 6px}
+.tline{color:#a893d6;font-size:15px;padding:5px 14px;cursor:pointer;text-shadow:2px 2px 0 #12062b;max-width:96vw;touch-action:manipulation}
+.tline .tn{color:#5a35a0}
+.tline.sel{color:#ffd08a}.tline.sel .tn{color:#ffb454}
+.tline.sel::before{content:'► ';color:#ffb454}
 .runsum{font-size:12px;color:var(--amber);max-width:440px;margin:8px auto 0;line-height:1.5}
 .logbody{display:grid;grid-template-columns:auto auto;gap:6px 18px;font-size:13px;text-align:left;margin:10px auto;max-width:460px}
 .logbody span{color:var(--dim)}.logbody b{text-align:right}
@@ -223,3 +227,8 @@ canvas.ic{width:18px;height:18px;image-rendering:pixelated;vertical-align:middle
 .cst canvas.ic{margin-right:4px}
 .cst.ok{color:#7dffb0}.cst.miss{color:#ff8a7a;border-color:#7a2a2a}.bcost .ok{color:#7dffb0}.bcost .miss.rq{color:#ff8a7a;font-size:11px}
 .over-panel{max-height:97vh;overflow-y:auto}
+
+/* Ressourcen-Rückmeldung: Zähler leuchtet kurz auf */
+@keyframes gpulse{0%{box-shadow:0 0 0 2px #fff3c4,0 0 14px #ffd08a;filter:brightness(1.7);transform:scale(1.08)}100%{box-shadow:none;filter:none;transform:none}}
+.gpulse{animation:gpulse .55s ease-out}
+#fPow.sol{color:#ffe45e}#fPow.low{color:var(--red)}
