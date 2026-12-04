@@ -8,19 +8,22 @@ STATIC = {'.html', '.htm', '.css', '.js', '.mjs', '.json', '.png', '.jpg', '.jpe
           '.webp', '.svg', '.gif', '.ico', '.woff', '.woff2', '.ttf', '.otf',
           '.txt', '.xml', '.webmanifest', '.map', '.wasm', '.mp4', '.mp3',
           '.wav', '.ogg', '.m4a'}
+GAMES = {'lastflight', 'zombies'}
 BLOCKED = {'data', 'uploads', 'runtime', 'node_modules', 'tests', 'test', 'vendor'}
 
 def classify(changes):
     if not changes:
         return 'full'
+    scopes = set()
     for status, name in changes:
         p = PurePosixPath(name)
-        if (status not in {'A', 'M'} or len(p.parts) < 2 or p.parts[0] != 'lastflight'
+        if (status not in {'A', 'M'} or len(p.parts) < 2 or p.parts[0] not in GAMES
                 or p.suffix.lower() not in STATIC or '..' in p.parts
                 or any(x.startswith('.') or x.lower() in BLOCKED or
                        x.lower().endswith('uploads') for x in p.parts)):
             return 'full'
-    return 'lastflight'
+        scopes.add(p.parts[0])
+    return scopes.pop() if len(scopes) == 1 else 'full'
 
 def detect():
     base = os.environ.get('CI_BASE', '')
