@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.34 · 04.12.2026';
+const VERSION = 'v0.35 · 04.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -524,8 +524,8 @@ function surfPoint(ang, up, side) { const P = curP(), r = surfAt(P, ang), ca = M
 /* ---------- Aktualisierung ---------- */
 function update(dt) {
   if (G?.crash) { updateCrash(dt); return; }
-  if (G?.lostFx) { updateLost(dt); return; }
   if (G?.sunFx) { updateSun(dt); return; }
+  if (G?.lostFx) { updateLost(dt); return; }
   if (!G || overlay || G.over) return;
   if (G.dlg && G.dlg.pause) return; // Entscheidung offen: Spiel wartet
   G.time += dt; worldTick(dt); driftHazards(dt); orbitPlanets(dt);
@@ -1035,7 +1035,7 @@ function updateFlight(dt) {
       if (hd < wd) { f.note = usable > 0 ? 'Zu nah an der Sonne! Sofort abdrehen und Schub geben' : 'Zu nah an der Sonne! Nur Landereserve – kein Ausweichen mehr möglich'; if (!h.w) { h.w = 1; toast('Warnung: zu nah an der Sonne! Sofort abdrehen.', 'warn', 4000); Snd.bad(); Voice.say('sun', 6000); } } else if (hd > wd + 250) h.w = 0;
     } else if (h.type === 'bh') {
       if (hd < h.r) { const q = 1 - hd / h.r, acc = 130 * q * q + 20 * q; r.vel.x -= (r.pos.x - h.x) / hd * acc * dt; r.vel.y -= (r.pos.y - h.y) / hd * acc * dt; f.note = usable > 0 ? 'Schwarzes Loch! Volle Kraft weg davon' : 'Schwarzes Loch zieht – nur Landereserve, kein Schub möglich'; }
-      if (hd < 48) { endGame('hull'); return; }
+      if (hd < 48) { G.cause = { type: 'bh' }; endGame('hull'); return; }
     } else if (h.type === 'wreck') {
       if (h.taken) continue; h.rot += h.spin * dt;
       if (hd < 210) {
@@ -1051,7 +1051,7 @@ function updateFlight(dt) {
         r.vel.x += nx / nl * (2 + k0.r * .08); r.vel.y += ny / nl * (2 + k0.r * .08);
         for (let q = 0; q < 12; q++) spawn(kx, ky, (Math.random() - .5) * 160 + r.vel.x * .3, (Math.random() - .5) * 160 + r.vel.y * .3, .4 + Math.random() * .6, 3 + Math.random() * 5, q % 2 ? '#8d889e' : '#c7c2d6', false);
         h.rocks.splice(i, 1); dmg = Math.max(1, Math.round(dmg * ((r.up && r.up.shield) ? .25 : (r.up && r.up.armor) ? .6 : 1))); G.hull = Math.max(0, G.hull - dmg); cam.shake = 3 + dmg * .25; Snd.hit(); toast('Meteoriteneinschlag! Rumpf −' + dmg + '%', 'warn', 1400);
-        if (G.hull <= 0) { endGame('hull'); return; }
+        if (G.hull <= 0) { G.cause = { type: 'hail' }; endGame('hull'); return; }
       }
     }
   }
@@ -1235,7 +1235,7 @@ const REASONS = {
   stranded: ['Auf dem Planeten zurückgeblieben', 'Alle nutzbaren Vorräte sind verbraucht – für Wasserstoff, Strom oder Rumpf bleibt nichts mehr für einen Start.'],
   lost: ['Im All verloren', 'Der Treibstoff ist leer und kein Planet liegt auf Kurs – die Rakete treibt ins Leere.'],
   crash: ['Zerschellt', 'Die Rakete ist auf einen Himmelskörper geprallt und zerschellt. Nur bei Tempo 85 oder weniger landet der Autopilot.'],
-  sun: ['Verglüht', 'Du bist dem Stern zu nah gekommen – die Hitze hat die Rakete zerstört.'],
+  sun: ['In der Sonne verglüht', 'Du bist dem Stern zu nah gekommen – die Hitze hat die Rakete zerstört.'],
   hull: ['Rumpfbruch', 'Der Rumpf hat die Belastung nicht überstanden.']
 };
 const calcScore = () => Math.round((G.planets.length - 1) * 1000 + G.stats.dist / 10 + G.stats.mined * 5 + G.stats.built * 100 + G.stats.cleared * 250 + (G.stats.bonus || 0) + G.planets.slice(1).reduce((a, q) => a + Math.round(q.R0 * 2), 0));
@@ -1269,11 +1269,12 @@ function updateSun(dt) {
   if (!S.b2 && S.t > .55) { S.b2 = 1; for (let i = 0; i < 120; i++) { const a = Math.random() * TAU, sp2 = 30 + Math.random() * 380; spawn(S.x, S.y, Math.cos(a) * sp2, Math.sin(a) * sp2, 1 + Math.random() * 2.4, 4 + Math.random() * 12, cols[2 + i % 3], false); } }
   updateParts(dt); cam.shake = Math.max(0, cam.shake - dt * 5);
   cam.x += (S.x - cam.x) * Math.min(1, dt * 2); cam.y += (S.y - cam.y) * Math.min(1, dt * 2); cam.zoom *= 1 + dt * .05;
-  if (S.t > 3.6) { G.sunFx = null; cam.shake = 0; toMenuNextRun(); }
+  if (S.t > 3.6) { G.sunFx = null; cam.shake = 0; startSpaceZoom(true, .5); }
 }
 function updateLost(dt) {
   const L = G.lostFx, r = G.rocket, P = L.next.planets[0], menuShift = W * .2, endZoom = groundZoom(P, L.next.rocket); L.t += dt; if (!L.z0) L.z0 = cam.zoom;
-  r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0;
+  if (L.keep) { updateParts(dt); G.time += dt; driftHazards(dt); orbitPlanets(dt); cam.shake = Math.max(0, cam.shake - dt * 8); } else { r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0; } // Trümmer und Glut klingen beim Auszoomen ab
+  if (L.delay > 0) { L.delay -= dt; L.t = 0; return; } // kurzer Nachhall vor dem Auszoom
   if (L.fade == null) {
     cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 2); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 2);
     L.lz = (L.lz == null ? Math.log(L.z0) : L.lz) - dt * (.05 + .07 * smooth(Math.min(1, L.t / 10))); cam.zoom = Math.exp(L.lz);
@@ -1314,8 +1315,8 @@ function runSummary(key, rec, recHop) {
   out.push(n > 1 ? (n - 1) + (n > 2 ? ' Welten' : ' Welt') + ' erreicht, zuletzt ' + G.planets[n - 1].name : G.phase === 'ground' ? 'Rubra nicht verlassen' : 'noch keine neue Welt erreicht');
   if (key === 'crash') out.push(c.type === 'impact' ? 'Aufprall auf ' + c.name + ' mit Tempo ' + c.sp + (c.visited ? ' (besuchte Welten sind kein Landeziel mehr)' : c.sp > V ? ' (Autopilot nur bis ' + V + ')' : ' (Orbitzone nicht von außen angeflogen)') : 'Landung misslungen');
   else if (key === 'lost') { if (c.passed) out.push(c.passed + ' passiert'); out.push(c.power ? 'Strom im All leer' : 'Orbit verfehlt · Landereserve erreicht'); }
-  else if (key === 'sun') out.push('dem Stern zu nah gekommen');
-  else if (key === 'hull') out.push('Rumpfbruch');
+  else if (key === 'sun') out.push('in der Sonne verglüht');
+  else if (key === 'hull') out.push(c.type === 'bh' ? 'vom Schwarzen Loch zerrissen' : c.type === 'hail' ? 'Rumpfbruch im Meteoritenhagel' : 'Rumpfbruch');
   else if (key === 'power') out.push('Strom am Boden leer');
   else if (key === 'stranded') out.push('Vorräte auf ' + curP().name + ' aufgebraucht');
   const finds = []; if (G.stats.bohr) finds.push('Bohrfeld geborgen'); if (G.stats.wrecks) finds.push(G.stats.wrecks + (G.stats.wrecks > 1 ? ' Wracks' : ' Wrack') + ' geborgen'); if (G.stats.cleared) finds.push(G.stats.cleared + (G.stats.cleared > 1 ? ' Welten' : ' Welt') + ' leergeräumt');
@@ -1339,13 +1340,21 @@ function endGame(key, impactPlanet) {
   $('#overRecord').textContent = rec.join(' · '); $('#overSum').textContent = lastRun.sum; $('#overName').value = store.get('name', ''); $('#overTop').innerHTML = ''; const sb = $('#oSubmit'); sb.disabled = false; sb.textContent = 'Eintragen'; lastRun.submitted = false;
   if (impactPlanet) { beginCrash(impactPlanet); return; }
   const ended = G;
-  if (key === 'lost') { const r0 = G.rocket, NP = PALS.length - 1, pal0 = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP, ang0 = Math.random() * TAU; G.lostFx = { t: 0, next: makeRun({ x: r0.pos.x + Math.cos(ang0) * 4200, y: r0.pos.y + Math.sin(ang0) * 4200 }, pal0) }; G.map = false; setOverlay(null); for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; return; }
+  // Enden im freien All bekommen den langsamen Auszoom bis ins Hauptmenü: verloren (Tank/Strom leer), Rumpfbruch im Flug (Schwarzes Loch, Hagel); die Sonne startet ihn nach ihrer Explosion
+if (key === 'sun') { for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; }
+  if (key === 'lost') { startSpaceZoom(false, 0); return; }
+  if (key === 'hull' && G.phase === 'flight') { const r = G.rocket, cols = ['#fff6d8', '#ffc46e', '#ff792e', '#b63d2b', '#a7a5b8']; for (let i = 0; i < 180; i++) { const a = Math.random() * TAU, sp = 30 + Math.random() * 420; spawn(r.pos.x, r.pos.y, Math.cos(a) * sp, Math.sin(a) * sp, .5 + Math.random() * 2.4, 3 + Math.random() * 10, cols[i % 5], false); } Snd.boom(); cam.shake = 10; r.vel = { x: 0, y: 0 }; startSpaceZoom(true, 1.6); return; }
   // Kein Auszoom und keine Namenseingabe: nach kurzer Endsequenz direkt ins Hauptmenü auf den Startplaneten des nächsten Laufs
   if (key !== 'sun') setTimeout(() => { if (G === ended && G.over && !G.crash && !G.lostFx) toMenuNextRun(); }, 1800);
   if (rec.length) setTimeout(() => Snd.play('highscore', .8), 1300);
   setOverlay(null);
 }
 
+function startSpaceZoom(keep, delay) {
+  const r0 = G.rocket, NP = PALS.length - 1, pal0 = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP, ang0 = Math.random() * TAU;
+  G.lostFx = { t: 0, keep, delay: delay || 0, next: makeRun({ x: r0.pos.x + Math.cos(ang0) * 4200, y: r0.pos.y + Math.sin(ang0) * 4200 }, pal0) }; G.map = false; setOverlay(null);
+  for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none';
+}
 function toMenuNextRun() {
   const r0 = G.rocket, NP = PALS.length - 1, pal = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP;
   G = makeRun({ x: r0.pos.x + 6000, y: r0.pos.y }, pal); cam.x = G.planets[0].pos.x; cam.y = G.planets[0].pos.y; cam.snap = true; Music.stop(); setOverlay('menu');
@@ -1627,7 +1636,7 @@ function render() {
   const icon = G.lostFx ? 1 : Math.max(1, 30 / (rocketUnitsH(r) * z));
   if (G.phase === 'ground' || G.phase === 'exit') { const pose = rocketPose(P, P.padAng, 0); drawRocketAt(r, pose.pos, pose.rot, { leg: 1, feet: pose.feet, flame: 0, icon: 1 }); }
   else if (!G.crash && G.phase === 'landing') drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.landing.feet, flame: r.flame, icon });
-  else if (!G.crash && G.over !== 'sun' && true) {
+  else if (!G.crash && G.over !== 'sun' && !(G.over === 'hull' && G.lostFx)) {
     if (G.phase === 'launch' && G.launch.stage === 'ignite') { const up = { x: Math.cos(G.launch.ang), y: Math.sin(G.launch.ang) }, b = { x: P.pos.x + up.x * (P.Rmean + 8), y: P.pos.y + up.y * (P.Rmean + 8) }; glow(b.x, b.y, 170 * r.flame, '255,170,70', .55 * Math.min(1, r.flame)); }
     drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.phase === 'launch' ? rocketPose(curP(), G.launch.ang, Math.max(0, Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean - 10 - rocketUnitsH(r) * .4)).feet : null, flame: r.flame, icon });
   }
