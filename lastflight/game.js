@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.25 · 04.12.2026';
+const VERSION = 'v0.26 · 04.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -48,7 +48,7 @@ function makeRun(pos = { x: 0, y: 0 }, pal = 0) {
   const p = makePlanet({ index: 0, seed, kind: 'balanced', R0: 240, pal, pos, res: { ice: 38, metal: 38, cells: 13 }, first: true });
   p.modules = [{ type: 'hab' }]; p.padAng = -PI / 2;
   const run = {
-    seed, time: 0, phase: 'ground', machines: 1, det: false, detD: 0, inv: { ice: 0, metal: 0, cells: 1, gold: 0, rare: 0 }, thirst: 90, water: 60, power: 80, hull: 72,
+    seed, time: 0, phase: 'ground', machines: 1, det: false, detD: 0, inv: { ice: 2, metal: 14, cells: 3, gold: 0, rare: 0 }, thirst: 90, water: 60, power: 80, hull: 72,
     rocket: { up: {}, lvl: 0, tanks: 1, hull: 1, engine: 0, parts: [{ t: 'tank', q: 0 }, { t: 'hull', q: 0 }], qc: 0, fuel: 8, pos: { ...pos }, vel: { x: 0, y: 0 }, rot: 0, leg: 1, flame: 0 },
     planets: [p], cur: 0, field: genWorld(seed, pos), mission: null, weld: { p: 0 },
     player: { ang: -PI / 2 + .62, dir: 1, walk: 0, t: 0, mine: 0, r: 240, lock: 0, vis: 1, tgt: null },
@@ -334,11 +334,15 @@ function updateGround(dt) {
   if (G.job && G.phase === 'ground') jobTick(dt); else if (G.job) G.job = null;
   if (G.phase === 'ground' && input.cycEdge) toggleDetector();
   if (G.phase === 'ground' || G.phase === 'exit') detectorTick(dt);
-  if (G.phase === 'ground' && input.rigEdge && tgt && (tgt.kind === 'dep' || tgt.kind === 'pile')) placeRig(tgt.d);
+  if (G.phase === 'ground' && tgt && (tgt.kind === 'dep' || tgt.kind === 'pile') && !G.job) {
+    const d = tgt.d;
+    if (d.rig) { if (input.rig) { G.rigHold = (G.rigHold || 0) + dt; if (G.rigHold >= .9) { G.rigHold = -9; placeRig(d); } } else G.rigHold = 0; }
+    else { G.rigHold = 0; if (input.rigEdge) placeRig(d); }
+    if (input.actEdge && d.pile > 0) collectPile(d);
+  } else G.rigHold = 0;
   const wasWeld = G.weld.act; G.weld.act = false;
   if (tgt && ready) {
     if (tgt.kind === 'pile') {
-      if (input.actEdge) collectPile(tgt.d);
     } else if (tgt.kind === 'rocket') {
       const dA = angDiff(P.padAng, pl.ang), side = dA >= 0 ? 1 : -1; if (Math.abs(dA) * R > 8) pl.dir = -side;
       if (input.boardEdge) {
@@ -1134,10 +1138,10 @@ function updateHud() {
   if (G.phase === 'ground' && overlay !== 'menu') {
     const t2 = G.player.tgt, chk = buildCheck();
     const dn = d => RES_N[d.type] + '-Vorkommen: ' + TIER_N[richTier(d)] + ', noch ' + d.left + ' übrig';
-    if (t2 && t2.kind === 'pile') txt = `<kbd>E</kbd>Stapel einsammeln: ${t2.d.pile} ${RES_N[t2.d.type]}` + (t2.d.rig ? '<br>Maschine: ' + ST_TXT[rigState(t2.d)] : '');
+    if (t2 && t2.kind === 'pile') txt = `<kbd>E</kbd>Stapel einsammeln: ${t2.d.pile} ${RES_N[t2.d.type]}` + (t2.d.rig ? '<br>Maschine: ' + ST_TXT[rigState(t2.d)] + ' · <kbd>G</kbd>halten: abbauen' : '');
     else if (t2 && t2.kind === 'dep') {
       const d = t2.d;
-      if (d.rig) txt = `Abbaumaschine · ${ST_TXT[rigState(d)]}<br>Puffer ${d.pile}/${PILE_CAP[d.type]} · ${dn(d)}<br><kbd>G</kbd>Maschine abbauen (mitnehmen)`;
+      if (d.rig) txt = `Abbaumaschine · ${ST_TXT[rigState(d)]}<br>Puffer ${d.pile}/${PILE_CAP[d.type]} · ${dn(d)}<br>${d.pile > 0 ? `<kbd>E</kbd>Stapel einsammeln (${d.pile})<br>` : ''}<kbd>G</kbd>halten: Maschine abbauen (mitnehmen)${G.rigHold > 0 ? ' ' + '▮'.repeat(Math.ceil(G.rigHold / .3)) : ''}`;
       else txt = dn(d) + '<br>' + (G.machines > 0 ? `<kbd>G</kbd>Abbaumaschine aufstellen (aus dem Gepäck, kostenlos · ${G.machines} dabei)` : `<kbd>G</kbd>Abbaumaschine aufstellen – Kosten: ${costHtml(RIG[d.type].cost)}`);
     }
     else if (t2 && t2.kind === 'rocket') {
