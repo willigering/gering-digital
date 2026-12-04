@@ -17,7 +17,7 @@ $year=(int)date('Y');
 <link rel="stylesheet" href="../assets/personal.css?v=<?=filemtime(__DIR__.'/../assets/personal.css')?>">
 <link rel="stylesheet" href="../assets/home-v3.css?v=<?=filemtime(__DIR__.'/../assets/home-v3.css')?>">
 <link rel="stylesheet" href="sharplab.css?v=<?=filemtime(__DIR__.'/sharplab.css')?>">
-<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/project-icons/sharplab.png">
 </head>
 <body class="sharplab-page">
 <a class="skip-link" href="#inhalt">Zum Inhalt</a>

@@ -13,9 +13,12 @@ if ($page['category']==='lernen') {
     $filter=static fn(string $html,string $file): string => learner_inject_sync(hp_current_learning_html($html,$slug,$file),$slug,$file,(string)$page['live_version']);
 } elseif ($slug==='perlenwahn') {
     $filter=static function(string $html,string $file): string {
-        if ($file!=='index.html' || !str_contains($html,'class="herozone"') || !str_contains($html,'class="scene"')) return $html;
-        $offset='<style id="perlenwahn-hero-position">@media (min-width:1025px){.herozone > .scene{right:max(clamp(24px, calc(14vw - 120px), 148px), calc((100% - 1620px) / 2));}}</style>';
-        return str_ireplace('</head>',$offset.'</head>',$html);
+        if ($file!=='index.html') return $html;
+        $head='<link rel="icon" type="image/png" sizes="64x64" href="/assets/project-icons/perlenwahn.png">';
+        if (str_contains($html,'class="herozone"') && str_contains($html,'class="scene"')) {
+            $head.='<style id="perlenwahn-hero-position">@media (min-width:1025px){.herozone > .scene{right:max(clamp(24px, calc(14vw - 120px), 148px), calc((100% - 1620px) / 2));}}</style>';
+        }
+        return str_ireplace('</head>',$head.'</head>',$html);
     };
 }
 hp_serve($slug,(string)$page['live_version'],(string)($_GET['file']??''),false,$filter);
