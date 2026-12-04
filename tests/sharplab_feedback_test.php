@@ -60,6 +60,19 @@ try {
     check((string)($mail['headers'][0]??'')==='From: SharpLab <sharplab@geringdigital.de>','From ist sharplab@geringdigital.de');
     check(in_array('Reply-To: willi@example.com',(array)($mail['headers']??[]),true),'Gültige E-Mail wird als Reply-To gesetzt');
 
+    // PythonLab (app:"PythonLab") bekommt eigenen Betreff, Mailtext und Absendernamen; SharpLab bleibt unverändert.
+    $r=fb('POST',['subject'=>'PythonLab: Editor','message'=>'Feedback aus dem Python-Ableger.','app'=>'PythonLab','appVersion'=>'0.1.0']);
+    check($r['status']===200 && ($r['json']['ok']??null)===true,'PythonLab-Feedback wird angenommen');
+    $mail=json_decode((string)@file_get_contents($dump),true)?:[];
+    check(($mail['subject']??'')==='PythonLab: Editor','PythonLab: Betreff ist PythonLab: + Nutzer-Betreff (Präfix nicht verdoppelt)');
+    check(str_starts_with((string)($mail['body']??''),'Feedback aus der PythonLab-App'),'PythonLab: Mailtext nennt PythonLab');
+    check((string)($mail['headers'][0]??'')==='From: PythonLab <sharplab@geringdigital.de>','PythonLab: Absendername PythonLab, Domain unverändert');
+    check(($mail['to']??'')==='info@geringdigital.de','PythonLab: Mail geht ebenfalls an info@geringdigital.de');
+
+    $r=fb('POST',['subject'=>'sharplab: Alt','message'=>'Unbekannte App-Kennung zählt als SharpLab.','app'=>"Evil\r\nBcc: x@example.com"]);
+    $mail=json_decode((string)@file_get_contents($dump),true)?:[];
+    check($r['status']===200 && ($mail['subject']??'')==='SharpLab: Alt' && (string)($mail['headers'][0]??'')==='From: SharpLab <sharplab@geringdigital.de>','Unbekannte app-Werte werden ignoriert (SharpLab-Verhalten, keine Header-Einschleusung)');
+
     $r=fb('POST',['subject'=>'','message'=>'']);
     check($r['status']===422 && ($r['json']['ok']??null)===false,'Leere Nachricht wird abgelehnt');
 
@@ -72,13 +85,13 @@ try {
     $r=fb('POST',['subject'=>'Bot','message'=>'Sollte nicht zählen.','website'=>'http://spam.test']);
     check($r['status']===200 && ($r['json']['ok']??null)===true,'Honeypot antwortet erfolgreich ohne Limit');
 
-    // 1 already used by the valid send above; 9 more should pass, 11th must 429.
+    // 3 gültige Sendungen sind schon verbraucht (SharpLab, PythonLab, unbekannte app); 7 weitere gehen durch, die 11. liefert 429.
     $codes=[];
-    for($i=0;$i<10;$i++){
+    for($i=0;$i<8;$i++){
         $r=fb('POST',['subject'=>'Last','message'=>'Noch eine Nachricht '.$i]);
         $codes[]=$r['status'];
     }
-    check($codes===array_merge(array_fill(0,9,200),[429]),'Rate-Limit: 10 pro Stunde und IP, danach 429');
+    check($codes===array_merge(array_fill(0,7,200),[429]),'Rate-Limit: 10 pro Stunde und IP, danach 429');
 
     check(is_file($rate) && filesize($rate)>2,'Rate-Limit wird in der Datei unter data/ (bzw. Testpfad) gespeichert');
 } finally {

@@ -115,14 +115,17 @@ if (!sl_feedback_allow(sl_feedback_client_ip())) {
     sl_feedback_reply(429, false, 'Du hast gerade schon viel Feedback geschickt. Bitte später noch einmal versuchen.');
 }
 
+// App-Kennung: SharpLab schickt kein "app" (= SharpLab); der Python-Ableger schickt "app":"PythonLab".
+// Nur diese beiden Namen sind erlaubt, alles andere zählt als SharpLab.
+$appName = ((string)($in['app'] ?? '') === 'PythonLab') ? 'PythonLab' : 'SharpLab';
 if ($subject === '') $subject = 'Feedback';
-if (preg_match('/^sharplab:\s*/iu', $subject)) {
-    $subject = trim((string)preg_replace('/^sharplab:\s*/iu', '', $subject));
+if (preg_match('/^(sharplab|'.preg_quote($appName, '/').'):\s*/iu', $subject)) {
+    $subject = trim((string)preg_replace('/^(sharplab|'.preg_quote($appName, '/').'):\s*/iu', '', $subject));
     if ($subject === '') $subject = 'Feedback';
 }
-$mailSubject = 'SharpLab: '.$subject;
+$mailSubject = $appName.': '.$subject;
 
-$mailBody = "Feedback aus der SharpLab-App\n\n"
+$mailBody = "Feedback aus der ".$appName."-App\n\n"
     ."Version: ".($appVersion !== '' ? $appVersion : '(nicht angegeben)')."\n"
     ."Betriebssystem: ".($os !== '' ? $os : '(nicht angegeben)')."\n"
     ."E-Mail: ".($email !== '' ? $email : '(nicht angegeben)')."\n"
@@ -135,7 +138,7 @@ if ($log !== '') {
 
 $mailTo = setting('site_email', 'info@geringdigital.de');
 $headers = [];
-$headers[] = 'From: SharpLab <sharplab@geringdigital.de>';
+$headers[] = 'From: '.$appName.' <sharplab@geringdigital.de>';
 if ($email !== '') $headers[] = 'Reply-To: '.$email;
 $headers[] = 'MIME-Version: 1.0';
 $headers[] = 'Content-Type: text/plain; charset=UTF-8';

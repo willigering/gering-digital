@@ -1,0 +1,68 @@
+<?php
+// KI-Hilfe: Sprache je App. SharpLab (ohne "language") muss exakt wie bisher auf C# antworten,
+// PythonLab ("language":"python") bekommt Python-Prompts. Kein Aufruf von OpenAI, kein Mailversand.
+declare(strict_types=1);
+$root = realpath(__DIR__ . '/..');
+require $root . '/sharplab/ki_prompt.php';
+$failures = 0; $count = 0;
+function check(bool $ok, string $label): void { global $failures, $count; $count++; if (!$ok) { $failures++; fwrite(STDERR, "✗ $label\n"); } }
+
+// --- Sprache wählen ---
+check(sl_ki_sprache(null) === 'C#', 'Ohne language: C#');
+check(sl_ki_sprache('') === 'C#' && sl_ki_sprache('csharp') === 'C#' && sl_ki_sprache('PYTHON ') === 'C#' && sl_ki_sprache(['python']) === 'C#', 'Alles außer genau "python": C#');
+check(sl_ki_sprache('python') === 'Python', '"python": Python');
+
+// --- SharpLab: Wortlaut wie vor der Änderung ---
+$hint = sl_ki_prompts('C#', 'hint', 1, 'Gib Hallo aus.', 'Console.WriteLine(1);', 'Hallo', '1', 'Falsch', '', '');
+check(str_starts_with($hint[0], 'Du bist ein Lernhelfer in einer C#-Lern-App für Anfänger in einer Umschulung. Je mehr Hinweise der Nutzer braucht, desto frecher wirst du. '), 'SharpLab-Hinweis: Systemprompt beginnt unverändert');
+check(!str_contains($hint[0], 'Python'), 'SharpLab-Hinweis: kein Python im Prompt');
+check(str_contains($hint[1], "CODE DES NUTZERS:\n1: Console.WriteLine(1);"), 'SharpLab-Hinweis: Code ist zeilennummeriert');
+$loes = sl_ki_prompts('C#', 'solution', 1, 'A', 'x', '', '', '', '', '');
+check(str_contains($loes[0], 'als C#-Code und erkläre ihn in zwei bis drei Sätzen.'), 'SharpLab-Lösung: C#-Code');
+$erkl = sl_ki_prompts('C#', 'explain', 1, 'A', '', '', '', '', '', '');
+check(str_starts_with($erkl[0], 'Du bist ein geduldiger, freundlicher Erklärer in einer C#-Lern-App für Anfänger'), 'SharpLab-Erklärung: unverändert');
+$frage = sl_ki_prompts('C#', 'ask', 1, 'A', '', '', '', '', '', 'Was ist ein String?');
+check(str_contains($frage[0], 'mit C# zu tun hat') && str_contains($frage[1], "FRAGE DES NUTZERS:\nWas ist ein String?"), 'SharpLab-Frage: C#');
+
+// --- PythonLab ---
+foreach (['hint', 'solution', 'explain', 'ask'] as $modus) {
+    $p = sl_ki_prompts('Python', $modus, 2, 'Gib Hallo aus.', 'print(1)', 'Hallo', '1', 'Falsch', '', 'Was ist print?');
+    check(str_contains($p[0], 'Python-Lern-App'), "PythonLab/$modus: Python-Lern-App");
+    check(!str_contains($p[0], 'C#'), "PythonLab/$modus: kein C# im Systemprompt");
+    check(str_contains($p[0], 'Antworte auf Deutsch'), "PythonLab/$modus: Deutsch");
+}
+check(str_contains(sl_ki_prompts('Python', 'solution', 1, 'A', 'x', '', '', '', '', '')[0], 'als Python-Code und erkläre ihn'), 'PythonLab-Lösung: Python-Code');
+check(str_contains(sl_ki_prompts('Python', 'ask', 1, 'A', '', '', '', '', '', 'F?')[0], 'mit Python zu tun hat'), 'PythonLab-Frage: Python');
+check(str_contains(sl_ki_prompts('Python', 'hint', 1, 'A', "print(1)\nprint(2)", '', '', '', '', '')[1], "1: print(1)\n2: print(2)"), 'PythonLab-Hinweis: Zeilennummern');
+
+// --- HTTP: Schutzschichten unverändert (ohne Schlüssel, ohne OpenAI) ---
+$port = 19000 + random_int(1000, 1999);
+$cmd = sprintf('GD_ROOT=%s exec php -S 127.0.0.1:%d -t %s %s', escapeshellarg($root), $port, escapeshellarg($root), escapeshellarg(__DIR__ . '/support/router.php'));
+$server = proc_open($cmd, [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', $port); $i++) usleep(100000);
+function ki(string $method, ?array $json, array $headers = ['X-SharpLab-Client: 1']): array {
+    global $port;
+    $ch = curl_init("http://127.0.0.1:$port/sharplab/ki.php");
+    $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $headers)];
+    if ($json !== null) $o[CURLOPT_POSTFIELDS] = json_encode($json, JSON_UNESCAPED_UNICODE);
+    curl_setopt_array($ch, $o);
+    $body = (string)curl_exec($ch);
+    $st = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    return [$st, json_decode($body, true)];
+}
+try {
+    [$st, $j] = ki('GET', null);
+    check($st === 405 && ($j['ok'] ?? null) === false, 'ki.php: GET → 405');
+    [$st] = ki('POST', ['task' => 'a', 'code' => 'b'], []);
+    check($st === 403, 'ki.php: ohne X-SharpLab-Client → 403');
+    [$st, $j] = ki('POST', ['task' => 'a', 'code' => 'b', 'website' => 'spam', 'language' => 'python']);
+    check($st === 200 && ($j['ok'] ?? null) === true && ($j['text'] ?? 'x') === '', 'ki.php: Honeypot (auch mit language) → still 200');
+    [$st] = ki('POST', ['task' => 'a', 'code' => 'b']);
+    check($st === 503, 'ki.php ohne Schlüssel (SharpLab-Anfrage): 503 wie bisher');
+    [$st] = ki('POST', ['task' => 'a', 'code' => 'b', 'language' => 'python', 'app' => 'PythonLab']);
+    check($st === 503, 'ki.php ohne Schlüssel (PythonLab-Anfrage): 503');
+} finally {
+    if (is_resource($server)) { proc_terminate($server); proc_close($server); }
+}
+echo ($failures === 0 ? 'OK' : "FAIL $failures") . " ($count checks)\n";
+exit($failures === 0 ? 0 : 1);
