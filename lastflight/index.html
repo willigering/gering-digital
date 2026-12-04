@@ -26,7 +26,6 @@
   </div>
   <nav id="sideNav">
     <button id="btnBuild" class="nav sf" title="Bauen (B)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 20l8.5-8.5 2 2L5 22zM13 3l8 8-2.5 2.5-2-2-1.5 1.5-4-4L12.5 7.5l-2-2z"/></svg><span>Bauen</span><kbd>B</kbd></button>
-    <button id="btnMap" class="nav sf" title="Karte (M)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="12" rx="11" ry="3.6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-20 12 12)"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg><span>Karte</span><kbd>M</kbd></button>
     <button id="btnLog" class="nav sf" title="Flugbuch"><svg viewBox="0 0 24 24"><path d="M3 5.5c3-1.4 6-1.4 9 .5 3-1.9 6-1.9 9-.5V19c-3-1.4-6-1.4-9 .5-3-1.9-6-1.9-9-.5zM12 6v13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Flugbuch</span></button>
     <button id="btnHow" class="nav sf" title="Anleitung"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Anleitung</span></button>
   </nav>
@@ -44,9 +43,12 @@
     <button id="btnSet" class="ib sf" title="Einstellungen (Musik, Effekte)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></button>
     <button id="btnPause" class="ib sf" title="Menü / Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   </div>
+  <div id="rcol">
   <div id="goals" class="sf">
-    <h4><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg><span>Missionsziele</span></h4>
-    <ul id="goalList"><li id="gMission"><i class="cb"></i><span id="mission"></span><em id="gMissionN"></em></li></ul>
+      <h4><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg><span>Missionsziele</span></h4>
+      <ul id="goalList"><li id="gMission"><i class="cb"></i><span id="mission"></span><em id="gMissionN"></em></li></ul>
+    </div>
+    <div id="prompt" class="sf hidden"></div>
   </div>
   <div id="flightHud">
     <div class="radar"><canvas id="nav" width="264" height="264"></canvas></div>
@@ -61,7 +63,7 @@
   </div>
   <div id="actBar">
     <div class="act-title"><span id="actTitle">Planet erkunden</span><span id="fNote"></span></div>
-    <div id="prompt" class="sf hidden"></div>
+    <div id="fkeys" class="sf hidden"></div>
   </div>
   <button id="startBtn" class="hidden" title="Start (F)"><span class="ring"></span><svg viewBox="0 0 32 32"><path fill="#fff3c4" d="M16 2c5 4 7 10 6 17l-3 3h-6l-3-3C9 12 11 6 16 2z"/><circle cx="16" cy="12" r="3" fill="#2b8fc8" stroke="#12062b" stroke-width="1.2"/><path fill="#ff7a2a" d="M10 17l-4 6 5-1zM22 17l4 6-5-1z"/><path fill="#ffb454" d="M13 23h6l-3 7z"/></svg><b>Start</b><small id="startSub">ins Ungewisse</small></button>
 </div>
@@ -167,18 +169,51 @@
 
 <div id="howto" class="screen hidden">
   <div class="panel how-panel">
-    <h2>Anleitung</h2>
+    <div class="how-head"><h2>Anleitung</h2><button class="opt how-x" id="howX" aria-label="Schließen">✕</button></div>
+    <div class="how-scroll">
     <div class="how-grid">
-      <section><h3>Abbauen</h3><p><b>A / D</b> laufen, <b>Leertaste</b> springt – wie hoch und wie lange, hängt von der <b>Schwerkraft</b> der Welt ab (steht im Statuspanel und am Radar; bei hoher Schwerkraft hebt man kaum ab und wirkt gequetscht, bei niedriger schwebt man). Rohstoffe liegen verborgen unter der Erde: Packe den Detektor mit <b>Q</b> aus (bei jeder Landung ist er eingepackt) und geh langsam – je schneller das Signal piept, desto näher bist du. Stehst du direkt über einer Fundstelle, setzt der Detektor dort ein <b>Fähnchen</b> in der Farbe des Rohstoffs (mit Symbol) – es bleibt stehen, auch ohne Detektor, und dort kannst du jederzeit eine Maschine aufstellen oder von Hand abbauen. Ein Schild mit Zielklammern das <b>aktive Vorkommen</b>: Material, Restmenge und ein Balken bis zum nächsten Stapel (das Schild weicht Astronaut und Anzeigen aus). Dort stellst du mit <b>G</b> eine Abbaumaschine auf (danach ist der Detektor wieder eingepackt) oder baust mit <b>E halten</b> langsam <b>von Hand</b> ab – das geht auf jeder Welt, auch ohne Maschine und ohne Metall. Die Maschine fördert allein und legt Stapel daneben ab; <b>läufst du hin, sammelt der Astronaut den Stapel automatisch ein</b>. <b>G halten</b> baut die Maschine wieder ab (Abbau dauert kurz, dann ist sie im Gepäck). Die Brocken ploppen aus einem Schacht und türmen sich zu einem kleinen Haufen – jeder Rohstoff mit eigener Form und Farbe; auf leichten Welten schweben sie halb, auf schweren werden sie plattgedrückt. Während sie arbeitet, kannst du weitere Vorkommen suchen, von Hand abbauen oder die Rakete vorbereiten. Ist eine Welt <b>vollständig</b> abgebaut, gibt es neben 2 Zellen und 4 Metall eine Belohnung – <b>Reservetank</b> (+20 Tank) oder <b>Abbaumaschine</b>; welche, steht oben neben dem Abbau-Fortschritt.</p></section>
-      <section><h3>Überleben</h3><p>Jeder Gewinn wird bestätigt: „+N …“ an der Stelle, der Zähler leuchtet auf, dazu ein kurzer Ton. Der Strom sinkt ständig – ist er leer, ist es vorbei. <b>E halten am Container</b>: Eis zu Wasser schmelzen, Zellen laden. Im Startsystem sendet ein <b>verlassenes Bohrfeld</b> ein Funkfeuer: Wer dort landet, kann eine zweite Abbaumaschine bergen.</p></section>
-      <section><h3>Basis &amp; Werkstatt</h3><p><b>B</b> öffnet das Bauen-Menü: Solargenerator, Wasserrecycler, Bohrturm und die <b>Werkstatt</b>. Dort fertigst du aus <b>Gold</b> und <b>Seltenen Erden</b> Schiffsteile, die Look und Fähigkeiten deiner Rakete verändern.</p></section>
-      <section><h3>Rakete</h3><p>An der Rakete siehst du Treibstoff, Tankgröße, Startminimum und die Landereserve. <b>E halten</b> tankt (Wasser + Strom; der Strom für den Start bleibt reserviert) – die Tankgröße ändert sich dabei nie. <b>R halten</b> baut den Tank aus: Kosten und Wirkung (neue Größe, Reichweite, Landereserve) stehen vorher da, fehlendes Material wird genannt. Der neue Platz ist leer und füllt sich erst beim Tanken. <b>X halten</b> repariert den Rumpf mit Metall. <b>F</b> startet – steht noch eine Abbaumaschine oder liegt ein Stapel herum, fragt der Astronaut nach (Spiel hält an): Antwortzeilen wie in einem Adventure mit <b>↑/↓</b> oder <b>W/S</b> wählen, <b>Enter</b>/<b>E</b> bestätigen, <b>1–3</b> wählen direkt, Klick oder Tipp auf die Zeile; <b>Esc</b>/<b>Q</b> nimmt die sichere Antwort („Noch nicht starten“). Ein allgemeiner Hinweis sagt, ob für den nächsten Sprung mehr Reserve nötig ist – wohin es geht, verrät er nicht.</p></section>
-      <section><h3>Start &amp; Flug</h3><p>Es gibt keine Zielauswahl: Das Radar meldet neue Kontakte erst im Flug, und die Welt wächst in jede Richtung endlos weiter. Je weiter du kommst, desto größer werden die Lücken – größerer Tank, gründlicher Abbau und voller Strom lohnen sich. <b>A / D</b> dreht (die Lage-Zeile zeigt, wohin die Nase zeigt), <b>W</b> gibt Schub – nur Schub ändert den Kurs. Die gepunktete Bahn zeigt die Bewegung: <b>grün</b> = Orbit wird erreicht, <b>gelb</b> = erreicht, aber zu schnell, <b>grau</b> = verfehlt. <b>S</b> bremst. Der Autopilot übernimmt im Orbit bei angezeigtem Tempo 85 oder weniger und landet rückwärts. Ist nur noch die Landereserve übrig, sind Schub und Bremse gesperrt. Im Flug sinkt der Strom (Zeile „Strom“ zeigt Stand, Trend und Restzeit). Der <b>Solar-Ausleger</b> aus der Werkstatt klappt im Flug Paneele aus und lädt Strom – nur in der Nähe einer Sonne, je näher desto mehr (bis +2,2/s); im leeren All lädt er nichts. Wracks langsam anfliegen zum Bergen. Sterne, Schwarze Löcher und Meteoritenhagel sind gefährlich; prallst du auf einen Himmelskörper – auch eine schon besuchte Welt – zerschellst du.</p></section>
-      <section><h3>Anzeigen</h3><p>Oben: Rohstoffleiste (Eis, Metall, Zellen, Gold, Seltene Erden, Maschinen im Gepäck) und rechts Hilfe, Ton, Einstellungen, Menü. Links: Rumpf, Strom, Wasser, Treibstoff, Punkte und die Zugänge Bauen, Karte, Flugbuch, Anleitung. Rechts: <b>Missionsziele</b> (aktueller Auftrag, Startbereitschaft, Abbau-Fortschritt; im Flug Orbit und Landereserve). Unten links das <b>Radar</b> – am Boden eine Karte des Planeten (Rakete, Container, Maschinen, Stapel, Fundstelle, Astronaut), im Flug das Radar mit Ziel, Tempo, Treibstoff, Strom und Lage. Unten Mitte die Aktionsleiste mit den passenden Tasten, unten rechts der <b>START</b>-Knopf, sobald die Rakete startbereit ist (an der Rakete wie F).</p></section>
-      <section><h3>Flugbuch</h3><p>Im Hauptmenü sammelt das <b>Flugbuch</b> lokal auf diesem Gerät besuchte Welten, geborgene Wracks, gebaute Schiffsteile, den längsten Sprung und die längste Reise. Nach einem gescheiterten Flug steht dort, wie weit du gekommen bist und was dich gestoppt hat.</p></section>
+      <section class="hcard wide"><h3>Steuerung</h3><ul class="keys2">
+        <li><kbd>A</kbd><kbd>D</kbd> laufen · im Flug drehen</li><li><kbd>Leertaste</kbd> springen · im Flug Schub (auch <kbd>W</kbd>)</li>
+        <li><kbd>Q</kbd> Detektor an/aus</li><li><kbd>G</kbd> Maschine aufstellen · <i>halten</i>: abbauen</li>
+        <li><kbd>E</kbd> <i>halten</i>: von Hand abbauen · tanken · Container</li><li><kbd>R</kbd> <i>halten</i>: Tank ausbauen · <kbd>X</kbd> <i>halten</i>: reparieren</li>
+        <li><kbd>F</kbd> / START: Start</li><li><kbd>S</kbd> bremsen (Flug)</li>
+        <li><kbd>B</kbd> Bauen · <kbd>M</kbd> Übersicht (nur im Flug)</li><li><kbd>Esc</kbd> Pause · Antworten: <kbd>↑</kbd><kbd>↓</kbd> <kbd>Enter</kbd> <kbd>1–3</kbd></li></ul></section>
+      <section class="hcard"><h3>Abbauen</h3><ul>
+        <li><kbd>Q</kbd> Detektor: je schneller das Piepen, desto näher.</li>
+        <li>Fund = <b>Fähnchen</b> in Rohstofffarbe – bleibt dauerhaft stehen.</li>
+        <li>Am Fähnchen: <kbd>G</kbd> Maschine oder <kbd>E</kbd> von Hand (geht immer, auch ohne Metall).</li>
+        <li>Die Maschine häuft Brocken auf – <b>hinlaufen sammelt ein</b>.</li>
+        <li>Welt ganz abgebaut → Belohnung (Reservetank oder Maschine).</li></ul></section>
+      <section class="hcard"><h3>Überleben</h3><ul>
+        <li>Strom sinkt ständig – leer heißt Ende.</li>
+        <li>Container: <kbd>E</kbd> halten → Eis zu Wasser, Zellen zu Strom.</li>
+        <li>Jede Welt hat eigene <b>Schwerkraft</b>: niedrig = hohe Sprünge, hoch = kaum Abheben.</li>
+        <li>Im Startsystem sendet ein verlassenes <b>Bohrfeld</b>: zweite Maschine bergen.</li></ul></section>
+      <section class="hcard"><h3>Basis &amp; Werkstatt</h3><ul>
+        <li><kbd>B</kbd> Bauen: Solarpanel, Generator, Trinkwasser, Zellenfabrik, Bohrturm.</li>
+        <li><b>Werkstatt</b>: Schiffsteile aus Gold und Seltenen Erden (Panzerung, Radar, Solar-Ausleger, Ionentriebwerk, Schild).</li></ul></section>
+      <section class="hcard"><h3>Rakete</h3><ul>
+        <li>Panel rechts: Tank, Startminimum, Landereserve, Rumpf.</li>
+        <li><kbd>E</kbd> tanken (Wasser + Strom) – die Tankgröße bleibt gleich.</li>
+        <li><kbd>R</kbd> Tank ausbauen: Kosten und Reichweite stehen dabei, der neue Platz ist leer.</li>
+        <li><kbd>X</kbd> Rumpf mit Metall reparieren.</li>
+        <li>Stehen noch Maschinen oder Stapel draußen, fragt der Astronaut nach.</li></ul></section>
+      <section class="hcard"><h3>Start &amp; Flug</h3><ul>
+        <li>Kein Ziel wählbar – das Radar meldet Kontakte erst im Flug; die Wege werden länger.</li>
+        <li>Nur <kbd>W</kbd> Schub ändert den Kurs, <kbd>S</kbd> bremst.</li>
+        <li>Gepunktete Bahn: <span class="c-ok">grün</span> Orbit · <span class="c-warn">gelb</span> zu schnell · grau verfehlt.</li>
+        <li>Tempo ≤ 85 im Orbit → Autopilot landet rückwärts.</li>
+        <li>Nur noch Landereserve: Schub und Bremse gesperrt.</li>
+        <li>Gefährlich: Sterne, Schwarze Löcher, Hagel, jeder Aufprall. Wracks langsam anfliegen.</li>
+        <li><kbd>M</kbd> Übersicht (nur im Flug): zoomt heraus auf Route, besuchte Welten und Radarkontakte.</li></ul></section>
+      <section class="hcard"><h3>Anzeigen &amp; Flugbuch</h3><ul>
+        <li>Oben: Rohstoffe · links: Rumpf, Strom, Wasser, Treibstoff · rechts: Missionsziele und Aktionen.</li>
+        <li>Unten links: Radar (am Boden Planetenkarte).</li>
+        <li>Flugbuch im Menü: Welten, Wracks, Schiffsteile, längster Sprung.</li>
+        <li>Nach einem Flug: Name im Hauptmenü eintragen.</li></ul></section>
     </div>
-    <p class="keys">Esc / P Pause · M Karte · Touch: Tasten erscheinen automatisch</p>
-    <div class="list"><button class="opt" id="howClose">Zurück</button></div>
+    </div>
+    <div class="how-foot"><span class="keys">Esc schließt</span><button class="opt" id="howClose">Zurück</button></div>
   </div>
 </div>
 
