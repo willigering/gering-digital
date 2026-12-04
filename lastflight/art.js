@@ -384,7 +384,7 @@ const richTier = d => { const v = d.max / ({ ice: 1, metal: 1, cells: 2, gold: 3
 const UPG = {
   armor: { name: 'Titanpanzerung', cost: { metal: 12, gold: 3 }, req: [], info: 'Goldene Platten: Rumpfschaden −40 %.' },
   radar: { name: 'Fernradar', cost: { rare: 5, metal: 8, gold: 2 }, req: [], info: 'Parabolantenne: Sensorreichweite +60 %.' },
-  sail: { name: 'Solarzellen-Hülle', cost: { gold: 4, rare: 2, metal: 6 }, req: ['armor'], info: 'Zellen auf dem Rumpf: im Flug −60 % Strom.' },
+  sail: { name: 'Solar-Ausleger', cost: { gold: 4, rare: 2, metal: 6 }, req: ['armor'], info: 'Ausklappbare Paneele: laden im Flug Strom – je näher an einer Sonne, desto mehr (bis +2,2/s); im leeren All nichts.' },
   ion: { name: 'Ionentriebwerk', cost: { metal: 10, rare: 4, cells: 2 }, req: ['radar'], info: 'Blauer Antrieb: +25 % Schub, −20 % Verbrauch.' },
   shield: { name: 'Meteoritenschild', cost: { rare: 6, gold: 4, cells: 3 }, req: ['armor', 'sail'], info: 'Energiefeld am Bug: Hagelschaden −75 %.' }
 };
