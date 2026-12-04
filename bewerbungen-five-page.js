@@ -102,6 +102,33 @@ async function make(originalBytes,{company,recipient,street,postal,city,date}){
     for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));
     return text;
   };
+  // Correct the three interest lines on the approved private CV (page 3).
+  // Keep the embedded original font, size, colour, and existing baselines.
+  // Never apply fixed glyph IDs to a different PDF.
+  const originalDigest=await crypto.subtle.digest("SHA-256",originalBytes);
+  if(Array.from(new Uint8Array(originalDigest),n=>n.toString(16).padStart(2,"0")).join("")===ORIGINAL_SHA256){
+    const cv=pages[2];
+    const [cvRef,...cvExtra]=contentRefs(cv);
+    const cvStream=doc.context.lookup(cvRef);
+    if(!(cvRef instanceof PDFRef)||cvExtra.length||!(cvStream instanceof PDFRawStream)||
+       pages.some((other,i)=>i!==2&&contentRefs(other).includes(cvRef))||
+       String(cv.node.Resources()?.lookup(key("Font"))?.lookup(key("F2"))?.get(key("BaseFont")))!=="/CIDFont+F1")throw new Error(LAYOUT_ERROR);
+    const rows=new Map([
+      ["983.679993",["242.080002","0003000300030026017D019A017D0150018C01020128015D011E035500030073015D011A011E017D0150018C01020128015D011E035500030011015D016F011A0372000301B50176011A00030073015D011A011E017D010F011E0102018C010F011E015D019A01B50176015003550003","0026017D019A017D0150018C01020128015D011E035500030073015D011A011E017D0150018C01020128015D011E035500030011015D016F011A0372000301B50176011A00030073015D011A011E017D010F011E0102018C010F011E015D019A01B50176015000030175015D019A"]],
+      ["1001.599976",["383.679993","0175015D019A00030004011A017D010F011E0003003E015D0150015A019A018C017D017D0175035500030057018C011E0175015D011E018C011E0355000300040128019A011E018C0003001C01280128011E0110019A019003560003","0004011A017D010F011E0003003E015D0150015A019A018C017D017D0175035500030057018C011E0175015D011E018C011E0355000300040128019A011E018C0003001C01280128011E0110019A019003550003001801020073015D01760110015D0003005A011E0190017D016F01C0011E0356"]],
+      ["1019.520020",["383.679993","004401B50190015D016C016C017D01750189017D0190015D019A015D017D017600030175015D019A00030018010201C0015D01760110015D0003005A011E0190017D016F01C0011E03550003005E019A011E015D0176010F011E018C01500003001201B5010F01020190011E03550003","004401B50190015D016C016C017D01750189017D0190015D019A015D017D017600030175015D019A0003005E019A011E015D0176010F011E018C01500003001201B5010F01020190011E0355"]]
+    ]);
+    const seen=new Set();
+    const cvUpdated=decode(cvStream).replace(/(\/F2 14\.720600 Tf\s+1 0 0\.000000 -1 )([\d.]+) (983\.679993|1001\.599976|1019\.520020) Tm\s*\[([^\]]*)\] TJ/g,(match,prefix,x,y,glyphs)=>{
+      const [oldX,oldGlyphs,newGlyphs]=rows.get(y);
+      const actual=Array.from(glyphs.matchAll(/<([0-9A-F]+)>/g),m=>m[1]).join("");
+      if(seen.has(y)||x!==oldX||actual!==oldGlyphs)throw new Error(LAYOUT_ERROR);
+      seen.add(y);
+      return prefix+"383.679993 "+y+" Tm\n<"+newGlyphs+"> Tj";
+    });
+    if(seen.size!==rows.size)throw new Error(LAYOUT_ERROR);
+    doc.context.assign(cvRef,doc.context.flateStream(cvUpdated));
+  }
   const stream=doc.context.lookup(ref);
   if(!(stream instanceof PDFRawStream))throw new Error(LAYOUT_ERROR);
   const source=decode(stream);
