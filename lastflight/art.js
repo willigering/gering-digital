@@ -54,19 +54,21 @@ function makePlanet(o) {
     let left = units;
     for (let i = 0; i < sites; i++) { const n = i === sites - 1 ? Math.max(1, left) : Math.max(1, Math.round(units * w[i] / ws)); left -= n; list.push({ type, max: n, left: n, pile: 0, seed: Math.floor(rnd() * 1e6) }); }
   };
-  const nSites = (u, lo, hi) => Math.round(clamp(u / (lo + rnd() * (hi - lo)), 1, 11));
+  // v0.34: wenige, ergiebige Vorkommen (3–5 je Welt): je Rohstoff eine Lagerstätte, große Welten eine zweite für ihren Hauptrohstoff
+  const big = R0 >= 290, main = { ice: 'ice', metal: 'metal', cells: 'cells', gold: 'gold', rare: 'rare' }[o.kind] || 'metal', nS = t => big && t === main ? 2 : 1;
   const uIce = Math.max(1, Math.ceil(res.ice)), uMetal = Math.max(1, Math.ceil(res.metal)), uCells = Math.max(1, Math.ceil(res.cells));
-  addType('ice', uIce, nSites(uIce, 4, 14));
-  addType('metal', uMetal, nSites(uMetal, 4, 14));
-  addType('cells', uCells, nSites(uCells, 3, 9));
-  if (res.gold) { const n = Math.ceil(res.gold / 2); addType('gold', n, nSites(n, 2, 8)); }
-  if (res.rare) { const n = Math.ceil(res.rare / 2); addType('rare', n, nSites(n, 2, 8)); }
+  addType('ice', uIce, nS('ice'));
+  addType('metal', uMetal, nS('metal'));
+  addType('cells', uCells, nS('cells'));
+  if (res.gold) { const n = Math.ceil(res.gold / 2); addType('gold', n, nS('gold')); }
+  if (res.rare) { const n = Math.ceil(res.rare / 2); addType('rare', n, nS('rare')); }
+  const maxN = R0 < 150 ? 3 : R0 < 220 ? 4 : 5; // kleine Welten: weniger Vorkommen, damit Basis und Lagerstätten nebeneinander Platz haben
+  while (list.length > maxN) { const k = list.findIndex(d => d.type === 'gold' || d.type === 'rare'); if (k < 0) { const m = list.map((d, i) => [d, i]).filter(([d]) => list.filter(q => q.type === d.type).length > 1); if (!m.length) break; const [dd, ii] = m[m.length - 1]; list.find((q, i) => q.type === dd.type && i !== ii).max += dd.max; list.find((q, i) => q.type === dd.type && i !== ii).left += dd.max; list.splice(ii, 1); } else list.splice(k, 1); }
   // Fisher-Yates
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   const n = list.length, sp = TAU / n, off = first ? -PI / 2 + sp * .5 : rnd() * TAU;
   list.forEach((d, i) => {
     d.ang = off + i * sp + (rnd() - .5) * sp * .5;
-    if (first && Math.abs(angDiff(d.ang, -PI / 2)) < .45) d.ang += (angDiff(-PI / 2, d.ang) >= 0 ? .5 : -.5);
     d.ang = ((d.ang % TAU) + TAU) % TAU; p.total += d.max;
   });
   p.deposits = list;
@@ -378,7 +380,7 @@ const MACHINE = { name: 'Abbaumaschine', cost: { metal: 6, cells: 1 } };
 const RIG = { ice: MACHINE, metal: MACHINE, cells: MACHINE, gold: MACHINE, rare: MACHINE };
 const RIG_RATE = { ice: [2, 4.5], metal: [2, 4.5], cells: [1, 5.5], gold: [1, 8], rare: [1, 9] };
 const PILE_CAP = { ice: 16, metal: 16, cells: 8, gold: 6, rare: 6 };
-const RES_COL = { ice: '#7ef5e0', metal: '#e6e2f2', cells: '#f4ff7a', gold: '#ffd24a', rare: '#f09aff' };
+const RES_COL = { ice: '#7ef5e0', metal: '#e6e2f2', cells: '#5dff3a', gold: '#ffd24a', rare: '#f09aff' };
 const TIER_N = ['sehr gering', 'gering', 'ergiebig', 'sehr ergiebig'];
 const richTier = d => { const v = d.max / ({ ice: 1, metal: 1, cells: 2, gold: 3, rare: 3 }[d.type] || 1); return v < 6 ? 0 : v < 12 ? 1 : v < 22 ? 2 : 3; };
 const UPG = {
@@ -489,16 +491,17 @@ function makeGalaxyTile(size, count, seed) {
 const PILE_SPR = {
   ice: { m: ['..a..', '.abA.', 'abbbA', 'abbbA', '.bbA.', '..A..'], p: { a: '#effffd', b: '#8fe8f8', A: '#2a8fb0' } },          // Eissplitter
   metal: { m: ['.aaaa.', 'abbbbA', 'bbcbbA', '.AAAA.'], p: { a: '#f2f0ff', b: '#aaa4c2', c: '#d8d4ea', A: '#55506a' } },         // Erzbarren
-  cells: { m: ['.aa.', 'bbbb', 'bccb', 'bddb', 'bccb', 'AAAA'], p: { a: '#f4ff7a', b: '#9fc21c', c: '#e6ff6a', d: '#5a7a10', A: '#3e5208' } }, // Zelle
+  cells: { m: ['.aa.', 'abbA', 'bccA', 'bcbA', 'bccA', '.AA.'], p: { a: '#e8ffd8', b: '#5dff3a', c: '#b8ff8a', A: '#1f7a10' }, glow: '#5dff3a' }, // Uran-Pellet
   gold: { m: ['.aa..', 'abbbA', 'bbbbA', 'bbbAA', '.AAA.'], p: { a: '#fff6c0', b: '#ffcc33', A: '#a86e0c' } },                   // Nugget
   rare: { m: ['..a..', '.abA.', '.abA.', 'abbbA', '.bbA.', '..A..'], p: { a: '#ffe0ff', b: '#c45cf0', A: '#5e2290' } }           // Kristall
 };
 const PILE_U = 1.25; // Welteinheiten je Pixel
-// Schwere je Rohstoff (Eis/Zellen leicht und springfreudig, Metall/Gold schwer und kompakt); die Planetengravitation skaliert das
+// Schwere je Rohstoff (Eis/Uran leicht und springfreudig, Metall/Gold schwer und kompakt); die Planetengravitation skaliert das
 const RES_W = { ice: .65, cells: .75, rare: 1, metal: 1.3, gold: 1.45 };
 const pileE = (type, g) => (g || 1) * (RES_W[type] || 1);
 function drawPileItem(c, type, x, y, seed, sx, sy) {
   const S = PILE_SPR[type] || PILE_SPR.metal, m = S.m, h = m.length, w = m[0].length, u = PILE_U, fx = (seed || 0) % 2 ? -1 : 1, kx = sx == null ? 1 : sx, ky = sy == null ? 1 : sy;
+  if (S.glow) { c.save(); c.globalAlpha *= .28; c.fillStyle = S.glow; c.fillRect(x - (w / 2 + 1) * u * kx, y - (h + 1) * u * ky, (w + 2) * u * kx, (h + 2) * u * ky); c.restore(); } // Uran leuchtet
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const ch = m[j][i]; if (ch === '.') continue; c.fillStyle = S.p[ch]; c.fillRect(x + ((fx > 0 ? i : w - 1 - i) - w / 2) * u * kx, y + (j - h) * u * ky, u * kx + .05, u * ky + .05); }
 }
 // Pyramidenförmiger Haufen: unterste Reihe am breitesten, Höhe wächst mit dem Stapel
@@ -546,7 +549,7 @@ function drawRig(ctx, d, t, st) {
   R(-9, -2, 18, 2, '#4a3f3a');
   if (d.type === 'ice') { R(-2, -22, 4, 20, '#8f99a8'); R(-2, -22, 1, 20, '#cdd6e2'); R(2, -22, 7, 3, '#8f99a8'); R(8, -22, 2, 10, '#6c7686'); R(7, -13 + (working ? Math.round(Math.sin(t * 8)) : 0), 4, 2, '#7ef5e0'); }
   else { R(-1, -28, 2, 26, '#6c5d58'); R(-6, -28, 12, 4, '#a65b2e'); R(-4, -22 + (working ? Math.round(Math.sin(t * 14) * 2) : 0), 8, 5, '#d0c6b4'); R(-3, -16, 6, 12, '#7a7f92'); }
-  if (d.pulse > 0) { const col = { ice: '#7ef5e0', metal: '#e6e2f2', cells: '#f4ff7a', gold: '#ffd24a', rare: '#f09aff' }[d.type] || '#fff'; ctx.save(); ctx.globalAlpha = Math.min(1, d.pulse * 1.4); ctx.fillStyle = col; ctx.fillRect(10, -6 - (1 - d.pulse) * 26, 4, 4); ctx.restore(); }
+  if (d.pulse > 0) { const col = RES_COL[d.type] || '#fff'; ctx.save(); ctx.globalAlpha = Math.min(1, d.pulse * 1.4); ctx.fillStyle = col; ctx.fillRect(10, -6 - (1 - d.pulse) * 26, 4, 4); ctx.restore(); }
   R(-8, -9, 4, 4, '#23273a');
   const lamp = { work: Math.sin(t * 6) > 0 ? '#7dffb0' : '#2a8f5a', full: Math.sin(t * 4) > -.3 ? '#ffd24a' : '#7a5a10', empty: '#8a2a2a', nopow: Math.sin(t * 8) > 0 ? '#ff8a3a' : '#5a2a10' }[st] || '#555';
   R(-7, -8, 2, 2, lamp);
@@ -559,7 +562,9 @@ function drawIcon(c, name) {
   else if (name === 'metal') { P([[4, 3], [12, 3], [13, 6], [3, 6]], '#eeeaf7', '#5a5470'); P([[3, 6], [13, 6], [15, 13], [1, 13]], '#b4adc8', '#5a5470'); Rr(5, 8, 6, 1, '#ece8f5'); }
   else if (name === 'gold') { P([[4, 3], [12, 3], [13, 6], [3, 6]], '#fff0a0', '#7a5a10'); P([[3, 6], [13, 6], [15, 13], [1, 13]], '#f2c640', '#7a5a10'); Rr(5, 8, 6, 1, '#fff6c0'); }
   else if (name === 'rare') { P([[8, 1], [12, 5], [12, 11], [8, 15], [4, 11], [4, 5]], '#e264ff', '#5e1a86'); P([[8, 1], [4, 5], [4, 11], [8, 8]], '#fde6ff'); P([[8, 8], [12, 5], [12, 11], [8, 15]], '#a838d8'); }
-  else if (name === 'cells') { Rr(5, 1, 6, 2, '#a89c40'); Rr(3, 3, 10, 12, '#2a2410'); Rr(4, 4, 8, 10, '#f4ff7a'); P([[9, 5], [6, 9], [8, 9], [7, 13], [11, 8], [9, 8]], '#5a4a10'); }
+  else if (name === 'cells') { // Uran: leuchtender Brennstab mit Strahlungszeichen
+    c.save(); c.shadowColor = '#5dff3a'; c.shadowBlur = 4; Rr(4, 1, 8, 14, '#1d5a12'); c.restore(); Rr(5, 2, 6, 12, '#5dff3a'); Rr(5, 2, 2, 12, '#c8ffb0'); Rr(4, 1, 8, 1, '#2a3a24'); Rr(4, 14, 8, 1, '#2a3a24');
+    c.fillStyle = '#123a0a'; c.beginPath(); c.arc(8, 8, 1.2, 0, 6.3); c.fill(); for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + k * 2.094; c.beginPath(); c.moveTo(8, 8); c.arc(8, 8, 3.4, a - .5, a + .5); c.closePath(); c.fill(); } }
   else if (name === 'mach') { Rr(2, 12, 12, 2, '#4a3f3a'); Rr(7, 2, 2, 10, '#8f99a8'); Rr(3, 2, 8, 3, '#d98a3e'); Rr(9, 5, 4, 2, '#cdd6e2'); Rr(5, 8, 3, 3, '#7dffb0'); }
   else if (name === 'water') { P([[8, 1], [13, 9], [13, 11], [11, 14], [5, 14], [3, 11], [3, 9]], '#4aa8ff', '#1d4f99'); P([[6, 8], [5, 11], [6, 12], [7, 10]], '#d6efff'); }
   else if (name === 'power') { P([[9, 1], [3, 9], [7, 9], [6, 15], [13, 6], [9, 6]], '#ffd24a', '#7a5a10'); }
