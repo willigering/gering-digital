@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.29 · 04.12.2026';
+const VERSION = 'v0.30 · 04.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -628,7 +628,7 @@ function updateGround(dt) {
   pl.t += dt;
   if (pl.lock > 0) pl.lock -= dt;
   const user = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  if (G.fetch && user) { G.fetch = null; toast('Maschinen holen abgebrochen.', 'warn', 1800); }
+  if (G.fetch && user) { G.fetch = null; toast('Einsammeln abgebrochen.', 'warn', 1800); }
   let mv = G.job ? 0 : pl.lock > 0 ? (G.phase === 'exit' ? 1 : 0) : user;
   if (G.fetch && !G.job && G.phase === 'ground') mv = fetchTick(dt);
   if (G.phase === 'exit' && pl.lock <= 0) G.phase = 'ground';
@@ -720,18 +720,18 @@ function placeTalk() {
 }
 function startFetch() {
   const P = curP(), pl = G.player; G.dlg = null; renderTalk();
-  const list = P.deposits.filter(d => (d.rig && done_(d)) || d.pile > 0).sort((a, b) => Math.abs(angDiff(pl.ang, a.ang)) - Math.abs(angDiff(pl.ang, b.ang)));
-  G.fetch = { list, t: 0 }; toast('Der Astronaut läuft hin, sammelt ein, packt die Maschinen ein und kommt zurück (A/D bricht ab).', 'good', 3200);
+  const list = P.deposits.filter(d => d.pile > 0).sort((a, b) => Math.abs(angDiff(pl.ang, a.ang)) - Math.abs(angDiff(pl.ang, b.ang)));
+  G.fetch = { list, t: 0 }; toast('Der Astronaut läuft hin, sammelt die Stapel ein und kommt zurück (A/D bricht ab).', 'good', 3200);
 }
 function fetchTick(dt) {
   const P = curP(), pl = G.player, R = Math.max(60, pl.r), f = G.fetch, d = f.list[0], target = d ? d.ang : P.padAng, dd = angDiff(pl.ang, target) * R;
   if (Math.abs(dd) > 4) return Math.sign(dd);
   if (d) {
     f.t += dt; pl.welding = true; (G.sfx ||= {}).weld = G.time;
-    if (f.t >= .9) { f.t = 0; if (d.pile > 0) collectPile(d); if (d.rig) placeRig(d); f.list.shift(); }
+    if (f.t >= .9) { f.t = 0; if (d.pile > 0) collectPile(d); f.list.shift(); }
     return 0;
   }
-  G.fetch = null; toast('Alles eingepackt – F startet.', 'good', 3000); return 0;
+  G.fetch = null; toast('Stapel eingesammelt – F startet.', 'good', 3000); return 0;
 }
 function doWeld(dt, side) {
   const r = G.rocket, P = curP(), pl = G.player, w = G.weld;
@@ -829,7 +829,7 @@ function tryLaunch(force) {
   if ((rigs.length || piles.length) && !force) {
     const what = [rigs.length ? (rigs.length > 1 ? rigs.length + ' Abbaumaschinen stehen' : 'Meine Abbaumaschine steht') + ' noch draußen' : '', piles.length ? piles.map(d => d.pile + ' ' + RES_N[d.type]).join(', ') + ' liegt noch im Stapel' : ''].filter(Boolean).join(', und ');
     talk('Moment … ' + what + '.', [
-      rigs.length ? { t: rigs.length > 1 ? 'Maschinen holen' + (piles.length ? ' und Stapel einsammeln' : '') : 'Maschine holen' + (piles.length ? ' und Stapel einsammeln' : ''), k: 'fetch' } : { t: 'Stapel einsammeln', k: 'fetch' },
+      ...(piles.length ? [{ t: 'Stapel einsammeln', k: 'fetch' }] : []),
       { t: rigs.length ? 'Trotzdem starten – ' + (rigs.length > 1 ? 'die Maschinen bleiben' : 'die Maschine bleibt') + ' hier' : 'Trotzdem starten', k: 'go' },
       { t: 'Noch nicht starten', k: 'stay', safe: true }
     ], k => { if (k === 'fetch') startFetch(); else if (k === 'go') tryLaunch(true); });
@@ -1653,7 +1653,7 @@ function updateHud() {
     const t2 = G.player.tgt, Pn = curP();
     const dn = d => RES_N[d.type] + '-Vorkommen: ' + TIER_N[richTier(d)] + ', noch ' + d.left + ' im Boden';
     const handTxt = d => `<kbd>E</kbd>halten: von Hand abbauen (langsam${d.hand ? ', ' + Math.floor(nextStack(d) * 100) + ' %' : ''})`;
-    if (G.fetch) txt = 'Maschinen holen … (' + G.fetch.list.length + ' übrig) · <kbd>A</kbd>/<kbd>D</kbd> bricht ab';
+    if (G.fetch) txt = 'Stapel einsammeln … (' + G.fetch.list.length + ' übrig) · <kbd>A</kbd>/<kbd>D</kbd> bricht ab';
     else if (t2 && t2.kind === 'pile') txt = `<kbd>E</kbd>Stapel einsammeln: ${t2.d.pile} ${RES_N[t2.d.type]}` + (t2.d.rig ? '<br>Maschine: ' + ST_TXT[rigState(t2.d)] + ' · noch ' + t2.d.left + ' im Boden · nächster Stapel ' + Math.floor(nextStack(t2.d) * 100) + ' % · <kbd>G</kbd>halten: abbauen' : '');
     else if (t2 && t2.kind === 'dep') {
       const d = t2.d;
