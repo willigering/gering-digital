@@ -142,12 +142,16 @@ async function run() {
     const coddTasks = page.locator('#coddTasks');
     assert.equal(await coddTasks.locator('option').first().textContent(), 'Freies Experimentieren');
     await coddTasks.selectOption('codd-free');
+    assert.equal(await given.count(), 1);
+    await page.locator('#coddTaskStart').click();
     assert.equal(await page.locator('#nodes > g').count(), 0);
     assert.equal(await page.getByRole('button', {name:'Mit KI auswerten'}).count(), 0);
     await page.reload();
     assert.equal(await coddTasks.inputValue(), 'codd-free');
     assert.equal(await page.locator('#nodes > g').count(), 0);
     await coddTasks.selectOption('nf1');
+    assert.equal(await given.count(), 0);
+    await page.locator('#coddTaskStart').click();
     assert.equal(await given.count(), 1);
     assert.equal(await page.locator('#nodes > g').count(), 5);
     assert.deepEqual(errors, []);
