@@ -13,48 +13,61 @@
 <canvas id="game" aria-label="Spielfeld"></canvas>
 
 <div id="hud" class="hidden">
-  <div id="meters">
-    
-    <div class="meter" id="mWater"><label><canvas class="ic" data-ic="water" width="16" height="16"></canvas>Wasser</label><div class="bar"><i></i></div><b>0</b></div>
-    <div class="meter" id="mPower"><label><canvas class="ic" data-ic="power" width="16" height="16"></canvas>Strom</label><div class="bar"><i></i></div><b>0</b></div>
-    <div class="meter" id="mFuel"><label><canvas class="ic" data-ic="fuel" width="16" height="16"></canvas>Treibst.</label><div class="bar"><i></i></div><b>0</b></div>
-    <div class="meter" id="mHull"><label><canvas class="ic" data-ic="hull" width="16" height="16"></canvas>Rumpf</label><div class="bar"><i></i></div><b>0</b></div>
+  <div id="logo" class="lf-logo" aria-label="Last Flight"><svg class="swoosh" viewBox="0 0 200 60" aria-hidden="true"><path d="M6 52 C60 50 130 30 194 4" fill="none" stroke="url(#lfg)" stroke-width="4" stroke-linecap="round"/><defs><linearGradient id="lfg" x1="0" x2="1"><stop offset="0" stop-color="#ff7a1a" stop-opacity="0"/><stop offset=".6" stop-color="#ffb454"/><stop offset="1" stop-color="#fff3c4"/></linearGradient></defs></svg><b>LAST</b><b>FLIGHT</b></div>
+  <div id="status" class="sf">
+    <div class="st-head"><canvas id="portrait" width="12" height="12"></canvas><div class="st-txt"><b id="stWorld">Welt 1</b><small id="stage"></small><div class="xbar"><i id="stMine"></i></div></div></div>
+    <div id="meters">
+      <div class="meter" id="mHull"><label><canvas class="ic" data-ic="hull" width="16" height="16"></canvas><span>Rumpf</span></label><div class="bar"><i></i></div><b>0</b></div>
+      <div class="meter" id="mPower"><label><canvas class="ic" data-ic="power" width="16" height="16"></canvas><span>Strom</span></label><div class="bar"><i></i></div><b>0</b></div>
+      <div class="meter" id="mWater"><label><canvas class="ic" data-ic="water" width="16" height="16"></canvas><span>Wasser</span></label><div class="bar"><i></i></div><b>0</b></div>
+      <div class="meter" id="mFuel"><label><canvas class="ic" data-ic="fuel" width="16" height="16"></canvas><span>Treibst.</span></label><div class="bar"><i></i></div><b>0</b></div>
+    </div>
+    <div class="st-score"><span>Punkte</span><b id="iScore">0</b></div>
   </div>
+  <nav id="sideNav">
+    <button id="btnBuild" class="nav sf" title="Bauen (B)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 20l8.5-8.5 2 2L5 22zM13 3l8 8-2.5 2.5-2-2-1.5 1.5-4-4L12.5 7.5l-2-2z"/></svg><span>Bauen</span><kbd>B</kbd></button>
+    <button id="btnMap" class="nav sf" title="Karte (M)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="12" rx="11" ry="3.6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-20 12 12)"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg><span>Karte</span><kbd>M</kbd></button>
+    <button id="btnLog" class="nav sf" title="Flugbuch"><svg viewBox="0 0 24 24"><path d="M3 5.5c3-1.4 6-1.4 9 .5 3-1.9 6-1.9 9-.5V19c-3-1.4-6-1.4-9 .5-3-1.9-6-1.9-9-.5zM12 6v13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Flugbuch</span></button>
+    <button id="btnHow" class="nav sf" title="Anleitung"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Anleitung</span></button>
+  </nav>
   <div id="inv">
-    <span class="slot r-ice" title="Eis"><canvas class="ic" data-ic="ice" width="16" height="16"></canvas><b id="iIce">0</b></span>
-    <span class="slot r-metal" title="Metall"><canvas class="ic" data-ic="metal" width="16" height="16"></canvas><b id="iMetal">0</b></span>
-    <span class="slot r-cells" title="Energiezellen"><canvas class="ic" data-ic="cells" width="16" height="16"></canvas><b id="iCell">0</b></span>
-    <span class="slot r-gold" title="Gold"><canvas class="ic" data-ic="gold" width="16" height="16"></canvas><b id="iGold">0</b></span>
-    <span class="slot r-rare" title="Seltene Erden"><canvas class="ic" data-ic="rare" width="16" height="16"></canvas><b id="iRare">0</b></span>
-    <span class="slot r-mach" title="Abbaumaschinen im Gepäck"><canvas class="ic" data-ic="mach" width="16" height="16"></canvas><b id="iMach">0</b></span>
-    <span class="chip score">Punkte <b id="iScore">0</b></span>
+    <span class="slot res sf r-ice" title="Eis"><canvas class="ic" data-ic="ice" width="16" height="16"></canvas><b id="iIce">0</b></span>
+    <span class="slot res sf r-metal" title="Metall"><canvas class="ic" data-ic="metal" width="16" height="16"></canvas><b id="iMetal">0</b></span>
+    <span class="slot res sf r-cells" title="Energiezellen"><canvas class="ic" data-ic="cells" width="16" height="16"></canvas><b id="iCell">0</b></span>
+    <span class="slot res sf r-gold" title="Gold"><canvas class="ic" data-ic="gold" width="16" height="16"></canvas><b id="iGold">0</b></span>
+    <span class="slot res sf r-rare" title="Seltene Erden"><canvas class="ic" data-ic="rare" width="16" height="16"></canvas><b id="iRare">0</b></span>
+    <span class="slot res sf r-mach" title="Abbaumaschinen im Gepäck"><canvas class="ic" data-ic="mach" width="16" height="16"></canvas><b id="iMach">0</b></span>
   </div>
-  <div id="stage"></div>
   <div id="topBtns">
-    <button id="btnBuild" title="Bauen (B)">Bauen</button>
-    <button id="btnMap" title="Karte (M)">Karte</button>
-    <button id="btnSound" title="Ton an/aus">Ton</button>
-    <button id="btnPause" title="Pause (Esc)">❚❚</button>
+    <button id="btnHelp" class="ib sf" title="Anleitung (Hilfe)"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor"/></svg></button>
+    <button id="btnSound" class="ib sf" title="Ton an/aus"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <button id="btnSet" class="ib sf" title="Einstellungen (Musik, Effekte)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></button>
+    <button id="btnPause" class="ib sf" title="Menü / Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   </div>
-</div>
-
-<div id="flightHud" class="hidden">
-  <canvas id="nav" width="264" height="264"></canvas>
-  <div class="fl-info">
-    <div class="row"><span>Treibstoff</span><div class="bar fuel"><i></i><u></u></div><b id="fFuel">0</b></div>
-    <div class="row"><span>Tempo</span><div class="bar speed"><i></i><u></u></div><b id="fSpeed">0</b></div>
-    <div class="row"><span>Radar</span><b id="fDist" class="wide">–</b></div>
-    <div class="row"><span>Lage</span><b id="fHead" class="wide">–</b></div>
-    <div class="row"><span>Strom</span><b id="fPow" class="wide">–</b></div>
-    <div class="row note" id="fNote"></div>
+  <div id="goals" class="sf">
+    <h4><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg><span>Missionsziele</span></h4>
+    <ul id="goalList"><li id="gMission"><i class="cb"></i><span id="mission"></span><em id="gMissionN"></em></li></ul>
   </div>
+  <div id="flightHud">
+    <div class="radar"><canvas id="nav" width="264" height="264"></canvas></div>
+    <div class="fl-info sf">
+      <b class="rtitle" id="fDist">–</b>
+      <div class="coords" id="rCoords"></div>
+      <div class="row flonly"><span>Tempo</span><div class="bar speed"><i></i><u></u></div><b id="fSpeed">0</b></div>
+      <div class="row flonly"><span>Treibst.</span><div class="bar fuel"><i></i><u></u></div><b id="fFuel">0</b></div>
+      <div class="row flonly"><span>Strom</span><b id="fPow" class="wide">–</b></div>
+      <div class="row flonly"><span>Lage</span><b id="fHead" class="wide">–</b></div>
+    </div>
+  </div>
+  <div id="actBar">
+    <div class="act-title"><span id="actTitle">Planet erkunden</span><span id="fNote"></span></div>
+    <div id="prompt" class="sf hidden"></div>
+  </div>
+  <button id="startBtn" class="hidden" title="Start (F)"><span class="ring"></span><svg viewBox="0 0 32 32"><path fill="#fff3c4" d="M16 2c5 4 7 10 6 17l-3 3h-6l-3-3C9 12 11 6 16 2z"/><circle cx="16" cy="12" r="3" fill="#2b8fc8" stroke="#12062b" stroke-width="1.2"/><path fill="#ff7a2a" d="M10 17l-4 6 5-1zM22 17l4 6-5-1z"/><path fill="#ffb454" d="M13 23h6l-3 7z"/></svg><b>Start</b><small id="startSub">ins Ungewisse</small></button>
 </div>
-
-<div id="prompt" class="hidden"></div>
 <div id="talk" class="hidden"><div id="talkSay"></div><div id="talkOpts"></div></div>
 <div id="toast" class="hidden"></div>
 <div id="hint" class="hidden"></div>
-<div id="mission"></div>
 
 <div id="touch" class="hidden">
   <div class="tgrp left"><button data-k="left" aria-label="Links">◀</button><button data-k="right" aria-label="Rechts">▶</button></div>
@@ -65,7 +78,7 @@
     <button data-k="fuelk" class="t-ground" aria-label="Tank ausbauen">R</button>
     <button id="tBuild" class="t-ground" aria-label="Bauen">B</button>
     <button data-k="alt" class="t-ground" aria-label="Rumpf reparieren">X</button>
-    <button data-k="board" class="t-ground big">F</button>
+    <button data-k="board" class="t-ground big" aria-label="Start">START</button>
     <button data-k="brake" class="t-flight">S</button>
     <button data-k="thrust" class="t-flight big">W</button>
   </div>
@@ -74,6 +87,7 @@
 <div id="menu" class="screen clear">
   <div class="menu-box">
     <canvas id="titleCv" width="420" height="72"></canvas>
+    <div class="lf-logo"><svg class="swoosh" viewBox="0 0 200 60" aria-hidden="true"><path d="M6 52 C60 50 130 30 194 4" fill="none" stroke="url(#lfg2)" stroke-width="4" stroke-linecap="round"/><defs><linearGradient id="lfg2" x1="0" x2="1"><stop offset="0" stop-color="#ff7a1a" stop-opacity="0"/><stop offset=".6" stop-color="#ffb454"/><stop offset="1" stop-color="#fff3c4"/></linearGradient></defs></svg><b>LAST</b><b>FLIGHT</b></div>
     <p class="tag">EIN PLANET · EINE RAKETE · KEIN ZIEL</p>
     <div class="list">
       <button class="opt" id="mPlay">Start</button>
@@ -154,11 +168,12 @@
   <div class="panel how-panel">
     <h2>Anleitung</h2>
     <div class="how-grid">
-      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. Rohstoffe liegen verborgen unter der Erde: Packe den Detektor mit <b>Q</b> aus (bei jeder Landung ist er eingepackt) und geh langsam – je schneller das Signal piept, desto näher bist du. Stehst du direkt über einer Fundstelle, zeigt ein Pfeil auf dem Planeten das <b>aktive Vorkommen</b> mit Material, Restmenge und Fortschritt bis zum nächsten Stapel. Dort stellst du mit <b>G</b> eine Abbaumaschine auf (danach ist der Detektor wieder eingepackt) oder baust mit <b>E halten</b> langsam <b>von Hand</b> ab – das geht auf jeder Welt, auch ohne Maschine und ohne Metall. Die Maschine fördert allein und legt Stapel daneben ab; <b>E</b> sammelt ein, <b>G halten</b> baut sie wieder ab. Während sie arbeitet, kannst du weitere Vorkommen suchen, von Hand abbauen oder die Rakete vorbereiten. Ist eine Welt <b>vollständig</b> abgebaut, gibt es neben 2 Zellen und 4 Metall eine Belohnung – <b>Reservetank</b> (+20 Tank) oder <b>Abbaumaschine</b>; welche, steht oben neben dem Abbau-Fortschritt.</p></section>
+      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. Rohstoffe liegen verborgen unter der Erde: Packe den Detektor mit <b>Q</b> aus (bei jeder Landung ist er eingepackt) und geh langsam – je schneller das Signal piept, desto näher bist du. Stehst du direkt über einer Fundstelle, markiert ein Schild mit Zielklammern das <b>aktive Vorkommen</b>: Material, Restmenge und ein Balken bis zum nächsten Stapel (das Schild weicht Astronaut und Anzeigen aus). Dort stellst du mit <b>G</b> eine Abbaumaschine auf (danach ist der Detektor wieder eingepackt) oder baust mit <b>E halten</b> langsam <b>von Hand</b> ab – das geht auf jeder Welt, auch ohne Maschine und ohne Metall. Die Maschine fördert allein und legt Stapel daneben ab; <b>läufst du hin, sammelt der Astronaut den Stapel automatisch ein</b>. <b>G halten</b> baut die Maschine wieder ab. Während sie arbeitet, kannst du weitere Vorkommen suchen, von Hand abbauen oder die Rakete vorbereiten. Ist eine Welt <b>vollständig</b> abgebaut, gibt es neben 2 Zellen und 4 Metall eine Belohnung – <b>Reservetank</b> (+20 Tank) oder <b>Abbaumaschine</b>; welche, steht oben neben dem Abbau-Fortschritt.</p></section>
       <section><h3>Überleben</h3><p>Jeder Gewinn wird bestätigt: „+N …“ an der Stelle, der Zähler leuchtet auf, dazu ein kurzer Ton. Der Strom sinkt ständig – ist er leer, ist es vorbei. <b>E halten am Container</b>: Eis zu Wasser schmelzen, Zellen laden. Im Startsystem sendet ein <b>verlassenes Bohrfeld</b> ein Funkfeuer: Wer dort landet, kann eine zweite Abbaumaschine bergen.</p></section>
       <section><h3>Basis &amp; Werkstatt</h3><p><b>B</b> öffnet das Bauen-Menü: Solargenerator, Wasserrecycler, Bohrturm und die <b>Werkstatt</b>. Dort fertigst du aus <b>Gold</b> und <b>Seltenen Erden</b> Schiffsteile, die Look und Fähigkeiten deiner Rakete verändern.</p></section>
       <section><h3>Rakete</h3><p>An der Rakete siehst du Treibstoff, Tankgröße, Startminimum und die Landereserve. <b>E halten</b> tankt (Wasser + Strom; der Strom für den Start bleibt reserviert) – die Tankgröße ändert sich dabei nie. <b>R halten</b> baut den Tank aus: Kosten und Wirkung (neue Größe, Reichweite, Landereserve) stehen vorher da, fehlendes Material wird genannt. Der neue Platz ist leer und füllt sich erst beim Tanken. <b>X halten</b> repariert den Rumpf mit Metall. <b>F</b> startet – steht noch eine Abbaumaschine oder liegt ein Stapel herum, fragt der Astronaut nach (Spiel hält an): Antwortzeilen wie in einem Adventure mit <b>↑/↓</b> oder <b>W/S</b> wählen, <b>Enter</b>/<b>E</b> bestätigen, <b>1–3</b> wählen direkt, Klick oder Tipp auf die Zeile; <b>Esc</b>/<b>Q</b> nimmt die sichere Antwort („Noch nicht starten“). Ein allgemeiner Hinweis sagt, ob für den nächsten Sprung mehr Reserve nötig ist – wohin es geht, verrät er nicht.</p></section>
       <section><h3>Start &amp; Flug</h3><p>Es gibt keine Zielauswahl: Das Radar meldet neue Kontakte erst im Flug, und die Welt wächst in jede Richtung endlos weiter. Je weiter du kommst, desto größer werden die Lücken – größerer Tank, gründlicher Abbau und voller Strom lohnen sich. <b>A / D</b> dreht (die Lage-Zeile zeigt, wohin die Nase zeigt), <b>W</b> gibt Schub – nur Schub ändert den Kurs. Die gepunktete Bahn zeigt die Bewegung: <b>grün</b> = Orbit wird erreicht, <b>gelb</b> = erreicht, aber zu schnell, <b>grau</b> = verfehlt. <b>S</b> bremst. Der Autopilot übernimmt im Orbit bei angezeigtem Tempo 85 oder weniger und landet rückwärts. Ist nur noch die Landereserve übrig, sind Schub und Bremse gesperrt. Im Flug sinkt der Strom (Zeile „Strom“ zeigt Stand, Trend und Restzeit). Der <b>Solar-Ausleger</b> aus der Werkstatt klappt im Flug Paneele aus und lädt Strom – nur in der Nähe einer Sonne, je näher desto mehr (bis +2,2/s); im leeren All lädt er nichts. Wracks langsam anfliegen zum Bergen. Sterne, Schwarze Löcher und Meteoritenhagel sind gefährlich; prallst du auf einen Himmelskörper – auch eine schon besuchte Welt – zerschellst du.</p></section>
+      <section><h3>Anzeigen</h3><p>Oben: Rohstoffleiste (Eis, Metall, Zellen, Gold, Seltene Erden, Maschinen im Gepäck) und rechts Hilfe, Ton, Einstellungen, Menü. Links: Rumpf, Strom, Wasser, Treibstoff, Punkte und die Zugänge Bauen, Karte, Flugbuch, Anleitung. Rechts: <b>Missionsziele</b> (aktueller Auftrag, Startbereitschaft, Abbau-Fortschritt; im Flug Orbit und Landereserve). Unten links das <b>Radar</b> – am Boden eine Karte des Planeten (Rakete, Container, Maschinen, Stapel, Fundstelle, Astronaut), im Flug das Radar mit Ziel, Tempo, Treibstoff, Strom und Lage. Unten Mitte die Aktionsleiste mit den passenden Tasten, unten rechts der <b>START</b>-Knopf, sobald die Rakete startbereit ist (an der Rakete wie F).</p></section>
       <section><h3>Flugbuch</h3><p>Im Hauptmenü sammelt das <b>Flugbuch</b> lokal auf diesem Gerät besuchte Welten, geborgene Wracks, gebaute Schiffsteile, den längsten Sprung und die längste Reise. Nach einem gescheiterten Flug steht dort, wie weit du gekommen bist und was dich gestoppt hat.</p></section>
     </div>
     <p class="keys">Esc / P Pause · M Karte · Touch: Tasten erscheinen automatisch</p>
