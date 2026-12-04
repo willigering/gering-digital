@@ -46,8 +46,8 @@ check(str_contains($page,'Installer herunterladen') && str_contains($page,'Porta
 check(str_contains($pcss,'.pythonlab-page .primary-action{color:#07130b;background:var(--pl-green)') && str_contains($pcss,'.pythonlab-page .portable-action{color:#161406;background:#FFD43B'),'Installer grünlich, Portable gelb');
 check(str_contains($pcss,'--pl-accent:#FFD43B') && str_contains($pcss,'--pl-blue:#4B8BBE'),'Seitenfarben Gelb #FFD43B und Blau #4B8BBE');
 check(str_contains($page,'MIT-Lizenz') && !str_contains($page,'unter MIT') && !str_contains($page,'Kostenlos unter'),'Wortlaut „MIT-Lizenz“');
-check(str_contains($page,'Version 0.1.0') && str_contains($page,'Lektion 1') && (str_contains($page,'weitere Lektionen folgen')||str_contains($page,'Weitere Lektionen folgen')),'Ehrlicher Stand: Version 0.1.0, Lektion 1, weitere folgen');
-check(str_contains($page,'e02ca8015db2e0b00a9208b9af883a4d63adac806720d3765dc9f3c44c4bcc43') && str_contains($page,'d59c6c509b35918f11d5f25fb776462107acfa117ca6f0aa4c290f457238e11a'),'SHA-256 beider v0.1.0-Dateien stehen auf der Seite');
+check(str_contains($page,'Version 0.1.1') && str_contains($page,'Lektion 1') && (str_contains($page,'weitere Lektionen folgen')||str_contains($page,'Weitere Lektionen folgen')),'Ehrlicher Stand: Version 0.1.1, Lektion 1, weitere folgen');
+check(str_contains($page,'a105f107177eaf86b2f1df303f3a4e91b1bf3aa16c832bb5bdedf1d99d91ae8f') && str_contains($page,'fb1ee6d4f4937fcbf95d776a72f2143a661e1d83b67a1b355d0c6466d21228de'),'SHA-256 beider v0.1.1-Dateien stehen auf der Seite');
 check(!str_contains(strtolower($page),'virustotal') && !str_contains(strtolower($page),'virenscan'),'Keine Virenscan-Behauptungen');
 check(!str_contains($page,'Windows 10') && !str_contains($page,'Windows 11'),'Keine nicht geprüften Windows-Versionsangaben');
 check(str_contains($page,'Willi Gering, Gering Digital'),'Urheber genannt');
