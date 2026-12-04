@@ -25,14 +25,14 @@
     <div class="st-score"><span>Punkte</span><b id="iScore">0</b></div>
   </div>
   <nav id="sideNav">
-    <button id="btnBuild" class="nav sf" title="Bauen (B)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 20l8.5-8.5 2 2L5 22zM13 3l8 8-2.5 2.5-2-2-1.5 1.5-4-4L12.5 7.5l-2-2z"/></svg><span>Bauen</span><kbd>B</kbd></button>
+    <button id="btnBuild" class="nav sf" title="Forschung (B)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 20l8.5-8.5 2 2L5 22zM13 3l8 8-2.5 2.5-2-2-1.5 1.5-4-4L12.5 7.5l-2-2z"/></svg><span>Forschung</span><kbd>B</kbd></button>
     <button id="btnLog" class="nav sf" title="Flugbuch"><svg viewBox="0 0 24 24"><path d="M3 5.5c3-1.4 6-1.4 9 .5 3-1.9 6-1.9 9-.5V19c-3-1.4-6-1.4-9 .5-3-1.9-6-1.9-9-.5zM12 6v13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Flugbuch</span></button>
     <button id="btnHow" class="nav sf" title="Anleitung"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Anleitung</span></button>
   </nav>
   <div id="inv">
     <span class="slot res sf r-ice" title="Eis"><canvas class="ic" data-ic="ice" width="16" height="16"></canvas><b id="iIce">0</b></span>
     <span class="slot res sf r-metal" title="Metall"><canvas class="ic" data-ic="metal" width="16" height="16"></canvas><b id="iMetal">0</b></span>
-    <span class="slot res sf r-cells" title="Energiezellen"><canvas class="ic" data-ic="cells" width="16" height="16"></canvas><b id="iCell">0</b></span>
+    <span class="slot res sf r-cells" title="Uran"><canvas class="ic" data-ic="cells" width="16" height="16"></canvas><b id="iCell">0</b></span>
     <span class="slot res sf r-gold" title="Gold"><canvas class="ic" data-ic="gold" width="16" height="16"></canvas><b id="iGold">0</b></span>
     <span class="slot res sf r-rare" title="Seltene Erden"><canvas class="ic" data-ic="rare" width="16" height="16"></canvas><b id="iRare">0</b></span>
     <span class="slot res sf r-mach" title="Abbaumaschinen im Gepäck"><canvas class="ic" data-ic="mach" width="16" height="16"></canvas><b id="iMach">0</b></span>
@@ -79,7 +79,7 @@
     <button data-k="act" class="t-ground">E</button>
     <button data-k="jump" class="t-ground" aria-label="Springen">⤒</button>
     <button data-k="fuelk" class="t-ground" aria-label="Tank ausbauen">R</button>
-    <button id="tBuild" class="t-ground" aria-label="Bauen">B</button>
+    <button id="tBuild" class="t-ground" aria-label="Forschung">B</button>
     <button data-k="alt" class="t-ground" aria-label="Rumpf reparieren">X</button>
     <button data-k="board" class="t-ground big" aria-label="Start">START</button>
     <button data-k="brake" class="t-flight">S</button>
@@ -161,9 +161,9 @@
 
 <div id="build" class="screen hidden">
   <div class="panel build-panel">
-    <h2>Bauen</h2>
+    <div class="how-head"><h2>Forschung</h2><button class="opt how-x" id="buildX" aria-label="Schließen">✕</button></div>
     <div class="list" id="buildList"></div>
-    <p class="keys">W / S wählen · Enter bauen · B / Esc schließen</p>
+    <p class="keys">Klick wählt · Erforschen/zweiter Klick startet · W / S wählen · A / D Reiter · Enter starten · B / Esc schließen</p>
   </div>
 </div>
 
@@ -177,7 +177,7 @@
         <li><kbd>Q</kbd> Detektor an/aus</li><li><kbd>G</kbd> Maschine aufstellen · <i>halten</i>: abbauen</li>
         <li><kbd>E</kbd> <i>halten</i>: von Hand abbauen · tanken · Container</li><li><kbd>R</kbd> <i>halten</i>: Tank ausbauen · <kbd>X</kbd> <i>halten</i>: reparieren</li>
         <li><kbd>F</kbd> / START: Start</li><li><kbd>S</kbd> bremsen (Flug)</li>
-        <li><kbd>B</kbd> Bauen · <kbd>M</kbd> Übersicht (nur im Flug)</li><li><kbd>Esc</kbd> Pause · Antworten: <kbd>↑</kbd><kbd>↓</kbd> <kbd>Enter</kbd> <kbd>1–3</kbd></li></ul></section>
+        <li><kbd>B</kbd> Forschung · <kbd>M</kbd> Übersicht (nur im Flug)</li><li><kbd>Esc</kbd> Pause · Antworten: <kbd>↑</kbd><kbd>↓</kbd> <kbd>Enter</kbd> <kbd>1–3</kbd></li></ul></section>
       <section class="hcard"><h3>Abbauen</h3><ul>
         <li><kbd>Q</kbd> Detektor: je schneller das Piepen, desto näher.</li>
         <li>Fund = <b>Fähnchen</b> in Rohstofffarbe – bleibt dauerhaft stehen.</li>
@@ -186,12 +186,15 @@
         <li>Welt ganz abgebaut → Belohnung (Reservetank oder Maschine).</li></ul></section>
       <section class="hcard"><h3>Überleben</h3><ul>
         <li>Strom sinkt ständig – leer heißt Ende.</li>
-        <li>Container: <kbd>E</kbd> halten → Eis zu Wasser, Zellen zu Strom.</li>
+        <li>Container: <kbd>E</kbd> halten → Eis zu Wasser, <b>Uran</b> zu Strom.</li>
         <li>Jede Welt hat eigene <b>Schwerkraft</b>: niedrig = hohe Sprünge, hoch = kaum Abheben.</li>
         <li>Im Startsystem sendet ein verlassenes <b>Bohrfeld</b>: zweite Maschine bergen.</li></ul></section>
-      <section class="hcard"><h3>Basis &amp; Werkstatt</h3><ul>
-        <li><kbd>B</kbd> Bauen: Solarpanel, Generator, Trinkwasser, Zellenfabrik, Bohrturm.</li>
-        <li><b>Werkstatt</b>: Schiffsteile aus Gold und Seltenen Erden (Panzerung, Radar, Solar-Ausleger, Ionentriebwerk, Schild).</li></ul></section>
+      <section class="hcard"><h3>Forschung</h3><ul>
+        <li><kbd>B</kbd> Forschung (auch per Maus/Tipp: Karte anklicken, dann „Erforschen“).</li>
+        <li>Technologien mit Stufen I–V: Solarpanel, Generator, Trinkwasser, Uran-Aufbereitung, Bohrtechnik, Werkstatt (I–III).</li>
+        <li>Erforscht wird am Landemodul; danach gilt die Stufe <b>auf jeder Welt</b> – die Anlagen bauen sich bei jeder Landung selbst auf.</li>
+        <li>Jede Stufe kostet etwa doppelt so viel, höhere zusätzlich Gold und Seltene Erden.</li>
+        <li><b>Werkstatt</b>: schaltet Schiffsteile frei (Panzerung, Radar, Solar-Ausleger, Ionentriebwerk, Schild).</li></ul></section>
       <section class="hcard"><h3>Rakete</h3><ul>
         <li>Panel rechts: Tank, Startminimum, Landereserve, Rumpf.</li>
         <li><kbd>E</kbd> tanken (Wasser + Strom) – die Tankgröße bleibt gleich.</li>
