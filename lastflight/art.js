@@ -48,18 +48,19 @@ function makePlanet(o) {
   }
   // Vorkommen
   const res = o.res, list = [];
-  const addType = (type, actions, sites) => {
+  const addType = (type, units, sites) => {
     sites = Math.max(1, sites); const w = []; let ws = 0;
-    for (let i = 0; i < sites; i++) { const v = .6 + rnd() * .9; w.push(v); ws += v; }
-    let left = actions;
-    for (let i = 0; i < sites; i++) { const a = i === sites - 1 ? left : Math.max(3, Math.round(actions * w[i] / ws)); left -= a; list.push({ type, max: Math.max(3, a), left: Math.max(3, a), seed: Math.floor(rnd() * 1e6) }); }
+    for (let i = 0; i < sites; i++) { const v = Math.exp((rnd() - .5) * 2.6); w.push(v); ws += v; }
+    let left = units;
+    for (let i = 0; i < sites; i++) { const n = i === sites - 1 ? Math.max(1, left) : Math.max(1, Math.round(units * w[i] / ws)); left -= n; list.push({ type, max: n, left: n, pile: 0, seed: Math.floor(rnd() * 1e6) }); }
   };
-  const aIce = Math.ceil(res.ice / 2), aMetal = Math.ceil(res.metal / 2), aCells = Math.ceil(res.cells);
-  addType('ice', aIce, Math.round(clamp(aIce / 5, 3, 12)));
-  addType('metal', aMetal, Math.round(clamp(aMetal / 5, 3, 12)));
-  addType('cells', aCells, Math.round(clamp(aCells / 3.5, 3, 8)));
-  if (res.gold) { const n = Math.ceil(res.gold / 2); addType('gold', n, Math.round(clamp(n / 3.5, 2, 8))); }
-  if (res.rare) { const n = Math.ceil(res.rare / 2); addType('rare', n, Math.round(clamp(n / 3.5, 2, 8))); }
+  const nSites = (u, lo, hi) => Math.round(clamp(u / (lo + rnd() * (hi - lo)), 1, 11));
+  const uIce = Math.max(1, Math.ceil(res.ice)), uMetal = Math.max(1, Math.ceil(res.metal)), uCells = Math.max(1, Math.ceil(res.cells));
+  addType('ice', uIce, nSites(uIce, 4, 14));
+  addType('metal', uMetal, nSites(uMetal, 4, 14));
+  addType('cells', uCells, nSites(uCells, 3, 9));
+  if (res.gold) { const n = Math.ceil(res.gold / 2); addType('gold', n, nSites(n, 2, 8)); }
+  if (res.rare) { const n = Math.ceil(res.rare / 2); addType('rare', n, nSites(n, 2, 8)); }
   // Fisher-Yates
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   const n = list.length, sp = TAU / n, off = first ? -PI / 2 + sp * .5 : rnd() * TAU;
@@ -268,24 +269,23 @@ function drawRocketBody(ctx, r) {
   ctx.drawImage(s.canvas, -s.CX * PX, -s.H * PX, s.W * PX, s.H * PX);
 }
 function plume(ctx, w, len, t, seed, ion, level) {
-  const wob = k => Math.sin(t * 38 + seed + k * 2.1) * w * .14 + Math.sin(t * 91 + seed * 3 + k) * w * .06, fl = 1 + Math.sin(t * 57 + seed) * .06 + Math.sin(t * 23 + seed * 2) * .05;
-  const pal = ion ? [['rgba(43,143,232,.75)', 'rgba(20,60,200,0)'], ['rgba(127,232,255,.85)', 'rgba(60,160,255,0)'], ['rgba(220,250,255,.95)', 'rgba(150,220,255,0)'], ['#ffffff', 'rgba(255,255,255,0)']] : [['rgba(240,80,30,.7)', 'rgba(150,20,10,0)'], ['rgba(255,160,50,.85)', 'rgba(255,90,20,0)'], ['rgba(255,235,150,.95)', 'rgba(255,170,60,0)'], ['#ffffff', 'rgba(255,230,160,0)']];
-  const sc = [[1, 1], [.74, .8], [.46, .58], [.2, .34]];
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const gl = ctx.createRadialGradient(0, len * .15, 1, 0, len * .15, len * .8); gl.addColorStop(0, ion ? 'rgba(90,190,255,.4)' : 'rgba(255,150,60,.4)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.fillRect(-len * .8, -len * .6, len * 1.6, len * 1.6);
-  sc.forEach(([ws, ls], li) => {
-    const ww = w * ws, ll = len * ls * fl, g = ctx.createLinearGradient(0, 0, 0, ll); g.addColorStop(0, pal[li][0]); g.addColorStop(1, pal[li][1]);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-ww, 0);
-    ctx.bezierCurveTo(-ww * 1.2 + wob(li), ll * .25, -ww * .5 + wob(li + 1), ll * .68, wob(li + 2) * (li + 1) * .5, ll);
-    ctx.bezierCurveTo(ww * .5 + wob(li + 3), ll * .68, ww * 1.2 + wob(li + 4), ll * .25, ww, 0); ctx.closePath(); ctx.fill();
+  const fl = 1 + Math.sin(t * 31 + seed) * .05 + Math.sin(t * 17 + seed * 2) * .04, sw = Math.sin(t * 23 + seed * 1.3) * w * .08;
+  const pal = ion ? ['#2b8fe8', '#5fd0ff', '#c8f4ff', '#ffffff'] : ['#e8501a', '#ff9a2a', '#ffd84a', '#fff6cf'];
+  const sc = [[1, 1, .85], [.72, .78, .95], [.46, .56, 1], [.24, .34, 1]];
+  ctx.save();
+  const gl = ctx.createRadialGradient(0, len * .1, 1, 0, len * .1, len * .6); gl.addColorStop(0, ion ? 'rgba(90,190,255,.22)' : 'rgba(255,150,60,.22)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, len * .1, len * .6, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  sc.forEach(([ws, ls, al], li) => {
+    const ww = w * ws, ll = len * ls * fl, x1 = sw * (li + 1) * .5;
+    ctx.globalAlpha = al; ctx.fillStyle = pal[li]; ctx.beginPath(); ctx.moveTo(-ww, -1);
+    ctx.bezierCurveTo(-ww * 1.08, ll * .3, -ww * .42 + x1, ll * .82, x1, ll);
+    ctx.bezierCurveTo(ww * .42 + x1, ll * .82, ww * 1.08, ll * .3, ww, -1); ctx.closePath(); ctx.fill();
   });
-  if (level > .45) for (let k = 0; k < 3; k++) { const yy = len * (.22 + k * .2) * fl, rr = w * (.34 - k * .07); ctx.fillStyle = ion ? `rgba(200,240,255,${.5 - k * .12})` : `rgba(255,250,210,${.55 - k * .14})`; ctx.beginPath(); ctx.ellipse(0, yy, rr, rr * 1.6, 0, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
 function drawFlame(ctx, r, level, t) {
-  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (24 + 30 * level) * big * (1 + E * .12), ion = !!(r.up && r.up.ion);
+  if (level <= .02) return; const E = r.engine, big = 1 + Math.max(0, rocketUnitsH(r) - 80) / 160, len = (13 + 15 * level) * big * (1 + E * .1), ion = !!(r.up && r.up.ion);
   const D = rocketDims(r), kk = D.n > 1 ? .62 : 1;
-  D.offs.forEach((o, i) => { ctx.save(); ctx.translate(o * PX, 0); plume(ctx, 10 * kk * big * (1 + E * .05), len * kk, t, i * 1.7, ion, level); ctx.restore(); });
+  D.offs.forEach((o, i) => { ctx.save(); ctx.translate(o * PX, 0); plume(ctx, 6.5 * kk * big * (1 + E * .05), len * kk, t, i * 1.7, ion, level); ctx.restore(); });
   if (E >= 1) [-1, 1].forEach(sd => { ctx.save(); ctx.translate(sd * (D.hw + 1 + D.bw / 2) * PX, 0); plume(ctx, D.bw * 1.0, len * .52, t, sd * 4.1, ion, level); ctx.restore(); });
 }
 // Lageregelungs-Düsen: Bremsen (Flamme zeigt in Flugrichtung) und Drehen
@@ -374,13 +374,13 @@ const MOD = {
   drill: { name: 'Bohrturm', cost: { metal: 9, cells: 1 }, info: 'Handabbau schneller, mehr Ertrag; Geräte arbeiten schneller.' },
   fab: { name: 'Werkstatt', cost: { metal: 14, cells: 2, gold: 2 }, info: 'Schaltet die Fertigung von Schiffsteilen frei.' }
 };
-const RIG = {
-  ice: { name: 'Pumpe', cost: { metal: 4 } },
-  metal: { name: 'Bohrer', cost: { metal: 5, cells: 1 } },
-  cells: { name: 'Zellensammler', cost: { metal: 4, ice: 1 } },
-  gold: { name: 'Präzisionsbohrer', cost: { metal: 8, cells: 2 } },
-  rare: { name: 'Präzisionsbohrer', cost: { metal: 8, cells: 2 } }
-};
+const MACHINE = { name: 'Abbaumaschine', cost: { metal: 6, cells: 1 } };
+const RIG = { ice: MACHINE, metal: MACHINE, cells: MACHINE, gold: MACHINE, rare: MACHINE };
+const RIG_RATE = { ice: [2, 4.5], metal: [2, 4.5], cells: [1, 5.5], gold: [1, 8], rare: [1, 9] };
+const PILE_CAP = { ice: 16, metal: 16, cells: 8, gold: 6, rare: 6 };
+const RES_COL = { ice: '#7ef5e0', metal: '#e6e2f2', cells: '#f4ff7a', gold: '#ffd24a', rare: '#f09aff' };
+const TIER_N = ['sehr gering', 'gering', 'ergiebig', 'sehr ergiebig'];
+const richTier = d => { const v = d.max / ({ ice: 1, metal: 1, cells: 2, gold: 3, rare: 3 }[d.type] || 1); return v < 6 ? 0 : v < 12 ? 1 : v < 22 ? 2 : 3; };
 const UPG = {
   armor: { name: 'Titanpanzerung', cost: { metal: 12, gold: 3 }, req: [], info: 'Goldene Platten: Rumpfschaden −40 %.' },
   radar: { name: 'Fernradar', cost: { rare: 5, metal: 8, gold: 2 }, req: [], info: 'Parabolantenne: Sensorreichweite +60 %.' },
@@ -486,18 +486,27 @@ function makeGalaxyTile(size, count, seed) {
 
 /* Geräte auf Fundstellen */
 function drawMarker(ctx, d, t) {
-  const col = { ice: '#7ef5e0', metal: '#e6e2f2', cells: '#f4ff7a', gold: '#ffd24a', rare: '#f09aff' }[d.type] || '#fff';
+  const col = RES_COL[d.type] || '#fff';
   ctx.fillStyle = '#4a3f3a'; ctx.fillRect(-1, -14, 2, 14); ctx.fillStyle = '#23273a'; ctx.fillRect(-4, -2, 8, 2);
   const on = Math.sin(t * 5) > -.2; ctx.fillStyle = on ? col : '#3a3050'; ctx.fillRect(-3, -19, 6, 5);
   if (on) { ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = col; ctx.fillRect(-7, -22, 14, 11); ctx.restore(); }
+  const tr = richTier(d); for (let i = 0; i <= 3; i++) { ctx.fillStyle = i <= tr ? col : 'rgba(255,255,255,.18)'; ctx.fillRect(-7 + i * 4, -26, 3, 3); }
 }
-function drawRig(ctx, d, t, working) {
-  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+function drawPile(ctx, d, t) {
+  if (!d.pile) return; const col = RES_COL[d.type] || '#fff', cap = PILE_CAP[d.type] || 12, n = Math.min(d.pile, cap), per = 6;
+  ctx.fillStyle = '#2a2230'; ctx.fillRect(18, -2, per * 4 + 4, 2);
+  for (let i = 0; i < n; i++) { const c = i % per, r = Math.floor(i / per), x = 20 + c * 4 + (r % 2) * 2, y = -4 - r * 4; ctx.fillStyle = '#23273a'; ctx.fillRect(x - 1, y - 1, 5, 5); ctx.fillStyle = col; ctx.fillRect(x, y, 3, 3); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x, y, 3, 1); }
+}
+function drawRig(ctx, d, t, st) {
+  const working = st === 'work', R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   R(-9, -2, 18, 2, '#4a3f3a');
   if (d.type === 'ice') { R(-2, -22, 4, 20, '#8f99a8'); R(-2, -22, 1, 20, '#cdd6e2'); R(2, -22, 7, 3, '#8f99a8'); R(8, -22, 2, 10, '#6c7686'); R(7, -13 + (working ? Math.round(Math.sin(t * 8)) : 0), 4, 2, '#7ef5e0'); }
   else { R(-1, -28, 2, 26, '#6c5d58'); R(-6, -28, 12, 4, '#a65b2e'); R(-4, -22 + (working ? Math.round(Math.sin(t * 14) * 2) : 0), 8, 5, '#d0c6b4'); R(-3, -16, 6, 12, '#7a7f92'); }
   if (d.pulse > 0) { const col = { ice: '#7ef5e0', metal: '#e6e2f2', cells: '#f4ff7a', gold: '#ffd24a', rare: '#f09aff' }[d.type] || '#fff'; ctx.save(); ctx.globalAlpha = Math.min(1, d.pulse * 1.4); ctx.fillStyle = col; ctx.fillRect(10, -6 - (1 - d.pulse) * 26, 4, 4); ctx.restore(); }
-  R(-8, -9, 4, 4, '#23273a'); R(-7, -8, 2, 2, working && Math.sin(t * 6) > 0 ? '#7dffb0' : '#2a8f5a');
+  R(-8, -9, 4, 4, '#23273a');
+  const lamp = { work: Math.sin(t * 6) > 0 ? '#7dffb0' : '#2a8f5a', full: Math.sin(t * 4) > -.3 ? '#ffd24a' : '#7a5a10', empty: '#8a2a2a', nopow: Math.sin(t * 8) > 0 ? '#ff8a3a' : '#5a2a10' }[st] || '#555';
+  R(-7, -8, 2, 2, lamp);
+  if (d.pile != null) { const cap = PILE_CAP[d.type] || 12, f = Math.min(1, d.pile / cap); R(-8, -32, 16, 3, '#23273a'); R(-7, -31, 14 * f, 1, st === 'full' ? '#ffd24a' : (RES_COL[d.type] || '#fff')); }
 }
 function drawIcon(c, name) {
   c.clearRect(0, 0, 16, 16); const P = (pts, f, s) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = f; c.fill(); if (s) { c.strokeStyle = s; c.lineWidth = 1; c.stroke(); } };
@@ -507,6 +516,7 @@ function drawIcon(c, name) {
   else if (name === 'gold') { P([[4, 3], [12, 3], [13, 6], [3, 6]], '#fff0a0', '#7a5a10'); P([[3, 6], [13, 6], [15, 13], [1, 13]], '#f2c640', '#7a5a10'); Rr(5, 8, 6, 1, '#fff6c0'); }
   else if (name === 'rare') { P([[8, 1], [12, 5], [12, 11], [8, 15], [4, 11], [4, 5]], '#e264ff', '#5e1a86'); P([[8, 1], [4, 5], [4, 11], [8, 8]], '#fde6ff'); P([[8, 8], [12, 5], [12, 11], [8, 15]], '#a838d8'); }
   else if (name === 'cells') { Rr(5, 1, 6, 2, '#a89c40'); Rr(3, 3, 10, 12, '#2a2410'); Rr(4, 4, 8, 10, '#f4ff7a'); P([[9, 5], [6, 9], [8, 9], [7, 13], [11, 8], [9, 8]], '#5a4a10'); }
+  else if (name === 'mach') { Rr(2, 12, 12, 2, '#4a3f3a'); Rr(7, 2, 2, 10, '#8f99a8'); Rr(3, 2, 8, 3, '#d98a3e'); Rr(9, 5, 4, 2, '#cdd6e2'); Rr(5, 8, 3, 3, '#7dffb0'); }
   else if (name === 'water') { P([[8, 1], [13, 9], [13, 11], [11, 14], [5, 14], [3, 11], [3, 9]], '#4aa8ff', '#1d4f99'); P([[6, 8], [5, 11], [6, 12], [7, 10]], '#d6efff'); }
   else if (name === 'power') { P([[9, 1], [3, 9], [7, 9], [6, 15], [13, 6], [9, 6]], '#ffd24a', '#7a5a10'); }
   else if (name === 'fuel') { Rr(4, 2, 7, 12, '#e8552b'); Rr(4, 2, 7, 2, '#ffb347'); Rr(11, 5, 3, 2, '#9a8fb8'); Rr(6, 6, 3, 5, '#fff3b0'); Rr(3, 14, 9, 1, '#4a2a2a'); }

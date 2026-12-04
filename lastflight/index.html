@@ -26,6 +26,7 @@
     <span class="slot r-cells" title="Energiezellen"><canvas class="ic" data-ic="cells" width="16" height="16"></canvas><b id="iCell">0</b></span>
     <span class="slot r-gold" title="Gold"><canvas class="ic" data-ic="gold" width="16" height="16"></canvas><b id="iGold">0</b></span>
     <span class="slot r-rare" title="Seltene Erden"><canvas class="ic" data-ic="rare" width="16" height="16"></canvas><b id="iRare">0</b></span>
+    <span class="slot r-mach" title="Abbaumaschinen im Gepäck"><canvas class="ic" data-ic="mach" width="16" height="16"></canvas><b id="iMach">0</b></span>
     <span class="chip score">Punkte <b id="iScore">0</b></span>
   </div>
   <div id="stage"></div>
@@ -118,7 +119,7 @@
   <div class="panel center">
     <h2>Globale Bestenliste</h2>
     <div class="top" id="scoresTop">Lade…</div>
-    <p class="keys">1000 je neuer Welt · 1 je 10 km · 5 je Abbau · 100 je Bauteil</p>
+    <p class="keys">1000 je neuer Welt · 1 je 10 km · 5 je geförderter Einheit · 100 je Bauteil</p>
     <div class="list"><button class="opt" id="scoresClose">Zurück</button></div>
   </div>
 </div>
@@ -135,7 +136,7 @@
   <div class="panel how-panel">
     <h2>Anleitung</h2>
     <div class="how-grid">
-      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. <b>E halten</b> an Kristallen: Eis, Metall, Energiezellen. Rohstoffe sind verborgen: schalte den Detektor (<b>Q</b>) an und geh langsam – je schneller das Signal piept, desto näher bist du; dort stellst du mit <b>G</b> Pumpe oder Bohrer auf, die automatisch arbeiten. Je mehr du abbaust, desto blasser wird der Planet. Vollständig abgebaute Vorkommen bremsen dich beim Überqueren. Sind alle leer, bekommst du 2 Energiezellen, 4 Metall und 250 Zusatzpunkte. Vorräte reisen mit.</p> Gebaute Geräte arbeiten unter der Erde und liefern direkt in deinen Vorrat. Die Rakete wächst nur begrenzt: mehr Größe durch neue Welten und die Werkstatt. Im All treiben Wracks – langsam heranfliegen zum Bergen.</section>
+      <section><h3>Abbauen</h3><p><b>A / D</b> laufen. Rohstoffe liegen verborgen unter der Erde: Packe den Detektor mit <b>Q</b> aus (bei jeder Landung ist er wieder eingepackt) und geh langsam – je schneller das Signal piept, desto näher bist du. Ein Fund zeigt, wie ergiebig das Vorkommen ist. Mit <b>G</b> stellst du dort eine Abbaumaschine auf; eine hast du dabei, weitere kosten Metall und Zellen. Die Maschine fördert allein und legt die Rohstoffe als Stapel daneben ab – <b>E</b> sammelt ihn ein. Ist der Puffer voll, pausiert sie. Mit <b>G</b> baust du sie wieder ab und nimmst sie mit; geförderte Stapel bleiben liegen. Je mehr gefördert wird, desto blasser wird der Planet. Sind alle Vorkommen leer, bekommst du 2 Energiezellen, 4 Metall und Zusatzpunkte. Vorräte reisen mit. Die Rakete wächst nur begrenzt: mehr Größe durch neue Welten und die Werkstatt. Im All treiben Wracks – langsam heranfliegen zum Bergen.</p></section>
       <section><h3>Überleben</h3><p>Der Strom sinkt ständig – ist er leer, ist es vorbei. <b>E halten am Container</b>: Eis zu Wasser schmelzen, Zellen laden.</p></section>
       <section><h3>Basis &amp; Werkstatt</h3><p><b>B</b> öffnet das Bauen-Menü: Solargenerator, Wasserrecycler, Bohrturm und die <b>Werkstatt</b>. Dort fertigst du aus <b>Gold</b> und <b>Seltenen Erden</b> Schiffsteile, die Look und Fähigkeiten deiner Rakete verändern.</p></section>
       <section><h3>Rakete bauen</h3><p><b>E halten</b> an der Rakete baut und tankt (Metall, Wasser, Strom). <b>X halten</b> repariert den Rumpf mit Metall – getrennt, du entscheidest vor dem Start. <b>F</b> startet.</p></section>
