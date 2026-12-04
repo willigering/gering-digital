@@ -1150,11 +1150,29 @@ function sheetPortDown(ev,n,row,col){if(ev.button!==0||isGiven(n))return;ev.prev
 function sheetCell(g,n,row,col,value,x,y,w,locked){
  const cell=svg('g',{class:'sheet-cell','data-row':row,'data-col':col,'data-table':n.id,role:'button',tabindex:'0','aria-label':(row===0?'Spaltenname':'Zelle '+row)+': '+(value||'leer')},g);
  svg('rect',{x,y,width:w,height:CELL_H,fill:row===0?(locked?'#5c492b':'#23534e'):(row%2?'#142e30':'#193538'),stroke:locked?'#a78345':'#446867','stroke-width':1},cell);
- textEl(cell,value||'',x+8,y+CELL_H/2,{'text-anchor':'start',fill:'#f1f5ee','font-size':14,'pointer-events':'none',...(String(value||'').length>Math.floor((w-25)/8)?{textLength:w-25,lengthAdjust:'spacingAndGlyphs'}:{})});
+ const hasKeySwitch=row===0&&!locked;
+ const labelWidth=w-(hasKeySwitch?62:25);
+ const labelArea=svg('svg',{x:x+8,y,width:labelWidth,height:CELL_H,overflow:'hidden','pointer-events':'none'},cell);
+ textEl(labelArea,value||'',0,CELL_H/2,{'text-anchor':'start',fill:'#f1f5ee','font-size':14,'pointer-events':'none',...(String(value||'').length>Math.floor(labelWidth/8)?{textLength:labelWidth,lengthAdjust:'spacingAndGlyphs'}:{})});
  if(locked)return;
  cell.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.stopPropagation();e.preventDefault();editSheet(n,row,col)});cell.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();editSheet(n,row,col)}});cell.addEventListener('dblclick',e=>e.stopPropagation());
  const port=svg('circle',{class:'sheet-port',cx:x+w-7,cy:y+CELL_H/2,r:5,fill:'#b9ffdf',stroke:'#0b2529','stroke-width':1.5,'aria-label':'Verbindung aus Zelle '+row+', Spalte '+(col+1)},cell);port.addEventListener('pointerdown',e=>sheetPortDown(e,n,row,col));
- if(row===0){const c=tableColumns(n)[col],mark=svg('g',{class:'sheet-key','aria-label':'Schlüssel für '+c.name,transform:`translate(${x+4} ${y+1})`},cell);svg('rect',{x:0,y:0,width:24,height:10,rx:2,fill:'#0e2021'},mark);textEl(mark,c.key||'–',12,5,{'font-size':8,fill:'#ffe0a0'});mark.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();commitSheet();checkpoint();const cols=tableColumns(n),keys=['','PK','FK','PK FK','UK'];cols[col].key=keys[(keys.indexOf(cols[col].key)+1)%keys.length];writeColumns(n,cols);render();save()});}
+ if(hasKeySwitch){
+  const column=tableColumns(n)[col],keys=['','PK','FK','PK FK','UK'];
+  const label='Schlüssel für '+column.name+' wechseln · '+(column.key||'kein Schlüssel');
+  const mark=svg('g',{class:'sheet-key',role:'button',tabindex:'0','aria-label':label,transform:`translate(${x+w-52} ${y+(CELL_H-22)/2})`},cell);
+  svg('title',{},mark).textContent=label;
+  svg('rect',{x:0,y:0,width:32,height:22,rx:4,fill:'#0e2021',stroke:'#65938b'},mark);
+  textEl(mark,column.key||'–',16,11,{'font-size':10,fill:'#ffe0a0','pointer-events':'none'});
+  function changeKey(event){
+   event.preventDefault();event.stopPropagation();commitSheet();checkpoint();
+   const columns=tableColumns(n);
+   columns[col].key=keys[(keys.indexOf(columns[col].key)+1)%keys.length];
+   writeColumns(n,columns);render();save();
+  }
+  mark.addEventListener('pointerdown',event=>{if(event.button===0)changeKey(event)});
+  mark.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){changeKey(event);$('nodes').querySelector(`[data-table="${CSS.escape(n.id)}"][data-row="0"][data-col="${col}"] .sheet-key`)?.focus();}});
+ }
 }
 function drawSheet(g,n){
  const cols=tableColumns(n),rows=matrix(n),locked=isGiven(n),left=-n.w/2,top=-n.h/2,cw=n.w/Math.max(1,cols.length);
@@ -1174,7 +1192,7 @@ function sheetDraft(){document.querySelectorAll('.sheet-draft,.sheet-wire').forE
  if(q.kind==='connect'){const n=findNode(q.id),start=tableAnchor(n,cellPort(q.row,q.col),1);svg('path',{class:'sheet-wire',d:`M${start.x},${start.y} H${(start.x+q.point.x)/2} V${q.point.y} H${q.point.x}`,stroke:'#b9ffdf','stroke-width':2,fill:'none','pointer-events':'none'},$('scene'));}
 }
 const previousRender=render;
-render=function(){if(isCodd()){ensureGiven();for(const n of doc().nodes)if(n.type==='table'){n.tableView='data';n.w=Math.max(1,tableColumns(n).length)*CELL_W;n.h=(matrix(n).length+2)*CELL_H;if(drag?.kind==='nodes')gridSnap(n);}}previousRender();$('boardwrap').classList.toggle('codd-grid',isCodd());$('boardwrap').classList.toggle('sheet-drawing',sheetDrawMode&&isCodd());$('boardwrap').style.setProperty('--sheet-w',CELL_W*viewport.z+'px');$('boardwrap').style.setProperty('--sheet-h',CELL_H*viewport.z+'px');if(isCodd())$('hint').textContent=sheetDrawMode?'Rasterbereich aufziehen: Spalten und Datenzeilen entstehen beim Loslassen.':'Zelle anklicken: schreiben · grüne Punkte: verbinden · Tabellenkopf ziehen: verschieben · Eckgriff ziehen: leere Ränder anpassen · PK/FK per kleiner Marke umschalten';sheetDraft();};
+render=function(){if(isCodd()){ensureGiven();for(const n of doc().nodes)if(n.type==='table'){n.tableView='data';n.w=Math.max(1,tableColumns(n).length)*CELL_W;n.h=(matrix(n).length+2)*CELL_H;if(drag?.kind==='nodes')gridSnap(n);}}previousRender();$('boardwrap').classList.toggle('codd-grid',isCodd());$('boardwrap').classList.toggle('sheet-drawing',sheetDrawMode&&isCodd());$('boardwrap').style.setProperty('--sheet-w',CELL_W*viewport.z+'px');$('boardwrap').style.setProperty('--sheet-h',CELL_H*viewport.z+'px');if(isCodd())$('hint').textContent=sheetDrawMode?'Rasterbereich aufziehen: Spalten und Datenzeilen entstehen beim Loslassen.':'Zelle anklicken: schreiben · grüne Punkte: verbinden · Tabellenkopf ziehen: verschieben · Eckgriff ziehen: leere Ränder anpassen · PK/FK rechts im Spaltenkopf umschalten';sheetDraft();};
 function startSheetMode(e){e?.preventDefault();e?.stopImmediatePropagation();if(!isCodd())chooseModel(true);commitSheet();cancelPlacement();sheetDrawMode=true;drag=null;render();toast('Ziehe auf der Spielwiese ein Rechteck für deine neue Tabelle auf.');}
 const tableTool=document.querySelector('[data-shape="table"]');tableTool.addEventListener('pointerdown',startSheetMode,true);tableTool.addEventListener('click',startSheetMode,true);
 $('canvas').addEventListener('pointerdown',e=>{
