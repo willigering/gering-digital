@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.39 · 05.12.2026';
+const VERSION = 'v0.39b · 05.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -1428,13 +1428,6 @@ function drawLostBg() {
     if (kz > .02) { ctx.lineWidth = 1 + s.z; ctx.beginPath(); ctx.moveTo(x, y); const dx = (x - W / 2) * kz * s.z * 1.4, dy = (y - H / 2) * kz * s.z * 1.4, hh = Math.hypot(dx, dy) || 1, ml = Math.min(hh, 420); ctx.lineTo(x + dx / hh * ml, y + dy / hh * ml); ctx.stroke(); } }
   ctx.globalAlpha = 1;
   const scrOf = (p, z) => ({ x: W / 2 + (p.x - ox) * z * p.f, y: H / 2 + (p.y - oy) * z * p.f, r: p.r * z * p.f }), zNext = Math.max(zr * .985, LZ.ZF);
-  for (const p of lostDeco.pl) {
-    const a = scrOf(p, zr), m = Math.max(a.r * 1.6, 60); if (a.x < -m - 400 || a.x > W + m + 400 || a.y < -m - 400 || a.y > H + m + 400) continue;
-    const b = scrOf(p, zr / (1 + kz)), dx = a.x - b.x, dy = a.y - b.y, dist = Math.hypot(dx, dy), copies = dist > 6 ? Math.min(9, Math.ceil(dist / Math.max(6, a.r * .45))) : 1;
-    for (let k = copies - 1; k >= 0; k--) { const q = k / copies, x = a.x - dx * q * 2.2, y = a.y - dy * q * 2.2; ctx.globalAlpha = p.a * (k === 0 ? 1 : .5 * (1 - q)); const rr = a.r;
-      if (rr < 1.5) { ctx.fillStyle = p.pal[2]; ctx.fillRect(x - 1, y - 1, 2, 2); } else { const sz = rr * 2 * (p.ring ? 1.5 : 1); ctx.drawImage(p.sp, x - sz / 2, y - sz / 2, sz, sz); } }
-    ctx.globalAlpha = 1;
-  }
   { const k = clamp((t - 3.0) / 1.6, 0, 1) * (1 - clamp((t - 6.4) / 1.2, 0, 1)); if (k > 0) { const gg = ctx.createRadialGradient(W * 1.15, H * .5, 0, W * 1.15, H * .5, W * .75); gg.addColorStop(0, 'rgba(60,240,225,' + (.42 * k) + ')'); gg.addColorStop(1, 'rgba(60,240,225,0)'); ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H); } }
   if (streak > .05) { const v = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .9); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(8,4,24,' + (.55 * streak) + ')'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
   ctx.imageSmoothingEnabled = true;
@@ -1446,8 +1439,8 @@ function lostNewPlanetView(L, st) {
 }
 function drawLostTexts() {
   const L = G.lostFx; if (!L || L.delay > 0 || !L.z0) return; const t = L.t - LZ.HOLD, fa = (t0, t1, t2, t3) => clamp(Math.min((t - t0) / (t1 - t0), (t3 - t) / (t3 - t2)), 0, 1);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = 'bold ' + Math.round(H * .05) + 'px "Courier New",Consolas,monospace';
-  let al = fa(-1.6, -1.0, 0, .7); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#ff9a8a'; ctx.shadowColor = '#ff5a4a'; ctx.shadowBlur = 14; ctx.fillText('VERLOREN', W / 2, H * .16); ctx.shadowBlur = 0; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = 'bold ' + Math.round(Math.min(H * .05, W * .04)) + 'px "Courier New",Consolas,monospace';
+  let al = fa(-1.6, -1.0, 0, .7); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#ff9a8a'; ctx.shadowColor = '#ff5a4a'; ctx.shadowBlur = 14; ctx.fillText('YOU ARE LOST IN SPACE', W / 2, H * .16); ctx.shadowBlur = 0; }
   al = fa(6.6, 7.2, 7.5, 8.1); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#4ff5e4'; ctx.shadowColor = '#4ff5e4'; ctx.shadowBlur = 14; ctx.fillText('NEUER PLANET GEFUNDEN', W / 2, H * .14); ctx.shadowBlur = 0; }
   ctx.globalAlpha = 1;
 }
@@ -1783,8 +1776,8 @@ function render() {
   ctx.setLineDash([]);
   const bodies = G.crash ? [...new Set(G.planets.concat(G.crash.planet))]
     : G.phase === 'flight' || G.phase === 'launch' ? G.planets.concat(G.field) : G.planets.concat(G.field.filter(B => !G.planets.includes(B)));
-  bodies.forEach(B => { if (B.Rmean * z > 4 && inView(B.pos, B.Rmean * 1.2)) drawPlanet(B, z); });
-  drawHazards(z, inView);
+  bodies.forEach(B => { if (G.lostFx && G.lostFx.z0 && B !== P) return; if (B.Rmean * z > 4 && inView(B.pos, B.Rmean * 1.2)) drawPlanet(B, z); }); // beim Auszoom: nur der verlorene Planet, keine anderen
+  if (!(G.lostFx && G.lostFx.z0)) drawHazards(z, inView);
   if (G.phase === 'flight' && !G.crash) {
     sensed().forEach(D => { const dd = D._d || 1e9; if (dd < zoneR(D) * 1.3) { ctx.lineWidth = 1.5 / z; ctx.setLineDash([16 / z, 12 / z]); ctx.strokeStyle = 'rgba(255,180,84,.16)'; ctx.beginPath(); ctx.arc(D.pos.x, D.pos.y, zoneR(D), 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
     const sp = Math.hypot(r.vel.x, r.vel.y), pc = G.flight && G.flight.pred;
