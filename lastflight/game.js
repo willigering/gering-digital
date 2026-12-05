@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.39b · 05.12.2026';
+const VERSION = 'v0.39c · 05.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -1441,7 +1441,6 @@ function drawLostTexts() {
   const L = G.lostFx; if (!L || L.delay > 0 || !L.z0) return; const t = L.t - LZ.HOLD, fa = (t0, t1, t2, t3) => clamp(Math.min((t - t0) / (t1 - t0), (t3 - t) / (t3 - t2)), 0, 1);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = 'bold ' + Math.round(Math.min(H * .05, W * .04)) + 'px "Courier New",Consolas,monospace';
   let al = fa(-1.6, -1.0, 0, .7); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#ff9a8a'; ctx.shadowColor = '#ff5a4a'; ctx.shadowBlur = 14; ctx.fillText('YOU ARE LOST IN SPACE', W / 2, H * .16); ctx.shadowBlur = 0; }
-  al = fa(6.6, 7.2, 7.5, 8.1); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#4ff5e4'; ctx.shadowColor = '#4ff5e4'; ctx.shadowBlur = 14; ctx.fillText('NEUER PLANET GEFUNDEN', W / 2, H * .14); ctx.shadowBlur = 0; }
   ctx.globalAlpha = 1;
 }
 function snapRun() {
