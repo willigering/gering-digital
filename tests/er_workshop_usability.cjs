@@ -32,7 +32,7 @@ const root=path.join(__dirname,'..');
  await page.locator('[data-shape=entity]').click();const board=await page.locator('#canvas').boundingBox();await page.mouse.click(board.x+130,board.y+140);
  assert.equal(await page.locator('#nodes .node').count(),1);
  await page.locator('[data-shape=table]').click();await page.mouse.move(board.x+250,board.y+240);await page.mouse.down();await page.mouse.move(board.x+500,board.y+370,{steps:10});await page.mouse.up();
- await page.locator('#sheetCellEditor').fill('Kontakte');await page.locator('#sheetCellEditor').press('Enter');await page.locator('#sheetCellEditor').fill('PersonNr');await page.locator('#sheetCellEditor').press('Tab');await page.locator('#sheetCellEditor').fill('Telefon');await page.locator('#sheetCellEditor').press('Escape');
+ await page.locator('#sheetCellEditor').fill('Kontakte');await page.locator('#sheetCellEditor').press('Enter');await page.locator('#sheetCellEditor').fill('PersonNr');await page.locator('#sheetCellEditor').press('Tab');await page.locator('#sheetCellEditor').fill('Telefon');await page.locator('#sheetCellEditor').press('Tab');await page.locator('#sheetCellEditor').press('Escape');
  assert.equal(await page.locator('#nodes .node').count(),2);
  const table=page.locator('#nodes .node').filter({has:page.locator('.sheet-title')});
  await table.locator('.sheet-cell[data-row="0"][data-col="1"] .sheet-key').click();
@@ -46,7 +46,7 @@ const root=path.join(__dirname,'..');
  await page.locator('#taskPanel .side-task-tab summary').click();await page.locator('#chenTasks').selectOption('bibliothek'); // Selecting a preview must not switch.
  assert.match(await page.locator('#playgroundMode').innerText(),/Freies Experimentieren/);
  await page.locator('#chenTaskStart').click();
- assert.match(await page.locator('#playgroundMode').innerText(),/Bibliotheksverwaltung/);
+ assert.match(await page.locator('#playgroundMode').innerText(),/Bibliotheksverwaltung/);if(process.env.ER_SCREENSHOTS)await page.screenshot({path:'/tmp/er-workshop-desktop.png'});
  assert.equal(await page.locator('.grade-button').isEnabled(),false);assert.match(await page.locator('.grade-login-hint').innerText(),/anmelden/);
  const order=await page.locator('#taskBody').evaluate(el=>[...el.children].map(c=>c.className));assert.ok(order.indexOf('assignment')<order.indexOf('task-context'));
  await page.locator('#taskFocus').click();assert.equal(await page.locator('#taskFocusDialog #taskBody').count(),1);await page.keyboard.press('Escape');assert.equal(await page.locator('.tasksScroll #taskBody').count(),1);
@@ -56,7 +56,7 @@ const root=path.join(__dirname,'..');
  const tasks=JSON.parse(await fs.readFile(path.join(root,'dau-to-pro/unterricht/werkstatt-aufgaben.json'),'utf8'));
  for(const t of tasks){const side=t.rel?'codd':'chen';const details=page.locator('#'+(t.rel?'coddPanel':'taskPanel')+' .side-task-tab');if(!await details.evaluate(e=>e.open))await details.locator('summary').click();await page.locator('#'+side+'Tasks').selectOption(t.id);await page.locator('#'+side+'TaskStart').click();const solution=page.locator('#taskBody details').filter({has:page.getByText('Musterlösung vergleichen',{exact:true})});await solution.locator('summary').click();await solution.getByRole('button',{name:'Grafische Musterlösung öffnen'}).click();assert.ok(await page.locator('#solutionVisualDialog .solution-table').count()>0,t.id);await page.keyboard.press('Escape');}
  // Guest desktop and narrow screens: controls remain in bounds, reading dialog works.
- for(const width of [390,360]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No overflow at '+width);await page.locator('#taskFocus').click();assert.equal(await page.locator('#taskFocusDialog').isVisible(),true);await page.keyboard.press('Escape');}
+ for(const width of [390,360]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No overflow at '+width);await page.locator('#taskFocus').click();assert.equal(await page.locator('#taskFocusDialog').isVisible(),true);if(process.env.ER_SCREENSHOTS)await page.screenshot({path:'/tmp/er-workshop-mobile-'+width+'.png'});await page.keyboard.press('Escape');}
  // Account: private notes stay local and out of the request body.
  account=1;await page.setViewportSize({width:1366,height:936});await page.goto('http://workshop.test/');await page.locator('#taskPanel .side-task-tab summary').click();await page.locator('#chenTaskStart').click();await page.locator('.assignment details summary').first().click();await page.locator('textarea.answer').first().fill('Private Notiz darf nicht übertragen werden');await page.locator('.grade-button').click();await page.getByText('10 / 20 Punkte',{exact:true}).waitFor();assert.deepEqual(gradePayload.answers,{});assert.ok(!JSON.stringify(gradePayload).includes('Private Notiz'));
  assert.deepEqual(errors,[]);
