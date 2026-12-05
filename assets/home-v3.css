@@ -538,6 +538,33 @@ body{
   object-position:center;
 }
 
+/* C#Lab: near-black card with Matrix green (#3FCB6E). */
+#apps .gdv3-project-grid .sharplab-portal-card{
+  --lab:#3FCB6E;--lab2:#55D680;
+  border-color:#3fcb6e66;
+  background:linear-gradient(205deg,#141c16 0%,#0e1511 48%,#0b0f0c 100%)!important;
+}
+#apps .gdv3-project-grid .sharplab-portal-card:hover,
+#apps .gdv3-project-grid .sharplab-portal-card:focus-within{
+  border-color:#3fcb6e!important;
+  box-shadow:0 12px 36px #040b0699,0 0 24px #3fcb6e24;
+}
+#apps .gdv3-project-grid .sharplab-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#0B0F0C;
+  border-bottom:1px solid #2a8a4c66;
+}
+#apps .gdv3-project-grid .sharplab-portal-card h3{color:#ABDFBD;}
+#apps .gdv3-project-grid .sharplab-portal-card .category-badge{
+  color:#3FCB6E;border-color:#3fcb6e66;background:#3fcb6e14;
+}
+#apps .gdv3-project-grid .sharplab-portal-card .html-card-cta,
+#apps .gdv3-project-grid .sharplab-portal-card .project-read-more{color:#8FCB9E;}
+#apps .gdv3-project-grid .sharplab-portal-card .project-preview-wide>.sharplab-cover{
+  object-fit:cover;
+  object-position:center;
+}
+
 /* Project type emblems pair distinct colors with distinct symbols. */
 #apps .gdv3-project-grid [data-project-type] {
   --type-accent:#64edda;

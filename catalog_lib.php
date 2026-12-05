@@ -5,7 +5,7 @@
  * a missing entry once; the admin can afterwards edit, unpublish or delete it.
  */
 function catalog_sync(PDO $db): void {
-    catalog_sync_app($db, 'catalog_sync_sharplab', 'SharpLab', [
+    catalog_sync_app($db, 'catalog_sync_sharplab', 'C#Lab', [
         'Der interaktive C#-Trainer. Von Basics bis Profi – 27 Lektionen, 216 Übungen, Quiz und eingebauter Compiler.',
         'https://github.com/willigering/SharpLab/releases/latest/download/SharpLab-Setup.exe',
         '',
@@ -50,6 +50,9 @@ function catalog_sync(PDO $db): void {
         'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.1.0 mit Lektion 1, weitere folgen.',
         'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 75 Begriffen und 75 freien Aufgaben.'
     );
+    // Einmalige, sichere Umbenennung: nur den unveränderten Katalognamen SharpLab ersetzen.
+    // Admin-Änderungen am Namen und alle anderen Felder bleiben unangetastet.
+    catalog_rename_if_stock($db, 'catalog_update_csharplab_name', 'SharpLab', 'C#Lab', '/sharplab/');
 }
 
 /**
@@ -82,6 +85,21 @@ function catalog_sync_app(PDO $db, string $flagKey, string $name, array $fields,
     );
     $insert->execute(array_merge([$name], $fields, [$name]));
 
+    $db->prepare("INSERT INTO settings(key,value) VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value='1'")->execute([$flagKey]);
+}
+
+/**
+ * Rename a catalogue app only if it still has the previous stock name and detail URL.
+ * Sets a flag afterwards so later deploys never touch admin edits.
+ */
+function catalog_rename_if_stock(PDO $db, string $flagKey, string $fromName, string $toName, string $detailsUrl): void {
+    $flag = $db->prepare('SELECT value FROM settings WHERE key=?');
+    $flag->execute([$flagKey]);
+    if ((string)$flag->fetchColumn() === '1') {
+        return;
+    }
+    $upd = $db->prepare('UPDATE apps SET name=? WHERE name=? AND details_url=?');
+    $upd->execute([$toName, $fromName, $detailsUrl]);
     $db->prepare("INSERT INTO settings(key,value) VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value='1'")->execute([$flagKey]);
 }
 

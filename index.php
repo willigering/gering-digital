@@ -207,7 +207,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           <?=$projectTypeIcon('website')?>
         </article>
       <?php foreach($apps as $app): $preview='assets/app-previews/'.basename($app['icon']).'.webp'; $icon=is_file(__DIR__.'/'.$preview)?$preview:$app['icon']; $st=$app['status']??($app['play_url']?'google':'bald_verfuegbar');
-        $isSharpLab=(($app['name']??'')==='SharpLab' || ($app['details_url']??'')==='/sharplab/') && is_file(__DIR__.'/assets/sharplab-screenshot.webp');
+        $isSharpLab=((($app['name']??'')==='C#Lab' || ($app['name']??'')==='SharpLab' || ($app['details_url']??'')==='/sharplab/') && is_file(__DIR__.'/assets/sharplab-kachel.webp'));
         $isDeskControl=strcasecmp($app['name']??'','Desk Control')===0 || ($app['details_url']??'')==='/deskcontrol/';
         $isPythonLab=(($app['name']??'')==='PythonLab' || ($app['details_url']??'')==='/pythonlab/') && is_file(__DIR__.'/assets/pythonlab-kachel.webp');
         $isHtml=!empty($app['is_html']); $isPortal=$isHtml||$isSharpLab||$isDeskControl||$isPythonLab;
@@ -219,14 +219,13 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           default => 'android',
         }; ?>
         <article class="card glass-card app-card<?=$isPortal?' html-clickable-card':''?><?=$isSharpLab?' sharplab-portal-card':''?><?=$isDeskControl?' desk-control-portal-card':''?><?=$isPythonLab?' pythonlab-portal-card':''?><?=($app['slug']??'')==='perlenwahn'?' perlenwahn-project-card':''?>" data-project-type="<?=$projectType?>" data-category="<?=e(array_key_exists($app['category']??'apps',$categories)?$app['category']:'apps')?>">
-          <?php if($isSharpLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/sharplab/')?>" aria-label="SharpLab – Windows-App öffnen"></a>
+          <?php if($isSharpLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/sharplab/')?>" aria-label="C#Lab – Windows-App öffnen"></a>
           <?php elseif($isDeskControl): ?><a class="html-card-link" href="/deskcontrol/" aria-label="Desk Control – Windows-App öffnen"></a>
           <?php elseif($isPythonLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/pythonlab/')?>" aria-label="PythonLab – Windows-App öffnen"></a>
           <?php elseif($isHtml): ?><a class="html-card-link" href="/<?=rawurlencode($app['slug'])?>/" aria-label="<?=e($app['name'])?> – im Browser öffnen"></a><?php endif; ?>
           <div class="icon-wrap<?=($isSharpLab||$isDeskControl||$isPythonLab||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||$isPythonLab||in_array($app['slug']??'',['speed','perlenwahn','zombies','contra','lastflight'],true)?' project-preview-wide':''):''?>">
             <?php if($isSharpLab): ?>
-              <canvas class="sharplab-matrix" width="640" height="360" aria-hidden="true"></canvas>
-              <img class="html-preview-image" loading="lazy" decoding="async" src="assets/sharplab-screenshot.webp" alt="SharpLab mit C#-Editor und Konsole">
+              <img class="html-preview-image sharplab-cover" loading="lazy" decoding="async" src="assets/sharplab-kachel.webp" width="1280" height="720" alt="C#Lab – Code-Fenster mit C#-Beispielen in schräger Ansicht über einem Terminal">
             <?php elseif($isPythonLab): ?>
               <img class="html-preview-image pythonlab-cover" loading="lazy" decoding="async" src="assets/pythonlab-kachel.webp" width="1280" height="720" alt="PythonLab – Code-Fenster mit Python-Beispielen in schräger Ansicht über einem Terminal">
             <?php elseif($isDeskControl): ?>

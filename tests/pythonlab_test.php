@@ -20,18 +20,18 @@ db()->prepare('UPDATE apps SET short_description=? WHERE id=?')->execute(['Geän
 catalog_sync(db());
 $after=db()->query("SELECT short_description, COUNT(*) FROM apps WHERE name='PythonLab'")->fetch(PDO::FETCH_NUM);
 check($after[0]==='Geändert durch Admin' && (int)$after[1]===1,'Zweiter Sync überschreibt keine Admin-Änderung und legt nichts doppelt an');
-check(db()->query("SELECT COUNT(*) FROM apps WHERE name='SharpLab'")->fetchColumn()==1,'SharpLab-Eintrag bleibt unverändert vorhanden');
+check(db()->query("SELECT COUNT(*) FROM apps WHERE details_url='/sharplab/'")->fetchColumn()==1,'C#Lab-Eintrag (Pfad /sharplab/) bleibt unverändert vorhanden');
 check(str_contains((string)$app['short_description'],'Version 0.2.0') && str_contains((string)$app['short_description'],'27 Lektionen') && !str_contains((string)$app['short_description'],'Lektion 1'),'Neuer Katalogtext nennt 0.2.0 und den kompletten Kurs');
 check((string)db()->query("SELECT value FROM settings WHERE key='catalog_update_pythonlab_0_2_0'")->fetchColumn()==='1','Aktualisierungs-Merker für 0.2.0 ist gesetzt');
 
 $altText='Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.1.0 mit Lektion 1, weitere folgen.';
 $neuText=(string)$app['short_description'];
-$sharplabVorher=(string)db()->query("SELECT short_description FROM apps WHERE name='SharpLab'")->fetchColumn();
+$sharplabVorher=(string)db()->query("SELECT short_description FROM apps WHERE details_url='/sharplab/'")->fetchColumn();
 db()->prepare("UPDATE apps SET short_description=? WHERE name='PythonLab'")->execute([$altText]);
 db()->prepare("DELETE FROM settings WHERE key='catalog_update_pythonlab_0_2_0'")->execute();
 catalog_sync(db());
 check((string)db()->query("SELECT short_description FROM apps WHERE name='PythonLab'")->fetchColumn()===$neuText,'Unveränderter 0.1.0-Katalogtext wird auf 0.2.0 aktualisiert');
-check((string)db()->query("SELECT short_description FROM apps WHERE name='SharpLab'")->fetchColumn()===$sharplabVorher,'SharpLab-Katalogtext bleibt bei der PythonLab-Aktualisierung unverändert');
+check((string)db()->query("SELECT short_description FROM apps WHERE details_url='/sharplab/'")->fetchColumn()===$sharplabVorher,'C#Lab-Katalogtext bleibt bei der PythonLab-Aktualisierung unverändert');
 db()->prepare("UPDATE apps SET short_description=? WHERE name='PythonLab'")->execute(['Geändert durch Admin']);
 db()->prepare("DELETE FROM settings WHERE key='catalog_update_pythonlab_0_2_0'")->execute();
 catalog_sync(db());
@@ -47,7 +47,7 @@ check(is_array($kachel) && $kachel[0]*9===$kachel[1]*16,'Kachelbild ist 16:9');
 // --- Startseite ---
 $home=file_get_contents("$root/index.php");
 check(str_contains($home,'pythonlab-portal-card') && str_contains($home,'assets/pythonlab-kachel.webp') && str_contains($home,"'/pythonlab/'"),'Startseite hat die PythonLab-Kachel mit eigenem Kachelbild');
-check(str_contains($home,'sharplab-portal-card') && str_contains($home,'assets/sharplab-screenshot.webp'),'SharpLab-Kachel bleibt unverändert');
+check(str_contains($home,'sharplab-portal-card') && str_contains($home,"'/sharplab/'") && str_contains($home,'assets/sharplab-kachel.webp'),'C#Lab-Kachel bleibt auf der Startseite (Pfad /sharplab/)');
 $css=file_get_contents("$root/assets/home-v3.css");
 check(str_contains($css,'.pythonlab-portal-card') && str_contains($css,'#FFD43B') && str_contains($css,'#090B10'),'Kachel nutzt Python-Gelb auf fast schwarzem Grund');
 
