@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.39c · 05.12.2026';
+const VERSION = 'v0.39e · 05.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -1417,7 +1417,7 @@ function updateLost(dt) {
   if (!lostDeco) lostDeco = buildLostDeco();
   const prev = L.zr; L.zr = lostCam(L); L.kz = clamp((prev / L.zr - 1) * (1 / 60 / Math.max(dt, 1e-4)), 0, 2);
   cam.zoom = L.z0 * L.zr; cam.shift = 0; cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 6); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 6);
-  if (L.t - LZ.HOLD > LZ.END) { G = L.next; lostDeco = null; cam.zoom = endZoom; cam.x = P.pos.x; cam.y = P.pos.y; cam.shift = menuShift; cam.snap = false; Music.stop(); setOverlay('menu'); }
+  if (L.t - LZ.HOLD > LZ.END) { G = L.next; lostDeco = null; cam.zoom = endZoom; cam.x = P.pos.x; cam.y = P.pos.y; cam.shift = menuShift; cam.snap = false; setOverlay('menu'); }
 }
 // Hintergrund beim Auszoom: Sternstriche, Deko-Planeten (Tiefenebenen), Licht des neuen Planeten
 function drawLostBg() {
@@ -1514,7 +1514,7 @@ function startSpaceZoom(keep, delay) {
 }
 function toMenuNextRun() {
   const r0 = G.rocket, NP = PALS.length - 1, pal = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP;
-  G = makeRun({ x: r0.pos.x + 6000, y: r0.pos.y }, pal); cam.x = G.planets[0].pos.x; cam.y = G.planets[0].pos.y; cam.snap = true; Music.stop(); setOverlay('menu');
+  G = makeRun({ x: r0.pos.x + 6000, y: r0.pos.y }, pal); cam.x = G.planets[0].pos.x; cam.y = G.planets[0].pos.y; cam.snap = true; setOverlay('menu');
 }
 function beginCrash(planet) {
   const r = G.rocket;
@@ -1571,7 +1571,7 @@ function updateCrash(dt) {
   cam.x = P.pos.x;
   cam.shift = menuShift;
   cam.snap = false;
-  Music.stop();
+
   setOverlay('menu');
 }
 
@@ -1775,8 +1775,8 @@ function render() {
   ctx.setLineDash([]);
   const bodies = G.crash ? [...new Set(G.planets.concat(G.crash.planet))]
     : G.phase === 'flight' || G.phase === 'launch' ? G.planets.concat(G.field) : G.planets.concat(G.field.filter(B => !G.planets.includes(B)));
-  bodies.forEach(B => { if (G.lostFx && G.lostFx.z0 && B !== P) return; if (B.Rmean * z > 4 && inView(B.pos, B.Rmean * 1.2)) drawPlanet(B, z); }); // beim Auszoom: nur der verlorene Planet, keine anderen
-  if (!(G.lostFx && G.lostFx.z0)) drawHazards(z, inView);
+  bodies.forEach(B => { if (!inView(B.pos, B.Rmean * 1.2 + 4 / z)) return; if (B.Rmean * z > 4) drawPlanet(B, z); else if (G.lostFx && G.lostFx.z0) { ctx.fillStyle = B.pal.base[3]; ctx.beginPath(); ctx.arc(B.pos.x, B.pos.y, Math.max(B.Rmean, 2 / z), 0, TAU); ctx.fill(); } }); // beim Auszoom bleiben Planeten als kleine Punkte stehen statt zu verschwinden
+  drawHazards(z, inView);
   if (G.phase === 'flight' && !G.crash) {
     sensed().forEach(D => { const dd = D._d || 1e9; if (dd < zoneR(D) * 1.3) { ctx.lineWidth = 1.5 / z; ctx.setLineDash([16 / z, 12 / z]); ctx.strokeStyle = 'rgba(255,180,84,.16)'; ctx.beginPath(); ctx.arc(D.pos.x, D.pos.y, zoneR(D), 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
     const sp = Math.hypot(r.vel.x, r.vel.y), pc = G.flight && G.flight.pred;
@@ -2347,7 +2347,7 @@ function startGame() {
 const Music = {
   a: null, last: null, vol: clamp(+store.get('vol', .1), 0, 1),
   set(v) { this.vol = clamp(Math.round(v * 10) / 10, 0, 1); store.set('vol', this.vol); if (this.a && !this.fading) this.a.volume = this.vol; renderVol(); },
-  start() { this.stop(); const list = (typeof LF_TRACKS !== 'undefined' && LF_TRACKS) || []; if (!list.length) return; this.next(); },
+  start() { if (this.a && !this.a.paused) return; const list = (typeof LF_TRACKS !== 'undefined' && LF_TRACKS) || []; if (!list.length) return; this.next(); },
   next() {
     const list = LF_TRACKS.filter(t => typeof t === 'string' && t); if (!list.length) return;
     let src = list[Math.random() * list.length | 0]; if (list.length > 1 && src === this.last) src = list[(list.indexOf(src) + 1) % list.length]; this.last = src;
