@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.38b · 05.12.2026';
+const VERSION = 'v0.39 · 05.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -1380,20 +1380,76 @@ function updateSun(dt) {
   cam.x += (S.x - cam.x) * Math.min(1, dt * 2); cam.y += (S.y - cam.y) * Math.min(1, dt * 2); cam.zoom *= 1 + dt * .05;
   if (S.t > 3.6) { G.sunFx = null; cam.shake = 0; startSpaceZoom(true, .5); }
 }
+/* ---------- Verloren-Auszoom (v0.39): Rakete halten -> Auszoom mit Sternstrichen -> neuer Planet fährt von hinten ein ---------- */
+const LZ = { HOLD: 2.0, Z0: .3, Z1: 8.4, ZF: .006, END: 8.6 };
+const eio3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, eio5 = t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2;
+const lostG = t => { const u = clamp((t - 3.9) / (8.5 - 3.9), 0, 1); return 1 + 13 * Math.pow(1 - eio3(Math.pow(u, .85)), 1.7); }; // Abstand des neuen Planeten zur Kamera (14 = hinter der Kamera, 1 = angehalten)
+const LPAL = [['#3a1f5c', '#5b2f8a', '#8a4bd0', '#c9a0ff'], ['#5a2a12', '#8f4a1c', '#d9822b', '#ffd08a'], ['#0f3b44', '#16707a', '#2fc7b5', '#aaf5e6'], ['#40121c', '#7a1f33', '#d1405a', '#ff9aa8'], ['#232a52', '#3a4f9a', '#6f8fe0', '#cfe0ff'], ['#3b3b2a', '#6b6a45', '#b3ad6a', '#efe7a8'], ['#102a18', '#1d5a30', '#43b060', '#b9f0b8']];
+function lostSprite(seed, pal, ring) {
+  const n = 48, c = document.createElement('canvas'); c.width = c.height = n + (ring ? 24 : 0); const x = c.getContext('2d'), o = ring ? 12 : 0;
+  const h = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const vn = (a, b) => { const ia = Math.floor(a), ib = Math.floor(b), fa = a - ia, fb = b - ib, u = fa * fa * (3 - 2 * fa), w = fb * fb * (3 - 2 * fb); return lerp(lerp(h(ia, ib), h(ia + 1, ib), u), lerp(h(ia, ib + 1), h(ia + 1, ib + 1), u), w); };
+  if (ring) { x.strokeStyle = 'rgba(220,210,255,.55)'; x.lineWidth = 2; x.beginPath(); x.ellipse(n / 2 + o, n / 2 + o, n / 2 + 10, 9, -.35, Math.PI, TAU); x.stroke(); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const dx = (i + .5 - n / 2) / (n / 2), dy = (j + .5 - n / 2) / (n / 2), d = Math.hypot(dx, dy); if (d > 1) continue;
+    const zz = Math.sqrt(1 - d * d), u = dx * 1.4 + seed, v = dy * 1.4; let t = vn(u * 3, v * 3) * .55 + vn(u * 7, v * 7) * .3 + vn(u * 14, v * 14) * .15; if (seed % 3 === 0) t = t * .5 + .5 * vn(v * 2 + seed, u * 9);
+    const lit = clamp(.35 + .65 * (-dx * .55 - dy * .45 + zz * .7), 0, 1), k = clamp(t * .6 + lit * .55 - .1, 0, .999); x.fillStyle = pal[Math.floor(k * 4)]; x.fillRect(i + o, j + o, 1, 1);
+  }
+  if (ring) { x.strokeStyle = 'rgba(220,210,255,.8)'; x.lineWidth = 2; x.beginPath(); x.ellipse(n / 2 + o, n / 2 + o, n / 2 + 10, 9, -.35, 0, Math.PI); x.stroke(); }
+  return c;
+}
+let lostDeco = null;
+function buildLostDeco() { // Deko-Planeten in drei Tiefenebenen + Sterne, in "Bildpunkten bei Start-Zoom" (unabhängig von der Spielwelt)
+  let seed = 11; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const LAY = [{ f: .35, n: 46, rmin: 3000, rmax: 12000, a: .7, ext: 230000, ex: 20000 }, { f: 1, n: 44, rmin: 500, rmax: 3200, a: 1, ext: 90000, ex: 6000 }, { f: 2.8, n: 26, rmin: 1200, rmax: 3200, a: 1, ext: 60000, ex: 8000 }];
+  const NX = W * .15 / (LZ.ZF * 4.5), pl = [];
+  LAY.forEach((L, li) => { for (let i = 0; i < L.n; i++) { const px = (rnd() * 2 - 1) * L.ext, py = (rnd() * 2 - 1) * L.ext * .62, pal = LPAL[(rnd() * LPAL.length) | 0], ring = rnd() < .18, sp = lostSprite(i * 7 + li * 131, pal, ring), rr = lerp(L.rmin, L.rmax, Math.pow(rnd(), 1.6)); if (Math.hypot(px, py) < L.ex || Math.hypot(px - NX, py) < L.ex * 1.6) continue; pl.push({ f: L.f, x: px, y: py, r: rr, sp, ring, a: L.a, pal }); } });
+  seed = 5; const st = []; for (let i = 0; i < 420; i++) st.push({ x: rnd(), y: rnd(), z: .15 + rnd() * .85, c: rnd() < .15 ? '#7ff5e8' : rnd() < .3 ? '#ffd88a' : '#dfe4ff' });
+  pl.sort((a, b) => a.f - b.f); return { pl, st };
+}
+function lostCam(L) { // Zoom relativ zum Start (1 -> ZF), Mitte = Rakete
+  const t = L.t - LZ.HOLD, u = clamp((t - LZ.Z0) / (LZ.Z1 - LZ.Z0), 0, 1); return Math.exp(Math.log(LZ.ZF) * eio5(u));
+}
 function updateLost(dt) {
-  const L = G.lostFx, r = G.rocket, P = L.next.planets[0], menuShift = W * .2, endZoom = groundZoom(P, L.next.rocket); L.t += dt; if (!L.z0) L.z0 = cam.zoom;
+  const L = G.lostFx, r = G.rocket, P = L.next.planets[0], menuShift = W * .2, endZoom = groundZoom(P, L.next.rocket); L.t += dt; if (!L.z0) { L.z0 = cam.zoom; L.o = { x: cam.x, y: cam.y }; L.zr = 1; }
   if (L.keep) { updateParts(dt); G.time += dt; driftHazards(dt); orbitPlanets(dt); cam.shake = Math.max(0, cam.shake - dt * 8); } else { r.pos.x += r.vel.x * dt; r.pos.y += r.vel.y * dt; G.parts.length = 0; G.fx = []; } // Trümmer und Glut klingen beim Auszoomen ab
   if (L.delay > 0) { L.delay -= dt; L.t = 0; return; } // kurzer Nachhall vor dem Auszoom
-  if (L.fade == null) {
-    cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 2); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 2);
-    L.lz = (L.lz == null ? Math.log(L.z0) : L.lz) - dt * (.05 + .07 * smooth(Math.min(1, L.t / 10))); cam.zoom = Math.exp(L.lz);
-    const z = cam.zoom;
-    if (L.t > 2 && P.Rmean * z >= 6 && Math.abs(P.pos.x - cam.x) < W / 2 / z - P.Rmean * z * .3 && Math.abs(P.pos.y - cam.y) < H / 2 / z) { L.fade = 0; L.from = { x: cam.x, y: cam.y, z: cam.zoom }; }
-  } else {
-    L.fade += dt; const k = smooth(Math.min(1, L.fade / 2.6));
-    cam.zoom = Math.exp(lerp(Math.log(L.from.z), Math.log(endZoom), k)); cam.x = lerp(L.from.x, P.pos.x - menuShift / endZoom, k); cam.y = lerp(L.from.y, P.pos.y, k);
-    if (L.fade > 2.7) { G = L.next; cam.x = P.pos.x; cam.shift = menuShift; cam.snap = false; Music.stop(); setOverlay('menu'); }
+  if (!lostDeco) lostDeco = buildLostDeco();
+  const prev = L.zr; L.zr = lostCam(L); L.kz = clamp((prev / L.zr - 1) * (1 / 60 / Math.max(dt, 1e-4)), 0, 2);
+  cam.zoom = L.z0 * L.zr; cam.shift = 0; cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 6); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 6);
+  if (L.t - LZ.HOLD > LZ.END) { G = L.next; lostDeco = null; cam.zoom = endZoom; cam.x = P.pos.x; cam.y = P.pos.y; cam.shift = menuShift; cam.snap = false; Music.stop(); setOverlay('menu'); }
+}
+// Hintergrund beim Auszoom: Sternstriche, Deko-Planeten (Tiefenebenen), Licht des neuen Planeten
+function drawLostBg() {
+  const L = G.lostFx; if (!L || !lostDeco || L.delay > 0 || !L.z0) return; const t = L.t - LZ.HOLD, zr = L.zr || 1, kz = L.kz || 0, streak = clamp(kz * 14, 0, 1);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false; ctx.lineCap = 'butt';
+  const ox = (cam.x - L.o.x) * L.z0, oy = (cam.y - L.o.y) * L.z0; // Kamerawandern der Rakete in Bildpunkten
+  for (const s of lostDeco.st) { const x = s.x * W, y = s.y * H; ctx.globalAlpha = .4 + .6 * s.z; ctx.strokeStyle = ctx.fillStyle = s.c;
+    if (kz > .02) { ctx.lineWidth = 1 + s.z; ctx.beginPath(); ctx.moveTo(x, y); const dx = (x - W / 2) * kz * s.z * 1.4, dy = (y - H / 2) * kz * s.z * 1.4, hh = Math.hypot(dx, dy) || 1, ml = Math.min(hh, 420); ctx.lineTo(x + dx / hh * ml, y + dy / hh * ml); ctx.stroke(); } }
+  ctx.globalAlpha = 1;
+  const scrOf = (p, z) => ({ x: W / 2 + (p.x - ox) * z * p.f, y: H / 2 + (p.y - oy) * z * p.f, r: p.r * z * p.f }), zNext = Math.max(zr * .985, LZ.ZF);
+  for (const p of lostDeco.pl) {
+    const a = scrOf(p, zr), m = Math.max(a.r * 1.6, 60); if (a.x < -m - 400 || a.x > W + m + 400 || a.y < -m - 400 || a.y > H + m + 400) continue;
+    const b = scrOf(p, zr / (1 + kz)), dx = a.x - b.x, dy = a.y - b.y, dist = Math.hypot(dx, dy), copies = dist > 6 ? Math.min(9, Math.ceil(dist / Math.max(6, a.r * .45))) : 1;
+    for (let k = copies - 1; k >= 0; k--) { const q = k / copies, x = a.x - dx * q * 2.2, y = a.y - dy * q * 2.2; ctx.globalAlpha = p.a * (k === 0 ? 1 : .5 * (1 - q)); const rr = a.r;
+      if (rr < 1.5) { ctx.fillStyle = p.pal[2]; ctx.fillRect(x - 1, y - 1, 2, 2); } else { const sz = rr * 2 * (p.ring ? 1.5 : 1); ctx.drawImage(p.sp, x - sz / 2, y - sz / 2, sz, sz); } }
+    ctx.globalAlpha = 1;
   }
+  { const k = clamp((t - 3.0) / 1.6, 0, 1) * (1 - clamp((t - 6.4) / 1.2, 0, 1)); if (k > 0) { const gg = ctx.createRadialGradient(W * 1.15, H * .5, 0, W * 1.15, H * .5, W * .75); gg.addColorStop(0, 'rgba(60,240,225,' + (.42 * k) + ')'); gg.addColorStop(1, 'rgba(60,240,225,0)'); ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H); } }
+  if (streak > .05) { const v = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .9); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(8,4,24,' + (.55 * streak) + ')'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
+  ctx.imageSmoothingEnabled = true;
+}
+// Der neue Planet fährt aus Kamerarichtung hinein: Bildschirmposition/-größe statt Weltposition
+function lostNewPlanetView(L, st) {
+  const endZoom = groundZoom(st, L.next.rocket), g = lostG(L.t - LZ.HOLD), xe = W / 2 + W * .2, ye = H / 2, re = st.Rmean * endZoom;
+  return { x: xe + W * .24 * (g - 1), y: ye + H * .02 * (g - 1), r: re * g };
+}
+function drawLostTexts() {
+  const L = G.lostFx; if (!L || L.delay > 0 || !L.z0) return; const t = L.t - LZ.HOLD, fa = (t0, t1, t2, t3) => clamp(Math.min((t - t0) / (t1 - t0), (t3 - t) / (t3 - t2)), 0, 1);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = 'bold ' + Math.round(H * .05) + 'px "Courier New",Consolas,monospace';
+  let al = fa(-1.6, -1.0, 0, .7); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#ff9a8a'; ctx.shadowColor = '#ff5a4a'; ctx.shadowBlur = 14; ctx.fillText('VERLOREN', W / 2, H * .16); ctx.shadowBlur = 0; }
+  al = fa(6.6, 7.2, 7.5, 8.1); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#4ff5e4'; ctx.shadowColor = '#4ff5e4'; ctx.shadowBlur = 14; ctx.fillText('NEUER PLANET GEFUNDEN', W / 2, H * .14); ctx.shadowBlur = 0; }
+  ctx.globalAlpha = 1;
 }
 function snapRun() {
   const r = G.rocket;
@@ -1450,7 +1506,7 @@ function endGame(key, impactPlanet) {
   if (impactPlanet) { beginCrash(impactPlanet); return; }
   const ended = G;
   // Enden im freien All bekommen den langsamen Auszoom bis ins Hauptmenü: verloren (Tank/Strom leer), Rumpfbruch im Flug (Schwarzes Loch, Hagel); die Sonne startet ihn nach ihrer Explosion
-if (key === 'sun') { for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; }
+if (key === 'sun') { for (const id of ['#hud', '#flightHud', '#toast', '#prompt', '#hint']) $(id).classList.add('hidden'); $('#mission').style.display = 'none'; }
   if (key === 'lost') { startSpaceZoom(false, 0); return; }
   if (key === 'hull' && G.phase === 'flight') { const r = G.rocket, cols = ['#fff6d8', '#ffc46e', '#ff792e', '#b63d2b', '#a7a5b8']; for (let i = 0; i < 180; i++) { const a = Math.random() * TAU, sp = 30 + Math.random() * 420; spawn(r.pos.x, r.pos.y, Math.cos(a) * sp, Math.sin(a) * sp, .5 + Math.random() * 2.4, 3 + Math.random() * 10, cols[i % 5], false); } Snd.boom(); cam.shake = 10; r.vel = { x: 0, y: 0 }; startSpaceZoom(true, 1.6); return; }
   // Kein Auszoom und keine Namenseingabe: nach kurzer Endsequenz direkt ins Hauptmenü auf den Startplaneten des nächsten Laufs
@@ -1462,7 +1518,7 @@ if (key === 'sun') { for (const id of ['#hud', '#flightHud', '#toast', '#prompt'
 function startSpaceZoom(keep, delay) {
   const r0 = G.rocket, NP = PALS.length - 1, pal0 = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP, ang0 = Math.random() * TAU;
   G.lostFx = { t: 0, keep, delay: delay || 0, next: makeRun({ x: r0.pos.x + Math.cos(ang0) * 4200, y: r0.pos.y + Math.sin(ang0) * 4200 }, pal0) }; G.map = false; setOverlay(null);
-  for (const id of ['#hud', '#flightHud', '#toast', '#prompt']) $(id).classList.add('hidden'); $('#mission').style.display = 'none';
+  for (const id of ['#hud', '#flightHud', '#toast', '#prompt', '#hint']) $(id).classList.add('hidden'); $('#mission').style.display = 'none';
 }
 function toMenuNextRun() {
   const r0 = G.rocket, NP = PALS.length - 1, pal = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP;
@@ -1718,6 +1774,7 @@ function glow(x, y, rad, col, a) { ctx.save(); ctx.globalCompositeOperation = 'l
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); drawBg();
   if (!G) return;
+  if (G.lostFx) drawLostBg();
   const sc = cam.zoom * dpr, shx = (Math.random() - .5) * cam.shake * dpr, shy = (Math.random() - .5) * cam.shake * dpr;
   ctx.setTransform(sc, 0, 0, sc, cv.width / 2 + cam.shift * dpr - cam.x * sc + shx, cv.height / 2 - cam.y * sc + shy);
   const z = cam.zoom, P = curP(), r = G.rocket, inView = (p, rad) => Math.abs(p.x - cam.x) - rad < W / 2 / z && Math.abs(p.y - cam.y) - rad < H / 2 / z;
@@ -1747,7 +1804,10 @@ function render() {
     if (G.ping && animT - G.ping.t < 1.1 && P === curP()) { const k = (animT - G.ping.t) / 1.1, pr = 40 + k * 720, pp = depWorldAng(P, G.ping.ang); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(125,255,176,${.7 * (1 - k)})`; ctx.lineWidth = 3 / z + 1; ctx.beginPath(); ctx.arc(pp.x, pp.y, pr, 0, TAU); ctx.stroke(); ctx.strokeStyle = `rgba(125,255,176,${.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(pp.x, pp.y, pr * .62, 0, TAU); ctx.stroke(); ctx.restore(); }
     P.modules.forEach(m => { const a = modAng(m), rr = surfAvg(P, a, 18, 5) - 1; ctx.save(); ctx.translate(P.pos.x + Math.cos(a) * rr, P.pos.y + Math.sin(a) * rr); ctx.rotate(a + PI / 2); if (m.type === 'lab') { ctx.restore(); drawLabAt(P, m); return; } const bu = !done_(m); if (bu) scaffold(ctx, m.bt, 56); drawModule(ctx, m.type, animT + Math.sin(animT * 23) * .15 + Math.sin(animT * 7.3) * .2, m.type === 'drill' && G.player.mining); if (bu) endScaffold(ctx, m.bt, 56, 30); const lv = m.type !== 'hab' ? resLv(m.type) : 0; if (lv && !bu) for (let q = 0; q < lv; q++) { ctx.fillStyle = '#12062b'; ctx.fillRect(-lv * 4 + q * 8 - 1, -66, 7, 7); ctx.fillStyle = q < lv ? '#ffb454' : '#3a1f73'; ctx.fillRect(-lv * 4 + q * 8, -65, 5, 5); } ctx.restore(); });
   }
-  if (G.lostFx) { const st = G.lostFx.next.planets[0]; if (inView(st.pos, st.Rmean * 1.5)) drawCrashDestination(G.lostFx.next, st, z); }
+  if (G.lostFx && G.lostFx.z0 && G.lostFx.delay <= 0) { // v0.39: neuer Planet in Bildschirmraum (kommt von hinten an der Kamera vorbei, bleibt rechts vorne stehen)
+    const L = G.lostFx, st = L.next.planets[0], v = lostNewPlanetView(L, st);
+    if (v.x - v.r * 1.6 < W && v.x + v.r * 1.6 > 0) { const zN = v.r / st.Rmean, sc = zN * dpr; ctx.save(); ctx.setTransform(sc, 0, 0, sc, v.x * dpr - st.pos.x * sc, v.y * dpr - st.pos.y * sc); drawCrashDestination(L.next, st, zN); ctx.restore(); }
+  }
   if (G.crash) {
     const next = G.crash.next, start = next.planets[0];
     if (inView(start.pos, start.Rmean * 1.5)) drawCrashDestination(next, start, z);
@@ -1756,7 +1816,7 @@ function render() {
   // Mindestgröße (30 px) nur im normalen Flug; im Auszoom maßstabsgetreu wie die Planeten (Übergang in 1,2 s), winzig → zusätzlicher Leuchtpunkt
   const iconFl = Math.max(1, 30 / (rocketUnitsH(r) * z)), L = G.lostFx;
   if (L && L.icon0 == null) L.icon0 = G.lastIcon || 1;
-  const icon = L ? 1 + (L.icon0 - 1) * (1 - smooth(Math.min(1, L.t / 1.2))) : iconFl; if (!L) G.lastIcon = iconFl;
+  const icon = L ? 1 + (L.icon0 - 1) * (1 - smooth(Math.min(1, Math.max(0, L.t - LZ.HOLD) / 3.5))) : iconFl; if (!L) G.lastIcon = iconFl;
   if (L) { L.iconNow = icon; L.dot = rocketUnitsH(r) * z * icon < 4; }
   if (G.phase === 'ground' || G.phase === 'exit') { const pose = rocketPose(P, P.padAng, 0); drawRocketAt(r, pose.pos, pose.rot, { leg: 1, feet: pose.feet, flame: 0, icon: 1 }); }
   else if (!G.crash && G.phase === 'landing') drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.landing.feet, flame: r.flame, icon });
@@ -1811,6 +1871,7 @@ function render() {
     ctx.beginPath(); ctx.arc(sx, sy, 8, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, TAU); ctx.fill();
     ctx.font = '11px "Courier New",monospace'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(241,231,255,.85)'; ctx.fillText(old ? 'WELT ' + (G.planets.indexOf(B) + 1) + ' · ' + B.name : '? ' + sizeName(B.R0).toUpperCase(), sx + 13, sy + 4);
   });
+  if (G && G.lostFx) drawLostTexts();
 }
 /* Fundstellen-Schild im Panel-Stil: Ressourcen-Icon, Restmenge, Fortschrittsbalken; liegt immer außerhalb von Astronaut/Maschine */
 const _icC = {};
@@ -2392,7 +2453,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 function step(sec) { let n = Math.round(sec * 60); while (n-- > 0) { if (G && G.world) G.world.budget = 1; update(1 / 60); if (!G || (G.over && !G.crash && !G.sunFx && !G.lostFx)) break; } updateHud(); }
-window.LF = {
+window.LF = { startSpaceZoom: (k, d) => startSpaceZoom(k, d),
   get G() { return G; }, Music, input, keyState, cam, step, set manual(v) { manual = v; }, newGame, setOverlay, startGame, Snd, tryLaunch, buildCheck, buildModule, placeRig, capLvl, rigState,
   get overlay() { return overlay; }, rstats, landReserve, zoneR, CFG, render, renderPlanetTex, updateHud,
   // v0.28: Welt/Reichweite
