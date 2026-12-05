@@ -1056,7 +1056,7 @@ function setupSplit(){
  left.prepend(makeSideHeader(false));right.append(makeSideHeader(true));
  const leftPalette=document.querySelector('.paletteArea');const rightPalette=document.createElement('div');rightPalette.className='paletteArea';const title=document.createElement('div');title.className='eyebrow';title.textContent='Tabellen & Verbindungen';rightPalette.append(title);const palette=document.createElement('div');palette.className='shapes palette codd-palette';rightPalette.append(palette);
  palette.append(document.querySelector('[data-shape="table"]'));
- const free=document.createElement('button');free.type='button';free.className='shapeBtn';free.textContent='Text / Notiz';free.onclick=()=>{if(!isFreeExperiment())chooseModel(true);addNode('text')};palette.append(free);
+ const free=document.createElement('button');free.type='button';free.className='shapeBtn';free.textContent='Text / Notiz';free.onclick=()=>addNode('text');palette.append(free);
  const hint=document.createElement('p');hint.className='helper';hint.textContent='Tabelle wählen und Rasterbereich aufziehen. Zelle anklicken: schreiben. Grünen Punkt zur Zielzelle ziehen: verbinden. Vorgabe nur am Tabellenkopf verschieben.';rightPalette.append(hint);right.append(rightPalette);
  const rest=(id,text)=>{const p=document.createElement('p');p.id=id;p.className='mentor-rest';p.textContent=text;return p;};left.append(rest('chenRest','Wähle eine ER-Aufgabe und klicke auf „Aufgabe starten“.'));right.append(rest('coddRest','Wähle eine Relationsaufgabe und klicke auf „Aufgabe starten“.'));
  
@@ -1583,7 +1583,7 @@ const tableTools=document.createElement('div');tableTools.id='tableQuickTools';t
 function updateTableTools(){
  const n=selected?.type==='node'?current():null;tableTools.hidden=!(n?.type==='table'&&!isGiven(n));tableTools.replaceChildren();if(tableTools.hidden)return;
  const title=document.createElement('strong');title.textContent=n.text.split('\n')[0];const edit=document.createElement('button');edit.type='button';edit.className='tool';edit.textContent='Tabellenstruktur bearbeiten';edit.onclick=()=>{commitSheet();editTableLegacy(n);};
- const hint=document.createElement('small');hint.textContent='Spaltennamen und PK/FK definieren die Struktur. Zellen darunter enthalten Beispieldaten. Datentypen und Spalten bearbeitest du über „Tabellenstruktur bearbeiten“. Interne Schlüssel: PK = Primärschlüssel, FK = Fremdschlüssel.';tableTools.append(title,edit,hint);
+ const hint=document.createElement('small');hint.textContent='Spaltennamen und PK/FK definieren die Struktur. Zellen darunter enthalten Beispieldaten. Datentypen und Spalten bearbeitest du über „Tabellenstruktur bearbeiten“. PK = Primärschlüssel, FK = Fremdschlüssel.';tableTools.append(title,edit,hint);
 }
 const usabilityRender=render;
 render=function(){
