@@ -229,10 +229,13 @@ let server,browser;
   const edgePoint=await page.locator('#lines .connection path:not(.hit):not(.selectionHalo)').evaluate(el=>{const p=el.getPointAtLength(el.getTotalLength()/2),v=new DOMPoint(p.x,p.y).matrixTransform(el.getScreenCTM());return{x:v.x,y:v.y}});
   await page.mouse.click(edgePoint.x,edgePoint.y,{button:'right'});
   assert.ok(await page.locator('.connection.selected .selectionHalo').count());
-  const cards=page.locator('#editorContext select');await cards.nth(0).selectOption('1');await cards.nth(1).selectOption('n');
+  const cards=page.locator('#editorContext select');assert.equal(await cards.count(),1,'Chen exposes one cardinality');await cards.first().selectOption('n');
   await page.keyboard.press('Escape');
-  const positions=await page.locator('.cardinality').evaluateAll(els=>els.map(el=>Number(el.getAttribute('y'))));
-  assert.equal(positions[0],positions[1],'Horizontal cardinalities share the same side');
+  assert.equal(await page.locator('.cardinality').count(),1);
+  assert.equal(await page.locator('.cardinality').textContent(),'n');
+  const cardBox=await page.locator('.cardinality').boundingBox(),entityBox=await first().locator('.body').boundingBox(),relationBox=await second().locator('.body').boundingBox();
+  assert.ok(Math.abs(cardBox.x+cardBox.width/2-entityBox.x-entityBox.width/2)<Math.abs(cardBox.x+cardBox.width/2-relationBox.x-relationBox.width/2),'Chen cardinality stays beside the entity');
+  await page.keyboard.press('Shift+M');assert.equal(await page.locator('.cardinality').count(),1);assert.equal(await page.locator('.cardinality').textContent(),'m');
   await page.keyboard.press('Delete');assert.equal(await page.locator('#lines .connection').count(),0);
   await page.keyboard.press('Control+z');assert.equal(await page.locator('#lines .connection').count(),1);
   for(const task of ['schule','fitness','auto']){await page.locator('#taskPanel .side-task-tab summary').click();await page.locator('#chenTasks').selectOption(task);await page.locator('#chenTaskStart').click();assert.equal(await page.locator('#nodes .node').count(),0)}
