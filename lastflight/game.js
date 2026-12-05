@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.38b · 05.12.2026';
+const VERSION = 'v0.38 · 04.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -1258,7 +1258,7 @@ function fxDisc(x, y, r, col, a) { const c = fxC; c.globalAlpha = a; c.fillStyle
 function fxDraw(types) {
   const L = G.fx; if (!L || !L.length || !L.some(p => types.includes(p.type))) return;
   const sc = cam.zoom * dpr, pxs = Math.max(1, PX * sc), bw = Math.ceil(cv.width / pxs) + 2, bh = Math.ceil(cv.height / pxs) + 2, B = fxBuf;
-  if (B.cv.width !== bw || B.cv.height !== bh) { B.cv.width = bw; B.cv.height = bh; } else { B.cx.setTransform(1, 0, 0, 1, 0, 0); B.cx.clearRect(0, 0, bw, bh); } // erst Transform zurücksetzen, sonst wird nur ein Teil gelöscht und alter Rauch bleibt stehen
+  if (B.cv.width !== bw || B.cv.height !== bh) { B.cv.width = bw; B.cv.height = bh; } else B.cx.clearRect(0, 0, bw, bh);
   const k = sc / pxs; B.cx.setTransform(k, 0, 0, k, (cv.width / 2 + cam.shift * dpr - cam.x * sc) / pxs, (cv.height / 2 - cam.y * sc) / pxs);
   fxC = B.cx; fxDrawInto(types); fxC = ctx;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.drawImage(B.cv, 0, 0, bw * pxs, bh * pxs); ctx.restore();
