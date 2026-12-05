@@ -326,3 +326,11 @@ Lokal: Projektspeicher-Synchronisierung und Schutz privater Deploy-Daten bestand
 ### 04.12.2026 · Codd-Tabellenraster
 
 Bedienung überarbeitet: Tabellen am 112×32-Raster aufziehen, Zellen direkt bearbeiten, Zellverbindungen und PK/FK-Markierungen; Ausgangstabelle aus Aufgabenbank unveränderlich, als Ganzes verschiebbar. Chen-Editor, Aufgaben-IDs und Kontospeicherung erhalten. KI erhält nur Lösungstabellen und versteht Zellports. Browser-Stichprobe: Aufziehen, Spalten-/Datenbearbeitung und Tastaturnavigation geprüft. Regression für Altprojekte, Exporte, Vorgabeschutz und Zellpersistenz erweitert; CI und Veröffentlichung werden separat verifiziert. Kein neuer Redaktionsdurchlauf der 30 Aufgaben.
+
+### 05.12.2026 · ER-/Relationen-Werkstatt – Bedienung
+
+Umfang: Auftrag zuerst mit vergrößerbarer Leseansicht, einheitlicher Einstieg ins freie Experimentieren, expliziter Aufgabenstart und Vorschau, erhaltene Arbeitsstände und Undo-Verlauf je Aufgabe, gemischte Zeichenfläche, sichtbare Undo-/Redo- und Kardinalitätssteuerung, PK/FK-Auswahl statt Durchschalten, Speicherort und Namensdialog, grafische Strukturübersichten für alle 30 Musterlösungen. Bestehende Aufgaben-IDs und gespeicherte Dokumente bleiben erhalten. Die bisherigen Notizfelder bleiben privat; nur die Zeichnung einschließlich ihrer Textobjekte wird an die KI übergeben. Schutz vor Projektwechsel sichert den bisherigen Arbeitsstand als benanntes Browserprojekt.
+
+Fachprüfung: Die Strukturübersichten wurden gegen die vorhandenen Musterlösungen gelesen. Schrittweise Normalisierung wird in den Übersichten als Endzustand gezeigt; die Schritte und Sonderregeln bleiben im Lösungstext. Bestehende Titel, Punkte und Geschäftsregeln unverändert. Kein allgemeiner Humor-/Redaktionsdurchlauf.
+
+Prüfstatus: JavaScript-Syntax lokal geprüft. Lokale PHP-/Browserausführung derzeit nicht verfügbar (PHP fehlt, Chromium-Binärdatei fehlt). Gezielte Browserregression für Aufgabenwechsel, konkrete PK-Spalte, Undo/Redo, Speichern, alle 30 Übersichten, private Notizen und 360/390px ergänzt; Ausführung im PR-Workflow ausstehend. Noch nicht als live geprüft abgenommen.

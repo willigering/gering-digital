@@ -198,6 +198,8 @@ let server,browser;
   assert.equal(await page.locator('#chenTasks option').count(),12,'Twelve ER tasks');
   assert.equal(await page.locator('#coddTasks option').count(),18,'Eighteen relational tasks');
   assert.equal(await page.locator('#nodes .node').count(),0,'New account starts with a blank diagram');
+  await page.locator('#taskPanel .side-task-tab summary').click();
+  await page.locator('#chenTasks').selectOption('bibliothek');await page.locator('#chenTaskStart').click();
   const rect=await board.boundingBox();
   async function place(type,x,y){
     await page.locator('[data-shape="'+type+'"]').click();
@@ -233,8 +235,8 @@ let server,browser;
   assert.equal(positions[0],positions[1],'Horizontal cardinalities share the same side');
   await page.keyboard.press('Delete');assert.equal(await page.locator('#lines .connection').count(),0);
   await page.keyboard.press('Control+z');assert.equal(await page.locator('#lines .connection').count(),1);
-  for(const task of ['schule','fitness','auto']){await page.locator('#chenTasks').selectOption(task);assert.equal(await page.locator('#nodes .node').count(),0)}
-  await page.locator('#chenTasks').selectOption('bibliothek');assert.equal(await page.locator('#nodes .node').count(),2);
+  for(const task of ['schule','fitness','auto']){await page.locator('#chenTasks').selectOption(task);await page.locator('#chenTaskStart').click();assert.equal(await page.locator('#nodes .node').count(),0)}
+  await page.locator('#chenTasks').selectOption('bibliothek');await page.locator('#chenTaskStart').click();assert.equal(await page.locator('#nodes .node').count(),2);
   async function exported(button,suffix){const [file]=await Promise.all([page.waitForEvent('download'),page.locator(button).click()]);assert.ok(file.suggestedFilename().endsWith(suffix));const name=await file.path();assert.ok(name);return name}
   await page.getByText('Import & Export',{exact:true}).click();
   const jsonPath=await exported('#exportJsonSide','.json'),project=JSON.parse(fs.readFileSync(jsonPath,'utf8'));

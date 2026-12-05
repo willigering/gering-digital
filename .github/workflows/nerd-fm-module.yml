@@ -8,6 +8,10 @@ on:
       - 'dau-to-pro/module-shell.css'
       - 'tests/radio_module_continuity.cjs'
       - 'tests/er_relation_browser.cjs'
+      - 'tests/er_workshop_usability.cjs'
+      - 'dau-to-pro/unterricht/er-workshop-ux.css'
+      - 'dau-to-pro/unterricht/werkstatt-auswertung.php'
+      - 'dau-to-pro/unterricht/werkstatt-aufgaben.json'
       - 'tests/support/radio_module_router.php'
       - '.github/workflows/nerd-fm-module.yml'
   push:
@@ -41,3 +45,8 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/radio/node_modules
         run: node tests/er_relation_browser.cjs
+
+      - name: Verify workshop task flow, keys, private notes and mobile layout
+        env:
+          NODE_PATH: ${{ runner.temp }}/radio/node_modules
+        run: node tests/er_workshop_usability.cjs
