@@ -53,6 +53,18 @@ function catalog_sync(PDO $db): void {
         'download',
         'windows',
     ], '/deskrecall/');
+    catalog_sync_app($db, 'catalog_sync_labsuite', 'Lab Suite', [
+        'Die gemeinsame Zentrale für die IT-Lernprogramme. Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab. Version 0.1.0.',
+        'https://github.com/willigering/LabSuite/releases/latest/download/LabSuite-Setup.exe',
+        '',
+        'https://github.com/willigering/LabSuite',
+        '/labsuite/',
+        'assets/uploads/labsuite.png',
+        1,
+        0,
+        'download',
+        'windows',
+    ]);
     // Einmalige, sichere Aktualisierung: nur den unveränderten Einfüge-Text von 0.1.0 ersetzen.
     // Admin-Änderungen und andere Felder bleiben unangetastet.
     catalog_update_description_if_stock(

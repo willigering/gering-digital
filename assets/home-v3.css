@@ -592,6 +592,33 @@ body{
   object-position:center;
 }
 
+/* Lab Suite: near-black card with the suite violet (#A855F7). */
+#apps .gdv3-project-grid .labsuite-portal-card{
+  --gold:#C084FC;--gold2:#E9D5FF;
+  border-color:#a855f766;
+  background:linear-gradient(155deg,#140c1c 0%,#0c0a12 48%,#07060c 100%)!important;
+}
+#apps .gdv3-project-grid .labsuite-portal-card:hover,
+#apps .gdv3-project-grid .labsuite-portal-card:focus-within{
+  border-color:#a855f7!important;
+  box-shadow:0 12px 36px #04060b99,0 0 24px #a855f724;
+}
+#apps .gdv3-project-grid .labsuite-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#07060C;
+  border-bottom:1px solid #7c3aed66;
+}
+#apps .gdv3-project-grid .labsuite-portal-card h3{color:#E9D5FF;}
+#apps .gdv3-project-grid .labsuite-portal-card .category-badge{
+  color:#C084FC;border-color:#a855f766;background:#a855f714;
+}
+#apps .gdv3-project-grid .labsuite-portal-card .html-card-cta,
+#apps .gdv3-project-grid .labsuite-portal-card .project-read-more{color:#C084FC;}
+#apps .gdv3-project-grid .labsuite-portal-card .project-preview-wide>.labsuite-cover{
+  object-fit:cover;
+  object-position:center;
+}
+
 /* Project type emblems pair distinct colors with distinct symbols. */
 #apps .gdv3-project-grid [data-project-type] {
   --type-accent:#64edda;
