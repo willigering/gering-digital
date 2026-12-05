@@ -19,3 +19,4 @@ jobs:
           php tests/sharplab_feedback_test.php
           php tests/sharplab_ki_test.php
           php tests/pythonlab_test.php
+          php tests/jslab_test.php

@@ -73,6 +73,15 @@ try {
     $mail=json_decode((string)@file_get_contents($dump),true)?:[];
     check($r['status']===200 && ($mail['subject']??'')==='SharpLab: Alt' && (string)($mail['headers'][0]??'')==='From: SharpLab <sharplab@geringdigital.de>','Unbekannte app-Werte werden ignoriert (SharpLab-Verhalten, keine Header-Einschleusung)');
 
+    // JSLab (app:"JSLab") bekommt eigenen Betreff, Mailtext und Absendernamen.
+    $r=fb('POST',['subject'=>'JSLab: Editor','message'=>'Feedback aus dem JavaScript-Trainer.','app'=>'JSLab','appVersion'=>'0.1.0']);
+    check($r['status']===200 && ($r['json']['ok']??null)===true,'JSLab-Feedback wird angenommen');
+    $mail=json_decode((string)@file_get_contents($dump),true)?:[];
+    check(($mail['subject']??'')==='JSLab: Editor','JSLab: Betreff ist JSLab: + Nutzer-Betreff (Präfix nicht verdoppelt)');
+    check(str_starts_with((string)($mail['body']??''),'Feedback aus der JSLab-App'),'JSLab: Mailtext nennt JSLab');
+    check((string)($mail['headers'][0]??'')==='From: JSLab <sharplab@geringdigital.de>','JSLab: Absendername JSLab, Domain unverändert');
+    check(($mail['to']??'')==='info@geringdigital.de','JSLab: Mail geht ebenfalls an info@geringdigital.de');
+
     $r=fb('POST',['subject'=>'','message'=>'']);
     check($r['status']===422 && ($r['json']['ok']??null)===false,'Leere Nachricht wird abgelehnt');
 
@@ -85,13 +94,13 @@ try {
     $r=fb('POST',['subject'=>'Bot','message'=>'Sollte nicht zählen.','website'=>'http://spam.test']);
     check($r['status']===200 && ($r['json']['ok']??null)===true,'Honeypot antwortet erfolgreich ohne Limit');
 
-    // 3 gültige Sendungen sind schon verbraucht (SharpLab, PythonLab, unbekannte app); 7 weitere gehen durch, die 11. liefert 429.
+    // 4 gültige Sendungen sind schon verbraucht (SharpLab, PythonLab, unbekannte app, JSLab); 6 weitere gehen durch, die 11. liefert 429.
     $codes=[];
     for($i=0;$i<8;$i++){
         $r=fb('POST',['subject'=>'Last','message'=>'Noch eine Nachricht '.$i]);
         $codes[]=$r['status'];
     }
-    check($codes===array_merge(array_fill(0,7,200),[429]),'Rate-Limit: 10 pro Stunde und IP, danach 429');
+    check($codes===array_merge(array_fill(0,6,200),[429,429]),'Rate-Limit: 10 pro Stunde und IP, danach 429');
 
     check(is_file($rate) && filesize($rate)>2,'Rate-Limit wird in der Datei unter data/ (bzw. Testpfad) gespeichert');
 } finally {

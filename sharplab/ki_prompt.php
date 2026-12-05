@@ -1,11 +1,13 @@
 <?php
-// SharpLab / PythonLab – Prompts der KI-Hilfe (aus ki.php herausgelöst, damit sie ohne OpenAI-Aufruf testbar sind).
+// SharpLab / PythonLab / JSLab – Prompts der KI-Hilfe (aus ki.php herausgelöst, damit sie ohne OpenAI-Aufruf testbar sind).
 // Ohne Angabe der Sprache gilt C# (SharpLab) – der Wortlaut ist dann unverändert.
 declare(strict_types=1);
 
-/** "python" → Python (PythonLab); alles andere, auch fehlend → C# (SharpLab). */
+/** "python" → Python (PythonLab); "javascript" → JavaScript (JSLab); alles andere, auch fehlend → C# (SharpLab). */
 function sl_ki_sprache($language): string {
-    return $language === 'python' ? 'Python' : 'C#';
+    if ($language === 'python') return 'Python';
+    if ($language === 'javascript') return 'JavaScript';
+    return 'C#';
 }
 
 /** @return array{0:string,1:string} [Systemprompt, Nutzerprompt] */

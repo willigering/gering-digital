@@ -538,6 +538,33 @@ body{
   object-position:center;
 }
 
+/* JSLab: anthracite card with the JavaScript yellow (#F7DF1E). */
+#apps .gdv3-project-grid .jslab-portal-card{
+  --gold:#F7DF1E;--gold2:#FFE56A;
+  border-color:#f7df1e66;
+  background:linear-gradient(155deg,#1c1c16 0%,#161614 48%,#141414 100%)!important;
+}
+#apps .gdv3-project-grid .jslab-portal-card:hover,
+#apps .gdv3-project-grid .jslab-portal-card:focus-within{
+  border-color:#f7df1e!important;
+  box-shadow:0 12px 36px #04060b99,0 0 24px #f7df1e24;
+}
+#apps .gdv3-project-grid .jslab-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#141414;
+  border-bottom:1px solid #c8c4b066;
+}
+#apps .gdv3-project-grid .jslab-portal-card h3{color:#FFE56A;}
+#apps .gdv3-project-grid .jslab-portal-card .category-badge{
+  color:#F7DF1E;border-color:#f7df1e66;background:#f7df1e14;
+}
+#apps .gdv3-project-grid .jslab-portal-card .html-card-cta,
+#apps .gdv3-project-grid .jslab-portal-card .project-read-more{color:#C8C4B0;}
+#apps .gdv3-project-grid .jslab-portal-card .project-preview-wide>.jslab-cover{
+  object-fit:cover;
+  object-position:center;
+}
+
 /* C#Lab: near-black card with Matrix green (#3FCB6E). */
 #apps .gdv3-project-grid .sharplab-portal-card{
   --lab:#3FCB6E;--lab2:#55D680;

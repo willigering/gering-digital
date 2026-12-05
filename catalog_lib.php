@@ -29,6 +29,18 @@ function catalog_sync(PDO $db): void {
         'download',
         'windows',
     ]);
+    catalog_sync_app($db, 'catalog_sync_jslab', 'JSLab', [
+        'Der interaktive JavaScript-Trainer. JavaScript von null an lernen – mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe. Version 0.1.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 72 Begriffen und 75 freien Aufgaben.',
+        'https://github.com/willigering/JSLab/releases/latest/download/JSLab-Setup.exe',
+        '',
+        'https://github.com/willigering/JSLab',
+        '/jslab/',
+        'assets/uploads/jslab.png',
+        1,
+        0,
+        'download',
+        'windows',
+    ]);
     catalog_sync_app($db, 'catalog_sync_desk_control', 'Desk Control', [
         'Virtuelle Desktops unter Windows 11 verwalten. Speichere deine Zuordnungen als Profil und verteile offene Fenster mit einem Klick.',
         'https://github.com/willigering/DeskRecall/releases/latest',

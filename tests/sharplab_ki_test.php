@@ -35,6 +35,17 @@ check(str_contains(sl_ki_prompts('Python', 'solution', 1, 'A', 'x', '', '', '', 
 check(str_contains(sl_ki_prompts('Python', 'ask', 1, 'A', '', '', '', '', '', 'F?')[0], 'mit Python zu tun hat'), 'PythonLab-Frage: Python');
 check(str_contains(sl_ki_prompts('Python', 'hint', 1, 'A', "print(1)\nprint(2)", '', '', '', '', '')[1], "1: print(1)\n2: print(2)"), 'PythonLab-Hinweis: Zeilennummern');
 
+// --- JSLab: nur "javascript", C# und Python bleiben wie oben ---
+check(sl_ki_sprache('javascript') === 'JavaScript', '"javascript": JavaScript');
+check(sl_ki_sprache('JavaScript') === 'C#' && sl_ki_sprache('js') === 'C#', 'Nur genau "javascript" ist JavaScript');
+foreach (['hint', 'solution', 'explain', 'ask'] as $modus) {
+    $p = sl_ki_prompts('JavaScript', $modus, 2, 'Gib Hallo aus.', 'console.log(1)', 'Hallo', '1', 'Falsch', '', 'Was ist console?');
+    check(str_contains($p[0], 'JavaScript-Lern-App'), "JSLab/$modus: JavaScript-Lern-App");
+    check(!str_contains($p[0], 'C#') && !str_contains($p[0], 'Python'), "JSLab/$modus: kein C# und kein Python im Systemprompt");
+}
+check(str_contains(sl_ki_prompts('JavaScript', 'solution', 1, 'A', 'x', '', '', '', '', '')[0], 'als JavaScript-Code und erkläre ihn'), 'JSLab-Lösung: JavaScript-Code');
+check(str_contains(sl_ki_prompts('JavaScript', 'ask', 1, 'A', '', '', '', '', '', 'F?')[0], 'mit JavaScript zu tun hat'), 'JSLab-Frage: JavaScript');
+
 // --- HTTP: Schutzschichten unverändert (ohne Schlüssel, ohne OpenAI) ---
 $port = 19000 + random_int(1000, 1999);
 $cmd = sprintf('GD_ROOT=%s exec php -S 127.0.0.1:%d -t %s %s', escapeshellarg($root), $port, escapeshellarg($root), escapeshellarg(__DIR__ . '/support/router.php'));
@@ -61,6 +72,8 @@ try {
     check($st === 503, 'ki.php ohne Schlüssel (SharpLab-Anfrage): 503 wie bisher');
     [$st] = ki('POST', ['task' => 'a', 'code' => 'b', 'language' => 'python', 'app' => 'PythonLab']);
     check($st === 503, 'ki.php ohne Schlüssel (PythonLab-Anfrage): 503');
+    [$st] = ki('POST', ['task' => 'a', 'code' => 'b', 'language' => 'javascript', 'app' => 'JSLab']);
+    check($st === 503, 'ki.php ohne Schlüssel (JSLab-Anfrage): 503');
 } finally {
     if (is_resource($server)) { proc_terminate($server); proc_close($server); }
 }

@@ -1,9 +1,9 @@
 <?php
-// SharpLab / PythonLab – KI-Hilfe (Vorlage). Wird auf geringdigital.de unter /sharplab/ki.php hochgeladen.
+// SharpLab / PythonLab / JSLab – KI-Hilfe (Vorlage). Wird auf geringdigital.de unter /sharplab/ki.php hochgeladen.
 // Der OpenAI-Key steht NUR auf dem Server: Das Deployment schreibt ihn aus dem GitHub-Secret OPENAI_API_KEY
 // (optional OPENAI_MODEL) in sharplab/data/ki.php. Die Datei ist gesperrt, beginnt mit einem PHP-Abbruch
 // und ist nie im Repo.
-// Erwartet POST application/json: {task, code, expected, actual, message, mode ("hint"|"solution"|"explain"|"ask"), appVersion, language (optional: "python"), app (optional), website (Honeypot)}
+// Erwartet POST application/json: {task, code, expected, actual, message, mode ("hint"|"solution"|"explain"|"ask"), appVersion, language (optional: "python" oder "javascript"), app (optional), website (Honeypot)}
 // und Header X-SharpLab-Client: 1. Antwort: {"ok":true,"text":"..."} bzw. {"ok":false,"error":"..."}.
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
@@ -63,7 +63,7 @@ $zeiten[] = $jetzt;
 @file_put_contents($tagDatei, (string)($tag + 1), LOCK_EX);
 
 require_once __DIR__ . '/ki_prompt.php';
-// Sprache der App: SharpLab schickt nichts (= C#), PythonLab schickt "language":"python".
+// Sprache der App: SharpLab schickt nichts (= C#), PythonLab schickt "language":"python", JSLab schickt "language":"javascript".
 $sprache = sl_ki_sprache($d['language'] ?? null);
 [$system, $nutzer] = sl_ki_prompts($sprache, $modus, $stufe, $aufgabe, $code, $erwartet, $ausgabe, $meldung, $bisher, $frage);
 
