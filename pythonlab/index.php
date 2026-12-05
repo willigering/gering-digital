@@ -11,7 +11,7 @@ $year=(int)date('Y');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PythonLab – Der interaktive Python-Trainer | Gering Digital</title>
-<meta name="description" content="PythonLab ist der interaktive Python-Trainer von Willi Gering, Gering Digital. Python lernen von null an, mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe für Windows. Version 0.1.1 mit Lektion 1, weitere Lektionen folgen.">
+<meta name="description" content="PythonLab ist der interaktive Python-Trainer von Willi Gering, Gering Digital. Python lernen von null an, mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe für Windows. Version 0.2.0: kompletter Kurs mit 27 Lektionen, 216 Übungen und 75 freien Aufgaben.">
 <link rel="stylesheet" href="../style.css?v=<?=filemtime(__DIR__.'/../style.css')?>">
 <link rel="stylesheet" href="../assets/personal.css?v=<?=filemtime(__DIR__.'/../assets/personal.css')?>">
 <link rel="stylesheet" href="../assets/home-v3.css?v=<?=filemtime(__DIR__.'/../assets/home-v3.css')?>">
@@ -30,14 +30,14 @@ $year=(int)date('Y');
       <div class="hero-copy">
         <div class="kicker"><span class="pl-logo" aria-hidden="true"><span>PY</span></span> PYTHONLAB // der interaktive Python-Trainer</div>
         <h1 id="hero-title">Der interaktive <span>Python-Trainer.</span></h1>
-        <div class="hero-strip"><span>VERSION 0.1.1</span><i aria-hidden="true"></i><span>LEKTION 1</span><i aria-hidden="true"></i><span>8 ÜBUNGEN</span><i aria-hidden="true"></i><span>PYTHON DABEI</span></div>
+        <div class="hero-strip"><span>VERSION 0.2.0</span><i aria-hidden="true"></i><span>27 LEKTIONEN</span><i aria-hidden="true"></i><span>216 ÜBUNGEN</span><i aria-hidden="true"></i><span>PYTHON DABEI</span></div>
         <p class="hero-lead">Lerne Python von null an. Aufgaben, Theorie und ein eingebauter Editor laufen direkt im Programm – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Du musst nichts installieren, außer PythonLab selbst.</p>
         <div class="hero-actions">
           <a class="primary-action" href="<?=e($download)?>" id="download">Installer herunterladen <span aria-hidden="true">↓</span></a>
           <a class="portable-action" href="<?=e($portable)?>">Portable Version (ZIP) <span aria-hidden="true">↓</span></a>
           <a class="secondary-action" href="<?=e($source)?>" target="_blank" rel="noopener">Quellcode auf GitHub <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-meta"><span><b>Version 0.1.1</b> · Lektion 1</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
+        <div class="hero-meta"><span><b>Version 0.2.0</b> · kompletter Kurs</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
       </div>
       <div class="hero-visual">
         <a class="hero-art-wrap" href="../assets/pythonlab-screenshot.webp" aria-label="PythonLab-Vorschau in voller Größe öffnen" aria-haspopup="dialog" aria-controls="pl-preview">
@@ -51,7 +51,7 @@ $year=(int)date('Y');
 
   <section class="pl-section" id="stand" aria-labelledby="stand-title">
     <div class="section-shell">
-      <p class="pl-note" id="stand-title"><b>Frühe Version.</b> PythonLab 0.1.1 ist ein erster Prototyp mit <strong>Lektion 1</strong> („Dein erstes Programm“: Theorie und 8 Übungen). Weitere Lektionen folgen. Rückmeldungen sind willkommen – in der App über den Knopf „Feedback“.</p>
+      <p class="pl-note" id="stand-title"><b>Version 0.2.0.</b> PythonLab bringt den kompletten Kurs: 27 Lektionen in 5 Stufen, 216 Übungen, 81 Quizfragen, 75 Begriffe und 75 freie Aufgaben in drei Schwierigkeitsgraden. Rückmeldungen sind willkommen – in der App über den Knopf „Feedback“.</p>
     </div>
   </section>
 
@@ -66,7 +66,7 @@ $year=(int)date('Y');
         <span class="section-count">6 Punkte</span>
       </div>
       <div class="steps">
-        <article class="step"><span class="step-no">01</span><h3>Lektion 1 ist da</h3><p>Version 0.1.1 startet mit „Dein erstes Programm“: Text ausgeben, Rechnen und Kommentare. Dazu gibt es 8 Übungen mit direkter Rückmeldung.</p></article>
+        <article class="step"><span class="step-no">01</span><h3>Kompletter Kurs</h3><p>27 Lektionen in 5 Stufen – von den Grundlagen über Schleifen, Daten und Funktionen bis zu Klassen und eigenen Projekten. Jede Lektion hat Theorie, ein Quiz und 8 Übungen mit direkter Rückmeldung. Dazu kommen 75 freie Aufgaben.</p></article>
         <article class="step"><span class="step-no">02</span><h3>Python ist dabei</h3><p>PythonLab bringt Python 3.13 mit. Du musst Python nicht selbst installieren, und dein Code läuft in einem eigenen Prozess.</p></article>
         <article class="step"><span class="step-no">03</span><h3>Autovervollständigung</h3><p>Vorschläge von Jedi, inklusive deiner eigenen Variablen. Mit Tab übernimmst du sie, Kürzel wie <code>pr</code>, <code>for</code> oder <code>def</code> werden mit Tab Tab zu Codeausschnitten.</p></article>
         <article class="step"><span class="step-no">04</span><h3>Eingaben und Fehlermeldungen</h3><p><code>input()</code> funktioniert direkt in der Konsole. Fehlermeldungen werden auf Deutsch aufbereitet und zeigen die Zeile, in der es hakt.</p></article>
@@ -111,17 +111,17 @@ $year=(int)date('Y');
           <h2 id="sum-title">SHA-256 zur Kontrolle</h2>
         </div>
       </div>
-      <p class="pl-sum-intro">Die folgenden Prüfsummen gelten für Version 0.1.1. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
+      <p class="pl-sum-intro">Die folgenden Prüfsummen gelten für Version 0.2.0. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
       <div class="pl-sum-grid">
         <article class="pl-sum-card">
           <h3>PythonLab-Setup.exe</h3>
-          <p class="pl-sum-meta">Installer · Version 0.1.1 · ca. 76&nbsp;MB</p>
-          <p class="pl-hash"><span>SHA-256 für Version 0.1.1</span> <code>a105f107177eaf86b2f1df303f3a4e91b1bf3aa16c832bb5bdedf1d99d91ae8f</code></p>
+          <p class="pl-sum-meta">Installer · Version 0.2.0 · ca. 76&nbsp;MB</p>
+          <p class="pl-hash"><span>SHA-256 für Version 0.2.0</span> <code>5e421c3165478164d992450b36326c8056828bfa575cc629cb214ab7abdea6f9</code></p>
         </article>
         <article class="pl-sum-card">
           <h3>PythonLab-Windows.zip</h3>
-          <p class="pl-sum-meta">Portable Version · Version 0.1.1 · ca. 82&nbsp;MB</p>
-          <p class="pl-hash"><span>SHA-256 für Version 0.1.1</span> <code>fb1ee6d4f4937fcbf95d776a72f2143a661e1d83b67a1b355d0c6466d21228de</code></p>
+          <p class="pl-sum-meta">Portable Version · Version 0.2.0 · ca. 82&nbsp;MB</p>
+          <p class="pl-hash"><span>SHA-256 für Version 0.2.0</span> <code>eed650ed163b5505f316d53854ef3f18e87d9a41b556b633a1106c880e980de3</code></p>
         </article>
       </div>
     </div>

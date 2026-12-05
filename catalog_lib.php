@@ -18,7 +18,7 @@ function catalog_sync(PDO $db): void {
         'windows',
     ]);
     catalog_sync_app($db, 'catalog_sync_pythonlab', 'PythonLab', [
-        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.1.0 mit Lektion 1, weitere folgen.',
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 75 Begriffen und 75 freien Aufgaben.',
         'https://github.com/willigering/PythonLab/releases/latest/download/PythonLab-Setup.exe',
         '',
         'https://github.com/willigering/PythonLab',
@@ -41,6 +41,15 @@ function catalog_sync(PDO $db): void {
         'download',
         'windows',
     ], '/deskrecall/');
+    // Einmalige, sichere Aktualisierung: nur den unveränderten Einfüge-Text von 0.1.0 ersetzen.
+    // Admin-Änderungen und andere Felder bleiben unangetastet.
+    catalog_update_description_if_stock(
+        $db,
+        'catalog_update_pythonlab_0_2_0',
+        'PythonLab',
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.1.0 mit Lektion 1, weitere folgen.',
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 75 Begriffen und 75 freien Aufgaben.'
+    );
 }
 
 /**
@@ -73,5 +82,20 @@ function catalog_sync_app(PDO $db, string $flagKey, string $name, array $fields,
     );
     $insert->execute(array_merge([$name], $fields, [$name]));
 
+    $db->prepare("INSERT INTO settings(key,value) VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value='1'")->execute([$flagKey]);
+}
+
+/**
+ * Update a catalogue description only if it still equals the previous stock text.
+ * Sets a flag afterwards so later deploys never touch admin edits.
+ */
+function catalog_update_description_if_stock(PDO $db, string $flagKey, string $name, string $from, string $to): void {
+    $flag = $db->prepare('SELECT value FROM settings WHERE key=?');
+    $flag->execute([$flagKey]);
+    if ((string)$flag->fetchColumn() === '1') {
+        return;
+    }
+    $upd = $db->prepare('UPDATE apps SET short_description=? WHERE name=? AND short_description=?');
+    $upd->execute([$to, $name, $from]);
     $db->prepare("INSERT INTO settings(key,value) VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value='1'")->execute([$flagKey]);
 }
