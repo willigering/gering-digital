@@ -16,6 +16,8 @@ const root=path.join(__dirname,'..');
  await page.route('http://workshop.test/**',async route=>{
   const request=route.request(),url=request.url();
   if(request.isNavigationRequest())return route.fulfill({contentType:'text/html',body:markup(account)});
+  if(url.includes('er-project-store.js'))return route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(root,'dau-to-pro/er-project-store.js'),'utf8')});
+  if(url.includes('er-projects.php'))return route.fulfill({json:{ok:true,items:[],version:1}});
   if(url.includes('er-workshop-ux.css'))return route.fulfill({contentType:'text/css',body:css});
   if(url.includes('werkstatt-auswertung.php')){
    if(request.method()==='GET')return route.fulfill({json:{ok:true,csrf:'test'}});
@@ -60,7 +62,7 @@ const root=path.join(__dirname,'..');
  // Guest desktop and narrow screens: controls remain in bounds, reading dialog works.
  for(const width of [390,360]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No overflow at '+width);await page.locator('#taskFocus').click();assert.equal(await page.locator('#taskFocusDialog').isVisible(),true);if(process.env.ER_SCREENSHOTS)await page.screenshot({path:'/tmp/er-workshop-mobile-'+width+'.png'});await page.keyboard.press('Escape');}
  // Account: private notes stay local and out of the request body.
- account=1;await page.setViewportSize({width:1366,height:936});await page.goto('http://workshop.test/');await page.locator('#taskPanel .side-task-tab summary').click();await page.locator('#chenTaskStart').click();await page.locator('.assignment details summary').first().click();await page.locator('textarea.answer').first().fill('Private Notiz darf nicht übertragen werden');await page.locator('.grade-button').click();await page.getByText('10 / 20 Punkte',{exact:true}).waitFor();assert.deepEqual(gradePayload.answers,{});assert.ok(!JSON.stringify(gradePayload).includes('Private Notiz'));
+ account=1;await page.setViewportSize({width:1366,height:936});await page.goto('http://workshop.test/');await page.getByText('Aktuell nur im Browser · Speichern für Kontosicherung',{exact:true}).waitFor();await page.locator('#taskPanel .side-task-tab summary').click();await page.locator('#chenTaskStart').click();await page.locator('.assignment details summary').first().click();await page.locator('textarea.answer').first().fill('Private Notiz darf nicht übertragen werden');await page.locator('.grade-button').click();await page.getByText('10 / 20 Punkte',{exact:true}).waitFor();assert.deepEqual(gradePayload.answers,{});assert.ok(!JSON.stringify(gradePayload).includes('Private Notiz'));
  assert.deepEqual(errors,[]);
  console.log('ER usability: mixed canvas, exact PK column, undo/redo, save, task restoration, all 30 visual solutions, drawing-only grading and 360/390px passed.');
  }finally{await browser.close();}
