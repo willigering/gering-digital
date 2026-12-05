@@ -49,8 +49,10 @@ const root=path.join(__dirname,'..');
  assert.match(await page.locator('#playgroundMode').innerText(),/Bibliotheksverwaltung/);if(process.env.ER_SCREENSHOTS)await page.screenshot({path:'/tmp/er-workshop-desktop.png'});
  assert.equal(await page.locator('.grade-button').isEnabled(),false);assert.match(await page.locator('.grade-login-hint').innerText(),/anmelden/);
  const order=await page.locator('#taskBody').evaluate(el=>[...el.children].map(c=>c.className));assert.ok(order.indexOf('assignment')<order.indexOf('task-context'));
- await page.locator('#taskFocus').click();assert.equal(await page.locator('#taskFocusDialog #taskBody').count(),1);await page.keyboard.press('Escape');assert.equal(await page.locator('.tasksScroll #taskBody').count(),1);
+ await page.locator('#taskFocus').click();await page.locator('#taskFocusDialog #taskBody').waitFor();await page.keyboard.press('Escape');await page.locator('.tasksScroll #taskBody').waitFor();
+ await page.locator('[data-shape=entity]').click();const assignmentBoard=await page.locator('#canvas').boundingBox();await page.mouse.click(assignmentBoard.x+180,assignmentBoard.y+160);
  await page.locator('#chenExperiment').click();assert.equal(await page.locator('#nodes .node').count(),2);
+ await page.locator('#undoBtn').click();assert.equal((await state()).documents.bibliothek.nodes.length,1,'Undo in one task preserves work in another');await page.locator('#redoBtn').click();assert.equal((await state()).documents.bibliothek.nodes.length,1);
  await page.reload();assert.equal(await page.locator('#nodes .node').count(),2);
  // All 30 graphic solutions render and leave the learner document intact.
  const tasks=JSON.parse(await fs.readFile(path.join(root,'dau-to-pro/unterricht/werkstatt-aufgaben.json'),'utf8'));
