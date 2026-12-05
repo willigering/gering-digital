@@ -10,12 +10,13 @@ async function run() {
     .replace(/^<\?php[\s\S]*?\?>\s*/, '')
     .replace('<?=json_encode($account)?>', '0')
     .replace('<?=json_encode($projectCsrf)?>', '"test-csrf"');
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.ER_TEST_BROWSER ? {executablePath:process.env.ER_TEST_BROWSER} : {});
   try {
     const page = await browser.newPage({viewport: {width: 1440, height: 900}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.route('http://workshop.test/**', route => {
+    await page.route('http://workshop.test/**', async route => {
+      if(route.request().url().includes('er-workshop-ux.css'))return route.fulfill({contentType:'text/css',body:await fs.readFile(path.join(__dirname,'../dau-to-pro/unterricht/er-workshop-ux.css'),'utf8')});
       if (route.request().isNavigationRequest()) return route.fulfill({contentType: 'text/html', body: html});
       return route.fulfill({status: 404});
     });
