@@ -125,3 +125,14 @@ html.ls-preview-open{overflow:hidden;}
   .labsuite-page .hero-actions .primary-action,.labsuite-page .hero-actions .portable-action,.labsuite-page .hero-actions .secondary-action{width:100%;}
   .ls-preview{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);}
 }
+
+.ls-module-downloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ls-module-card{border:1px solid #ffffff26;border-top:3px solid var(--lab,#c084fc);border-radius:16px;overflow:hidden;background:#12101b}
+.ls-module-art{display:block}.ls-module-art img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.ls-module-body{padding:24px}.ls-module-body h3{margin:0 0 12px;color:var(--lab,#c084fc);font-size:1.75rem}.ls-module-body p{color:#b9b7c8;font-size:1rem;line-height:1.6;margin:0 0 24px}
+.ls-module-actions{display:flex;flex-wrap:wrap;gap:12px}.labsuite-page .ls-module-actions a{font-size:.875rem;min-height:44px;padding:12px 16px;text-decoration:none}
+@media(max-width:700px){.ls-module-downloads{grid-template-columns:1fr}.ls-module-body{padding:20px}}
+
+.labsuite-page h1{display:flex;align-items:center;gap:18px}.labsuite-page h1 img{flex:none;width:64px;height:64px}
+
+.ls-module-card.ls-lab-js{--lab:#f7df1e}.ls-module-card.ls-lab-py{--lab:#7cb5df}.ls-module-card.ls-lab-cs{--lab:#8bd1ac}.ls-module-card.ls-lab-sql{--lab:#8ac8f3}

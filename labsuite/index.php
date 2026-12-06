@@ -64,9 +64,9 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
     <div class="hero-inner">
       <div class="hero-copy">
         <div class="kicker"><img class="ls-logo" src="../assets/gering-digital-logo-icon.png" width="78" height="60" alt=""> GERING DIGITAL</div>
-        <h1 id="hero-title">DEV Suite</h1>
+        <h1 id="hero-title"><img src="../assets/dev-suite-logo.svg" width="64" height="64" alt=""> DEV Suite</h1>
         <div class="hero-strip"><?php if ($version !== ''): ?><span>VERSION <?=e($version)?></span><i aria-hidden="true"></i><?php endif; ?><span>JSLAB</span><i aria-hidden="true"></i><span>PYTHONLAB</span><i aria-hidden="true"></i><span>C#LAB</span><i aria-hidden="true"></i><span>SQLLAB</span></div>
-        <p class="hero-lead">Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab. Die Suite zeigt den Installationsstand, lädt veröffentlichte Versionen von GitHub und öffnet das passende Lab. Eine Anmeldung gibt es nicht.</p>
+        <p class="hero-lead">Alle Labs in einem Manager: Mit der DEV Suite installierst, öffnest und aktualisierst du JSLab, PythonLab, C#Lab und SQLLab an einem Ort. Du wählst selbst, welche Module du nutzen möchtest. Ohne Anmeldung.</p>
         <?php if ($hinweis !== ''): ?><p class="ls-hinweis" role="status"><?=e($hinweis)?></p><?php endif; ?>
         <div class="hero-actions">
           <?php if ($download !== ''): ?>
@@ -93,24 +93,9 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
     </div>
   </section>
 
-  <section class="ls-section" id="labs" aria-labelledby="labs-title">
-    <div class="section-shell">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">DIE LABS</span>
-          <h2 id="labs-title">Vier Lernprogramme</h2>
-          <p>Jedes Lab bleibt ein eigenes Programm. Die Suite startet es und hält es auf dem veröffentlichten Stand.</p>
-        </div>
-        <span class="section-count">4 Labs</span>
-      </div>
-      <ul class="ls-labs">
-        <li class="ls-lab-js"><a href="../jslab/">JSLab</a><span>JavaScript</span></li>
-        <li class="ls-lab-py"><a href="../pythonlab/">PythonLab</a><span>Python</span></li>
-        <li class="ls-lab-cs"><a href="../sharplab/">C#Lab</a><span>C# und .NET. Technisch das veröffentlichte SharpLab, nur einmal.</span></li>
-        <li class="ls-lab-sql"><a href="../sqllab/">SQLLab</a><span>SQL und Datenbanken. Eigene Download-Seite, auch ohne die Suite.</span></li>
-      </ul>
-    </div>
-  </section>
+  <section class="ls-section" id="labs" aria-labelledby="labs-title"><div class="section-shell">
+<div class="section-heading"><div><span class="eyebrow">EINZELNE MODULE</span><h2 id="labs-title">Dein Lab. Deine Wahl.</h2><p>Alle Labs lassen sich auch einzeln installieren. Auf der jeweiligen Unterseite findest du Bilder, Funktionen und weitere Downloads.</p></div><span class="section-count">4 Labs</span></div>
+<div class="ls-module-downloads"><article class="ls-module-card ls-lab-js"><a class="ls-module-art" href="../jslab/" aria-label="Mehr über JSLab"><img src="../assets/jslab-kachel.webp" alt="JSLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>JSLab</h3><p>JavaScript lernen und ausprobieren.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/JSLab/releases/latest/download/JSLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../jslab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-py"><a class="ls-module-art" href="../pythonlab/" aria-label="Mehr über PythonLab"><img src="../assets/pythonlab-kachel.webp" alt="PythonLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>PythonLab</h3><p>Python lernen und eigene Programme schreiben.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/PythonLab/releases/latest/download/PythonLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../pythonlab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-cs"><a class="ls-module-art" href="../sharplab/" aria-label="Mehr über C#Lab"><img src="../assets/sharplab-kachel.webp" alt="C#Lab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>C#Lab</h3><p>C# und .NET lernen – mit Kurs und Compiler.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/SharpLab/releases/latest/download/SharpLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../sharplab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-sql"><a class="ls-module-art" href="../sqllab/" aria-label="Mehr über SQLLab"><img src="../assets/sqllab-kachel.webp" alt="SQLLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>SQLLab</h3><p>SQL und Datenbanken verstehen und praktisch üben.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/SQLLab/releases/latest/download/SQLLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../sqllab/">Details &amp; weitere Downloads</a></div></div></article></div></div></section>
 
   <section class="ls-section" id="funktionen" aria-labelledby="features-title">
     <div class="section-shell">
