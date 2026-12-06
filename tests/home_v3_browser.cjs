@@ -114,7 +114,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const rect=preview.getBoundingClientRect();
       return rect.width/rect.height;
     }));
-    assert.equal(landscape.length,11,'The catalog includes eleven landscape previews (incl. PythonLab, JSLab and Lab Suite)');
+    assert.equal(landscape.length,11,'The catalog includes eleven landscape previews (incl. PythonLab, JSLab and DEV Suite)');
     assert.ok(landscape.every(ratio=>Math.abs(ratio-16/9)<.035),'All landscape preview frames are 16:9');
     assert.equal(await page.locator('#apps .sharplab-portal-card .project-preview-wide').count(),1,'SharpLab uses the same wide 16:9 preview frame');
     const py=page.locator('#apps .pythonlab-portal-card');
@@ -130,11 +130,11 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await js.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/jslab-kachel.webp');
     assert.equal(await js.locator('h3').innerText(),'JSLab');
     const suite=page.locator('#apps .labsuite-portal-card');
-    assert.equal(await suite.count(),1,'One Lab Suite portal');
+    assert.equal(await suite.count(),1,'One DEV Suite portal');
     assert.equal(await suite.getAttribute('data-category'),'windows');
     assert.equal(await suite.locator('a.html-card-link').getAttribute('href'),'/labsuite/');
     assert.equal(await suite.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/labsuite-kachel.webp');
-    assert.equal(await suite.locator('h3').innerText(),'Lab Suite');
+    assert.equal(await suite.locator('h3').innerText(),'DEV Suite');
     const desk=page.locator('#apps .desk-control-portal-card');
     assert.equal(await desk.count(),1,'One Desk Control portal');
     assert.equal(await desk.getAttribute('data-category'),'windows');
