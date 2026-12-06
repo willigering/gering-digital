@@ -229,13 +229,13 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           <?php elseif($isHtml): ?><a class="html-card-link" href="/<?=rawurlencode($app['slug'])?>/" aria-label="<?=e($app['name'])?> – im Browser öffnen"></a><?php endif; ?>
           <div class="icon-wrap<?=($isSharpLab||$isDeskControl||$isPythonLab||$isJSLab||$isLabSuite||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||$isPythonLab||$isJSLab||$isLabSuite||in_array($app['slug']??'',['speed','perlenwahn','zombies','contra','lastflight'],true)?' project-preview-wide':''):''?>">
             <?php if($isSharpLab): ?>
-              <img class="html-preview-image sharplab-cover" loading="lazy" decoding="async" src="assets/sharplab-kachel.webp" width="1280" height="720" alt="C#Lab – Code-Fenster mit C#-Beispielen in schräger Ansicht über einem Terminal">
+              <img class="html-preview-image sharplab-cover" loading="lazy" decoding="async" src="assets/sharplab-kachel.webp?v=20261206-code" width="1280" height="720" alt="C#Lab – Code-Fenster mit C#-Beispielen in schräger Ansicht über einem Terminal">
             <?php elseif($isPythonLab): ?>
               <img class="html-preview-image pythonlab-cover" loading="lazy" decoding="async" src="assets/pythonlab-kachel.webp" width="1280" height="720" alt="PythonLab – Code-Fenster mit Python-Beispielen in schräger Ansicht über einem Terminal">
             <?php elseif($isJSLab): ?>
               <img class="html-preview-image jslab-cover" loading="lazy" decoding="async" src="assets/jslab-kachel.webp" width="1280" height="720" alt="JSLab – Code-Fenster mit JavaScript-Beispielen in schräger Ansicht über einem Terminal">
             <?php elseif($isLabSuite): ?>
-              <img class="html-preview-image labsuite-cover" loading="lazy" decoding="async" src="assets/labsuite-kachel.webp" width="1280" height="720" alt="DEV Suite – Übersicht mit JSLab, PythonLab, C#Lab und SQLLab">
+              <img class="html-preview-image labsuite-cover" loading="lazy" decoding="async" src="assets/labsuite-kachel.webp?v=20261206-code" width="1280" height="720" alt="DEV Suite – Übersicht mit JSLab, PythonLab, C#Lab und SQLLab">
             <?php elseif($isDeskControl): ?>
               <img class="html-preview-image desk-control-cover" loading="lazy" decoding="async" src="assets/desk-control-preview.webp" width="1280" height="720" alt="Desk Control – drei verschränkte Silberrahmen">
             <?php elseif($isHtml&&!empty($app['preview_image'])): ?>

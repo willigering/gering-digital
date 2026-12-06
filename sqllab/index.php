@@ -38,9 +38,9 @@ $year=(int)date('Y');
         <div class="hero-meta"><span><b>Version 1.0.0</b> · Kurs und Werkstatt</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
       </div>
       <div class="hero-visual">
-        <a class="hero-art-wrap" href="../assets/sqllab-kachel.webp" aria-label="SQLLab-Vorschau in voller Größe öffnen" aria-haspopup="dialog" aria-controls="sl-preview">
+        <a class="hero-art-wrap" href="../assets/sqllab-kachel.webp?v=20261206-code" aria-label="SQLLab-Vorschau in voller Größe öffnen" aria-haspopup="dialog" aria-controls="sl-preview">
           <span class="sl-window-bar" aria-hidden="true"><span>SQLLab</span><span>− &nbsp; □ &nbsp; ×</span></span>
-          <img src="../assets/sqllab-kachel.webp" width="1280" height="720" alt="SQLLab – drei schräge Fenster mit SQL-Beispielen, Logo links und Konsole darunter">
+          <img src="../assets/sqllab-kachel.webp?v=20261206-code" width="1280" height="720" alt="SQLLab – drei schräge Fenster mit SQL-Beispielen, Logo links und Konsole darunter">
         </a>
         <p class="hero-caption">Titelbild der Anwendung · Ansicht vergrößern</p>
       </div>
@@ -141,7 +141,7 @@ $year=(int)date('Y');
 
 <dialog class="sl-preview" id="sl-preview" aria-labelledby="sl-preview-title">
   <div class="sl-preview-header"><span id="sl-preview-title">SQLLab · Titelbild</span><button type="button" class="sl-preview-close" aria-label="Vorschau schließen" autofocus>×</button></div>
-  <img src="../assets/sqllab-kachel.webp" width="1280" height="720" alt="SQLLab – drei schräge Fenster mit SQL-Beispielen, Logo links und Konsole darunter">
+  <img src="../assets/sqllab-kachel.webp?v=20261206-code" width="1280" height="720" alt="SQLLab – drei schräge Fenster mit SQL-Beispielen, Logo links und Konsole darunter">
 </dialog>
 <footer>
   <div class="wrap footer">

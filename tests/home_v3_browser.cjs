@@ -133,7 +133,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await suite.count(),1,'One DEV Suite portal');
     assert.equal(await suite.getAttribute('data-category'),'windows');
     assert.equal(await suite.locator('a.html-card-link').getAttribute('href'),'/labsuite/');
-    assert.equal(await suite.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/labsuite-kachel.webp');
+    assert.equal(await suite.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/labsuite-kachel.webp?v=20261206-code');
     assert.equal(await suite.locator('h3').innerText(),'DEV Suite');
     const desk=page.locator('#apps .desk-control-portal-card');
     assert.equal(await desk.count(),1,'One Desk Control portal');
