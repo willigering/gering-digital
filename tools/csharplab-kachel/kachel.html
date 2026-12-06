@@ -1,54 +1,49 @@
-<!doctype html><!-- Quelle der Startseiten-Kachel C#Lab (1280×720). Logo oben links wie PythonLab (70/70, 150×150). Schrift: JetBrains Mono NL. Rendern, dann nach assets/sharplab-kachel.webp exportieren. --><html><head><meta charset="utf-8"><style>
-@font-face{font-family:JBM;src:url(Schrift/JetBrainsMonoNL-Regular.ttf);font-weight:400}
-@font-face{font-family:JBM;src:url(Schrift/JetBrainsMonoNL-Bold.ttf);font-weight:700}
+<!doctype html><!-- Quelle der Startseiten-Kachel C#Lab (1280×720). Dieselbe Fensterlage wie JSLab: Konsole unten, zwei Codefenster darüber, rotateY -22°. Schrift: JetBrains Mono NL. --><html><head><meta charset="utf-8"><style>
+@font-face{font-family:JBM;src:url(../jslab-kachel/Schrift/JetBrainsMonoNL-Regular.ttf);font-weight:400}
+@font-face{font-family:JBM;src:url(../jslab-kachel/Schrift/JetBrainsMonoNL-Bold.ttf);font-weight:700}
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1280px;height:720px;overflow:hidden;background:#0B0F0C;font-family:JBM,monospace;position:relative}
 .bg{position:absolute;inset:0;background:
- radial-gradient(860px 500px at 72% 38%,rgba(63,203,110,.20),transparent 70%),
- radial-gradient(640px 400px at 18% 82%,rgba(42,138,76,.14),transparent 70%),
+ radial-gradient(820px 480px at 78% 42%,rgba(63,203,110,.18),transparent 70%),
+ radial-gradient(560px 380px at 12% 88%,rgba(42,138,76,.12),transparent 70%),
  linear-gradient(#0C110E,#070B08)}
-.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(63,203,110,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(63,203,110,.08) 1px,transparent 1px);background-size:40px 40px;
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(63,203,110,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(63,203,110,.07) 1px,transparent 1px);background-size:40px 40px;
  -webkit-mask-image:linear-gradient(#000,transparent 92%)}
-canvas{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 32%,#000 48%)}
-.scene{position:absolute;inset:0;perspective:1450px;perspective-origin:58% 46%}
-.stack{position:absolute;left:455px;top:88px;width:740px;height:530px;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(20deg) rotateZ(-1.6deg)}
+canvas{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 34%,#000 52%)}
+.scene{position:absolute;inset:0;perspective:1500px;perspective-origin:62% 48%}
+.stack{position:absolute;left:500px;top:70px;width:700px;height:560px;transform-style:preserve-3d;transform:rotateX(9deg) rotateY(-22deg) rotateZ(2.2deg)}
 .win{position:absolute;border:2px solid #1F3A28;background:#0D1410;box-shadow:0 30px 60px rgba(0,0,0,.62)}
 .bar{height:34px;background:#101A14;border-bottom:1px solid #1F3A28;display:flex;align-items:center;padding:0 14px;font-size:15px;color:#93A597}
 .bar i{width:11px;height:11px;margin-right:8px;display:inline-block}
 pre{font:400 17px/25px JBM,monospace;color:#C9D6CC;padding:14px 18px;white-space:pre}
-.k{color:#6EE7A0}.s{color:#E8C56B}.n{color:#B8E0C8}.c{color:#6B7C70}.t{color:#9BE7C0}.p{color:#93A597}.m{color:#3FCB6E}
-.term{left:40px;top:250px;width:600px;height:220px;transform:translateZ(10px);border-color:#3FCB6E66}
-.term pre{color:#B3C8B8;font-size:18px;line-height:28px}
-.cls{left:-10px;top:36px;width:430px;height:200px;transform:translateZ(70px) rotateZ(-0.3deg)}
-.linq{left:220px;top:-18px;width:480px;height:198px;transform:translateZ(160px);border-color:#3FCB6E;box-shadow:0 30px 70px rgba(0,0,0,.72),0 0 42px rgba(63,203,110,.26)}
-.loop{left:310px;top:322px;width:380px;height:168px;transform:translateZ(220px) rotateZ(0.8deg);border-color:#2A8A4C;box-shadow:0 28px 64px rgba(0,0,0,.7),0 0 28px rgba(63,203,110,.16)}
+.k{color:#6EE7A0}.s{color:#E8C56B}.n{color:#B8E0C8}.c{color:#6B7C70}.t{color:#9BE7C0}.m{color:#3FCB6E}
+.term{left:-30px;top:360px;width:520px;height:190px;transform:translateZ(40px);border-color:#3FCB6E66}
+.term pre{color:#C9D6CC;font-size:18px;line-height:28px}
+.fun{left:40px;top:8px;width:470px;height:210px;transform:translateZ(120px) rotateZ(-1.4deg);border-color:#3FCB6E;box-shadow:0 28px 64px rgba(0,0,0,.7),0 0 36px rgba(63,203,110,.22)}
+.arr{left:360px;top:230px;width:390px;height:176px;transform:translateZ(210px) rotateZ(1.1deg);border-color:#2A8A4C;box-shadow:0 26px 60px rgba(0,0,0,.68)}
 .logo{position:absolute;left:70px;top:70px;width:150px;height:150px;border:8px solid #3FCB6E;background:#101A14;box-shadow:0 0 50px rgba(63,203,110,.3);display:flex;align-items:center;justify-content:center}
 .logo:before{content:"";position:absolute;inset:12px;border:3px solid #2A8A4C}
 .logo b{font:700 64px JBM;color:#F6F2E4;text-shadow:5px 5px 0 #1C3F27;position:relative}
 .name{position:absolute;left:70px;top:255px;font:700 50px/1.05 JBM;color:#F4F4ED;letter-spacing:-.04em}
 .name span{color:#3FCB6E}
-.sub{position:absolute;left:72px;top:335px;font:400 22px/1.5 JBM;color:#93A597;width:340px}
+.sub{position:absolute;left:72px;top:335px;font:400 22px/1.5 JBM;color:#93A597;width:360px}
 .sub em{color:#3FCB6E;font-style:normal}
-.fade{position:absolute;inset:0;background:radial-gradient(ellipse at 62% 50%,transparent 55%,rgba(7,11,8,.7) 100%);pointer-events:none}
+.fade{position:absolute;inset:0;background:radial-gradient(ellipse at 64% 48%,transparent 52%,rgba(7,11,8,.72) 100%);pointer-events:none}
 </style></head><body>
 <div class="bg"></div><div class="grid"></div><canvas id="rain" width="1280" height="720"></canvas>
 <div class="scene"><div class="stack">
- <div class="win term"><div class="bar"><i style="background:#3FCB6E"></i><i style="background:#2A8A4C"></i><i style="background:#1F3A28"></i>C#Lab – Programmausgabe</div><pre><span class="c">&gt;</span> Console.WriteLine(gruss)
+ <div class="win term"><div class="bar"><i style="background:#3FCB6E"></i><i style="background:#2A8A4C"></i><i style="background:#1F3A28"></i>C#Lab – Konsole</div><pre><span class="c">&gt;</span> Console.WriteLine(gruss)
 Hallo, Welt!
 <span class="c">&gt;</span> 365 * 24
 8760</pre></div>
- <div class="win cls"><div class="bar"><i style="background:#3FCB6E"></i>Spieler.cs</div><pre><span class="k">class</span> <span class="t">Spieler</span>
+ <div class="win fun"><div class="bar"><i style="background:#3FCB6E"></i>gruss.cs</div><pre><span class="k">string</span> gruss(<span class="k">string</span> name)
 {
-    <span class="k">public</span> <span class="k">string</span> Name;
-    <span class="k">public</span> <span class="k">int</span> Punkte;
-}</pre></div>
- <div class="win linq"><div class="bar"><i style="background:#3FCB6E"></i>LinqDemo.cs</div><pre><span class="k">var</span> top = zahlen
-    .<span class="m">Where</span>(n =&gt; n &gt; <span class="n">10</span>)
-    .<span class="m">OrderBy</span>(n =&gt; n);</pre></div>
- <div class="win loop"><div class="bar"><i style="background:#2A8A4C"></i>Schleife.cs</div><pre><span class="k">foreach</span> (<span class="k">var</span> zahl <span class="k">in</span> zahlen)
-{
-    Console.WriteLine(zahl);
-}</pre></div>
+    <span class="k">return</span> <span class="s">"Hallo, "</span> + name;
+}
+Console.WriteLine(gruss(<span class="s">"Lena"</span>));</pre></div>
+ <div class="win arr"><div class="bar"><i style="background:#2A8A4C"></i>liste.cs</div><pre><span class="k">var</span> tiere = <span class="k">new</span>[] {
+    <span class="s">"Katze"</span>, <span class="s">"Hund"</span> };
+tiere.Length</pre></div>
 </div></div>
 <div class="logo"><b>C#</b></div>
 <div class="name">C#<span>Lab</span></div>
@@ -59,8 +54,8 @@ let seed=11;const r0=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const g=document.getElementById('rain').getContext('2d');const Z=26;
 const G='abcdefghijklmnopqrstuvwxyz0123456789#;{}()[]<>=._*+!?%/\\'.split('');
 function regen(){seed=11;const r=r0;g.clearRect(0,0,1280,720);g.font='700 22px JBM, monospace';g.textAlign='center';g.textBaseline='middle';
-for(let c=0;c<1280/Z;c++){ if(r()<.38)continue; const rows=Math.floor(r()*14)+4,start=Math.floor(r()*(720/Z-rows+4))-2,fam=r()<.62?0:1;
- for(let i=0;i<rows;i++){const y=(start+i+.5)*Z;if(y<0)continue;const t=i/rows;const a=Math.pow(t,1.4)*.52+.03;
-  const col=fam?'42,138,76':'63,203,110';g.fillStyle=(i==rows-1)?'rgba(171,223,189,.82)':`rgba(${col},${a.toFixed(3)})`;g.fillText(G[Math.floor(r()*G.length)],(c+.5)*Z,y);}}}
+for(let c=0;c<1280/Z;c++){ if(r()<.42)continue; const rows=Math.floor(r()*12)+3,start=Math.floor(r()*(720/Z-rows+3))-1,fam=r()<.58?0:1;
+ for(let i=0;i<rows;i++){const y=(start+i+.5)*Z;if(y<0||y>720)continue;const t=i/rows;const a=Math.pow(t,1.35)*.5+.04;
+  const col=fam?'42,138,76':'63,203,110';g.fillStyle=(i==rows-1)?'rgba(171,223,189,.88)':`rgba(${col},${a.toFixed(3)})`;g.fillText(G[Math.floor(r()*G.length)],(c+.5)*Z,y);}}}
 regen();document.fonts.load('700 22px JBM').then(regen);document.fonts.ready.then(regen);
 </script></body></html>

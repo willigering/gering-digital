@@ -107,7 +107,7 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
         <li class="ls-lab-js"><a href="../jslab/">JSLab</a><span>JavaScript</span></li>
         <li class="ls-lab-py"><a href="../pythonlab/">PythonLab</a><span>Python</span></li>
         <li class="ls-lab-cs"><a href="../sharplab/">C#Lab</a><span>C# und .NET. Technisch das veröffentlichte SharpLab, nur einmal.</span></li>
-        <li class="ls-lab-sql"><strong>SQLLab</strong><span>SQL und Datenbanken. Noch nicht veröffentlicht.</span></li>
+        <li class="ls-lab-sql"><a href="../sqllab/">SQLLab</a><span>SQL und Datenbanken. Eigene Download-Seite, auch ohne die Suite.</span></li>
       </ul>
     </div>
   </section>
@@ -126,7 +126,7 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
         <article class="step"><span class="step-no">01</span><h3>Vier Labs</h3><p>JSLab, PythonLab, C#Lab und SQLLab stehen in einer Übersicht. Weitere Lernprogramme lassen sich später ergänzen.</p></article>
         <article class="step"><span class="step-no">02</span><h3>Installieren und öffnen</h3><p>Jede Karte zeigt die installierte und die verfügbare Version. Je nach Stand gibt es Installieren, Öffnen oder Aktualisieren, plus den Installationsordner und die Deinstallation.</p></article>
         <article class="step"><span class="step-no">03</span><h3>Lernstand bleibt</h3><p>Updates ersetzen nur das Programm. Lernstände, Projekte, Notizen und Einstellungen der Labs bleiben auf dem Rechner. Die Suite löscht diese Ordner nicht.</p></article>
-        <article class="step"><span class="step-no">04</span><h3>Ohne Anmeldung</h3><p>Die Update-Prüfung fragt bei GitHub nach der neuesten Version. Es wird kein Konto angelegt und kein Lerninhalt hochgeladen. SQLLab lässt sich erst installieren, wenn dafür ein Release vorliegt.</p></article>
+        <article class="step"><span class="step-no">04</span><h3>Ohne Anmeldung</h3><p>Die Update-Prüfung fragt bei GitHub nach der neuesten Version. Es wird kein Konto angelegt und kein Lerninhalt hochgeladen. SQLLab hat eine eigene Download-Seite und lässt sich auch ohne die Suite installieren.</p></article>
       </div>
     </div>
   </section>

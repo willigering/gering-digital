@@ -76,7 +76,7 @@ check(str_contains($page,'MIT-Lizenz') && !str_contains($page,'unter MIT'),'Wort
 check(str_contains($page,'DEV Suite') && str_contains($page,'JSLab') && str_contains($page,'PythonLab') && str_contains($page,'C#Lab') && str_contains($page,'SQLLab'),'Seite nennt DEV Suite und die vier Labs');
 check(!str_contains($page,'Lab Suite'),'Der alte Produktname steht nicht mehr auf der Seite');
 check(str_contains($page,'width="1480" height="980"'),'Der Screenshot hat die Maße des aufgenommenen Fensters');
-check(str_contains($page,'Noch nicht veröffentlicht'),'SQLLab ist als noch nicht veröffentlicht gekennzeichnet');
+check(str_contains($page,'href="../sqllab/"') && !str_contains($page,'Noch nicht veröffentlicht'),'SQLLab verlinkt die eigene Download-Seite');
 check(substr_count($page,'SharpLab')===1,'SharpLab wird nur als Hinweis zu C#Lab genannt');
 check(!str_contains($page,'sobald die Dateien veröffentlicht sind'),'Die Seite verweist auf den veröffentlichten Download');
 check(!str_contains(strtolower($page),'virustotal') && !str_contains($page,'Windows 10') && !str_contains($page,'Windows 11'),'Keine Virenscan- oder Windows-Versionsbehauptungen');
@@ -86,7 +86,12 @@ check(str_contains($page,'../datenschutz.php#labsuite') && str_contains(file_get
 $recht=file_get_contents("$root/datenschutz.php");
 check(str_contains($recht,'DEV Suite') && str_contains($recht,'api.github.com') && str_contains($recht,'keine Anmeldung') && str_contains($recht,'einstellungen.json'),'Datenschutz nennt DEV Suite, die lokale Datei und die GitHub-Updateprüfung');
 check(!str_contains($recht,'Lab Suite'),'Der Datenschutz nennt den sichtbaren Namen DEV Suite');
-check(str_contains($recht,'id="jslab"') && str_contains($recht,'id="pythonlab"') && str_contains($recht,'id="sharplab"'),'Datenschutz der Labs bleibt');
+check(str_contains($recht,'id="jslab"') && str_contains($recht,'id="pythonlab"') && str_contains($recht,'id="sharplab"') && str_contains($recht,'id="sqllab"'),'Datenschutz der Labs bleibt');
+$sql=file_get_contents("$root/sqllab/index.php");
+check(is_file("$root/sqllab/index.php") && str_contains($sql,'SQLLab-Setup.exe') && str_contains($sql,'SQLLab-Windows.zip'),'SQLLab-Seite verlinkt Installer und ZIP');
+check(str_contains($sql,'7945300f8ef596742a55b86f0f1e1439b7374ace4023cdd560d6f41db2a838db') && str_contains($sql,'b1e273da164fc5da7e2b41ab5eeb440b37e781a2133a8f9be3398a75e5313977'),'SQLLab-Prüfsummen von 1.0.0 stehen auf der Seite');
+check(str_contains($sql,'Willi Gering, Gering Digital') && str_contains($sql,'../datenschutz.php#sqllab'),'SQLLab nennt Urheber und Datenschutz');
+check(!str_contains($home,'sqllab-portal-card') && !str_contains(file_get_contents("$root/catalog_lib.php"),'catalog_sync_sqllab'),'Keine zusätzliche SQLLab-Kachel auf der Startseite');
 check(str_contains($page,'class="ls-back-button" href="../#apps">← Zurück</a>'),'Zurück-Knopf');
 check(!str_contains($page,'Convy') && !str_contains($page,'Desk Control') && !str_contains($page,'SchemaLab'),'Andere Programme stehen nicht in der Suite');
 check(str_contains($page,'gering-digital-logo-icon.png'),'Die Seite nutzt das vorhandene GD-Logo');
