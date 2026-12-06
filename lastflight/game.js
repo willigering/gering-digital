@@ -12,7 +12,7 @@ let G = null, overlay = 'menu', manual = false, lastT = 0, introPage = 0, hudT =
 const cam = { x: 0, y: 0, zoom: 1, shake: 0, snap: true, shift: 0 };
 const bg = { t1: makeStarTile(512, 90, 1, 2, '200,190,255'), t2: makeStarTile(512, 50, 2, 2, '230,220,255'), t3: makeStarTile(512, 22, 3, 3, '255,255,255'), cs: makeColorStarTile(512, 34, 9) };
 const shoots = [];
-const VERSION = 'v0.39e · 05.12.2026';
+const VERSION = 'v0.39f · 05.12.2026';
 let lastRun = null;
 
 /* ---------- Raketenwerte ---------- */
@@ -1417,7 +1417,7 @@ function updateLost(dt) {
   if (!lostDeco) lostDeco = buildLostDeco();
   const prev = L.zr; L.zr = lostCam(L); L.kz = clamp((prev / L.zr - 1) * (1 / 60 / Math.max(dt, 1e-4)), 0, 2);
   cam.zoom = L.z0 * L.zr; cam.shift = 0; cam.x += (r.pos.x - cam.x) * Math.min(1, dt * 6); cam.y += (r.pos.y - cam.y) * Math.min(1, dt * 6);
-  if (L.t - LZ.HOLD > LZ.END) { G = L.next; lostDeco = null; cam.zoom = endZoom; cam.x = P.pos.x; cam.y = P.pos.y; cam.shift = menuShift; cam.snap = false; setOverlay('menu'); }
+  if (L.t - LZ.HOLD > LZ.END) { G = L.next; lostDeco = null; cam.zoom = endZoom; cam.x = P.pos.x; cam.y = P.pos.y; cam.shift = menuShift; cam.snap = false; setOverlay('menu'); const mn = $('#menu'); mn.style.animation = 'hudin 1.4s ease-out'; setTimeout(() => { mn.style.animation = ''; }, 1500); }
 }
 // Hintergrund beim Auszoom: Sternstriche, Deko-Planeten (Tiefenebenen), Licht des neuen Planeten
 function drawLostBg() {
@@ -1440,7 +1440,7 @@ function lostNewPlanetView(L, st) {
 function drawLostTexts() {
   const L = G.lostFx; if (!L || L.delay > 0 || !L.z0) return; const t = L.t - LZ.HOLD, fa = (t0, t1, t2, t3) => clamp(Math.min((t - t0) / (t1 - t0), (t3 - t) / (t3 - t2)), 0, 1);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = 'bold ' + Math.round(Math.min(H * .05, W * .04)) + 'px "Courier New",Consolas,monospace';
-  let al = fa(-1.6, -1.0, 0, .7); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#ff9a8a'; ctx.shadowColor = '#ff5a4a'; ctx.shadowBlur = 14; ctx.fillText('YOU ARE LOST IN SPACE', W / 2, H * .16); ctx.shadowBlur = 0; }
+  let al = L.keep ? 0 : fa(-1.6, -1.0, 0, .7); if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#ff9a8a'; ctx.shadowColor = '#ff5a4a'; ctx.shadowBlur = 14; ctx.fillText('YOU ARE LOST IN SPACE', W / 2, H * .16); ctx.shadowBlur = 0; ctx.font = 'bold ' + Math.round(Math.min(H * .026, W * .022)) + 'px "Courier New",Consolas,monospace'; ctx.fillStyle = '#ffd0c8'; ctx.fillText(L.why || '', W / 2, H * .16 + Math.min(H * .05, W * .04)); }
   ctx.globalAlpha = 1;
 }
 function snapRun() {
@@ -1509,7 +1509,7 @@ if (key === 'sun') { for (const id of ['#hud', '#flightHud', '#toast', '#prompt'
 
 function startSpaceZoom(keep, delay) {
   const r0 = G.rocket, NP = PALS.length - 1, pal0 = (G.planets[0].palIdx % NP + 1 + Math.floor(Math.random() * (NP - 1))) % NP, ang0 = Math.random() * TAU;
-  G.lostFx = { t: 0, keep, delay: delay || 0, next: makeRun({ x: r0.pos.x + Math.cos(ang0) * 4200, y: r0.pos.y + Math.sin(ang0) * 4200 }, pal0) }; G.map = false; setOverlay(null);
+  G.lostFx = { t: 0, keep, why: G.cause && G.cause.type === 'lost' ? (G.cause.power ? 'Strom leer · kein Orbit mehr erreichbar' : 'Nur noch Landereserve · kein Orbit mehr erreichbar') : '', delay: delay || 0, next: makeRun({ x: r0.pos.x + Math.cos(ang0) * 4200, y: r0.pos.y + Math.sin(ang0) * 4200 }, pal0) }; G.map = false; setOverlay(null);
   for (const id of ['#hud', '#flightHud', '#toast', '#prompt', '#hint']) $(id).classList.add('hidden'); $('#mission').style.display = 'none';
 }
 function toMenuNextRun() {
@@ -1775,8 +1775,8 @@ function render() {
   ctx.setLineDash([]);
   const bodies = G.crash ? [...new Set(G.planets.concat(G.crash.planet))]
     : G.phase === 'flight' || G.phase === 'launch' ? G.planets.concat(G.field) : G.planets.concat(G.field.filter(B => !G.planets.includes(B)));
-  bodies.forEach(B => { if (!inView(B.pos, B.Rmean * 1.2 + 4 / z)) return; if (B.Rmean * z > 4) drawPlanet(B, z); else if (G.lostFx && G.lostFx.z0) { ctx.fillStyle = B.pal.base[3]; ctx.beginPath(); ctx.arc(B.pos.x, B.pos.y, Math.max(B.Rmean, 2 / z), 0, TAU); ctx.fill(); } }); // beim Auszoom bleiben Planeten als kleine Punkte stehen statt zu verschwinden
-  drawHazards(z, inView);
+  bodies.forEach(B => { if (G.lostFx && G.lostFx.z0 && B !== P) return; if (B.Rmean * z > 4 && inView(B.pos, B.Rmean * 1.2)) drawPlanet(B, z); }); // beim Auszoom nur der verlorene Planet, keine fremden Planeten
+  if (!(G.lostFx && G.lostFx.z0 && !G.lostFx.keep)) drawHazards(z, inView);
   if (G.phase === 'flight' && !G.crash) {
     sensed().forEach(D => { const dd = D._d || 1e9; if (dd < zoneR(D) * 1.3) { ctx.lineWidth = 1.5 / z; ctx.setLineDash([16 / z, 12 / z]); ctx.strokeStyle = 'rgba(255,180,84,.16)'; ctx.beginPath(); ctx.arc(D.pos.x, D.pos.y, zoneR(D), 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
     const sp = Math.hypot(r.vel.x, r.vel.y), pc = G.flight && G.flight.pred;
@@ -1812,13 +1812,13 @@ function render() {
   if (L) { L.iconNow = icon; L.dot = rocketUnitsH(r) * z * icon < 4; }
   if (G.phase === 'ground' || G.phase === 'exit') { const pose = rocketPose(P, P.padAng, 0); drawRocketAt(r, pose.pos, pose.rot, { leg: 1, feet: pose.feet, flame: 0, icon: 1 }); }
   else if (!G.crash && G.phase === 'landing') drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.landing.feet, flame: r.flame, icon });
-  else if (!G.crash && G.over !== 'sun' && !(G.over === 'hull' && G.lostFx)) {
+  else if (!G.crash && G.over !== 'sun' && !(G.over === 'hull' && G.lostFx) && !(L && L.zr < .01)) {
     { // Flammenlicht auf Boden und Rakete, skaliert mit Nähe zum Planeten
       const alt = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean, near = clamp(1 - alt / 420, 0, 1), fl = Math.min(1, r.flame);
       if (fl > .05 && near > 0 && (G.phase === 'launch' || G.phase === 'flight')) { const a = G.launch ? G.launch.ang : P.padAng, b = { x: P.pos.x + Math.cos(a) * (surfAt(P, a) + 4), y: P.pos.y + Math.sin(a) * (surfAt(P, a) + 4) }; glow(b.x, b.y, 120 + 160 * fl, '255,140,50', .3 * fl * near); glow(r.pos.x, r.pos.y, rocketUnitsH(r) * .8, '255,170,90', .22 * fl * near); } }
     { const alt = Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean; FLAME_EX = G.phase === 'launch' || G.phase === 'flight' ? clamp(alt / 520, 0, 1) : .35; }
     drawRocketAt(r, r.pos, r.rot, { leg: r.leg, feet: G.phase === 'launch' ? rocketPose(curP(), G.launch.ang, Math.max(0, Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) - P.Rmean - 10 - rocketUnitsH(r) * .4)).feet : null, flame: r.flame, icon });
-    if (L && L.dot) { const k = 1 / z; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,220,170,${.55 + .25 * Math.sin(animT * 4)})`; ctx.beginPath(); ctx.arc(r.pos.x, r.pos.y, 2.2 * k, 0, TAU); ctx.fill(); ctx.restore(); } // nur Zusatz: Leuchtpunkt, Rakete bleibt maßstabsgetreu
+    if (L && L.dot) { const k = 1 / z; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,220,170,${(.55 + .25 * Math.sin(animT * 4)) * (L.zr === undefined ? 1 : clamp((L.zr - .003) / .03, 0, 1))})`; ctx.beginPath(); ctx.arc(r.pos.x, r.pos.y, 2.2 * k, 0, TAU); ctx.fill(); ctx.restore(); } // nur Zusatz: Leuchtpunkt, Rakete bleibt maßstabsgetreu
   }
   if (G.player.vis && (G.phase === 'ground' || G.phase === 'exit') && P.Rmean * z > 20) {
     const pl = G.player, ph = pl.h || 0; ctx.save(); ctx.translate(P.pos.x + Math.cos(pl.ang) * (pl.r + ph), P.pos.y + Math.sin(pl.ang) * (pl.r + ph)); ctx.rotate(pl.ang + PI / 2);
