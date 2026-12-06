@@ -85,8 +85,8 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
         <div class="hero-meta"><?php if ($version !== ''): ?><span><b>Version <?=e($version)?></b></span><?php endif; ?><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
       </div>
       <div class="hero-visual">
-        <a class="hero-art-wrap" href="../assets/labsuite-screenshot.webp" aria-label="DEV-Suite-Fenster in voller Größe öffnen" aria-haspopup="dialog" aria-controls="ls-preview">
-          <img src="../assets/labsuite-screenshot.webp" width="1480" height="980" alt="DEV Suite mit den Karten von JSLab, PythonLab, C#Lab und SQLLab">
+        <a class="hero-art-wrap" href="../assets/labsuite-screenshot.webp?v=20261206-code" aria-label="DEV-Suite-Fenster in voller Größe öffnen" aria-haspopup="dialog" aria-controls="ls-preview">
+          <img src="../assets/labsuite-screenshot.webp?v=20261206-code" width="1480" height="980" alt="DEV Suite mit den Karten von JSLab, PythonLab, C#Lab und SQLLab">
         </a>
         <p class="hero-caption">DEV Suite unter Windows · Ansicht vergrößern</p>
       </div>
@@ -208,7 +208,7 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
 
 <dialog class="ls-preview" id="ls-preview" aria-labelledby="ls-preview-title">
   <div class="ls-preview-header"><span id="ls-preview-title">DEV Suite · Fenster</span><button type="button" class="ls-preview-close" aria-label="Vorschau schließen" autofocus>×</button></div>
-  <img src="../assets/labsuite-screenshot.webp" width="1480" height="980" alt="DEV Suite mit den Karten von JSLab, PythonLab, C#Lab und SQLLab">
+  <img src="../assets/labsuite-screenshot.webp?v=20261206-code" width="1480" height="980" alt="DEV Suite mit den Karten von JSLab, PythonLab, C#Lab und SQLLab">
 </dialog>
 <footer>
   <div class="wrap footer">

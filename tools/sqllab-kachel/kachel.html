@@ -32,17 +32,17 @@ pre{font:400 17px/25px JBM,monospace;color:#D5E4F2;padding:14px 18px;white-space
 </style></head><body>
 <div class="bg"></div><div class="grid"></div><canvas id="rain" width="1280" height="720"></canvas>
 <div class="scene"><div class="stack">
- <div class="win term"><div class="bar"><i style="background:#3AA0FF"></i><i style="background:#2A6CB0"></i><i style="background:#1A3048"></i>SQLLab – Konsole</div><pre><span class="c">&gt;</span> SELECT COUNT(*) FROM Kunden
+ <div class="win term"><div class="bar"><i style="background:#3AA0FF"></i><i style="background:#2A6CB0"></i><i style="background:#1A3048"></i>SQLLab – Konsole</div><pre><span class="c">&gt;</span> SELECT COUNT(*) FROM Kunden;
 3
-<span class="c">&gt;</span> 7 * 6
+<span class="c">&gt;</span> SELECT 7 * 6;
 42</pre></div>
  <div class="win fun"><div class="bar"><i style="background:#3AA0FF"></i>abfrage.sql</div><pre><span class="k">SELECT</span> k.Name, b.Betrag
 <span class="k">FROM</span> Kunden k
 <span class="k">JOIN</span> Bestellungen b
-  <span class="k">ON</span> b.KundenID = k.ID</pre></div>
+  <span class="k">ON</span> b.KundenID = k.ID;</pre></div>
  <div class="win arr"><div class="bar"><i style="background:#2A6CB0"></i>liste.sql</div><pre><span class="k">SELECT</span> Name, Stadt
 <span class="k">FROM</span> Kunden
-<span class="k">WHERE</span> Stadt = <span class="s">'Berlin'</span></pre></div>
+<span class="k">WHERE</span> Stadt = <span class="s">'Berlin'</span>;</pre></div>
 </div></div>
 <div class="logo"><b>SQL</b></div>
 <div class="name">SQL<span>Lab</span></div>
