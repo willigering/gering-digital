@@ -53,8 +53,8 @@ function catalog_sync(PDO $db): void {
         'download',
         'windows',
     ], '/deskrecall/');
-    catalog_sync_app($db, 'catalog_sync_labsuite', 'Lab Suite', [
-        'Die gemeinsame Zentrale für die IT-Lernprogramme. Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab. Version 0.1.0.',
+    catalog_sync_app($db, 'catalog_sync_labsuite', 'DEV Suite', [
+        'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab.',
         'https://github.com/willigering/LabSuite/releases/latest/download/LabSuite-Setup.exe',
         '',
         'https://github.com/willigering/LabSuite',
@@ -77,6 +77,16 @@ function catalog_sync(PDO $db): void {
     // Einmalige, sichere Umbenennung: nur den unveränderten Katalognamen SharpLab ersetzen.
     // Admin-Änderungen am Namen und alle anderen Felder bleiben unangetastet.
     catalog_rename_if_stock($db, 'catalog_update_csharplab_name', 'SharpLab', 'C#Lab', '/sharplab/');
+    // Einmalig: nur die unveränderte Katalogzeile Lab Suite umbenennen und den alten Satz ersetzen.
+    // Der Merker catalog_sync_labsuite bleibt gesetzt, damit kein zweiter Eintrag entsteht.
+    catalog_rename_if_stock($db, 'catalog_rename_labsuite_devsuite', 'Lab Suite', 'DEV Suite', '/labsuite/');
+    catalog_update_description_if_stock(
+        $db,
+        'catalog_update_labsuite_devsuite_text',
+        'DEV Suite',
+        'Die gemeinsame Zentrale für die IT-Lernprogramme. Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab. Version 0.1.0.',
+        'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab.'
+    );
 }
 
 /**

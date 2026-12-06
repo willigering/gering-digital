@@ -22,4 +22,17 @@
     document.documentElement.classList.remove('ls-preview-open');
     trigger.focus({ preventScroll: true });
   });
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const value = button.getAttribute('data-copy') || '';
+      const original = button.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = 'Kopiert';
+      } catch {
+        button.textContent = 'Nicht kopiert';
+      }
+      window.setTimeout(() => { button.textContent = original; }, 1600);
+    });
+  });
 })();

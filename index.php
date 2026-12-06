@@ -211,7 +211,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
         $isDeskControl=strcasecmp($app['name']??'','Desk Control')===0 || ($app['details_url']??'')==='/deskcontrol/';
         $isPythonLab=(($app['name']??'')==='PythonLab' || ($app['details_url']??'')==='/pythonlab/') && is_file(__DIR__.'/assets/pythonlab-kachel.webp');
         $isJSLab=(($app['name']??'')==='JSLab' || ($app['details_url']??'')==='/jslab/') && is_file(__DIR__.'/assets/jslab-kachel.webp');
-        $isLabSuite=(($app['name']??'')==='Lab Suite' || ($app['details_url']??'')==='/labsuite/') && is_file(__DIR__.'/assets/labsuite-kachel.webp');
+        $isLabSuite=(($app['name']??'')==='DEV Suite' || ($app['name']??'')==='Lab Suite' || ($app['details_url']??'')==='/labsuite/') && is_file(__DIR__.'/assets/labsuite-kachel.webp');
         $isHtml=!empty($app['is_html']); $isPortal=$isHtml||$isSharpLab||$isDeskControl||$isPythonLab||$isJSLab||$isLabSuite;
         $category=$app['category']??'apps';
         $projectType=match(true) {
@@ -225,7 +225,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
           <?php elseif($isDeskControl): ?><a class="html-card-link" href="/deskcontrol/" aria-label="Desk Control – Windows-App öffnen"></a>
           <?php elseif($isPythonLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/pythonlab/')?>" aria-label="PythonLab – Windows-App öffnen"></a>
           <?php elseif($isJSLab): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/jslab/')?>" aria-label="JSLab – Windows-App öffnen"></a>
-          <?php elseif($isLabSuite): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/labsuite/')?>" aria-label="Lab Suite – Windows-App öffnen"></a>
+          <?php elseif($isLabSuite): ?><a class="html-card-link" href="<?=e($app['details_url']?:'/labsuite/')?>" aria-label="DEV Suite – Windows-App öffnen"></a>
           <?php elseif($isHtml): ?><a class="html-card-link" href="/<?=rawurlencode($app['slug'])?>/" aria-label="<?=e($app['name'])?> – im Browser öffnen"></a><?php endif; ?>
           <div class="icon-wrap<?=($isSharpLab||$isDeskControl||$isPythonLab||$isJSLab||$isLabSuite||($isHtml&&!empty($app['preview_image'])))?' html-preview-wrap'.($isSharpLab||$isDeskControl||$isPythonLab||$isJSLab||$isLabSuite||in_array($app['slug']??'',['speed','perlenwahn','zombies','contra','lastflight'],true)?' project-preview-wide':''):''?>">
             <?php if($isSharpLab): ?>
@@ -235,7 +235,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
             <?php elseif($isJSLab): ?>
               <img class="html-preview-image jslab-cover" loading="lazy" decoding="async" src="assets/jslab-kachel.webp" width="1280" height="720" alt="JSLab – Code-Fenster mit JavaScript-Beispielen in schräger Ansicht über einem Terminal">
             <?php elseif($isLabSuite): ?>
-              <img class="html-preview-image labsuite-cover" loading="lazy" decoding="async" src="assets/labsuite-kachel.webp" width="1280" height="720" alt="Lab Suite – Übersicht mit JSLab, PythonLab, C#Lab und SQLLab">
+              <img class="html-preview-image labsuite-cover" loading="lazy" decoding="async" src="assets/labsuite-kachel.webp" width="1280" height="720" alt="DEV Suite – Übersicht mit JSLab, PythonLab, C#Lab und SQLLab">
             <?php elseif($isDeskControl): ?>
               <img class="html-preview-image desk-control-cover" loading="lazy" decoding="async" src="assets/desk-control-preview.webp" width="1280" height="720" alt="Desk Control – drei verschränkte Silberrahmen">
             <?php elseif($isHtml&&!empty($app['preview_image'])): ?>

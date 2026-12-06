@@ -1,11 +1,11 @@
-/* Lab Suite: fast schwarzer Grund, violetter Akzent, kein Gold als Fläche. */
+/* DEV Suite: Fenstergrund #09090F, Akzent #C084FC. */
 .labsuite-page{
   --ls-accent:#C084FC;
-  --ls-violet:#A855F7;
+  --ls-violet:#C084FC;
   --content:1400px;
   position:relative;
-  background:#07060C;
-  color:#f4f1fa;
+  background:#09090F;
+  color:#F4F4F6;
 }
 .labsuite-page main{overflow:visible;position:relative;z-index:1;}
 .ls-grid{
@@ -17,7 +17,7 @@
     linear-gradient(rgba(168,85,247,.10) 1px, transparent 1px),
     linear-gradient(90deg, rgba(168,85,247,.10) 1px, transparent 1px);
   background-size:28px 28px;
-  animation:ls-drift 48s linear infinite;
+  animation:none;
 }
 .ls-glow{
   position:fixed;
@@ -25,10 +25,6 @@
   z-index:0;
   pointer-events:none;
   background:radial-gradient(ellipse 70% 42% at 50% -8%, rgba(124,58,237,.28), transparent 70%);
-}
-@keyframes ls-drift{
-  from{transform:translate3d(0,0,0);}
-  to{transform:translate3d(-28px,-28px,0);}
 }
 .section-shell{width:min(100%,var(--content));margin-inline:auto;padding-inline:32px;}
 .labsuite-page .hero{padding:34px 0 56px;position:relative;z-index:1;}
@@ -45,14 +41,17 @@
 .labsuite-page .primary-action,.labsuite-page .portable-action,.labsuite-page .secondary-action{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:48px;padding:12px 19px;font-size:14px;font-weight:750;border-radius:10px;text-decoration:none;transition:transform .2s,background .2s,box-shadow .2s;}
 .labsuite-page .primary-action{color:#140818;background:#C084FC;border:1px solid #C084FC;}
 .labsuite-page .primary-action:hover{background:#D8B4FE;transform:translateY(-2px);box-shadow:0 8px 24px #a855f733;}
-.labsuite-page .portable-action{color:#161406;background:#F7DF1E;border:1px solid #F7DF1E;}
-.labsuite-page .portable-action:hover{background:#FFE56A;transform:translateY(-2px);box-shadow:0 8px 24px #f7df1e33;}
+.labsuite-page .portable-action{color:#F4F4F6;background:#1A1A25;border:1px solid #383849;}
+.labsuite-page .portable-action:hover{background:#242433;transform:translateY(-2px);}
+.labsuite-page .source-link{color:#A6A6B6;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px;}
+.labsuite-page .source-link:hover{color:#F4F4F6;}
+.labsuite-page .source-link:focus-visible{outline:3px solid #C084FC;outline-offset:3px;}
 .labsuite-page .secondary-action{color:#f4f1fa;background:#16121c;border:1px solid #ffffff26;}
 .labsuite-page .secondary-action:hover{background:#221c2c;transform:translateY(-2px);}
 .labsuite-page .hero-meta{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:20px;color:#b7a8cc;font-size:13px;}
 .labsuite-page .hero-meta b{color:#f6f3fb;font-weight:650;}
 .labsuite-page .hero-visual{position:relative;min-width:0;width:100%;max-width:620px;justify-self:center;}
-.labsuite-page .hero-art-wrap{display:block;position:relative;width:100%;overflow:hidden;border:1px solid #a855f755;border-radius:14px;background:#07060C;box-shadow:0 28px 60px #0008,0 0 0 1px #a855f722;cursor:zoom-in;}
+.labsuite-page .hero-art-wrap{display:block;position:relative;width:100%;overflow:hidden;border:1px solid #a855f755;border-radius:14px;background:#09090F;box-shadow:0 28px 60px #0008,0 0 0 1px #a855f722;cursor:zoom-in;}
 .labsuite-page .hero-art-wrap:hover{border-color:#c084fc;}
 .labsuite-page .hero-art-wrap:focus-visible{outline:3px solid #c084fc;outline-offset:5px;}
 .labsuite-page .hero-art-wrap img{display:block;width:100%;height:auto;}
@@ -64,7 +63,7 @@
 .labsuite-page .section-count{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b7a8cc;white-space:nowrap;}
 .ls-section{padding:64px 0;position:relative;z-index:1;}
 .labsuite-page .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
-.labsuite-page .step{border:1px solid #a855f733;border-radius:12px;padding:22px 22px 20px;background:linear-gradient(160deg,rgba(168,85,247,.10),rgba(7,6,12,.88));}
+.labsuite-page .step{border:1px solid #a855f733;border-radius:12px;padding:22px 22px 20px;background:linear-gradient(160deg,rgba(168,85,247,.10),rgba(9,9,15,.88));}
 .labsuite-page .step-no{display:block;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:12px;letter-spacing:.12em;color:var(--ls-accent);margin-bottom:12px;}
 .labsuite-page .step h3{font-size:18px;margin:0 0 10px;letter-spacing:-.02em;font-weight:750;color:#f6f3fb;}
 .labsuite-page .step p{margin:0;color:#c8bdd6;font-size:15px;line-height:1.65;}
@@ -77,19 +76,33 @@
 .ls-sum-intro a{color:#C084FC;text-decoration:underline;text-underline-offset:3px;}
 .ls-sum-intro code{font-family:ui-monospace,Consolas,monospace;color:#C084FC;}
 .ls-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
-.ls-sum-card{border:1px solid #a855f733;border-radius:12px;padding:22px 24px 18px;background:linear-gradient(160deg,rgba(168,85,247,.10),rgba(7,6,12,.88));}
+.ls-sum-card{border:1px solid #a855f733;border-radius:12px;padding:22px 24px 18px;background:linear-gradient(160deg,rgba(168,85,247,.10),rgba(9,9,15,.88));}
 .ls-sum-card h3{margin:0 0 6px;font-size:18px;letter-spacing:-.02em;color:#f6f3fb;}
 .ls-sum-meta{font-size:13px;color:var(--ls-accent);margin:0 0 12px;}
 .ls-hash{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin:0;}
 .ls-hash span{font-size:12px;letter-spacing:.08em;color:#C084FC;font-weight:700;}
 .ls-hash code{display:block;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;color:#f3e8ff;overflow-wrap:anywhere;word-break:break-all;user-select:all;background:#0006;padding:10px 12px;}
+.hash-copy{align-self:flex-start;margin-top:8px;min-height:36px;padding:6px 12px;border:1px solid #383849;border-radius:8px;background:#1A1A25;color:#F4F4F6;font:650 13px inherit;cursor:pointer;}
+.hash-copy:focus-visible{outline:3px solid #C084FC;outline-offset:2px;}
+.ls-hinweis{margin:0 0 16px;color:#A6A6B6;line-height:1.6;max-width:62ch;}
+.ls-unavailable{margin:0;color:#A6A6B6;line-height:1.6;}
+.ls-labs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0;}
+.ls-labs li{border:1px solid #282833;border-left:3px solid var(--lab,#C084FC);border-radius:10px;background:#13131D;padding:14px 16px;}
+.ls-labs strong,.ls-labs a{display:block;color:#F4F4F6;font-weight:750;text-decoration:none;margin-bottom:6px;}
+.ls-labs a:hover{color:#C084FC;}
+.ls-labs a:focus-visible{outline:3px solid #C084FC;outline-offset:3px;}
+.ls-labs span{display:block;color:#A6A6B6;font-size:14px;line-height:1.5;}
+.ls-lab-js{--lab:#F7DF1E;}
+.ls-lab-py{--lab:#79B5E5;}
+.ls-lab-cs{--lab:#3FCB6E;}
+.ls-lab-sql{--lab:#3AA0FF;}
 .ls-credit{padding:8px 0 24px;}
 .labsuite-page .ls-back-section{padding:20px 0 68px;position:relative;z-index:1;}
 .labsuite-page .ls-back-wrap{display:flex;justify-content:center;}
 .labsuite-page .ls-back-button{display:inline-flex;align-items:center;justify-content:center;min-width:168px;min-height:48px;padding:12px 24px;border:1px solid #ffffff45;border-radius:10px;background:#16121cd9;color:#f6f3fb;font-size:15px;font-weight:750;text-decoration:none;}
 .labsuite-page .ls-back-button:hover{background:#221c2c;border-color:#c084fc99;}
 .labsuite-page .ls-back-button:focus-visible{outline:3px solid #c084fc;outline-offset:3px;}
-.ls-preview{box-sizing:border-box;width:min(1600px,calc(100vw - 40px));max-width:none;max-height:calc(100dvh - 40px);padding:0;border:1px solid #c084fc88;border-radius:14px;background:#07060C;color:#f6f3fb;box-shadow:0 30px 100px #000b;overflow:auto;}
+.ls-preview{box-sizing:border-box;width:min(1600px,calc(100vw - 40px));max-width:none;max-height:calc(100dvh - 40px);padding:0;border:1px solid #c084fc88;border-radius:14px;background:#09090F;color:#f6f3fb;box-shadow:0 30px 100px #000b;overflow:auto;}
 .ls-preview::backdrop{background:#04030ad9;}
 .ls-preview-header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:8px 16px;font-size:16px;}
 .ls-preview-close{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#f6f3fb;font-size:30px;cursor:pointer;}
@@ -103,7 +116,7 @@ html.ls-preview-open{overflow:hidden;}
   .labsuite-page .primary-action:hover,.labsuite-page .portable-action:hover,.labsuite-page .secondary-action:hover{transform:none;}
 }
 @media (max-width:900px){
-  .labsuite-page .hero-inner,.ls-facts-grid,.labsuite-page .steps,.ls-sum-grid{grid-template-columns:1fr;}
+  .labsuite-page .hero-inner,.ls-facts-grid,.labsuite-page .steps,.ls-sum-grid,.ls-labs{grid-template-columns:1fr;}
   .labsuite-page .hero{padding:36px 0 28px;}
   .ls-section{padding:44px 0;}
   .section-shell,.labsuite-page .hero-inner{padding-inline:20px;}
