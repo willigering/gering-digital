@@ -1,0 +1,47 @@
+"""Private project plan: real HTTP auth, CSRF, persistence, conflicts and import."""
+import http.cookiejar,json,os,re,socket,subprocess,tempfile,time,urllib.request,urllib.error,urllib.parse
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory() as temp:
+ env={**os.environ,'GD_DB_PATH':temp+'/site.sqlite'}
+ subprocess.run(['php','-r',"require 'lib.php'; db()->prepare('INSERT INTO users(username,password_hash) VALUES(?,?)')->execute(['plan-test',password_hash('test-password-only',PASSWORD_DEFAULT)]);"],cwd=root,env=env,check=True,stdout=subprocess.DEVNULL)
+ with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+ server=subprocess.Popen(['php','-d','session.save_path='+temp,'-S',f'127.0.0.1:{port}','-t',str(root)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ jar=http.cookiejar.CookieJar();client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar));base=f'http://127.0.0.1:{port}'
+ def req(path,data=None,token=None,form=False):
+  headers={};body=None
+  if data is not None:
+   if form:
+    body=urllib.parse.urlencode(data).encode();headers['Content-Type']='application/x-www-form-urlencoded'
+   else:body=json.dumps(data).encode();headers['Content-Type']='application/json'
+  if token:headers['X-CSRF-Token']=token
+  try:r=client.open(urllib.request.Request(base+path,data=body,headers=headers))
+  except urllib.error.HTTPError as e:r=e
+  text=r.read().decode();return r.status,text,r.headers
+ try:
+  for _ in range(100):
+   try:status,html,headers=req('/plan/');break
+   except OSError:time.sleep(.05)
+  assert status==200 and 'Projektplan öffnen' in html and 'id="projects"' not in html
+  assert 'no-store' in (headers['Cache-Control'] or '') and 'noindex' in headers['X-Robots-Tag']
+  assert req('/plan/api.php')[0]==401
+  token=re.search('name="csrf-token" content="([^"]+)"',html)[1]
+  status,html,_=req('/plan/',{'action':'login','csrf':token,'username':'plan-test','password':'wrong'},form=True);assert 'stimmt nicht' in html
+  status,html,_=req('/plan/',{'action':'login','csrf':token,'username':'plan-test','password':'test-password-only'},form=True);assert 'id="projects"' in html
+  assert req('/plan/api.php',{'action':'save'})[0]==403
+  project=dict(title='<script>private idea</script>',category='Apps & Tools',status='Idee',started_on='2026-12-06',date_kind='Erstmals besprochen',description='private description',next_step='next',url='https://example.com')
+  assert req('/plan/api.php',{'action':'save',**project},token)[0]==200
+  items=json.loads(req('/plan/api.php')[1])['projects'];assert len(items)==1;p=items[0]
+  assert req('/plan/api.php',{'action':'note','project_id':p['id'],'body':'Eine datierte Notiz'},token)[0]==200
+  assert req('/plan/api.php',{'action':'save',**p,'title':'old version'},token)[0]==409
+  p=json.loads(req('/plan/api.php')[1])['projects'][0];assert p['notes'][0]['body']=='Eine datierte Notiz';assert re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z',p['notes'][0]['created_at'])
+  assert req('/plan/api.php',{'action':'save',**p,'url':'javascript:alert(1)'},token)[0]==422
+  assert req('/plan/api.php',{'action':'save',**p,'started_on':'2026-02-31'},token)[0]==422
+  assert req('/plan/api.php',{'action':'save',**p,'title':'Updated'},token)[0]==200
+  assert req('/plan/api.php',{'action':'note','project_id':'missing','body':'x'},token)[0]==404
+  response=json.loads(req('/plan/api.php',{'action':'import','projects':[p]},token)[1]);assert response['added']==1
+  response=json.loads(req('/plan/api.php',{'action':'import','projects':[p]},token)[1]);assert response['added']==0
+  assert req('/plan/api.php',{'action':'logout'},token)[0]==200
+  assert req('/plan/api.php')[0]==401
+  print('PASS: login, private data, CSRF, project persistence, dated notes, edit conflicts, validation, import, logout')
+ finally:server.terminate();server.wait()
