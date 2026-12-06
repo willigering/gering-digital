@@ -121,15 +121,15 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await suite.count(),1,'One DEV Suite portal');
     assert.equal(await suite.getAttribute('data-category'),'windows');
     assert.equal(await suite.locator('a.html-card-link').getAttribute('href'),'/labsuite/');
-    assert.equal(await suite.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/labsuite-kachel.webp?v=20261206-portal');
+    assert.equal(await suite.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/labsuite-kachel.webp?v=20261206-netlab');
     assert.equal(await suite.locator('h3').innerText(),'DEV Suite');
     const portal=await browser.newPage();
     for(const width of [1440,390]){
       await portal.setViewportSize({width,height:900});
       await portal.goto(base+'/labsuite/',{waitUntil:'networkidle'});
-      assert.equal(await portal.locator('.ls-module-card').count(),4,'Portal contains four individual Labs');
+      assert.equal(await portal.locator('.ls-module-card').count(),5,'Portal contains five individual Labs');
       assert.ok(await portal.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Portal fits desktop and mobile');
-      for(const [detail,repo] of [['jslab','JSLab'],['pythonlab','PythonLab'],['sharplab','SharpLab'],['sqllab','SQLLab']]){
+      for(const [detail,repo] of [['jslab','JSLab'],['pythonlab','PythonLab'],['sharplab','SharpLab'],['sqllab','SQLLab'],['netlab','NetLab']]){
         const card=portal.locator('.ls-module-card').filter({has:portal.locator(`.ls-module-art[href="../${detail}/"]`)});
         assert.equal(await card.count(),1);
         assert.equal(await card.locator('.primary-action').getAttribute('href'),`https://github.com/willigering/${repo}/releases/latest/download/${repo}-Setup.exe`);

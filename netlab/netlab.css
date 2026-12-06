@@ -1,0 +1,98 @@
+/* NetLab-Detailseite: gleiche Struktur wie die anderen Labs, in Türkis #00D9DF auf #080F17. */
+.netlab-page{--nl:#00D9DF;--nl-ink:#B7F6F8;--content:1400px;position:relative;background:#080F17;}
+.netlab-page main{overflow:visible;position:relative;z-index:1;}
+.section-shell{width:min(100%,var(--content));margin-inline:auto;padding-inline:32px;}
+.netlab-page .hero{padding:34px 0 56px;position:relative;z-index:1;}
+.netlab-page .hero-inner{width:min(100%,var(--content));margin:auto;padding-inline:32px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(30px,4vw,64px);align-items:center;}
+.netlab-page .hero-copy{position:relative;z-index:2;min-width:0;max-width:1050px;}
+.netlab-page .kicker,.netlab-page .eyebrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:10px;font-weight:850;letter-spacing:.24em;text-transform:uppercase;color:#8A9DAF;margin-bottom:22px;}
+.netlab-page .hero h1{font-size:clamp(34px,4.4vw,56px);font-weight:1000;line-height:1.02;letter-spacing:-.055em;text-transform:uppercase;margin:0 0 24px;text-wrap:balance;color:#E8F1F7;}
+.netlab-page .hero h1 span{color:var(--nl);display:block;}
+.netlab-page .hero-strip{display:flex;gap:11px;align-items:center;flex-wrap:wrap;font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--nl);margin-bottom:16px;}
+.netlab-page .hero-strip i{width:15px;height:1px;background:#00d9df99;}
+.netlab-page .hero-lead{font-size:16px;line-height:1.75;color:#8A9DAF;max-width:540px;margin-bottom:26px;}
+.netlab-page .hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;}
+.netlab-page .primary-action,.netlab-page .portable-action,.netlab-page .secondary-action{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:48px;padding:12px 19px;font-size:13px;font-weight:850;border-radius:10px;transition:transform .2s,background .2s,box-shadow .2s;}
+.netlab-page .primary-action{color:#061018;background:var(--nl);border:1px solid var(--nl);}
+.netlab-page .primary-action:hover{background:#7af0f4;transform:translateY(-2px);box-shadow:0 8px 24px #0004;}
+.netlab-page .portable-action{color:#061018;background:var(--nl-ink);border:1px solid var(--nl-ink);}
+.netlab-page .portable-action:hover{background:#e7fbfb;transform:translateY(-2px);}
+.netlab-page .secondary-action{color:#E8F1F7;background:#101C28;border:1px solid #ffffff26;}
+.netlab-page .secondary-action:hover{background:#132431;transform:translateY(-2px);}
+.netlab-page .hero-meta{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:20px;color:#8A9DAF;font-size:11px;}
+.netlab-page .hero-meta span{display:inline-flex;align-items:center;gap:5px;}
+.netlab-page .hero-meta b{color:#E8F1F7;font-weight:650;}
+.netlab-page .hero-meta span+span:before{content:"";width:3px;height:3px;background:#6e8188;border-radius:50%;margin-right:8px;}
+.netlab-page .hero-visual{position:relative;min-width:0;width:100%;max-width:560px;justify-self:center;}
+.netlab-page .hero-art-wrap{display:block;position:relative;width:100%;overflow:hidden;border:1px solid #00d9df33;border-radius:14px;background:#080F17;box-shadow:0 28px 60px #0008,0 0 0 1px #00d9df14;cursor:zoom-in;}
+.netlab-page .hero-art-wrap:focus-visible{outline:3px solid #7af0f4;outline-offset:5px;}
+.netlab-page .hero-art-wrap img{display:block;width:100%;height:auto;}
+.netlab-page .hero-caption{margin:12px 0 0;font-size:14px;color:#8A9DAF;text-align:center;}
+.netlab-page .section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:24px;}
+.netlab-page .section-heading h2,.netlab-page .nl-facts h2{font-size:clamp(26px,3.3vw,38px);font-weight:1000;line-height:1.08;letter-spacing:-.05em;text-transform:uppercase;margin:10px 0 12px;text-wrap:balance;color:#E8F1F7;}
+.netlab-page .section-heading p{color:#8A9DAF;line-height:1.7;max-width:670px;font-size:14px;margin-bottom:0;}
+.netlab-page .section-count{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8A9DAF;white-space:nowrap;}
+.nl-section{padding:64px 0;position:relative;z-index:1;}
+.netlab-page .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.netlab-page .step{border:1px solid var(--line);padding:22px 22px 20px;background:linear-gradient(160deg,rgba(0,217,223,.10),rgba(8,15,23,.78));}
+.netlab-page .step-no{display:block;font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:800;font-size:11px;letter-spacing:.12em;color:var(--nl);margin-bottom:12px;}
+.netlab-page .step h3{font-size:18px;margin:0 0 10px;letter-spacing:-.02em;font-weight:800;color:#E8F1F7;}
+.netlab-page .step p{margin:0;color:#8A9DAF;font-size:14px;line-height:1.65;}
+.nl-facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);}
+.nl-facts ul{margin:0 0 16px;padding-left:1.1em;color:#8A9DAF;}
+.nl-facts li{margin:0 0 8px;}
+.nl-facts h2{color:#E8F1F7;}
+.nl-facts p{color:#8A9DAF;}
+.netlab-page .nl-install-actions{margin-top:19px;}
+.nl-sum-intro{color:#8A9DAF;max-width:70ch;margin:0 0 22px;}
+.nl-sum-grid,.nl-shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.nl-sum-card{border:1px solid var(--line);padding:22px 24px 18px;background:linear-gradient(160deg,rgba(0,217,223,.10),rgba(8,15,23,.78));}
+.nl-sum-card h3{margin:0 0 6px;font-size:18px;letter-spacing:-.02em;color:#E8F1F7;}
+.nl-sum-meta{font-size:12px;letter-spacing:.04em;color:var(--nl);margin:0 0 12px;}
+.nl-hash{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin:0;}
+.nl-hash span{font-size:11px;letter-spacing:.1em;color:#E0B15C;font-weight:700;}
+.nl-hash code{display:block;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;color:#B7F6F8;overflow-wrap:anywhere;word-break:break-all;user-select:all;background:#0006;padding:10px 12px;}
+.nl-shots figure{margin:0;}
+.nl-shots img{display:block;width:100%;height:auto;border:1px solid #00d9df33;border-radius:14px;background:#080F17;}
+.nl-shots figcaption{margin-top:10px;color:#8A9DAF;font-size:14px;}
+.netlab-page .nl-back-section{padding:20px 0 68px;position:relative;z-index:1;}
+.netlab-page .nl-back-wrap{display:flex;justify-content:center;}
+.netlab-page .nl-back-button{display:inline-flex;align-items:center;justify-content:center;min-width:168px;min-height:48px;padding:12px 24px;border:1px solid #ffffff45;border-radius:10px;background:#101C28d9;color:#E8F1F7;font-size:14px;font-weight:800;text-decoration:none;}
+.netlab-page .nl-back-button:hover{background:#132431;border-color:#00d9df99;}
+.netlab-page .nl-back-button:focus-visible{outline:3px solid #7af0f4;outline-offset:3px;}
+.netlab-page .nl-window-bar{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:#101C28;color:#8A9DAF;font-size:14px;border-bottom:1px solid #00d9df33;}
+.netlab-page .hero-art-wrap:hover{border-color:#00d9df99;}
+.nl-preview{box-sizing:border-box;width:min(1280px,calc(100vw - 40px));max-width:none;max-height:calc(100dvh - 40px);padding:0;border:1px solid #00d9df88;border-radius:14px;background:#080F17;color:#E8F1F7;box-shadow:0 30px 100px #000b;overflow:auto;}
+.nl-preview::backdrop{background:#04080dd9;backdrop-filter:blur(6px);}
+.nl-preview-header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:8px 16px;font-size:16px;}
+.nl-preview-close{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#E8F1F7;font-size:30px;cursor:pointer;}
+.nl-preview-close:hover{background:#ffffff14;}
+.nl-preview-close:focus-visible{outline:2px solid #7af0f4;outline-offset:-2px;}
+.nl-preview img{display:block;width:100%;height:auto;max-height:calc(100dvh - 104px);object-fit:contain;}
+html.nl-preview-open{overflow:hidden;}
+.netlab-page .nl-note{margin:0;padding:14px 18px;border:1px solid #00d9df66;background:#00d9df14;color:#E8F1F7;font-size:14px;line-height:1.6;max-width:78ch;}
+.netlab-page .nl-note b{color:#00D9DF;}
+.netlab-page .nl-logo{display:inline-flex;align-items:center;justify-content:center;width:52px;height:44px;border:3px solid #00D9DF;background:#101C28;color:#E8F1F7;font:800 13px ui-monospace,Consolas,monospace;position:relative;margin-right:12px;vertical-align:middle;}
+.netlab-page .nl-logo:before{content:"";position:absolute;inset:4px;border:1px solid #1597D4;}
+.netlab-page .nl-logo span{position:relative;}
+.nl-credit{padding:8px 0 24px;}
+.nl-sum-intro a{color:#E0B15C;text-decoration:underline;text-underline-offset:3px;}
+.nl-sum-intro code{font-family:ui-monospace,Consolas,monospace;color:#B7F6F8;}
+@media (prefers-reduced-motion:reduce){
+  .netlab-page .primary-action,.netlab-page .portable-action,.netlab-page .secondary-action,.netlab-page .primary-action:hover,.netlab-page .portable-action:hover,.netlab-page .secondary-action:hover{transform:none;}
+}
+@media (max-width:900px){
+  .nl-sum-grid,.nl-shots{grid-template-columns:1fr;}
+  .netlab-page .hero-inner,.nl-facts-grid,.netlab-page .steps{grid-template-columns:1fr;}
+  .netlab-page .hero{padding:36px 0 28px;}
+  .nl-section{padding:44px 0;}
+  .section-shell,.netlab-page .hero-inner{padding-inline:20px;}
+}
+@media (max-width:600px){
+  .netlab-page .kicker{letter-spacing:.06em;font-size:9px;line-height:1.45;}
+  .netlab-page .hero-visual{max-width:100%;}
+  .netlab-page .hero-actions .primary-action,.netlab-page .hero-actions .portable-action,.netlab-page .hero-actions .secondary-action{width:100%;}
+  .nl-preview{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);}
+  .nl-preview-header{font-size:14px;padding-inline:12px;}
+  .nl-preview img{max-height:calc(100dvh - 80px);}
+}

@@ -8,7 +8,7 @@ require __DIR__.'/../labsuite/release.php';
 $failures=0;$count=0;
 function check(bool $ok,string $label): void {global $failures,$count;$count++;if(!$ok){$failures++;fwrite(STDERR,"✗ $label\n");}}
 $root=__DIR__.'/..';
-$neuText='Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab.';
+$neuText='Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab und NetLab.';
 $altText='Die gemeinsame Zentrale für die IT-Lernprogramme. Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab. Version 0.1.0.';
 
 $app=db()->query("SELECT * FROM apps WHERE name='DEV Suite'")->fetch(PDO::FETCH_ASSOC);
@@ -18,7 +18,7 @@ check(($app['play_url']??'')==='https://github.com/willigering/LabSuite/releases
 check(($app['source_url']??'')==='https://github.com/willigering/LabSuite' && ($app['details_url']??'')==='/labsuite/','Quellcode- und Detailseiten-Link');
 check((int)($app['published']??0)===1,'DEV Suite ist im Katalog veröffentlicht');
 check((string)db()->query("SELECT value FROM settings WHERE key='catalog_sync_labsuite'")->fetchColumn()==='1','Sync-Merker ist gesetzt');
-check((string)$app['short_description']===$neuText,'Katalogtext nennt die vier Labs ohne festgeschriebene Version');
+check((string)$app['short_description']===$neuText,'Katalogtext nennt die fünf Labs ohne festgeschriebene Version');
 check(substr_count((string)$app['short_description'],'SharpLab')===0,'Der Katalog nennt C#Lab, nicht ein zweites SharpLab');
 $jsVorher=(string)db()->query("SELECT short_description FROM apps WHERE name='JSLab'")->fetchColumn();
 $pyVorher=(string)db()->query("SELECT short_description FROM apps WHERE name='PythonLab'")->fetchColumn();
@@ -43,6 +43,15 @@ catalog_sync(db());
 $migriert=db()->query("SELECT name, short_description FROM apps WHERE details_url='/labsuite/'")->fetchAll(PDO::FETCH_ASSOC);
 check(count($migriert)===1 && $migriert[0]['name']==='DEV Suite' && $migriert[0]['short_description']===$neuText,'Unveränderter Bestand Lab Suite wird zu DEV Suite');
 check((int)db()->query("SELECT COUNT(*) FROM apps WHERE name='Lab Suite'")->fetchColumn()===0,'Der alte Name bleibt nicht als zweite Kachel');
+$vierText='Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab.';
+db()->prepare('UPDATE apps SET short_description=? WHERE details_url=?')->execute([$vierText,'/labsuite/']);
+db()->exec("DELETE FROM settings WHERE key='catalog_update_labsuite_netlab_text'");
+catalog_sync(db());
+check((string)db()->query("SELECT short_description FROM apps WHERE details_url='/labsuite/'")->fetchColumn()===$neuText,'Der unveränderte Vier-Labs-Satz wird um NetLab ergänzt');
+db()->prepare('UPDATE apps SET short_description=? WHERE details_url=?')->execute(['Eigener Suite-Text','/labsuite/']);
+db()->exec("DELETE FROM settings WHERE key='catalog_update_labsuite_netlab_text'");
+catalog_sync(db());
+check((string)db()->query("SELECT short_description FROM apps WHERE details_url='/labsuite/'")->fetchColumn()==='Eigener Suite-Text','Ein geänderter Suite-Text bleibt bei der NetLab-Ergänzung');
 
 foreach(['labsuite/index.php','labsuite/labsuite.css','labsuite/preview.js','labsuite/release.php','assets/labsuite-kachel.webp','assets/labsuite-screenshot.webp','assets/uploads/labsuite.png','assets/project-icons/labsuite.png'] as $f)
     check(is_file("$root/$f"),"Datei vorhanden: $f");
@@ -53,7 +62,8 @@ check(is_array($bild) && $bild[0]===1480 && $bild[1]===980,'Screenshot ist 1480�
 
 $home=file_get_contents("$root/index.php");
 check(str_contains($home,'labsuite-portal-card') && str_contains($home,'assets/labsuite-kachel.webp') && str_contains($home,"'/labsuite/'"),'Startseite hat die DEV-Suite-Kachel');
-check(str_contains($home,'aria-label="DEV Suite – Windows-App öffnen"') && str_contains($home,'alt="DEV Suite – Übersicht mit JSLab, PythonLab, C#Lab und SQLLab"'),'Startseite nennt DEV Suite');
+check(str_contains($home,'aria-label="DEV Suite – Windows-App öffnen"') && str_contains($home,'alt="DEV Suite – Übersicht mit JSLab, PythonLab, C#Lab, SQLLab und NetLab"'),'Startseite nennt DEV Suite');
+check(str_contains($home,"'/netlab/'") && str_contains($home,"'NetLab'"),'NetLab bleibt auf der Startseite in der DEV Suite');
 check(str_contains($home,'jslab-portal-card') && str_contains($home,'pythonlab-portal-card') && str_contains($home,'sharplab-portal-card'),'Die bestehenden Lab-Kachelvorlagen bleiben kompatibel');
 $css=file_get_contents("$root/assets/home-v3.css");
 check(str_contains($css,'.labsuite-portal-card') && str_contains($css,'#09090F') && str_contains($css,'#C084FC'),'Kachel nutzt den Suite-Akzent auf #09090F');
@@ -73,7 +83,7 @@ check(str_contains($pcss,'flex-direction:column'),'Portable-Knopf steht unter de
 check(str_contains($pcss,'background:#09090F') && str_contains($pcss,'--ls-accent:#C084FC'),'Seite #09090F mit fliederfarbenem Akzent');
 check(!str_contains($pcss,'animation:ls-drift') && str_contains($pcss,'pointer-events:none') && str_contains($pcss,'prefers-reduced-motion:reduce'),'Kein laufendes Raster; reduzierte Bewegung bleibt berücksichtigt');
 check(str_contains($page,'MIT-Lizenz') && !str_contains($page,'unter MIT'),'Wortlaut „MIT-Lizenz“');
-check(str_contains($page,'DEV Suite') && str_contains($page,'JSLab') && str_contains($page,'PythonLab') && str_contains($page,'C#Lab') && str_contains($page,'SQLLab'),'Seite nennt DEV Suite und die vier Labs');
+check(str_contains($page,'DEV Suite') && str_contains($page,'JSLab') && str_contains($page,'PythonLab') && str_contains($page,'C#Lab') && str_contains($page,'SQLLab') && str_contains($page,'NetLab'),'Seite nennt DEV Suite und die fünf Labs');
 check(!str_contains($page,'Lab Suite'),'Der alte Produktname steht nicht mehr auf der Seite');
 check(str_contains($page,'width="1480" height="980"'),'Der Screenshot hat die Maße des aufgenommenen Fensters');
 check(str_contains($page,'href="../sqllab/"') && !str_contains($page,'Noch nicht veröffentlicht'),'SQLLab verlinkt die eigene Download-Seite');
@@ -92,6 +102,15 @@ check(is_file("$root/sqllab/index.php") && str_contains($sql,'SQLLab-Setup.exe')
 check(str_contains($sql,'7945300f8ef596742a55b86f0f1e1439b7374ace4023cdd560d6f41db2a838db') && str_contains($sql,'b1e273da164fc5da7e2b41ab5eeb440b37e781a2133a8f9be3398a75e5313977'),'SQLLab-Prüfsummen von 1.0.0 stehen auf der Seite');
 check(str_contains($sql,'Willi Gering, Gering Digital') && str_contains($sql,'../datenschutz.php#sqllab'),'SQLLab nennt Urheber und Datenschutz');
 check(!str_contains($home,'sqllab-portal-card') && !str_contains(file_get_contents("$root/catalog_lib.php"),'catalog_sync_sqllab'),'Keine zusätzliche SQLLab-Kachel auf der Startseite');
+$net=file_get_contents("$root/netlab/index.php");
+check(is_file("$root/netlab/index.php") && str_contains($net,'NetLab-Setup.exe') && str_contains($net,'NetLab-Windows.zip'),'NetLab-Seite verlinkt Installer und ZIP');
+check(str_contains($net,'b436a5672eafc66a3d7ff7e57145df6151747465cfe4a1e5fd71f85984bf9e96') && str_contains($net,'c072a6fa42db3483cd89b94054e23bbe91c09536898a0087d8ca9567f6d954fc'),'NetLab-Prüfsummen von 0.2.0 stehen auf der Seite');
+check(str_contains($net,'Willi Gering, Gering Digital') && str_contains($net,'../datenschutz.php#netlab'),'NetLab nennt Urheber und Datenschutz');
+check(str_contains($page,'href="../netlab/"') && str_contains($page,'NetLab/releases/latest/download/NetLab-Setup.exe'),'DEV Suite verlinkt die NetLab-Seite und den Installer');
+check(!str_contains($home,'netlab-portal-card') && !str_contains(file_get_contents("$root/catalog_lib.php"),'catalog_sync_netlab'),'Keine zusätzliche NetLab-Kachel auf der Startseite');
+$netBild=getimagesize("$root/assets/netlab-kachel.webp");
+check(is_array($netBild) && $netBild[0]===1280 && $netBild[1]===720,'NetLab-Kachel ist 1280×720');
+check(str_contains($recht,'id="netlab"'),'Datenschutzabschnitt für NetLab');
 check(str_contains($page,'class="ls-back-button" href="../#apps">← Zurück</a>'),'Zurück-Knopf');
 check(!str_contains($page,'Convy') && !str_contains($page,'Desk Control') && !str_contains($page,'SchemaLab'),'Andere Programme stehen nicht in der Suite');
 check(str_contains($page,'gering-digital-logo-icon.png'),'Die Seite nutzt das vorhandene GD-Logo');

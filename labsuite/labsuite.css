@@ -135,4 +135,4 @@ html.ls-preview-open{overflow:hidden;}
 
 .labsuite-page h1{display:flex;align-items:center;gap:18px}.labsuite-page h1 img{flex:none;width:64px;height:64px}
 
-.ls-module-card.ls-lab-js{--lab:#f7df1e}.ls-module-card.ls-lab-py{--lab:#7cb5df}.ls-module-card.ls-lab-cs{--lab:#8bd1ac}.ls-module-card.ls-lab-sql{--lab:#8ac8f3}
+.ls-module-card.ls-lab-js{--lab:#f7df1e}.ls-module-card.ls-lab-py{--lab:#7cb5df}.ls-module-card.ls-lab-cs{--lab:#8bd1ac}.ls-module-card.ls-lab-sql{--lab:#8ac8f3}.ls-module-card.ls-lab-net{--lab:#00D9DF}
