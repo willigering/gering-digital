@@ -5,13 +5,37 @@
  * a missing entry once; the admin can afterwards edit, unpublish or delete it.
  */
 function catalog_sync(PDO $db): void {
-    catalog_sync_app($db, 'catalog_sync_sharplab', 'SharpLab', [
+    catalog_sync_app($db, 'catalog_sync_sharplab', 'C#Lab', [
         'Der interaktive C#-Trainer. Von Basics bis Profi – 27 Lektionen, 216 Übungen, Quiz und eingebauter Compiler.',
         'https://github.com/willigering/SharpLab/releases/latest/download/SharpLab-Setup.exe',
         '',
         'https://github.com/willigering/SharpLab',
         '/sharplab/',
         'assets/uploads/sharplab.png',
+        1,
+        0,
+        'download',
+        'windows',
+    ]);
+    catalog_sync_app($db, 'catalog_sync_pythonlab', 'PythonLab', [
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 75 Begriffen und 75 freien Aufgaben.',
+        'https://github.com/willigering/PythonLab/releases/latest/download/PythonLab-Setup.exe',
+        '',
+        'https://github.com/willigering/PythonLab',
+        '/pythonlab/',
+        'assets/uploads/pythonlab.png',
+        1,
+        0,
+        'download',
+        'windows',
+    ]);
+    catalog_sync_app($db, 'catalog_sync_jslab', 'JSLab', [
+        'Der interaktive JavaScript-Trainer. JavaScript von null an lernen – mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe. Version 0.1.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 72 Begriffen und 75 freien Aufgaben.',
+        'https://github.com/willigering/JSLab/releases/latest/download/JSLab-Setup.exe',
+        '',
+        'https://github.com/willigering/JSLab',
+        '/jslab/',
+        'assets/uploads/jslab.png',
         1,
         0,
         'download',
@@ -29,6 +53,40 @@ function catalog_sync(PDO $db): void {
         'download',
         'windows',
     ], '/deskrecall/');
+    catalog_sync_app($db, 'catalog_sync_labsuite', 'DEV Suite', [
+        'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab.',
+        'https://github.com/willigering/LabSuite/releases/latest/download/LabSuite-Setup.exe',
+        '',
+        'https://github.com/willigering/LabSuite',
+        '/labsuite/',
+        'assets/uploads/labsuite.png',
+        1,
+        0,
+        'download',
+        'windows',
+    ]);
+    // Einmalige, sichere Aktualisierung: nur den unveränderten Einfüge-Text von 0.1.0 ersetzen.
+    // Admin-Änderungen und andere Felder bleiben unangetastet.
+    catalog_update_description_if_stock(
+        $db,
+        'catalog_update_pythonlab_0_2_0',
+        'PythonLab',
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.1.0 mit Lektion 1, weitere folgen.',
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 75 Begriffen und 75 freien Aufgaben.'
+    );
+    // Einmalige, sichere Umbenennung: nur den unveränderten Katalognamen SharpLab ersetzen.
+    // Admin-Änderungen am Namen und alle anderen Felder bleiben unangetastet.
+    catalog_rename_if_stock($db, 'catalog_update_csharplab_name', 'SharpLab', 'C#Lab', '/sharplab/');
+    // Einmalig: nur die unveränderte Katalogzeile Lab Suite umbenennen und den alten Satz ersetzen.
+    // Der Merker catalog_sync_labsuite bleibt gesetzt, damit kein zweiter Eintrag entsteht.
+    catalog_rename_if_stock($db, 'catalog_rename_labsuite_devsuite', 'Lab Suite', 'DEV Suite', '/labsuite/');
+    catalog_update_description_if_stock(
+        $db,
+        'catalog_update_labsuite_devsuite_text',
+        'DEV Suite',
+        'Die gemeinsame Zentrale für die IT-Lernprogramme. Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab. Version 0.1.0.',
+        'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab.'
+    );
 }
 
 /**
@@ -61,5 +119,35 @@ function catalog_sync_app(PDO $db, string $flagKey, string $name, array $fields,
     );
     $insert->execute(array_merge([$name], $fields, [$name]));
 
+    $db->prepare("INSERT INTO settings(key,value) VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value='1'")->execute([$flagKey]);
+}
+
+/**
+ * Rename a catalogue app only if it still has the previous stock name and detail URL.
+ * Sets a flag afterwards so later deploys never touch admin edits.
+ */
+function catalog_rename_if_stock(PDO $db, string $flagKey, string $fromName, string $toName, string $detailsUrl): void {
+    $flag = $db->prepare('SELECT value FROM settings WHERE key=?');
+    $flag->execute([$flagKey]);
+    if ((string)$flag->fetchColumn() === '1') {
+        return;
+    }
+    $upd = $db->prepare('UPDATE apps SET name=? WHERE name=? AND details_url=?');
+    $upd->execute([$toName, $fromName, $detailsUrl]);
+    $db->prepare("INSERT INTO settings(key,value) VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value='1'")->execute([$flagKey]);
+}
+
+/**
+ * Update a catalogue description only if it still equals the previous stock text.
+ * Sets a flag afterwards so later deploys never touch admin edits.
+ */
+function catalog_update_description_if_stock(PDO $db, string $flagKey, string $name, string $from, string $to): void {
+    $flag = $db->prepare('SELECT value FROM settings WHERE key=?');
+    $flag->execute([$flagKey]);
+    if ((string)$flag->fetchColumn() === '1') {
+        return;
+    }
+    $upd = $db->prepare('UPDATE apps SET short_description=? WHERE name=? AND short_description=?');
+    $upd->execute([$to, $name, $from]);
     $db->prepare("INSERT INTO settings(key,value) VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value='1'")->execute([$flagKey]);
 }

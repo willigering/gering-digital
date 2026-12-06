@@ -11,8 +11,8 @@ $year=(int)date('Y');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SharpLab – Der interaktive C#-Trainer | Gering Digital</title>
-<meta name="description" content="SharpLab ist der interaktive C#-Trainer von Willi Gering, Gering Digital. Von den Basics bis zum Profi: 27 Lektionen, 216 Übungen, Quiz und eingebauter Compiler für Windows.">
+<title>C#Lab – Der interaktive C#-Trainer | Gering Digital</title>
+<meta name="description" content="C#Lab ist der interaktive C#-Trainer von Willi Gering, Gering Digital. Von den Basics bis zum Profi: 27 Lektionen, 216 Übungen, Quiz und eingebauter Compiler für Windows.">
 <link rel="stylesheet" href="../style.css?v=<?=filemtime(__DIR__.'/../style.css')?>">
 <link rel="stylesheet" href="../assets/personal.css?v=<?=filemtime(__DIR__.'/../assets/personal.css')?>">
 <link rel="stylesheet" href="../assets/home-v3.css?v=<?=filemtime(__DIR__.'/../assets/home-v3.css')?>">
@@ -29,7 +29,7 @@ $year=(int)date('Y');
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-inner">
       <div class="hero-copy">
-        <div class="kicker"><span class="live-dot" aria-hidden="true"></span> SHARPLAB // der interaktive C#-Trainer</div>
+        <div class="kicker"><span class="live-dot" aria-hidden="true"></span> C#LAB // der interaktive C#-Trainer</div>
         <h1 id="hero-title">Der interaktive <span>C#-Trainer.</span></h1>
         <div class="hero-strip"><span>27 LEKTIONEN</span><i aria-hidden="true"></i><span>216 ÜBUNGEN</span><i aria-hidden="true"></i><span>QUIZ</span><i aria-hidden="true"></i><span>COMPILER</span></div>
         <p class="hero-lead">Lerne C# von null an – von den Basics bis zum Profi. Aufgaben, Quiz und ein eingebauter Compiler laufen direkt im Programm, mit Autovervollständigung wie in Visual Studio. Dein Lernstand bleibt erhalten, auch auf mehreren Rechnern.</p>
@@ -41,9 +41,9 @@ $year=(int)date('Y');
         <div class="hero-meta"><span><b>27</b> Lektionen</span><span>Kostenlos unter MIT</span><span>Windows 10/11</span></div>
       </div>
       <div class="hero-visual">
-        <a class="hero-art-wrap" href="../assets/sharplab-screenshot.webp" aria-label="SharpLab-Vorschau in voller Größe öffnen" aria-haspopup="dialog" aria-controls="sl-preview">
-          <span class="sl-window-bar" aria-hidden="true"><span>SharpLab</span><span>− &nbsp; □ &nbsp; ×</span></span>
-          <img src="../assets/sharplab-screenshot.webp" width="1600" height="900" alt="SharpLab im Überblick: Lernpfad, Lektionstext und Code-Editor mit Ausgabe">
+        <a class="hero-art-wrap" href="../assets/sharplab-screenshot.webp" aria-label="C#Lab-Vorschau in voller Größe öffnen" aria-haspopup="dialog" aria-controls="sl-preview">
+          <span class="sl-window-bar" aria-hidden="true"><span>C#Lab</span><span>− &nbsp; □ &nbsp; ×</span></span>
+          <img src="../assets/sharplab-screenshot.webp" width="1600" height="900" alt="C#Lab im Überblick: Lernpfad, Lektionstext und Code-Editor mit Ausgabe">
         </a>
         <p class="hero-caption">Ansicht vergrößern</p>
       </div>
@@ -63,10 +63,10 @@ $year=(int)date('Y');
       <div class="steps">
         <article class="step"><span class="step-no">01</span><h3>Von null an</h3><p>27 Lektionen führen dich Schritt für Schritt von den Grundlagen bis zu anspruchsvolleren Themen.</p></article>
         <article class="step"><span class="step-no">02</span><h3>216 Übungen und Quiz</h3><p>Jede Lektion hat Aufgaben und Fragen. Du siehst sofort, ob deine Lösung stimmt.</p></article>
-        <article class="step"><span class="step-no">03</span><h3>Eingebauter Compiler</h3><p>Dein Code wird mit Roslyn übersetzt, dem Compiler, den auch Visual Studio nutzt – direkt in SharpLab.</p></article>
+        <article class="step"><span class="step-no">03</span><h3>Eingebauter Compiler</h3><p>Dein Code wird mit Roslyn übersetzt, dem Compiler, den auch Visual Studio nutzt – direkt in C#Lab.</p></article>
         <article class="step"><span class="step-no">04</span><h3>Autovervollständigung</h3><p>Vorschläge wie in Visual Studio, inklusive deiner eigenen Variablen und bekannter Kürzel wie <code>cw</code>.</p></article>
         <article class="step"><span class="step-no">05</span><h3>Lernstand überall</h3><p>Den Speicherort kannst du selbst wählen, zum Beispiel einen OneDrive-Ordner, und so auf mehreren Rechnern weitermachen.</p></article>
-        <article class="step"><span class="step-no">06</span><h3>Auto-Update</h3><p>SharpLab prüft auf Wunsch bei GitHub nach neuen Versionen und hilft beim Aktualisieren.</p></article>
+        <article class="step"><span class="step-no">06</span><h3>Auto-Update</h3><p>C#Lab prüft auf Wunsch bei GitHub nach neuen Versionen und hilft beim Aktualisieren.</p></article>
       </div>
     </div>
   </section>
@@ -81,7 +81,7 @@ $year=(int)date('Y');
           <li>.NET 8 Desktop Runtime oder neuer.</li>
         </ul>
         <a class="sl-runtime-action" href="<?=e($runtime)?>" target="_blank" rel="noopener">.NET Desktop Runtime bei Microsoft laden <span aria-hidden="true">↗</span></a>
-        <p>Der Installer <strong>SharpLab-Setup.exe</strong> braucht keine Administratorrechte. Er legt Verknüpfungen im Startmenü und auf dem Desktop an, und SharpLab kann sich danach per Auto-Update selbst aktualisieren.</p>
+        <p>Der Installer <strong>SharpLab-Setup.exe</strong> braucht keine Administratorrechte. Er legt Verknüpfungen im Startmenü und auf dem Desktop an, und C#Lab kann sich danach per Auto-Update selbst aktualisieren.</p>
         <p>Wer kein Installationsprogramm möchte, lädt die portable ZIP-Version, entpackt sie und startet <strong>SharpLab.exe</strong>.</p>
         <div class="hero-actions sl-install-actions">
           <a class="primary-action" href="<?=e($download)?>">Installer herunterladen <span aria-hidden="true">↓</span></a>
@@ -91,7 +91,7 @@ $year=(int)date('Y');
       <div>
         <span class="eyebrow">HINWEIS</span>
         <h2>SmartScreen</h2>
-        <p>SharpLab ist derzeit nicht digital signiert. Windows kann deshalb beim ersten Start SmartScreen anzeigen. Das ist normal.</p>
+        <p>C#Lab ist derzeit nicht digital signiert. Windows kann deshalb beim ersten Start SmartScreen anzeigen. Das ist normal.</p>
         <p>Wenn SmartScreen warnt, prüfe bitte zuerst die Downloadquelle und die veröffentlichte SHA-256-Prüfsumme. Sicherheitswarnungen sollten nicht ungeprüft umgangen werden.</p>
       </div>
     </div>
@@ -131,8 +131,8 @@ $year=(int)date('Y');
 </main>
 
 <dialog class="sl-preview" id="sl-preview" aria-labelledby="sl-preview-title">
-  <div class="sl-preview-header"><span id="sl-preview-title">SharpLab · App-Vorschau</span><button type="button" class="sl-preview-close" aria-label="Vorschau schließen" autofocus>×</button></div>
-  <img src="../assets/sharplab-screenshot.webp" width="1600" height="900" alt="SharpLab im Überblick: Lernpfad, Lektionstext und Code-Editor mit Ausgabe">
+  <div class="sl-preview-header"><span id="sl-preview-title">C#Lab · App-Vorschau</span><button type="button" class="sl-preview-close" aria-label="Vorschau schließen" autofocus>×</button></div>
+  <img src="../assets/sharplab-screenshot.webp" width="1600" height="900" alt="C#Lab im Überblick: Lernpfad, Lektionstext und Code-Editor mit Ausgabe">
 </dialog>
 <footer>
   <div class="wrap footer">

@@ -37,7 +37,105 @@
       }
     ],
     "solution": "Mitglied 1:1 Mitgliedsausweis; Verlag 1:n Buch; Autor n:m Buch; Buch 1:n Exemplar; Regal 1:n Exemplar. Je Entität eine eindeutige ID und beschreibende Attribute. Ausleihe speichert Mitglied, Exemplar, Ausleihdatum und Rückgabedatum. Wegen wiederholter Ausleihe derselben Paarung ist eine AusleiheNr oder eine geeignete zusätzliche Zeitkennung nötig. Im relationalen Modell Autor_Buch als Zwischentabelle und Ausleihe als Vorgangstabelle verwenden.",
-    "hint": "Achte auf die eigenen Attribute der Vorgänge sowie die Identifikation wiederholter Beziehungen."
+    "hint": "Achte auf die eigenen Attribute der Vorgänge sowie die Identifikation wiederholter Beziehungen.",
+    "visual": {
+      "tables": [
+        [
+          "Mitglied",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Mitgliedsausweis",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Verlag",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Buch",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Autor",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Exemplar",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Regal",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Ausleihe",
+          [
+            "AusleiheNr PK",
+            "Ausleihdatum",
+            "Rückgabedatum"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Mitglied",
+          "1 : 1",
+          "Mitgliedsausweis",
+          "besitzt"
+        ],
+        [
+          "Verlag",
+          "1 : n",
+          "Buch",
+          "veröffentlicht"
+        ],
+        [
+          "Autor",
+          "n : m",
+          "Buch",
+          "schreibt"
+        ],
+        [
+          "Buch",
+          "1 : n",
+          "Exemplar",
+          "hat"
+        ],
+        [
+          "Regal",
+          "1 : n",
+          "Exemplar",
+          "enthält"
+        ],
+        [
+          "Mitglied",
+          "1 : n",
+          "Ausleihe",
+          "tätigt"
+        ],
+        [
+          "Exemplar",
+          "1 : n",
+          "Ausleihe",
+          "betrifft"
+        ]
+      ]
+    }
   },
   {
     "id": "schule",
@@ -76,7 +174,87 @@
       }
     ],
     "solution": "Klasse 1:n Schüler; Schüler 1:1 Spind; Lehrer 1:n Klasse in der Rolle Klassenlehrer; Lehrer n:m Fach. Note mit Wert und Datum gehört zur Verbindung Schüler/Fach, nicht zum Schüler oder Fach allein. Sind mehrere Noten pro Paar möglich, Note als Vorgang mit eigener NoteNr modellieren; Datum allein ist ohne Zusatzregel nicht eindeutig.",
-    "hint": "Achte auf die eigenen Attribute der Vorgänge sowie die Identifikation wiederholter Beziehungen."
+    "hint": "Achte auf die eigenen Attribute der Vorgänge sowie die Identifikation wiederholter Beziehungen.",
+    "visual": {
+      "tables": [
+        [
+          "Klasse",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Schüler",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Spind",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Lehrer",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Fach",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Note",
+          [
+            "NoteNr PK",
+            "Notenwert",
+            "Datum"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Klasse",
+          "1 : n",
+          "Schüler",
+          "zugeordnet"
+        ],
+        [
+          "Schüler",
+          "1 : 1",
+          "Spind",
+          "besitzt"
+        ],
+        [
+          "Lehrer",
+          "1 : n",
+          "Klasse",
+          "Klassenleitung"
+        ],
+        [
+          "Lehrer",
+          "n : m",
+          "Fach",
+          "unterrichtet"
+        ],
+        [
+          "Schüler",
+          "1 : n",
+          "Note",
+          "erhält"
+        ],
+        [
+          "Fach",
+          "1 : n",
+          "Note",
+          "betrifft"
+        ]
+      ]
+    }
   },
   {
     "id": "fitness",
@@ -109,7 +287,91 @@
       }
     ],
     "solution": "Kunde 1:1 Mitgliedsvertrag; Standort 1:n Trainer; Trainer n:m Kurs; Kurs 1:n Kurstermin; Raum 1:n Kurstermin; Kunde n:m Kurstermin über Teilnahme mit Anmeldezeit und Anwesenheitsstatus. Primärschlüssel jeweils eindeutige IDs; Teilnahme im relationalen Modell über KundeNr/KursterminNr, sofern jede Person je Termin nur einmal angemeldet ist.",
-    "hint": "Achte auf die eigenen Attribute der Vorgänge sowie die Identifikation wiederholter Beziehungen."
+    "hint": "Achte auf die eigenen Attribute der Vorgänge sowie die Identifikation wiederholter Beziehungen.",
+    "visual": {
+      "tables": [
+        [
+          "Kunde",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Mitgliedsvertrag",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Standort",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Trainer",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Kurs",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Kurstermin",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Raum",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Kunde",
+          "1 : 1",
+          "Mitgliedsvertrag",
+          "besitzt"
+        ],
+        [
+          "Standort",
+          "1 : n",
+          "Trainer",
+          "beschäftigt"
+        ],
+        [
+          "Trainer",
+          "n : m",
+          "Kurs",
+          "leitet"
+        ],
+        [
+          "Kurs",
+          "1 : n",
+          "Kurstermin",
+          "hat"
+        ],
+        [
+          "Raum",
+          "1 : n",
+          "Kurstermin",
+          "beherbergt"
+        ],
+        [
+          "Kunde",
+          "n : m",
+          "Kurstermin",
+          "Teilnahme: Anmeldezeit, Status"
+        ]
+      ]
+    }
   },
   {
     "id": "auto",
@@ -153,7 +415,124 @@
       }
     ],
     "solution": "Filiale 1:n Mitarbeiter; Mitarbeiter führt Mitarbeiter als rekursive 1:n-Beziehung mit höchstens einem Vorgesetzten. Kategorie 1:n Fahrzeug; Fahrzeug 1:1 Fahrzeugschein; Kunde, Fahrzeug und Mitarbeiter jeweils 1:n Miete. Miete n:m Zusatzleistung mit gebuchter Menge; Fahrzeug 1:n Schaden als schwache Entität. Miete besitzt eine eigene MieteNr und eigene Eigenschaften; dieselbe Kunde/Fahrzeug-Paarung kann mehrfach mieten. Schaden wird im Relationsmodell durch FahrzeugNr + lokale SchadensNr identifiziert.",
-    "hint": "Achte auf die eigenen Attribute der Vorgänge sowie die Identifikation wiederholter Beziehungen."
+    "hint": "Achte auf die eigenen Attribute der Vorgänge sowie die Identifikation wiederholter Beziehungen.",
+    "visual": {
+      "tables": [
+        [
+          "Filiale",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Mitarbeiter",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Kategorie",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Fahrzeug",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Fahrzeugschein",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Kunde",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Miete",
+          [
+            "MieteNr PK",
+            "Mietbeginn",
+            "Mietende",
+            "Gesamtpreis"
+          ]
+        ],
+        [
+          "Zusatzleistung",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Schaden",
+          [
+            "FahrzeugNr + SchadensNr (Identifikation)"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Filiale",
+          "1 : n",
+          "Mitarbeiter",
+          "beschäftigt"
+        ],
+        [
+          "Mitarbeiter",
+          "1 : n",
+          "Mitarbeiter",
+          "führt; Vorgesetzter optional"
+        ],
+        [
+          "Kategorie",
+          "1 : n",
+          "Fahrzeug",
+          "ordnet zu"
+        ],
+        [
+          "Fahrzeug",
+          "1 : 1",
+          "Fahrzeugschein",
+          "besitzt"
+        ],
+        [
+          "Kunde",
+          "1 : n",
+          "Miete",
+          "schließt ab"
+        ],
+        [
+          "Fahrzeug",
+          "1 : n",
+          "Miete",
+          "betrifft"
+        ],
+        [
+          "Mitarbeiter",
+          "1 : n",
+          "Miete",
+          "bearbeitet"
+        ],
+        [
+          "Miete",
+          "n : m",
+          "Zusatzleistung",
+          "Buchung: Menge"
+        ],
+        [
+          "Fahrzeug",
+          "1 : n",
+          "Schaden",
+          "identifiziert"
+        ]
+      ]
+    }
   },
   {
     "id": "nf1",
@@ -202,7 +581,20 @@
         "criterion": "b) Markiere einen geeigneten Primärschlüssel.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kontakt",
+          [
+            "PersonNr PK",
+            "Telefon PK",
+            "Name"
+          ]
+        ]
+      ],
+      "links": []
+    }
   },
   {
     "id": "nf2",
@@ -264,7 +656,47 @@
         "criterion": "b) Kennzeichne Primär- und Fremdschlüssel und begründe die Zerlegung.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Bestellung",
+          [
+            "BestellNr PK",
+            "Bestelldatum"
+          ]
+        ],
+        [
+          "Artikel",
+          [
+            "ArtikelNr PK",
+            "Artikelname"
+          ]
+        ],
+        [
+          "Position",
+          [
+            "BestellNr PK/FK",
+            "ArtikelNr PK/FK",
+            "Menge"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Position",
+          "n : 1",
+          "Bestellung",
+          "BestellNr"
+        ],
+        [
+          "Position",
+          "n : 1",
+          "Artikel",
+          "ArtikelNr"
+        ]
+      ]
+    }
   },
   {
     "id": "nf3",
@@ -326,7 +758,35 @@
         "criterion": "b) Erkläre die transitive Abhängigkeit.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Mitarbeiter",
+          [
+            "MitarbeiterNr PK",
+            "Name",
+            "AbteilungsNr FK"
+          ]
+        ],
+        [
+          "Abteilung",
+          [
+            "AbteilungsNr PK",
+            "Abteilungsname",
+            "Raum"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Mitarbeiter",
+          "n : 1",
+          "Abteilung",
+          "AbteilungsNr"
+        ]
+      ]
+    }
   },
   {
     "id": "nfgesamt",
@@ -393,7 +853,61 @@
         "criterion": "c) Entwickle die 3NF und zeichne alle Fremdschlüsselverbindungen.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Teilnehmer",
+          [
+            "TeilnehmerNr PK",
+            "Name"
+          ]
+        ],
+        [
+          "Teilnahme",
+          [
+            "TeilnehmerNr PK/FK",
+            "KursNr PK/FK",
+            "Note"
+          ]
+        ],
+        [
+          "Kurs",
+          [
+            "KursNr PK",
+            "Kurstitel",
+            "DozentNr FK"
+          ]
+        ],
+        [
+          "Dozent",
+          [
+            "DozentNr PK",
+            "Dozentname"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Teilnahme",
+          "n : 1",
+          "Teilnehmer",
+          "TeilnehmerNr"
+        ],
+        [
+          "Teilnahme",
+          "n : 1",
+          "Kurs",
+          "KursNr"
+        ],
+        [
+          "Kurs",
+          "n : 1",
+          "Dozent",
+          "DozentNr"
+        ]
+      ]
+    }
   },
   {
     "id": "nm",
@@ -447,7 +961,47 @@
         "criterion": "b) Benenne alle Schlüssel und die zwei 1:n-Verbindungen.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Teilnehmer",
+          [
+            "TeilnehmerNr PK",
+            "Name"
+          ]
+        ],
+        [
+          "Kurs",
+          [
+            "KursNr PK",
+            "Titel"
+          ]
+        ],
+        [
+          "Anmeldung",
+          [
+            "TeilnehmerNr PK/FK",
+            "KursNr PK/FK",
+            "Anmeldedatum"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Anmeldung",
+          "n : 1",
+          "Teilnehmer",
+          "TeilnehmerNr"
+        ],
+        [
+          "Anmeldung",
+          "n : 1",
+          "Kurs",
+          "KursNr"
+        ]
+      ]
+    }
   },
   {
     "id": "anomalien",
@@ -505,7 +1059,34 @@
         "criterion": "b) Verbessere das Modell und begründe deine Lösung.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kurs",
+          [
+            "KursNr PK",
+            "Kurstitel",
+            "Dozent"
+          ]
+        ],
+        [
+          "Teilnahme",
+          [
+            "TeilnehmerNr PK",
+            "KursNr PK/FK"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Teilnahme",
+          "n : 1",
+          "Kurs",
+          "KursNr"
+        ]
+      ]
+    }
   },
   {
     "id": "er-fotos",
@@ -542,7 +1123,34 @@
         "criterion": "c) Begründe, wie dein Modell die Geschäftsregeln abbildet. Erläutere insbesondere die Zuordnung von Beziehungsattributen und gegebenenfalls die Identifikation wiederholter Vorgänge oder schwacher Entitäten.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Foto",
+          [
+            "FotoNr PK",
+            "Aufnahmedatum",
+            "Auflösung"
+          ]
+        ],
+        [
+          "Schlagwort",
+          [
+            "WortNr PK",
+            "Bezeichnung"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Foto",
+          "n : m",
+          "Schlagwort",
+          "verschlagwortet"
+        ]
+      ]
+    }
   },
   {
     "id": "er-fuhrpark",
@@ -580,7 +1188,43 @@
         "criterion": "c) Begründe, wie dein Modell die Geschäftsregeln abbildet. Erläutere insbesondere die Zuordnung von Beziehungsattributen und gegebenenfalls die Identifikation wiederholter Vorgänge oder schwacher Entitäten.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Abteilung",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Fahrzeug",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Stellplatz",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Abteilung",
+          "1 : n",
+          "Fahrzeug",
+          "zugeordnet"
+        ],
+        [
+          "Stellplatz",
+          "1 : 0..1",
+          "Fahrzeug",
+          "belegt"
+        ]
+      ]
+    }
   },
   {
     "id": "er-hotel",
@@ -618,7 +1262,43 @@
         "criterion": "c) Begründe, wie dein Modell die Geschäftsregeln abbildet. Erläutere insbesondere die Zuordnung von Beziehungsattributen und gegebenenfalls die Identifikation wiederholter Vorgänge oder schwacher Entitäten.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Gast",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Buchung",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Zimmer",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Gast",
+          "1 : n",
+          "Buchung",
+          "bucht"
+        ],
+        [
+          "Zimmer",
+          "1 : n",
+          "Buchung",
+          "betrifft"
+        ]
+      ]
+    }
   },
   {
     "id": "er-werkstatt",
@@ -656,7 +1336,55 @@
         "criterion": "c) Begründe, wie dein Modell die Geschäftsregeln abbildet. Erläutere insbesondere die Zuordnung von Beziehungsattributen und gegebenenfalls die Identifikation wiederholter Vorgänge oder schwacher Entitäten.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kunde",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Fahrrad",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Auftrag",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Ersatzteil",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Kunde",
+          "1 : n",
+          "Fahrrad",
+          "besitzt"
+        ],
+        [
+          "Fahrrad",
+          "1 : n",
+          "Auftrag",
+          "betrifft"
+        ],
+        [
+          "Auftrag",
+          "n : m",
+          "Ersatzteil",
+          "Verwendung: Menge"
+        ]
+      ]
+    }
   },
   {
     "id": "er-projekte",
@@ -694,7 +1422,49 @@
         "criterion": "c) Begründe, wie dein Modell die Geschäftsregeln abbildet. Erläutere insbesondere die Zuordnung von Beziehungsattributen und gegebenenfalls die Identifikation wiederholter Vorgänge oder schwacher Entitäten.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Abteilung",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Mitarbeiter",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Projekt",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Abteilung",
+          "1 : n",
+          "Mitarbeiter",
+          "beschäftigt"
+        ],
+        [
+          "Mitarbeiter",
+          "1 : n",
+          "Projekt",
+          "leitet"
+        ],
+        [
+          "Mitarbeiter",
+          "n : m",
+          "Projekt",
+          "arbeitet_mit: Rolle, Budget"
+        ]
+      ]
+    }
   },
   {
     "id": "er-shop",
@@ -732,7 +1502,56 @@
         "criterion": "c) Begründe, wie dein Modell die Geschäftsregeln abbildet. Erläutere insbesondere die Zuordnung von Beziehungsattributen und gegebenenfalls die Identifikation wiederholter Vorgänge oder schwacher Entitäten.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kunde",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Bestellung",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Position",
+          [
+            "BestellNr + PositionsNr (Identifikation)",
+            "historischer Einzelpreis"
+          ]
+        ],
+        [
+          "Artikel",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Kunde",
+          "1 : n",
+          "Bestellung",
+          "bestellt"
+        ],
+        [
+          "Bestellung",
+          "1 : n",
+          "Position",
+          "identifiziert"
+        ],
+        [
+          "Artikel",
+          "1 : n",
+          "Position",
+          "betrifft"
+        ]
+      ]
+    }
   },
   {
     "id": "er-org",
@@ -769,7 +1588,43 @@
         "criterion": "c) Begründe, wie dein Modell die Geschäftsregeln abbildet. Erläutere insbesondere die Zuordnung von Beziehungsattributen und gegebenenfalls die Identifikation wiederholter Vorgänge oder schwacher Entitäten.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Mitarbeiter",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Vertretung",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Mitarbeiter",
+          "1 : n",
+          "Mitarbeiter",
+          "führt; Vorgesetzter optional"
+        ],
+        [
+          "Mitarbeiter",
+          "1 : n",
+          "Vertretung",
+          "vertretene Person"
+        ],
+        [
+          "Mitarbeiter",
+          "1 : n",
+          "Vertretung",
+          "vertretende Person"
+        ]
+      ]
+    }
   },
   {
     "id": "er-kino",
@@ -807,7 +1662,73 @@
         "criterion": "c) Begründe, wie dein Modell die Geschäftsregeln abbildet. Erläutere insbesondere die Zuordnung von Beziehungsattributen und gegebenenfalls die Identifikation wiederholter Vorgänge oder schwacher Entitäten.",
         "points": 4
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Saal",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Sitz",
+          [
+            "SaalNr + ReihenNr + SitzNr (Identifikation)"
+          ]
+        ],
+        [
+          "Vorstellung",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Film",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ],
+        [
+          "Reservierung",
+          [
+            "Eindeutiger Schlüssel und Attribute laut Aufgabe"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Saal",
+          "1 : n",
+          "Sitz",
+          "identifiziert"
+        ],
+        [
+          "Saal",
+          "1 : n",
+          "Vorstellung",
+          "beherbergt"
+        ],
+        [
+          "Film",
+          "1 : n",
+          "Vorstellung",
+          "gezeigt"
+        ],
+        [
+          "Vorstellung",
+          "1 : n",
+          "Reservierung",
+          "hat"
+        ],
+        [
+          "Sitz",
+          "1 : n",
+          "Reservierung",
+          "betrifft"
+        ]
+      ]
+    }
   },
   {
     "id": "r-telefon",
@@ -859,7 +1780,21 @@
         "criterion": "b) Bestimme den Schlüssel der 1NF-Tabelle.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kontaktliste",
+          [
+            "LieferantNr PK",
+            "KontaktNr PK",
+            "Name",
+            "Telefon"
+          ]
+        ]
+      ],
+      "links": []
+    }
   },
   {
     "id": "r-lager",
@@ -921,7 +1856,47 @@
         "criterion": "b) Markiere PK und FK.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Artikel",
+          [
+            "ArtikelNr PK",
+            "Artikelname"
+          ]
+        ],
+        [
+          "Lager",
+          [
+            "LagerNr PK",
+            "Lagerort"
+          ]
+        ],
+        [
+          "Bestand",
+          [
+            "ArtikelNr PK/FK",
+            "LagerNr PK/FK",
+            "Bestand"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Bestand",
+          "n : 1",
+          "Artikel",
+          "ArtikelNr"
+        ],
+        [
+          "Bestand",
+          "n : 1",
+          "Lager",
+          "LagerNr"
+        ]
+      ]
+    }
   },
   {
     "id": "r-ticket",
@@ -976,7 +1951,35 @@
         "criterion": "b) Nenne eine Änderungsanomalie.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kunde",
+          [
+            "KundenNr PK",
+            "Kundenname",
+            "Telefon"
+          ]
+        ],
+        [
+          "Ticket",
+          [
+            "TicketNr PK",
+            "Betreff",
+            "KundenNr FK"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Ticket",
+          "n : 1",
+          "Kunde",
+          "KundenNr"
+        ]
+      ]
+    }
   },
   {
     "id": "r-shop",
@@ -1034,7 +2037,60 @@
         "criterion": "b) Zeichne die 2NF und anschließend die 3NF.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kunde",
+          [
+            "KundenNr PK",
+            "Kundenname"
+          ]
+        ],
+        [
+          "Bestellung",
+          [
+            "BestellNr PK",
+            "KundenNr FK"
+          ]
+        ],
+        [
+          "Artikel",
+          [
+            "ArtikelNr PK",
+            "Artikelname"
+          ]
+        ],
+        [
+          "Position",
+          [
+            "BestellNr PK/FK",
+            "ArtikelNr PK/FK",
+            "Menge"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Bestellung",
+          "n : 1",
+          "Kunde",
+          "KundenNr"
+        ],
+        [
+          "Position",
+          "n : 1",
+          "Bestellung",
+          "BestellNr"
+        ],
+        [
+          "Position",
+          "n : 1",
+          "Artikel",
+          "ArtikelNr"
+        ]
+      ]
+    }
   },
   {
     "id": "r-verein",
@@ -1095,7 +2151,61 @@
         "criterion": "b) Normalisiere bis 3NF und zeichne die Referenzen.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Mitglied",
+          [
+            "MitgliedNr PK",
+            "Name"
+          ]
+        ],
+        [
+          "Trainer",
+          [
+            "TrainerNr PK",
+            "Trainername"
+          ]
+        ],
+        [
+          "Kurs",
+          [
+            "KursNr PK",
+            "Kursname",
+            "TrainerNr FK"
+          ]
+        ],
+        [
+          "Teilnahme",
+          [
+            "MitgliedNr PK/FK",
+            "KursNr PK/FK",
+            "Startdatum"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Kurs",
+          "n : 1",
+          "Trainer",
+          "TrainerNr"
+        ],
+        [
+          "Teilnahme",
+          "n : 1",
+          "Mitglied",
+          "MitgliedNr"
+        ],
+        [
+          "Teilnahme",
+          "n : 1",
+          "Kurs",
+          "KursNr"
+        ]
+      ]
+    }
   },
   {
     "id": "r-schluessel",
@@ -1153,7 +2263,34 @@
         "criterion": "b) Bestimme die höchste Normalform und zerlege bis 3NF.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "R1",
+          [
+            "A PK",
+            "B PK",
+            "C FK"
+          ]
+        ],
+        [
+          "R2",
+          [
+            "C PK",
+            "D"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "R1",
+          "n : 1",
+          "R2",
+          "C"
+        ]
+      ]
+    }
   },
   {
     "id": "r-verlust",
@@ -1202,7 +2339,33 @@
         "criterion": "b) Zeichne eine verlustfreie Alternative.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kunde",
+          [
+            "KundenNr PK",
+            "Name"
+          ]
+        ],
+        [
+          "Auftrag",
+          [
+            "AuftragNr PK",
+            "KundenNr FK"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Auftrag",
+          "n : 1",
+          "Kunde",
+          "KundenNr"
+        ]
+      ]
+    }
   },
   {
     "id": "r-fk",
@@ -1248,7 +2411,32 @@
         "criterion": "b) Erkläre den Fehler in A2 und zwei fachlich mögliche Korrekturen.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Kunde",
+          [
+            "KundenNr PK"
+          ]
+        ],
+        [
+          "Auftrag",
+          [
+            "AuftragNr PK",
+            "KundenNr FK"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Auftrag",
+          "n : 1",
+          "Kunde",
+          "KundenNr"
+        ]
+      ]
+    }
   },
   {
     "id": "r-11",
@@ -1297,7 +2485,33 @@
         "criterion": "b) Erkläre, welche zusätzliche Eindeutigkeitsregel nötig ist.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Mitarbeiter",
+          [
+            "PersonalNr PK",
+            "Name"
+          ]
+        ],
+        [
+          "Ausweis",
+          [
+            "AusweisNr PK",
+            "PersonalNr FK NOT NULL UNIQUE"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Mitarbeiter",
+          "1 : 0..1",
+          "Ausweis",
+          "PersonalNr · UNIQUE"
+        ]
+      ]
+    }
   },
   {
     "id": "r-schwach",
@@ -1352,7 +2566,35 @@
         "criterion": "b) Erkläre den Positionsschlüssel.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Rechnung",
+          [
+            "RechnungNr PK",
+            "Datum"
+          ]
+        ],
+        [
+          "Position",
+          [
+            "RechnungNr PK/FK",
+            "PositionsNr PK",
+            "Text",
+            "Menge"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Position",
+          "n : 1",
+          "Rechnung",
+          "RechnungNr"
+        ]
+      ]
+    }
   },
   {
     "id": "r-historie",
@@ -1413,7 +2655,49 @@
         "criterion": "b) Begründe, warum zwei FK als alleiniger PK nicht reichen.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Mitarbeiter",
+          [
+            "MitarbeiterNr PK",
+            "Name"
+          ]
+        ],
+        [
+          "Projekt",
+          [
+            "ProjektNr PK",
+            "Titel"
+          ]
+        ],
+        [
+          "Einsatz",
+          [
+            "MitarbeiterNr PK/FK",
+            "ProjektNr PK/FK",
+            "Beginn PK",
+            "Ende",
+            "Stundensatz"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Einsatz",
+          "n : 1",
+          "Mitarbeiter",
+          "MitarbeiterNr"
+        ],
+        [
+          "Einsatz",
+          "n : 1",
+          "Projekt",
+          "ProjektNr"
+        ]
+      ]
+    }
   },
   {
     "id": "r-fehler",
@@ -1468,6 +2752,46 @@
         "criterion": "b) Zeichne ein korrigiertes Modell.",
         "points": 10
       }
-    ]
+    ],
+    "visual": {
+      "tables": [
+        [
+          "Gast",
+          [
+            "GastNr PK",
+            "Gastname"
+          ]
+        ],
+        [
+          "Zimmer",
+          [
+            "ZimmerNr PK",
+            "Etage"
+          ]
+        ],
+        [
+          "Buchung",
+          [
+            "BuchungsNr PK",
+            "GastNr FK",
+            "ZimmerNr FK"
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Buchung",
+          "n : 1",
+          "Gast",
+          "GastNr"
+        ],
+        [
+          "Buchung",
+          "n : 1",
+          "Zimmer",
+          "ZimmerNr"
+        ]
+      ]
+    }
   }
 ]

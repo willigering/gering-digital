@@ -511,6 +511,114 @@ body{
 #apps .gdv3-project-grid .desk-control-portal-card .html-card-cta,
 #apps .gdv3-project-grid .desk-control-portal-card .project-read-more{color:#ceb5ff;}
 
+/* PythonLab: near-black card with the Python yellow (#FFD43B) and blue (#4B8BBE). */
+#apps .gdv3-project-grid .pythonlab-portal-card{
+  --gold:#FFD43B;--gold2:#FFE073;
+  border-color:#ffd43b66;
+  background:linear-gradient(155deg,#141a26 0%,#0e121b 48%,#090b10 100%)!important;
+}
+#apps .gdv3-project-grid .pythonlab-portal-card:hover,
+#apps .gdv3-project-grid .pythonlab-portal-card:focus-within{
+  border-color:#ffd43b!important;
+  box-shadow:0 12px 36px #04060b99,0 0 24px #ffd43b24;
+}
+#apps .gdv3-project-grid .pythonlab-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#090B10;
+  border-bottom:1px solid #4b8bbe66;
+}
+#apps .gdv3-project-grid .pythonlab-portal-card h3{color:#FFE073;}
+#apps .gdv3-project-grid .pythonlab-portal-card .category-badge{
+  color:#FFD43B;border-color:#ffd43b66;background:#ffd43b14;
+}
+#apps .gdv3-project-grid .pythonlab-portal-card .html-card-cta,
+#apps .gdv3-project-grid .pythonlab-portal-card .project-read-more{color:#8FC1E8;}
+#apps .gdv3-project-grid .pythonlab-portal-card .project-preview-wide>.pythonlab-cover{
+  object-fit:cover;
+  object-position:center;
+}
+
+/* JSLab: anthracite card with the JavaScript yellow (#F7DF1E). */
+#apps .gdv3-project-grid .jslab-portal-card{
+  --gold:#F7DF1E;--gold2:#FFE56A;
+  border-color:#f7df1e66;
+  background:linear-gradient(155deg,#1c1c16 0%,#161614 48%,#141414 100%)!important;
+}
+#apps .gdv3-project-grid .jslab-portal-card:hover,
+#apps .gdv3-project-grid .jslab-portal-card:focus-within{
+  border-color:#f7df1e!important;
+  box-shadow:0 12px 36px #04060b99,0 0 24px #f7df1e24;
+}
+#apps .gdv3-project-grid .jslab-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#141414;
+  border-bottom:1px solid #c8c4b066;
+}
+#apps .gdv3-project-grid .jslab-portal-card h3{color:#FFE56A;}
+#apps .gdv3-project-grid .jslab-portal-card .category-badge{
+  color:#F7DF1E;border-color:#f7df1e66;background:#f7df1e14;
+}
+#apps .gdv3-project-grid .jslab-portal-card .html-card-cta,
+#apps .gdv3-project-grid .jslab-portal-card .project-read-more{color:#C8C4B0;}
+#apps .gdv3-project-grid .jslab-portal-card .project-preview-wide>.jslab-cover{
+  object-fit:cover;
+  object-position:center;
+}
+
+/* C#Lab: near-black card with Matrix green (#3FCB6E). */
+#apps .gdv3-project-grid .sharplab-portal-card{
+  --lab:#3FCB6E;--lab2:#55D680;
+  border-color:#3fcb6e66;
+  background:linear-gradient(205deg,#141c16 0%,#0e1511 48%,#0b0f0c 100%)!important;
+}
+#apps .gdv3-project-grid .sharplab-portal-card:hover,
+#apps .gdv3-project-grid .sharplab-portal-card:focus-within{
+  border-color:#3fcb6e!important;
+  box-shadow:0 12px 36px #040b0699,0 0 24px #3fcb6e24;
+}
+#apps .gdv3-project-grid .sharplab-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#0B0F0C;
+  border-bottom:1px solid #2a8a4c66;
+}
+#apps .gdv3-project-grid .sharplab-portal-card h3{color:#ABDFBD;}
+#apps .gdv3-project-grid .sharplab-portal-card .category-badge{
+  color:#3FCB6E;border-color:#3fcb6e66;background:#3fcb6e14;
+}
+#apps .gdv3-project-grid .sharplab-portal-card .html-card-cta,
+#apps .gdv3-project-grid .sharplab-portal-card .project-read-more{color:#8FCB9E;}
+#apps .gdv3-project-grid .sharplab-portal-card .project-preview-wide>.sharplab-cover{
+  object-fit:cover;
+  object-position:center;
+}
+
+/* DEV Suite: near-black card with the suite accent (#C084FC) on #09090F. */
+#apps .gdv3-project-grid .labsuite-portal-card{
+  --gold:#C084FC;--gold2:#E9D5FF;
+  border-color:#c084fc66;
+  background:linear-gradient(155deg,#161222 0%,#101018 48%,#09090F 100%)!important;
+}
+#apps .gdv3-project-grid .labsuite-portal-card:hover,
+#apps .gdv3-project-grid .labsuite-portal-card:focus-within{
+  border-color:#C084FC!important;
+  box-shadow:0 12px 36px #04060b99,0 0 24px #c084fc24;
+}
+#apps .gdv3-project-grid .labsuite-portal-card .project-preview-wide{
+  isolation:isolate;
+  background:#09090F;
+  border-bottom:1px solid #c084fc66;
+}
+#apps .gdv3-project-grid .labsuite-portal-card h3{color:#E9D5FF;}
+#apps .gdv3-project-grid .labsuite-portal-card .category-badge{
+  color:#C084FC;border-color:#a855f766;background:#a855f714;
+}
+#apps .gdv3-project-grid .labsuite-portal-card .html-card-cta,
+#apps .gdv3-project-grid .labsuite-portal-card .project-read-more{color:#C084FC;}
+#apps .gdv3-project-grid .labsuite-portal-card .project-preview-wide>.labsuite-cover{
+  object-fit:cover;
+  object-position:center;
+}
+
 /* Project type emblems pair distinct colors with distinct symbols. */
 #apps .gdv3-project-grid [data-project-type] {
   --type-accent:#64edda;

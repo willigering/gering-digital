@@ -1,0 +1,107 @@
+/* JSLab-Detailseite: gleiche Struktur wie PythonLab, in JavaScript-Farben (Anthrazit #141414, Gelb #F7DF1E). */
+.jslab-page{--jl-accent:#F7DF1E;--jl-blue:#C8C4B0;--jl-green:#4CC27A;--content:1400px;position:relative;}
+.jslab-page main{overflow:visible;position:relative;z-index:1;}
+.jl-page-matrix{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.27;mix-blend-mode:screen;}
+.section-shell{width:min(100%,var(--content));margin-inline:auto;padding-inline:32px;}
+.jslab-page .hero{padding:34px 0 56px;position:relative;z-index:1;}
+.jslab-page .hero-inner{width:min(100%,var(--content));margin:auto;padding-inline:32px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(30px,4vw,64px);align-items:center;}
+.jslab-page .hero-copy{position:relative;z-index:2;min-width:0;max-width:1050px;}
+.jslab-page .kicker,.jslab-page .eyebrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:10px;font-weight:850;letter-spacing:.24em;text-transform:uppercase;color:#95abb4;margin-bottom:22px;}
+.jslab-page .live-dot{height:6px;width:6px;flex:0 0 6px;border-radius:50%;background:var(--jl-accent);box-shadow:0 0 10px #f7df1e99;}
+.jslab-page .hero h1{font-size:clamp(34px,4.4vw,56px);font-weight:1000;line-height:1.02;letter-spacing:-.055em;text-transform:uppercase;margin:0 0 24px;text-wrap:balance;color:#f4f4ed;}
+.jslab-page .hero h1 span{color:var(--jl-accent);display:block;}
+.jslab-page .hero-strip{display:flex;gap:11px;align-items:center;flex-wrap:wrap;font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--jl-accent);margin-bottom:16px;}
+.jslab-page .hero-strip i{width:15px;height:1px;background:#c8c4b099;}
+.jslab-page .hero-lead{font-size:16px;line-height:1.75;color:#afc2c5;max-width:520px;margin-bottom:26px;}
+.jslab-page .hero-actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;}
+.jslab-page .primary-action,.jslab-page .portable-action,.jslab-page .secondary-action{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:48px;padding:12px 19px;font-size:13px;font-weight:850;border-radius:10px;transition:transform .2s,background .2s,box-shadow .2s;}
+.jslab-page .primary-action{color:#141414;background:#F4F1E4;border:1px solid #F4F1E4;}
+.jslab-page .primary-action:hover{background:#fffdf6;transform:translateY(-2px);box-shadow:0 8px 24px #0004;}
+.jslab-page .portable-action{color:#161406;background:#F7DF1E;border:1px solid #F7DF1E;}
+.jslab-page .portable-action:hover{background:#FFE56A;transform:translateY(-2px);box-shadow:0 8px 24px #f7df1e33;}
+.jslab-page .secondary-action{color:#f4f4ed;background:#1C1C18;border:1px solid #ffffff26;}
+.jslab-page .secondary-action:hover{background:#26261F;transform:translateY(-2px);}
+.jslab-page .hero-meta{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:20px;color:#95abb4;font-size:11px;}
+.jslab-page .hero-meta span{display:inline-flex;align-items:center;gap:5px;}
+.jslab-page .hero-meta b{color:#f3f3ed;font-weight:650;}
+.jslab-page .hero-meta span+span:before{content:"";width:3px;height:3px;background:#6e8188;border-radius:50%;margin-right:8px;}
+.jslab-page .hero-visual{position:relative;min-width:0;width:100%;max-width:560px;justify-self:center;}
+.jslab-page .hero-art-wrap{display:block;position:relative;width:100%;overflow:hidden;border:1px solid #f7df1e33;border-radius:14px;background:#141414;box-shadow:0 28px 60px #0008,0 0 0 1px #f7df1e14;cursor:zoom-in;}
+.jslab-page .hero-art-wrap:focus-visible{outline:3px solid #f7df1e;outline-offset:5px;}
+.jslab-page .hero-art-wrap img{display:block;width:100%;height:auto;}
+.jslab-page .hero-caption{margin:12px 0 0;font-size:14px;color:#afc2c5;text-align:center;}
+.jslab-page .jl-release-note{margin:14px 0 0;max-width:46ch;text-align:left;color:#C8C4B0;}
+.jslab-page .section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:24px;}
+.jslab-page .section-heading h2,.jslab-page .jl-facts h2{font-size:clamp(26px,3.3vw,38px);font-weight:1000;line-height:1.08;letter-spacing:-.05em;text-transform:uppercase;margin:10px 0 12px;text-wrap:balance;}
+.jslab-page .section-heading h2 span{color:var(--gold);}
+.jslab-page .section-heading p{color:#afc2c5;line-height:1.7;max-width:670px;font-size:14px;margin-bottom:0;}
+.jslab-page .section-count{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#95abb4;white-space:nowrap;}
+.jl-section{padding:64px 0;position:relative;z-index:1;}
+.jslab-page .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.jslab-page .step{border:1px solid var(--line);padding:22px 22px 20px;background:linear-gradient(160deg,rgba(247,223,30,.08),rgba(20,20,20,.82));}
+.jslab-page .step-no{display:block;font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:800;font-size:11px;letter-spacing:.12em;color:var(--jl-accent);margin-bottom:12px;}
+.jslab-page .step h3{font-size:18px;margin:0 0 10px;letter-spacing:-.02em;font-weight:800;}
+.jslab-page .step p{margin:0;color:#afc2c5;font-size:14px;line-height:1.65;}
+.jslab-page .step code{font-family:ui-monospace,Consolas,monospace;color:var(--jl-blue);font-size:13px;}
+.jl-facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);}
+.jl-facts ul{margin:0 0 16px;padding-left:1.1em;color:#afc2c5;}
+.jl-facts li{margin:0 0 8px;}
+.jl-facts a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;}
+.jslab-page .jl-install-actions{margin-top:19px;}
+.jl-facts p{color:#afc2c5;}
+.jl-sum-intro{color:#afc2c5;max-width:70ch;margin:0 0 22px;}
+.jl-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.jl-sum-card{border:1px solid var(--line);padding:22px 24px 18px;background:linear-gradient(160deg,rgba(247,223,30,.08),rgba(20,20,20,.82));}
+.jl-sum-card h3{margin:0 0 6px;font-size:18px;letter-spacing:-.02em;}
+.jl-sum-meta{font-size:12px;letter-spacing:.04em;color:var(--jl-accent);margin:0 0 12px;}
+.jl-sum-card p{color:#afc2c5;margin:0 0 12px;line-height:1.65;}
+.jl-sum-card a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;}
+.jl-sum-card a:hover{color:var(--gold2);}
+.jl-hash{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin:0;}
+.jl-hash span{font-size:11px;letter-spacing:.1em;color:var(--gold);font-weight:700;}
+.jl-hash code{display:block;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;color:#ffe19a;overflow-wrap:anywhere;word-break:break-all;user-select:all;background:#0006;padding:10px 12px;}
+@media (max-width:900px){
+  .jl-sum-grid{grid-template-columns:1fr;}
+}
+.jslab-page .jl-back-section{padding:20px 0 68px;position:relative;z-index:1;}
+.jslab-page .jl-back-wrap{display:flex;justify-content:center;}
+.jslab-page .jl-back-button{display:inline-flex;align-items:center;justify-content:center;min-width:168px;min-height:48px;padding:12px 24px;border:1px solid #ffffff45;border-radius:10px;background:#1C1C18d9;color:#eef7f4;font-size:14px;font-weight:800;text-decoration:none;transition:transform .2s,background .2s,border-color .2s;}
+.jslab-page .jl-back-button:hover{transform:translateY(-2px);background:#24241C;border-color:#f7df1e99;}
+.jslab-page .jl-back-button:focus-visible{outline:3px solid #f7df1e;outline-offset:3px;}
+@media (prefers-reduced-motion:reduce){
+  .jslab-page .primary-action,.jslab-page .portable-action,.jslab-page .secondary-action,  .jslab-page .primary-action:hover,.jslab-page .portable-action:hover,.jslab-page .secondary-action:hover{transform:none;}
+}
+@media (max-width:900px){
+  .jslab-page .hero-inner,.jl-facts-grid,.jslab-page .steps{grid-template-columns:1fr;}
+  .jslab-page .hero{padding:36px 0 28px;}
+  .jl-section{padding:44px 0;}
+  .section-shell,.jslab-page .hero-inner{padding-inline:20px;}
+}
+@media (max-width:600px){
+  .jslab-page .hero-actions .primary-action,.jslab-page .hero-actions .portable-action,.jslab-page .hero-actions .secondary-action{width:100%;}
+}
+
+
+/* Compact app window and same-tab, native modal preview. */
+.jslab-page .jl-window-bar{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:#1A1A16;color:#afc2c5;font-size:14px;border-bottom:1px solid #f7df1e33;}
+.jslab-page .hero-art-wrap:hover{border-color:#f7df1e99;}
+.jl-preview{box-sizing:border-box;width:min(1600px,calc(100vw - 40px));max-width:none;max-height:calc(100dvh - 40px);padding:0;border:1px solid #f7df1e88;border-radius:14px;background:#141414;color:#f4f4ed;box-shadow:0 30px 100px #000b;overflow:auto;}
+.jl-preview::backdrop{background:#04050ad9;backdrop-filter:blur(6px);}
+.jl-preview-header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:8px 16px;font-size:16px;}
+.jl-preview-close{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#f4f4ed;font-size:30px;cursor:pointer;}
+.jl-preview-close:hover{background:#ffffff14;}
+.jl-preview-close:focus-visible{outline:2px solid #f7df1e;outline-offset:-2px;}
+.jl-preview img{display:block;width:100%;height:auto;max-height:calc(100dvh - 104px);object-fit:contain;}
+html.jl-preview-open{overflow:hidden;}
+@media(max-width:600px){.jl-preview{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);}.jl-preview-header{font-size:14px;padding-inline:12px;}.jl-preview img{max-height:calc(100dvh - 80px);}}
+
+/* Hinweis zur frühen Version */
+.jslab-page .jl-note{margin:0 0 24px;padding:14px 18px;border:1px solid #c8c4b066;background:#c8c4b014;color:#c9d6e4;font-size:14px;line-height:1.6;max-width:78ch;}
+.jslab-page .jl-note b{color:#F7DF1E;}
+.jslab-page .hero h1 span{color:var(--jl-accent);}
+.jslab-page .jl-logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:3px solid #F7DF1E;background:#141414;color:#f6f2e4;font:800 15px ui-monospace,Consolas,monospace;position:relative;margin-right:12px;vertical-align:middle;}
+.jslab-page .jl-logo:before{content:"";position:absolute;inset:4px;border:1px solid #C8C4B0;}
+.jslab-page .jl-logo span{position:relative;text-shadow:1px 1px 0 #3A3818;}
+.jl-credit{padding:8px 0 24px;}
+.jl-sum-intro a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;}
+.jl-sum-intro code{font-family:ui-monospace,Consolas,monospace;color:#F7DF1E;}

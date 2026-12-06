@@ -33,7 +33,7 @@ jobs:
       - name: Test HomeWork actual login, HTML upload and module navigation
         run: php tests/homework_smoke.php && php -l homework-storage.php && php -l homework-workbook.php && php -l homework-export.php && node --check assets/homework.js && node --check assets/homework-workbook.js && python3 tests/homework_integration.py
       - name: Check SharpLab cinema Matrix and download buttons
-        run: php tests/sharplab_ui_test.php && node --check assets/sharplab-matrix.js && php tests/deskrecall_ui_test.php
+        run: php tests/sharplab_ui_test.php && node --check assets/sharplab-matrix.js && php tests/deskrecall_ui_test.php && php tests/sharplab_feedback_test.php && php tests/sharplab_ki_test.php && php tests/pythonlab_test.php && node --check assets/pythonlab-matrix.js && php tests/jslab_test.php && node --check assets/jslab-matrix.js && php tests/labsuite_test.php && node --check labsuite/preview.js
       - name: Test Zombies mouse volume controls and kill rewards
         run: node tests/zombies_menu_test.cjs
       - name: Test myground game rules and PHP signaling (grab conflicts, riding, falls, time limit, ties, disconnects)
@@ -235,7 +235,7 @@ jobs:
       - name: Check Last Flight scripts and entry point
         run: |
           node tests/lastflight_smoke.cjs
-          python3 tests/ci_scope_test.py
+          python3 tests/ci_scope_test.py && python3 tests/scoped_deploy_test.py
           python3 tests/guard_private_deploy.py
 
   zombies-check:
@@ -260,7 +260,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/zombies-browser/node_modules
         run: node tests/zombies_lobby_browser.cjs
       - name: Verify deployment isolation
-        run: python3 tests/ci_scope_test.py && python3 tests/guard_private_deploy.py
+        run: python3 tests/ci_scope_test.py && python3 tests/scoped_deploy_test.py && python3 tests/guard_private_deploy.py
 
   deploy-zombies:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-scope.outputs.scope == 'zombies'

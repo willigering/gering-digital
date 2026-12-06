@@ -326,3 +326,16 @@ Lokal: Projektspeicher-Synchronisierung und Schutz privater Deploy-Daten bestand
 ### 04.12.2026 · Codd-Tabellenraster
 
 Bedienung überarbeitet: Tabellen am 112×32-Raster aufziehen, Zellen direkt bearbeiten, Zellverbindungen und PK/FK-Markierungen; Ausgangstabelle aus Aufgabenbank unveränderlich, als Ganzes verschiebbar. Chen-Editor, Aufgaben-IDs und Kontospeicherung erhalten. KI erhält nur Lösungstabellen und versteht Zellports. Browser-Stichprobe: Aufziehen, Spalten-/Datenbearbeitung und Tastaturnavigation geprüft. Regression für Altprojekte, Exporte, Vorgabeschutz und Zellpersistenz erweitert; CI und Veröffentlichung werden separat verifiziert. Kein neuer Redaktionsdurchlauf der 30 Aufgaben.
+
+### 05.12.2026 · ER-/Relationen-Werkstatt – Bedienung
+
+Umfang: Auftrag zuerst mit vergrößerbarer Leseansicht, einheitlicher Einstieg ins freie Experimentieren, expliziter Aufgabenstart und Vorschau, erhaltene Arbeitsstände und Undo-Verlauf je Aufgabe, gemischte Zeichenfläche, sichtbare Undo-/Redo- und Kardinalitätssteuerung, PK/FK-Auswahl statt Durchschalten, Speicherort und Namensdialog, grafische Strukturübersichten für alle 30 Musterlösungen. Bestehende Aufgaben-IDs und gespeicherte Dokumente bleiben erhalten. Die bisherigen Notizfelder bleiben privat; nur die Zeichnung einschließlich ihrer Textobjekte wird an die KI übergeben. Schutz vor Projektwechsel sichert den bisherigen Arbeitsstand als benanntes Browserprojekt.
+
+Fachprüfung: Die Strukturübersichten wurden gegen die vorhandenen Musterlösungen gelesen. Schrittweise Normalisierung wird in den Übersichten als Endzustand gezeigt; die Schritte und Sonderregeln bleiben im Lösungstext. Bestehende Titel, Punkte und Geschäftsregeln unverändert. Kein allgemeiner Humor-/Redaktionsdurchlauf.
+
+Prüfstatus: JavaScript-Syntax lokal geprüft. Lokale PHP-Ausführung nicht verfügbar. Browserausführung über das offizielle npm-Paket @sparticuz/chromium ermöglicht. Altprojekt-/Exportregression und neuer Bedienungstest lokal erfolgreich (alle 30 Übersichten, konkrete PK-Spalte, Undo/Redo, Notiz-Ausschluss, 360/390px). Gezielte Browserregression für Aufgabenwechsel, konkrete PK-Spalte, Undo/Redo, Speichern, alle 30 Übersichten, private Notizen und 360/390px ergänzt; Browserregression im PR-Workflow erfolgreich (Radio-Kontinuität, Altprojekte/Exporte und neue Bedienungstests). PHP-, Konto- und XP-Prüfungen erfolgreich. Anschließend aufgabenspezifisches Undo isoliert, damit spätere Änderungen anderer Aufgaben erhalten bleiben; zusätzliche Regression lokal erfolgreich. Letzter Gesamtprüflauf und Veröffentlichung noch ausstehend.
+
+
+### 05.12.2026 – Chen-Kardinalitäten an der Entität
+Gezielte Bedienungsänderung: pro Entität–Beziehung-Verbindung eine Kardinalität nahe der Entität, unabhängig von Zeichenrichtung. Vorhandene Werte am Beziehungsende werden übernommen; vorhandener Entitätswert hat Vorrang. Kontextmenü, Dialog, Picker, Tastatur und SVG verwenden dieselbe Darstellung. Tabellenverbindungen behalten zwei Enden. Kein vollständiger Redaktionsdurchlauf.
+Prüfung: Chromium-Browsertest für beide Zeichenrichtungen, Altprojekt, Position, Dialog und Shift+N erfolgreich. Bestehender er_relation_browser.cjs mit lokalem Chromium erfolgreich; eingebettete Skripte syntaktisch geprüft. Deployment/Liveprüfung noch offen.
