@@ -20,7 +20,8 @@ const root = path.resolve(__dirname, '../..');
     await page.evaluate(async () => {await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()));});
     await sharp(await page.screenshot()).webp({quality:94}).toFile(path.join(root,'assets/labsuite-screenshot.webp'));
     await page.setViewportSize({width:1280,height:720});
-    await page.addStyleTag({content:'body{width:1280px;height:720px}.window{left:210px;transform:scale(0.7346938776);transform-origin:top left}'});
+    await page.goto(pathToFileURL(path.join(__dirname,'cover.html')).href);
+    await page.evaluate(async () => {await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()));});
     await sharp(await page.screenshot()).webp({quality:94}).toFile(path.join(root,'assets/labsuite-kachel.webp'));
   } finally { await browser.close(); }
 })().catch(error => {console.error(error);process.exit(1);});

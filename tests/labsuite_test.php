@@ -54,7 +54,7 @@ check(is_array($bild) && $bild[0]===1480 && $bild[1]===980,'Screenshot ist 1480�
 $home=file_get_contents("$root/index.php");
 check(str_contains($home,'labsuite-portal-card') && str_contains($home,'assets/labsuite-kachel.webp') && str_contains($home,"'/labsuite/'"),'Startseite hat die DEV-Suite-Kachel');
 check(str_contains($home,'aria-label="DEV Suite – Windows-App öffnen"') && str_contains($home,'alt="DEV Suite – Übersicht mit JSLab, PythonLab, C#Lab und SQLLab"'),'Startseite nennt DEV Suite');
-check(str_contains($home,'jslab-portal-card') && str_contains($home,'pythonlab-portal-card') && str_contains($home,'sharplab-portal-card'),'Die bestehenden Lab-Kacheln bleiben');
+check(str_contains($home,'jslab-portal-card') && str_contains($home,'pythonlab-portal-card') && str_contains($home,'sharplab-portal-card'),'Die bestehenden Lab-Kachelvorlagen bleiben kompatibel');
 $css=file_get_contents("$root/assets/home-v3.css");
 check(str_contains($css,'.labsuite-portal-card') && str_contains($css,'#09090F') && str_contains($css,'#C084FC'),'Kachel nutzt den Suite-Akzent auf #09090F');
 check(str_contains($css,'.jslab-portal-card') && str_contains($css,'#F7DF1E') && str_contains($css,'#141414'),'JSLab-Gelb bleibt');
@@ -63,7 +63,7 @@ $page=file_get_contents("$root/labsuite/index.php");
 $pcss=file_get_contents("$root/labsuite/labsuite.css");
 check(substr_count($page,'class="primary-action" href="<?=e($download)?>"')===2,'Installer-Knopf im Hero und im Installationsabschnitt');
 check(substr_count($page,'class="portable-action" href="<?=e($portable)?>"')===2,'Portable-Knopf im Hero und im Installationsabschnitt');
-check(!str_contains($page,'releases/latest/download/'),'Die Produktseite verkettet keine Prüfsumme mit latest/download');
+check(!str_contains($page,'LabSuite/releases/latest/download/'),'Die Produktseite verkettet keine Prüfsumme mit latest/download');
 check(!str_contains($page,'e1fd4792dc06dc9f696135d6bdfad1dd7737f466c1f54f2f811513ba16ca7d38') && !str_contains($page,'54eac629a5dd6f404b955a126110ac0aed63b0c6974897f9b9b2e0f68fe1e050'),'Keine fest eingebauten Prüfsummen von 0.1.0');
 check(str_contains($page,'labsuite_release_laden') && str_contains($page,'data-copy'),'Version, URL und Prüfsumme kommen aus dem Release, kopierbar');
 check(str_contains($page,'Installer herunterladen') && str_contains($page,'Portable Version (ZIP)') && str_contains($page,'Quellcode auf GitHub'),'Drei Wege: Installer, Portable, Quellcode');
@@ -77,7 +77,7 @@ check(str_contains($page,'DEV Suite') && str_contains($page,'JSLab') && str_cont
 check(!str_contains($page,'Lab Suite'),'Der alte Produktname steht nicht mehr auf der Seite');
 check(str_contains($page,'width="1480" height="980"'),'Der Screenshot hat die Maße des aufgenommenen Fensters');
 check(str_contains($page,'href="../sqllab/"') && !str_contains($page,'Noch nicht veröffentlicht'),'SQLLab verlinkt die eigene Download-Seite');
-check(substr_count($page,'SharpLab')===1,'SharpLab wird nur als Hinweis zu C#Lab genannt');
+check(substr_count($page,'SharpLab')===2,'C#Lab lädt den bestehenden SharpLab-Installer aus dessen Repository');
 check(!str_contains($page,'sobald die Dateien veröffentlicht sind'),'Die Seite verweist auf den veröffentlichten Download');
 check(!str_contains(strtolower($page),'virustotal') && !str_contains($page,'Windows 10') && !str_contains($page,'Windows 11'),'Keine Virenscan- oder Windows-Versionsbehauptungen');
 check(!str_contains($page,'Eigene Ideen · Eigene Apps') && !str_contains($page,'Deine IT-Werkzeuge'),'Kein Suite-Slogan');

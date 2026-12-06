@@ -64,6 +64,13 @@ if (!in_array('zombies', array_column($apps,'slug'), true)) {
     ];
 }
 foreach($apps as &$app){if(strcasecmp($app['name']??'','Desk Control')===0 || ($app['details_url']??'')==='/deskcontrol/' || ($app['details_url']??'')==='/pythonlab/' || ($app['details_url']??'')==='/jslab/'){$app['category']='windows';}}unset($app);
+// The four Labs live in the DEV Suite portal; catalog records and detail URLs remain intact.
+$labDetails=['/jslab/','/pythonlab/','/sharplab/','/sqllab/'];
+$labNames=['JSLab','PythonLab','C#Lab','SharpLab','SQLLab'];
+$apps=array_values(array_filter($apps,static function(array $app) use($labDetails,$labNames): bool {
+    $details='/'.trim((string)(parse_url((string)($app['details_url']??''),PHP_URL_PATH)??''),'/').'/';
+    return !in_array($details,$labDetails,true) && !in_array($app['name']??'',$labNames,true);
+}));
 $statusLabels=['entwicklung'=>'In Entwicklung','bald_verfuegbar'=>'Bald verfügbar','google'=>'Bei Google Play','apple'=>'Im Apple App Store','both'=>'Google Play & Apple App Store','download'=>'Kostenloser Download','web'=>'Online im Browser'];
 $categories=project_categories();
 unset($categories['lernen']); // kein eigener Filter mehr: DAU TO PRO läuft unter „Sonstiges“
@@ -235,7 +242,7 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
             <?php elseif($isJSLab): ?>
               <img class="html-preview-image jslab-cover" loading="lazy" decoding="async" src="assets/jslab-kachel.webp" width="1280" height="720" alt="JSLab – Code-Fenster mit JavaScript-Beispielen in schräger Ansicht über einem Terminal">
             <?php elseif($isLabSuite): ?>
-              <img class="html-preview-image labsuite-cover" loading="lazy" decoding="async" src="assets/labsuite-kachel.webp?v=20261206-code" width="1280" height="720" alt="DEV Suite – Übersicht mit JSLab, PythonLab, C#Lab und SQLLab">
+              <img class="html-preview-image labsuite-cover" loading="lazy" decoding="async" src="assets/labsuite-kachel.webp?v=20261206-portal" width="1280" height="720" alt="DEV Suite – Übersicht mit JSLab, PythonLab, C#Lab und SQLLab">
             <?php elseif($isDeskControl): ?>
               <img class="html-preview-image desk-control-cover" loading="lazy" decoding="async" src="assets/desk-control-preview.webp" width="1280" height="720" alt="Desk Control – drei verschränkte Silberrahmen">
             <?php elseif($isHtml&&!empty($app['preview_image'])): ?>

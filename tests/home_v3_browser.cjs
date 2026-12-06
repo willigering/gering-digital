@@ -114,27 +114,29 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const rect=preview.getBoundingClientRect();
       return rect.width/rect.height;
     }));
-    assert.equal(landscape.length,11,'The catalog includes eleven landscape previews (incl. PythonLab, JSLab and DEV Suite)');
+    assert.equal(landscape.length,8,'The three standalone Lab previews move inside DEV Suite');
     assert.ok(landscape.every(ratio=>Math.abs(ratio-16/9)<.035),'All landscape preview frames are 16:9');
-    assert.equal(await page.locator('#apps .sharplab-portal-card .project-preview-wide').count(),1,'SharpLab uses the same wide 16:9 preview frame');
-    const py=page.locator('#apps .pythonlab-portal-card');
-    assert.equal(await py.count(),1,'One PythonLab portal');
-    assert.equal(await py.getAttribute('data-category'),'windows');
-    assert.equal(await py.locator('a.html-card-link').getAttribute('href'),'/pythonlab/');
-    assert.equal(await py.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/pythonlab-kachel.webp');
-    assert.equal(await py.locator('h3').innerText(),'PythonLab');
-    const js=page.locator('#apps .jslab-portal-card');
-    assert.equal(await js.count(),1,'One JSLab portal');
-    assert.equal(await js.getAttribute('data-category'),'windows');
-    assert.equal(await js.locator('a.html-card-link').getAttribute('href'),'/jslab/');
-    assert.equal(await js.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/jslab-kachel.webp');
-    assert.equal(await js.locator('h3').innerText(),'JSLab');
+    assert.equal(await page.locator('#apps .sharplab-portal-card, #apps .pythonlab-portal-card, #apps .jslab-portal-card').count(),0,'Labs are bundled under DEV Suite');
     const suite=page.locator('#apps .labsuite-portal-card');
     assert.equal(await suite.count(),1,'One DEV Suite portal');
     assert.equal(await suite.getAttribute('data-category'),'windows');
     assert.equal(await suite.locator('a.html-card-link').getAttribute('href'),'/labsuite/');
-    assert.equal(await suite.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/labsuite-kachel.webp?v=20261206-code');
+    assert.equal(await suite.locator('.project-preview-wide > .html-preview-image').getAttribute('src'),'assets/labsuite-kachel.webp?v=20261206-portal');
     assert.equal(await suite.locator('h3').innerText(),'DEV Suite');
+    const portal=await browser.newPage();
+    for(const width of [1440,390]){
+      await portal.setViewportSize({width,height:900});
+      await portal.goto(base+'/labsuite/',{waitUntil:'networkidle'});
+      assert.equal(await portal.locator('.ls-module-card').count(),4,'Portal contains four individual Labs');
+      assert.ok(await portal.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Portal fits desktop and mobile');
+      for(const [detail,repo] of [['jslab','JSLab'],['pythonlab','PythonLab'],['sharplab','SharpLab'],['sqllab','SQLLab']]){
+        const card=portal.locator('.ls-module-card').filter({has:portal.locator(`.ls-module-art[href="../${detail}/"]`)});
+        assert.equal(await card.count(),1);
+        assert.equal(await card.locator('.primary-action').getAttribute('href'),`https://github.com/willigering/${repo}/releases/latest/download/${repo}-Setup.exe`);
+        assert.equal(await card.locator('.portable-action').getAttribute('href'),`../${detail}/`);
+      }
+    }
+    await portal.close();
     const desk=page.locator('#apps .desk-control-portal-card');
     assert.equal(await desk.count(),1,'One Desk Control portal');
     assert.equal(await desk.getAttribute('data-category'),'windows');
