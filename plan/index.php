@@ -11,9 +11,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='login') {
     $q=db()->prepare('SELECT COUNT(*) FROM learner_attempts WHERE bucket=? AND created_at>?'); $q->execute([$bucket,time()-900]);
     if ((int)$q->fetchColumn()>=10) { http_response_code(429); $error='Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.'; }
     else {
-        $q=plan_account_db()->prepare('SELECT id,password_hash,session_version FROM plan_users WHERE username=?');$q->execute([trim((string)($_POST['username']??''))]);$u=$q->fetch(PDO::FETCH_ASSOC);
+        $q=plan_account_db()->query('SELECT id,password_hash,session_version FROM plan_users WHERE id=1');$u=$q->fetch(PDO::FETCH_ASSOC);
         if($u && password_verify((string)($_POST['password']??''),$u['password_hash'])) { plan_initial_projects(plan_account_db(),(string)($_POST['password']??''));session_regenerate_id(true);$_SESSION['plan_user_id']=$u['id'];$_SESSION['plan_session_version']=$u['session_version'];header('Location: /plan/');exit; }
-        db()->prepare('INSERT INTO learner_attempts(bucket,created_at) VALUES(?,?)')->execute([$bucket,time()]);$error='Benutzername oder Passwort stimmt nicht.';
+        db()->prepare('INSERT INTO learner_attempts(bucket,created_at) VALUES(?,?)')->execute([$bucket,time()]);$error='Das Passwort stimmt nicht.';
     }
 }
 $auth=plan_logged();
@@ -21,7 +21,7 @@ $auth=plan_logged();
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="csrf-token" content="<?=e(csrf())?>"><title>Projektplan · Gering Digital</title><link rel="icon" href="/assets/gering-digital-logo-icon.png"><link rel="stylesheet" href="/plan/plan.css"></head><body>
 <header><a class="brand" href="/"><img src="/assets/gering-digital-logo-icon.png" alt="GD"><span>GERING <b>DIGITAL</b><small>PRIVATE WORKSPACE</small></span></a><span class="private">● PRIVATER PROJEKTPLAN</span><?php if($auth): ?><button id="account" class="quiet">Mein Zugang</button><button id="logout" class="quiet">Abmelden</button><?php endif ?></header>
 <?php if(!$auth): ?>
-<main class="login"><p class="eyebrow">NUR FÜR DEINE IDEEN.</p><h1>Dein nächstes<br><em>großes Ding.</em></h1><p>Projekte, Gedanken und nächste Schritte. An einem Ort.</p><form method="post"><input type="hidden" name="action" value="login"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><h2>Projektplan öffnen</h2><p>Dein eigener Zugang – nur für deinen Projektplan.</p><?php if($error): ?><p role="alert"><?=e($error)?></p><?php endif ?><label>Benutzername<input name="username" autocomplete="username" required maxlength="200"></label><label>Passwort<input type="password" name="password" autocomplete="current-password" required></label><button class="gold">Anmelden →</button></form></main>
+<main class="login"><p class="eyebrow">NUR FÜR DEINE IDEEN.</p><h1>Dein nächstes<br><em>großes Ding.</em></h1><p>Projekte, Gedanken und nächste Schritte. An einem Ort.</p><form method="post" action="/plan/"><input type="hidden" name="action" value="login"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><h2>Projektplan öffnen</h2><p>Dein eigener Zugang – nur für deinen Projektplan.</p><?php if($error): ?><p role="alert"><?=e($error)?></p><?php endif ?><label>Passwort<input type="password" name="password" autocomplete="current-password" required></label><button class="gold">Anmelden →</button></form></main>
 <?php else: ?>
 <main><section class="hero"><div><p class="eyebrow">IDEEN FESTHALTEN. FORTSCHRITT SICHTBAR MACHEN.</p><h1>Aus Gedanken<br>werden <em>Projekte.</em></h1><p>Deine Werkbank für alles, was als Nächstes kommt.</p></div><div class="hero-actions"><button id="new-project" class="gold">+ Neues Projekt</button><button id="export" class="quiet">Sicherung exportieren</button><label class="quiet import">Projekte importieren<input type="file" id="import" accept="application/json,.json" hidden></label></div></section>
 <section id="stats" class="stats" aria-label="Projektübersicht"></section>
