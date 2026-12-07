@@ -71,6 +71,13 @@ $apps=array_values(array_filter($apps,static function(array $app) use($labDetail
     $details='/'.trim((string)(parse_url((string)($app['details_url']??''),PHP_URL_PATH)??''),'/').'/';
     return !in_array($details,$labDetails,true) && !in_array($app['name']??'',$labNames,true);
 }));
+// Hide Convy on the homepage only; keep its catalog record and detail page intact.
+$apps=array_values(array_filter($apps,static function(array $app): bool {
+    $name=trim((string)($app['name']??''));
+    $slug=trim((string)($app['slug']??''),'/');
+    $details=trim((string)(parse_url((string)($app['details_url']??''),PHP_URL_PATH)??''),'/');
+    return strcasecmp($name,'Convy')!==0 && strcasecmp($slug,'convy')!==0 && strcasecmp($details,'convy')!==0;
+}));
 $statusLabels=['entwicklung'=>'In Entwicklung','bald_verfuegbar'=>'Bald verfügbar','google'=>'Bei Google Play','apple'=>'Im Apple App Store','both'=>'Google Play & Apple App Store','download'=>'Kostenloser Download','web'=>'Online im Browser'];
 $categories=project_categories();
 unset($categories['lernen']); // kein eigener Filter mehr: DAU TO PRO läuft unter „Sonstiges“
