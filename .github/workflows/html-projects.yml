@@ -115,7 +115,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/dtp-browser/node_modules
           DTP_SCREENSHOT_DIR: ${{ runner.temp }}/dtp-screenshots
         run: node tests/nerd_radio_browser.cjs
-      - name: Check Gering Digital category navigation and responsive projects
+      - name: Check Gering Digital V3 desktop, mobile, projects and original smartphone
         env:
           NODE_PATH: ${{ runner.temp }}/dtp-browser/node_modules
           DTP_SCREENSHOT_DIR: ${{ runner.temp }}/dtp-screenshots/geringdigital-v3

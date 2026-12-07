@@ -1,5 +1,5 @@
 'use strict';
-// Gering Digital portfolio: real PHP render and responsive category navigation.
+// Gering Digital V3: real PHP render, responsive portfolio, immutable original phone.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawn,spawnSync}=require('node:child_process');
@@ -14,15 +14,20 @@ let phpServer,browser;
 const phpInit=spawnSync('php',['-r',
   'require '+JSON.stringify(path.join(root,'lib.php'))+'; '+
   '$q=db()->prepare("INSERT INTO apps(name,short_description,icon,category,status,published,sort_order) VALUES(?,?,?,?,?,1,1)");'+
-  '$q->execute(["Test-App","Beispiel-App für die Layoutprüfung. Dieser zusätzliche Satz prüft, dass auch eine längere Beschreibung vollständig dargestellt wird.","assets/gering-digital-logo-icon.png","apps","entwicklung"]);'+
+  '$q->execute(["Test-App","Beispiel-App für die Layoutprüfung. Dieser zusätzliche Satz macht die Beschreibung lang genug, um Weiterlesen auch bei breiteren Karten zu prüfen. Der vollständige Text erscheint im Dialog.","assets/gering-digital-logo-icon.png","apps","entwicklung"]);'+
   '$q=db()->prepare("INSERT INTO html_pages(slug,title,description,category,published,preview_image) VALUES(?,?,?,?,1,?)");'+
   '$q->execute(["perlenwahn","Perlenwahn","Bügelperlen-Motive","sonstiges","assets/dau-to-pro-page-preview.webp"]);'
 ],{env,encoding:'utf8'});
 assert.equal(phpInit.status,0,phpInit.stderr||phpInit.stdout);
 const src=fs.readFileSync(path.join(root,'index.php'),'utf8');
-assert.doesNotMatch(src, /class="hero-stage"/);
-assert.match(src,/industrial-portfolio/);
+const begin=src.indexOf('    <div class="hero-stage">');
+const end=src.indexOf('  <div class="scroll-hint">',begin);
+assert.ok(begin>0&&end>begin,'Smartphone source markers not found');
+const phoneBlock=src.slice(begin,end);
+let hash=2166136261;for(let i=0;i<phoneBlock.length;i++){hash^=phoneBlock.charCodeAt(i);hash=Math.imul(hash,16777619);}
+assert.equal((hash>>>0).toString(16).padStart(8,'0'),'f12a3f4a','Original phone markup must remain byte-for-byte unchanged');
 assert.match(src,/assets\/home-v3\.css/);
+assert.match(src,/assets\/home-v3\.js/);
 assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dynamic');
 (async()=>{
   phpServer=spawn('php',['-S','127.0.0.1:'+port,'-t',root,path.join(root,'tests/support/router.php')],{env,stdio:'ignore'});
@@ -30,7 +35,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     if(i===59)throw Error('Local PHP preview server unavailable');
     await pause(100);
   }
-  browser=await chromium.launch({headless:true,executablePath:process.env.GD_CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const screenshots=process.env.DTP_SCREENSHOT_DIR;
   if(screenshots)fs.mkdirSync(screenshots,{recursive:true});
   for(const [width,height] of [[1440,900],[820,920],[390,844],[320,680]]){
@@ -40,42 +45,18 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     await page.goto(base+'/',{waitUntil:'networkidle'});
     assert.equal(await page.locator('header a[href="dau-to-pro/"], .gdv3-scroll-progress').count(),0);
     assert.equal(await page.locator('.dtp-portal-card a[href="dau-to-pro/"]').count(),1);
-    assert.equal(await page.locator('.hero-stage, .gdv3-hero-title').count(),0);
-    assert.equal(await page.locator('#apps .app-card:visible').count(),0);
-    assert.equal(await page.locator('.catalog-filter').count(),6);
-    assert.equal(await page.locator('.catalog-filter[data-category="musik"]').count(),1);
-    assert.equal(await page.locator('.catalog-filter[data-category="web"]').evaluate(el=>getComputedStyle(el).borderRadius),'0px');
-    if(screenshots && [390,1440].includes(width)) {
-      await page.screenshot({path:path.join(screenshots,'kategorien-'+width+'.png'),fullPage:true});
-    }
-    const overview = page.locator('.catalog-filters');
-    for (const tile of await overview.locator('a').all()) {
-      const slug = await tile.getAttribute('data-category');
-      const count = await page.locator('#apps .app-card[data-category="'+slug+'"]').count();
-      assert.equal((await tile.locator('.category-count').textContent()).trim(), count+' Projekte');
-    }
-    await page.locator('.catalog-filter[data-category="musik"]').focus();
-    await page.keyboard.press('Enter');
-    await page.locator('#catalog-empty').waitFor();
-    assert.equal(new URL(page.url()).hash,'#kategorie-musik');
-    await page.goBack();
-    await overview.waitFor();
-    await page.locator('.catalog-filter[data-category="web"]').click();
-    await page.locator(".dtp-portal-card").waitFor();
-    assert.equal(await page.locator('.dtp-portal-card').isVisible(),true);
-    assert.equal(await page.locator('#apps .app-card:visible:not([data-category="web"])').count(),0);
-    await page.reload();
-    await page.locator('.dtp-portal-card').waitFor();
-    await page.locator('.catalog-back').click();
-    await overview.waitFor();
-    await page.locator('.catalog-all').click();
-    await page.locator('.dtp-portal-card').waitFor();
-    assert.ok(await page.locator('#apps .app-card:visible').count()>=2);
+    assert.match(await page.locator('.gdv3-hero-title').innerText(),/AUS NEUGIER\s+UND IDEEN\s+WIRD CODE\./);
+    assert.equal(await page.locator('.hero-stage .phone.phone-locked').count(),1,'Original interactive phone missing');
+    assert.equal(await page.locator('#phone-digital-clock').count(),1,'Original phone clock missing');
+    assert.equal(await page.locator('.phone-spin-control').count(),1,'Original phone drag control missing');
+    assert.equal(await page.locator('.dtp-portal-card').isVisible(),true,'DAU TO PRO should be visible on initial load');
+    assert.ok(await page.locator('#apps .app-card:visible').count()>=2,'Default project view must show all projects');
+    assert.equal(await page.locator('.catalog-filter.is-active').getAttribute('data-category'),'alle');
     const details=await page.evaluate(()=>{
       const grid=document.querySelector('.gdv3-project-grid');
       const featured=document.querySelector('.dtp-portal-card');
       const other=document.querySelector('#apps .app-card:not(.dtp-portal-card)');
-      const heading=document.querySelector('.gdv3-section-heading h1');
+      const heading=document.querySelector('.gdv3-hero-title');
       return {
         overflow:document.documentElement.scrollWidth-innerWidth,
         gridCols:getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length,
@@ -96,7 +77,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.ok(details.overflow<=2,'Horizontal overflow '+width+'px: '+JSON.stringify(details));
     assert.ok(Math.abs(details.featuredWidth-details.otherWidth)<1,'DAU TO PRO uses the standard card width');
     assert.ok(details.headingOverflows<=2,'Hero title clipped at '+width);
-    assert.equal(details.world,false);
+    assert.equal(details.about,true);assert.equal(details.process,3);assert.equal(details.world,true);
     if(width>=1101){
       assert.equal(details.gridCols,3,'Three-column project layout on desktop');
       assert.ok(details.otherX>details.featuredX,'Project cards side by side desktop');
@@ -109,9 +90,15 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const visibleCards=page.locator('#apps .app-card:visible');
       const heights=await visibleCards.evaluateAll(cards=>cards.map(card=>card.getBoundingClientRect().height));
       assert.ok(Math.max(...heights)-Math.min(...heights)<1,'Mobile app cards have equal heights');
-      const description=visibleCards.filter({has:page.getByRole('heading',{name:'Test-App',exact:true})}).locator('.card-body > p');
-      assert.ok(await description.evaluate(p=>p.scrollHeight<=p.clientHeight+1),'Long descriptions remain readable');
-
+      const more=visibleCards.filter({has:page.getByRole('heading',{name:'Test-App',exact:true})}).getByRole('button',{name:'Weiterlesen'});
+      await more.click();
+      const dialog=page.getByRole('dialog',{name:'Test-App'});
+      assert.match(await dialog.innerText(),/Der vollständige Text erscheint im Dialog/);
+      await dialog.getByRole('button',{name:'Schließen'}).click();
+      if(width===390){
+        await page.locator('.dtp-portal-card').getByRole('button',{name:'Weiterlesen'}).click();
+        await page.getByRole('dialog',{name:'DAU TO PRO'}).getByRole('button',{name:'Schließen'}).click();
+      }
       const cards=await page.locator('#apps .app-card:visible').evaluateAll(nodes=>nodes.map(card=>{
         const image=card.querySelector('.icon-wrap').getBoundingClientRect();
         const body=card.querySelector('.card-body').getBoundingClientRect();
@@ -175,8 +162,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await page.locator('[data-project-type="android"] .icon-wrap').first().evaluate(node=>getComputedStyle(node,'::before').content),'none','Android uses the original icon presentation');
     const emblemColors=await page.locator('[data-project-type] .project-type-icon').evaluateAll(nodes=>[...new Set(nodes.map(node=>getComputedStyle(node).color))]);
     assert.equal(emblemColors.length,4,'The four project types use distinct emblem colors');
-    await page.locator('.catalog-switch[data-category="spiele"]').click();
-    await page.locator('.catalog-switch[data-category="spiele"][aria-current]').waitFor();
+    await page.locator('.catalog-filter[data-category="spiele"]').click();
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/speed/"]').count(),1);
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/zombies/"]').count(),1,'Zombie game must have exactly one playable card');
     assert.equal(await page.locator('a.html-card-link[href="/zombies/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'zombies/menu_bg.webp','Zombie preview must use the actual game artwork');
@@ -184,20 +170,15 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await page.locator('a.html-card-link[href="/contra/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'contra/kachel.webp','IRON COBRA preview must use its tile artwork');
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/lastflight/"]').count(),1,'Last Flight appears once under games');
     assert.equal(await page.locator('a.html-card-link[href="/lastflight/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'lastflight/kachel.webp','Last Flight uses its approved cover');
-    await page.locator('.catalog-switch[data-category="apps"]').click();
-    await page.locator('.catalog-switch[data-category="apps"][aria-current]').waitFor();
+    await page.locator('.catalog-filter[data-category="apps"]').click();
     assert.equal(await page.locator('.dtp-portal-card').isVisible(),false,'Category filter should still work');
-    await page.locator('.catalog-switch[data-category="alle"]').click();
-    await page.locator('.dtp-portal-card').waitFor();
+    await page.locator('.catalog-filter[data-category="alle"]').click();
     assert.equal(await page.locator('.dtp-portal-card').isVisible(),true,'All filter restores featured project');
-
-    if(screenshots)await page.screenshot({path:path.join(screenshots,'homepage-v3-'+width+'.png'),fullPage:true});
-    if(width<=800){
-      await page.locator('.mobile-menu-btn').click();
-      assert.equal(await page.locator('.mobile-menu-btn').getAttribute('aria-expanded'),'true');
-      await page.keyboard.press('Escape');
-      assert.equal(await page.locator('.mobile-menu-btn').getAttribute('aria-expanded'),'false');
+    if(width>=1101){
+      await page.locator('.phone-spin-control').click();
+      await pause(100);
     }
+    if(screenshots)await page.screenshot({path:path.join(screenshots,'homepage-v3-'+width+'.png'),fullPage:true});
     await page.goto(base+'/deskrecall/');
     assert.equal(new URL(page.url()).pathname,'/deskcontrol/','Existing DeskRecall URLs redirect');
     assert.equal(await page.locator('h1').textContent(),'Desk Control');
@@ -217,7 +198,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.deepEqual(errors,[],'JS errors at '+width+': '+errors.join(' / '));
     await context.close();
   }
-  console.log('Gering Digital homepage V3: category-first layout, responsive grid and all filters verified.');
+  console.log('Gering Digital homepage V3: original phone unchanged, responsive grid and all filters verified.');
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;}).finally(async()=>{
   if(browser)await browser.close();
   if(phpServer)phpServer.kill();

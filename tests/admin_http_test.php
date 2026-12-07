@@ -32,13 +32,13 @@ function token(string $html): string {preg_match('/name="csrf" value="([a-f0-9]{
 function fields(array $values): array {$out=[];foreach($values as $k=>$v)$out["dtp[$k]"]=$v;return $out;}
 $cleanup=[];
 try {
-    // --- Startseite: DAU TO PRO nur als eine Karte unter „Web-Apps“, keine einzelnen Lernmodule ---
+    // --- Startseite: DAU TO PRO nur als eine Karte unter „Sonstiges“, keine einzelnen Lernmodule ---
     $home=http('GET','/index.php',[],false)['body'];
-    check(str_contains($home,'dtp-portal-card" data-category="web"'),'Startseite: DAU-TO-PRO-Karte steht unter „Web-Apps“');
+    check(str_contains($home,'dtp-portal-card" data-category="sonstiges"'),'Startseite: DAU-TO-PRO-Karte steht unter „Sonstiges“');
     check(!str_contains($home,'/osi-sprint/') && !str_contains($home,'OSI Sprint'),'Startseite: einzelne Lernmodule werden nicht gezeigt');
     check(str_contains($home,'/fremd-projekt/'),'Startseite: andere HTML-Projekte bleiben sichtbar');
     check(!str_contains($home,'data-category="lernen"'),'Startseite: kein eigener Filter „DAU to Pro“ mehr');
-    check((bool)preg_match('~data-category="web"[^>]*>.*?<strong>Web-Apps</strong>\s*<span class="category-count">\s*[1-9][0-9]* Projekte</span>~s',$home),'Startseite: Zähler „Web-Apps“ enthält die DAU-TO-PRO-Karte');
+    check((bool)preg_match('~data-category="sonstiges"[^>]*>Sonstiges <span>1</span>~',$home),'Startseite: Zähler „Sonstiges“ enthält die DAU-TO-PRO-Karte');
     check(str_contains(http('GET','/dau-to-pro/',[],false)['body'],'OSI Sprint'),'Lernmodule bleiben auf /dau-to-pro/ sichtbar');
     // --- Zugriffsschutz ---
     foreach(['/admin/index.php','/admin/dau_page.php','/admin/dau_card_preview.php','/admin/html_projects.php'] as $path){
