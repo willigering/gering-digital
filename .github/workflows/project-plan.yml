@@ -1,0 +1,16 @@
+name: Private project plan checks
+on:
+  pull_request:
+    paths: ['plan/**', 'tests/plan_http_test.py', '.github/workflows/project-plan.yml']
+  push:
+    branches: [main]
+    paths: ['plan/**', 'tests/plan_http_test.py', '.github/workflows/project-plan.yml']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: php -l plan/index.php && php -l plan/api.php && node --check plan/plan.js
+      - run: python3 tests/plan_http_test.py
