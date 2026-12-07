@@ -1,0 +1,10 @@
+# GD Design System v0.1
+Gilt für DEV Suite, Labs und deren Installer; nicht automatisch für Spiele oder die öffentliche Website. Bestehende DAU TO PRO-Regeln bleiben gültig.
+## Verbindlich
+Original-GD-Logo aus vorhandenen Assets übernehmen; dunkle blau-schwarze Grundflächen, Gold für GD-Branding, bestehende Modulakzente erhalten. Keine neuen Logos erfinden. Tokens zentral nutzen; plattformspezifische Adapter statt erzwungenem Frameworkwechsel.
+Desktop: 14–16 DIP Fließtext, 24–32 DIP Haupttitel, 36 DIP Mindesthöhe für normale Controls, 8/12/16/24/32 DIP Abstände. Kontrast mindestens 4.5:1 für normalen Text, 3:1 für große Schrift und relevante Control-Grenzen. Sichtbarer Tastaturfokus. Keine weißen ungestylten Flächen, abgeschnittenen Texte oder überlagernden Icon-Spalten. Hover, pressed, disabled, focus, loading, error und success konsistent abbilden.
+Layouts: adaptive Sidebar plus flexibler Inhalt, sinnvolle maximale Lesebreite; zusätzliche Fläche für Diagramme, Übungen oder Vorschau nutzen, nicht künstlich strecken. Bei kleinen Fenstern Sidebar einklappen, Inhalt scrollen. Bei NetLab: Lernstufen numerisch sortieren, klare Fortschrittsanzeige, Lektion und Wissenscheck getrennt, echte fachlich korrekte Netzwerkdiagramme. Keine fachlichen Änderungen ohne Prüfung.
+Kontextmenüs: dunkle Fläche, linksbündige Icons und Texte, sauberer Abstand, deaktivierte Einträge lesbar, destruktive Aktionen getrennt, Escape und Tastaturbedienung.
+Installer: GD-Branding, Standardpfad editierbar, Ordnerdialog, Rechte und Platz prüfen, Fortschritt/Fehler/Abbruch anzeigen. Updates behalten individuellen Pfad und Nutzerdaten; Suite erkennt einzeln installierte Module. Keine stillen Pfadwechsel.
+## Abnahme
+Vorher/Nachher-Screenshots bei 1280x720, 1920x1080 und 2560x1440; Windows 100/125/150/200 % Skalierung, kleine Fenster, Tastatur, Kontextmenü, Installer und Update testen. Keine Freigabe bei Überlauf, Überdeckung, fehlendem Fokus oder Regression. Teststatus ehrlich dokumentieren; Screenshotprüfung ist zusätzlich zu Funktionstests erforderlich. Bestehende Release- und Deployregeln bleiben gültig.
