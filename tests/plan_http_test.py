@@ -23,11 +23,12 @@ with tempfile.TemporaryDirectory() as temp:
    try:status,html,headers=req('/plan/');break
    except OSError:time.sleep(.05)
   assert status==200 and 'Projektplan öffnen' in html and 'id="projects"' not in html
+  assert 'name="username"' not in html and 'Benutzername' not in html
   assert 'no-store' in (headers['Cache-Control'] or '') and 'noindex' in headers['X-Robots-Tag']
   assert req('/plan/api.php')[0]==401
   token=re.search('name="csrf-token" content="([^"]+)"',html)[1]
-  status,html,_=req('/plan/',{'action':'login','csrf':token,'username':'plan-test','password':'wrong'},form=True);assert 'stimmt nicht' in html
-  status,html,_=req('/plan/',{'action':'login','csrf':token,'username':'plan-test','password':'test-password-only'},form=True);assert 'id="projects"' in html
+  status,html,_=req('/plan/',{'action':'login','csrf':token,'password':'wrong'},form=True);assert 'stimmt nicht' in html
+  status,html,_=req('/plan/',{'action':'login','csrf':token,'password':'test-password-only'},form=True);assert 'id="projects"' in html
   assert req('/plan/api.php',{'action':'save'})[0]==403
   project=dict(title='<script>private idea</script>',category='Apps & Tools',status='Idee',started_on='2026-12-06',date_kind='Erstmals besprochen',description='private description',next_step='next',url='https://example.com')
   assert req('/plan/api.php',{'action':'save',**project},token)[0]==200
@@ -48,7 +49,7 @@ with tempfile.TemporaryDirectory() as temp:
   assert req('/plan/api.php')[0]==401
   _,html,_=req('/plan/')
   token=re.search('name="csrf-token" content="([^"]+)"',html)[1]
-  _,html,_=req('/plan/',{'action':'login','csrf':token,'username':'plan-test','password':'new-test-password-only'},form=True);assert 'id="projects"' in html
+  _,html,_=req('/plan/',{'action':'login','csrf':token,'password':'new-test-password-only'},form=True);assert 'id="projects"' in html
   # The separate plan login must not authorize the website admin.
   _,admin,_=req('/admin/');assert 'Admin Login' in admin
   print('PASS: login, private data, CSRF, project persistence, dated notes, edit conflicts, validation, import, logout')
