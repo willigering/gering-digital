@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp:
  env={**os.environ,'GD_DB_PATH':temp+'/site.sqlite'}
- subprocess.run(['php','-r',"require 'lib.php'; db()->prepare('INSERT INTO users(username,password_hash) VALUES(?,?)')->execute(['plan-test',password_hash('test-password-only',PASSWORD_DEFAULT)]);"],cwd=root,env=env,check=True,stdout=subprocess.DEVNULL)
+ subprocess.run(['php','-r',"require 'plan/auth.php'; plan_account_db()->prepare('UPDATE plan_users SET username=?,password_hash=? WHERE id=1')->execute(['plan-test',password_hash('test-password-only',PASSWORD_DEFAULT)]);"],cwd=root,env=env,check=True,stdout=subprocess.DEVNULL)
  with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
  server=subprocess.Popen(['php','-d','session.save_path='+temp,'-S',f'127.0.0.1:{port}','-t',str(root)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
  jar=http.cookiejar.CookieJar();client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar));base=f'http://127.0.0.1:{port}'
@@ -41,7 +41,15 @@ with tempfile.TemporaryDirectory() as temp:
   assert req('/plan/api.php',{'action':'note','project_id':'missing','body':'x'},token)[0]==404
   response=json.loads(req('/plan/api.php',{'action':'import','projects':[p]},token)[1]);assert response['added']==1
   response=json.loads(req('/plan/api.php',{'action':'import','projects':[p]},token)[1]);assert response['added']==0
+  assert req('/plan/api.php',{'action':'password','current_password':'wrong','new_password':'new-test-password-only'},token)[0]==403
+  assert req('/plan/api.php',{'action':'password','current_password':'test-password-only','new_password':'new-test-password-only'},token)[0]==200
+  assert req('/plan/api.php')[0]==200
   assert req('/plan/api.php',{'action':'logout'},token)[0]==200
   assert req('/plan/api.php')[0]==401
+  _,html,_=req('/plan/')
+  token=re.search('name="csrf-token" content="([^"]+)"',html)[1]
+  _,html,_=req('/plan/',{'action':'login','csrf':token,'username':'plan-test','password':'new-test-password-only'},form=True);assert 'id="projects"' in html
+  # The separate plan login must not authorize the website admin.
+  _,admin,_=req('/admin/');assert 'Admin Login' in admin
   print('PASS: login, private data, CSRF, project persistence, dated notes, edit conflicts, validation, import, logout')
  finally:server.terminate();server.wait()
