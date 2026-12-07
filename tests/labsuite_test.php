@@ -99,12 +99,12 @@ check(!str_contains($recht,'Lab Suite'),'Der Datenschutz nennt den sichtbaren Na
 check(str_contains($recht,'id="jslab"') && str_contains($recht,'id="pythonlab"') && str_contains($recht,'id="sharplab"') && str_contains($recht,'id="sqllab"'),'Datenschutz der Labs bleibt');
 $sql=file_get_contents("$root/sqllab/index.php");
 check(is_file("$root/sqllab/index.php") && str_contains($sql,'SQLLab-Setup.exe') && str_contains($sql,'SQLLab-Windows.zip'),'SQLLab-Seite verlinkt Installer und ZIP');
-check(str_contains($sql,'b23cbbe8f2e21c90a5d6cd7252e67c37a187dab7832c8e8eca30aa6c3fc3b79e') && str_contains($sql,'3578c2a00a7401a5e4b680e38929840494effe09ebc2e55581f4d88d90d1a7a0'),'SQLLab-Prüfsummen von 1.1.0 stehen auf der Seite');
+check(str_contains($sql,'fdc7af445e153a46ad37bcf4751dfe3d0f926388122880fa38d9641c30313e01') && str_contains($sql,'6a830fa3660644fbeb2be26ae259b692543987359ed6773d84d3c8ca60af7bd1'),'SQLLab-Prüfsummen von 1.2.0 stehen auf der Seite');
 check(str_contains($sql,'Willi Gering, Gering Digital') && str_contains($sql,'../datenschutz.php#sqllab'),'SQLLab nennt Urheber und Datenschutz');
 check(!str_contains($home,'sqllab-portal-card') && !str_contains(file_get_contents("$root/catalog_lib.php"),'catalog_sync_sqllab'),'Keine zusätzliche SQLLab-Kachel auf der Startseite');
 $net=file_get_contents("$root/netlab/index.php");
 check(is_file("$root/netlab/index.php") && str_contains($net,'NetLab-Setup.exe') && str_contains($net,'NetLab-Windows.zip'),'NetLab-Seite verlinkt Installer und ZIP');
-check(str_contains($net,'ac0dcce9bc4a6896efb8284b1635afcfab8e170fb03a3fddce7f55600f8f0e76') && str_contains($net,'f5a7b4af56cf4945245343b3e18949ad7fa5423b491ee86ac39479eaee45b492'),'NetLab-Prüfsummen von 0.3.0 stehen auf der Seite');
+check(str_contains($net,'1e564261ad9c6dc58db91170feca0bb64329e3568c8fe7eece3ec1633a5cc518') && str_contains($net,'39f85c41714ffc6174d230054c4b906ff1736b20a4fe9ace5ce3b73195c9718a'),'NetLab-Prüfsummen von 0.4.0 stehen auf der Seite');
 check(str_contains($net,'Willi Gering, Gering Digital') && str_contains($net,'../datenschutz.php#netlab'),'NetLab nennt Urheber und Datenschutz');
 check(str_contains($page,'href="../netlab/"') && str_contains($page,'NetLab/releases/latest/download/NetLab-Setup.exe'),'DEV Suite verlinkt die NetLab-Seite und den Installer');
 check(!str_contains($home,'netlab-portal-card') && !str_contains(file_get_contents("$root/catalog_lib.php"),'catalog_sync_netlab'),'Keine zusätzliche NetLab-Kachel auf der Startseite');
@@ -115,7 +115,7 @@ check(str_contains($page,'class="ls-back-button" href="../#apps">← Zurück</a>
 check(!str_contains($page,'Convy') && !str_contains($page,'Desk Control') && !str_contains($page,'SchemaLab'),'Andere Programme stehen nicht in der Suite');
 check(str_contains($page,'gering-digital-logo-icon.png'),'Die Seite nutzt das vorhandene GD-Logo');
 $js=file_get_contents("$root/jslab/index.php");
-check(str_contains($js,'JSLab-Setup.exe') && str_contains($js,'17b8d1e532e25723c6c4192e2f2942921366feb00c9837eb0482cf63e4719073'),'JSLab-Seite und ihre Prüfsumme bleiben');
+check(str_contains($js,'JSLab-Setup.exe') && str_contains($js,'21f59f69fbd88b03ce92831a002cdc96f2d85ce37a591fe509ea06d698390ba0'),'JSLab-Seite und ihre Prüfsumme von 0.2.0 bleiben');
 
 $hashA=str_repeat('a',64);
 $hashB=str_repeat('b',64);

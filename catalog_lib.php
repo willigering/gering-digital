@@ -6,7 +6,7 @@
  */
 function catalog_sync(PDO $db): void {
     catalog_sync_app($db, 'catalog_sync_sharplab', 'C#Lab', [
-        'Der interaktive C#-Trainer. Von Basics bis Profi – 27 Lektionen, 216 Übungen, Quiz und eingebauter Compiler.',
+        'Der interaktive C#-Trainer. Von Basics bis Profi – 28 Lektionen, 224 Übungen, Quiz und eingebauter Compiler.',
         'https://github.com/willigering/SharpLab/releases/latest/download/SharpLab-Setup.exe',
         '',
         'https://github.com/willigering/SharpLab',
@@ -18,7 +18,7 @@ function catalog_sync(PDO $db): void {
         'windows',
     ]);
     catalog_sync_app($db, 'catalog_sync_pythonlab', 'PythonLab', [
-        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 75 Begriffen und 75 freien Aufgaben.',
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.3.0: kompletter Kurs mit 28 Lektionen, 224 Übungen, 84 Quizfragen, 77 Begriffen und 75 freien Aufgaben.',
         'https://github.com/willigering/PythonLab/releases/latest/download/PythonLab-Setup.exe',
         '',
         'https://github.com/willigering/PythonLab',
@@ -30,7 +30,7 @@ function catalog_sync(PDO $db): void {
         'windows',
     ]);
     catalog_sync_app($db, 'catalog_sync_jslab', 'JSLab', [
-        'Der interaktive JavaScript-Trainer. JavaScript von null an lernen – mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe. Version 0.1.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 72 Begriffen und 75 freien Aufgaben.',
+        'Der interaktive JavaScript-Trainer. JavaScript von null an lernen – mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 28 Lektionen, 224 Übungen, 84 Quizfragen, 73 Begriffen und 75 freien Aufgaben.',
         'https://github.com/willigering/JSLab/releases/latest/download/JSLab-Setup.exe',
         '',
         'https://github.com/willigering/JSLab',
@@ -93,6 +93,27 @@ function catalog_sync(PDO $db): void {
         'DEV Suite',
         'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab.',
         'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab und NetLab.'
+    );
+    catalog_update_description_if_stock(
+        $db,
+        'catalog_update_csharplab_1_0_28',
+        'C#Lab',
+        'Der interaktive C#-Trainer. Von Basics bis Profi – 27 Lektionen, 216 Übungen, Quiz und eingebauter Compiler.',
+        'Der interaktive C#-Trainer. Von Basics bis Profi – 28 Lektionen, 224 Übungen, Quiz und eingebauter Compiler.'
+    );
+    catalog_update_description_if_stock(
+        $db,
+        'catalog_update_pythonlab_0_3_0',
+        'PythonLab',
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 75 Begriffen und 75 freien Aufgaben.',
+        'Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.3.0: kompletter Kurs mit 28 Lektionen, 224 Übungen, 84 Quizfragen, 77 Begriffen und 75 freien Aufgaben.'
+    );
+    catalog_update_description_if_stock(
+        $db,
+        'catalog_update_jslab_0_2_0',
+        'JSLab',
+        'Der interaktive JavaScript-Trainer. JavaScript von null an lernen – mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe. Version 0.1.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 72 Begriffen und 75 freien Aufgaben.',
+        'Der interaktive JavaScript-Trainer. JavaScript von null an lernen – mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe. Version 0.2.0: kompletter Kurs mit 28 Lektionen, 224 Übungen, 84 Quizfragen, 73 Begriffen und 75 freien Aufgaben.'
     );
 }
 

@@ -11,7 +11,7 @@ $year=(int)date('Y');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NetLab – Die interaktive Netzwerkwerkstatt | Gering Digital</title>
-<meta name="description" content="NetLab ist die interaktive Netzwerkwerkstatt von Willi Gering, Gering Digital. Netze bauen, Pakete verfolgen und Fehler suchen. Version 0.3.0 für Windows. Die Simulation bleibt im Programm.">
+<meta name="description" content="NetLab ist die interaktive Netzwerkwerkstatt von Willi Gering, Gering Digital. Netze bauen, Pakete verfolgen und Fehler suchen. Version 0.4.0 für Windows. Die Simulation bleibt im Programm.">
 <link rel="stylesheet" href="../style.css?v=<?=filemtime(__DIR__.'/../style.css')?>">
 <link rel="stylesheet" href="../assets/personal.css?v=<?=filemtime(__DIR__.'/../assets/personal.css')?>">
 <link rel="stylesheet" href="../assets/home-v3.css?v=<?=filemtime(__DIR__.'/../assets/home-v3.css')?>">
@@ -28,14 +28,14 @@ $year=(int)date('Y');
       <div class="hero-copy">
         <div class="kicker"><span class="nl-logo" aria-hidden="true"><span>NL</span></span> NETLAB // die interaktive Netzwerkwerkstatt</div>
         <h1 id="hero-title">Die interaktive <span>Netzwerkwerkstatt.</span></h1>
-        <div class="hero-strip"><span>VERSION 0.3.0</span><i aria-hidden="true"></i><span>VLAN</span><i aria-hidden="true"></i><span>DHCP</span><i aria-hidden="true"></i><span>DNS</span><i aria-hidden="true"></i><span>NAT</span></div>
+        <div class="hero-strip"><span>VERSION 0.4.0</span><i aria-hidden="true"></i><span>20 LEKTIONEN</span><i aria-hidden="true"></i><span>DHCP</span><i aria-hidden="true"></i><span>DNS</span><i aria-hidden="true"></i><span>NAT</span></div>
         <p class="hero-lead">Baue Netze, verfolge Pakete und suche Fehler. Die Simulation läuft nur im Programm. Sie öffnet keine Sockets und verändert kein physisches Netz. NetLab lässt sich allein herunterladen, auch ohne die DEV Suite.</p>
         <div class="hero-actions">
           <a class="primary-action" href="<?=e($download)?>" id="download">Installer herunterladen <span aria-hidden="true">↓</span></a>
           <a class="portable-action" href="<?=e($portable)?>">Portable Version (ZIP) <span aria-hidden="true">↓</span></a>
           <a class="secondary-action" href="<?=e($source)?>" target="_blank" rel="noopener">Quellcode auf GitHub <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-meta"><span><b>Version 0.3.0</b> · Werkstatt und Lernpfad</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
+        <div class="hero-meta"><span><b>Version 0.4.0</b> · Werkstatt und Lernpfad</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
       </div>
       <div class="hero-visual">
         <a class="hero-art-wrap" href="../assets/netlab-kachel.webp" aria-label="NetLab-Grafik in voller Größe öffnen" aria-haspopup="dialog" aria-controls="nl-preview">
@@ -49,7 +49,7 @@ $year=(int)date('Y');
 
   <section class="nl-section" id="stand" aria-labelledby="stand-title">
     <div class="section-shell">
-      <p class="nl-note" id="stand-title"><b>Version 0.3.0.</b> Kleinere Ecken, türkiser Akzent und ein abschaltbares abstraktes Netz im Titel und auf den Lernseiten. Die Arbeitsfläche bleibt ruhig. Zwölf Lektionen, Fehlersuche, Subnetting und eine Übungsprüfung. Die Prüfung ist keine amtliche Prüfung. Der lokale Hinweis sendet nichts aus dem Projekt. Nicht simuliert: Spanning Tree, SLAAC, DHCPv6, TLS-Inhalt, FTP-Dateien und Funkverschlüsselung. Glasfaser und WAN leiten wie Ethernet.</p>
+      <p class="nl-note" id="stand-title"><b>Version 0.4.0.</b> Zwanzig Lektionen für die Systemintegration und zehn Werkstattaufgaben. Die gezeigte Ausgabe kommt aus der Simulation. Dazu Subnetting und eine Übungsprüfung. Die Prüfung ist keine amtliche Prüfung. Der lokale Hinweis sendet nichts aus dem Projekt. Nicht simuliert: Spanning Tree, SLAAC, DHCPv6, TLS-Inhalt, FTP-Dateien und Funkverschlüsselung. Glasfaser und WAN leiten wie Ethernet.</p>
     </div>
   </section>
 
@@ -68,7 +68,7 @@ $year=(int)date('Y');
         <article class="step"><span class="step-no">02</span><h3>Adressen und Wege</h3><p>IPv4 einschließlich /31 und /32, statisches IPv6, ARP, Nachbarermittlung, ICMP-Ping und tracert über die TTL. Statische Routen, der nächste Hop muss direkt erreichbar sein.</p></article>
         <article class="step"><span class="step-no">03</span><h3>Dienste</h3><p>DHCP nur mit einem Server im selben VLAN. DNS nur für einen eingetragenen Namen. TCP-Handshake auf offenen Ports, ein UDP-Datagramm, NAT und Firewall-Regeln. Ohne Angebot oder Eintrag wird keine Adresse erfunden.</p></article>
         <article class="step"><span class="step-no">04</span><h3>Paketverfolgung</h3><p>Jeder Schritt zeigt, was die Engine berechnet hat. Die OSI-Markierung nennt nur die Schichten dieses Pakets. Es gibt keine Bit-Animation.</p></article>
-        <article class="step"><span class="step-no">05</span><h3>Lernen</h3><p>Zwölf Lektionen, vier Fehlersuchen inklusive Support-Ticket, Subnetting und eine Übungsprüfung mit Zeitlimit. Während der Prüfung gibt es keinen Hinweis.</p></article>
+        <article class="step"><span class="step-no">05</span><h3>Lernen</h3><p>Zwanzig Lektionen, zehn Fehlersuchen, Subnetting und eine Übungsprüfung mit Zeitlimit. Während der Prüfung gibt es keinen Hinweis. Die erwartete Ausgabe bleibt während der Aufgabe sichtbar.</p></article>
         <article class="step"><span class="step-no">06</span><h3>Updates</h3><p>NetLab kann beim Start bei GitHub nach einer neueren Version fragen. Der Installer startet erst nach Bestätigung und nur, wenn die SHA-256-Prüfsumme stimmt. Projekte bleiben unter %AppData%\NetLab.</p></article>
       </div>
     </div>
@@ -79,7 +79,7 @@ $year=(int)date('Y');
       <div class="section-heading">
         <div>
           <span class="eyebrow">ANSICHTEN</span>
-          <h2 id="shots-title">So sieht Version 0.3.0 aus</h2>
+          <h2 id="shots-title">So sieht Version 0.4.0 aus</h2>
           <p>Aufnahmen des Programmfensters, keine Montage.</p>
         </div>
       </div>
@@ -89,7 +89,7 @@ $year=(int)date('Y');
           <figcaption>Werkstatt mit Firmennetz und Paketverfolgung</figcaption>
         </figure>
         <figure>
-          <img src="../assets/netlab-lernpfad.webp" width="1920" height="1080" alt="NetLab-Lernpfad mit zwölf Lektionen, die erste Lektion ist geöffnet">
+          <img src="../assets/netlab-lernpfad.webp" width="1920" height="1080" alt="NetLab-Lernpfad mit zwanzig Lektionen, die erste Lektion ist geöffnet">
           <figcaption>Lernpfad</figcaption>
         </figure>
       </div>
@@ -104,7 +104,7 @@ $year=(int)date('Y');
         <ul>
           <li>Windows, 64-Bit</li>
           <li>Keine weitere Laufzeit nötig</li>
-          <li>Download: Installer ca. 40&nbsp;MB, portable ZIP ca. 54&nbsp;MB</li>
+          <li>Download: Installer ca. 40&nbsp;MB, portable ZIP ca. 55&nbsp;MB</li>
           <li>Auch ohne die DEV Suite nutzbar. Die Suite kann dieselbe veröffentlichte Version installieren.</li>
         </ul>
         <p>Der Installer <strong>NetLab-Setup.exe</strong> braucht keine Administratorrechte. Er legt eine Verknüpfung im Startmenü an.</p>
@@ -133,17 +133,17 @@ $year=(int)date('Y');
           <h2 id="sum-title">SHA-256 zur Kontrolle</h2>
         </div>
       </div>
-      <p class="nl-sum-intro">Die folgenden Prüfsummen gelten für Version 0.3.0. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
+      <p class="nl-sum-intro">Die folgenden Prüfsummen gelten für Version 0.4.0. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
       <div class="nl-sum-grid">
         <article class="nl-sum-card">
           <h3>NetLab-Setup.exe</h3>
-          <p class="nl-sum-meta">Installer · Version 0.3.0 · ca. 40&nbsp;MB</p>
-          <p class="nl-hash"><span>SHA-256 für Version 0.3.0</span> <code>ac0dcce9bc4a6896efb8284b1635afcfab8e170fb03a3fddce7f55600f8f0e76</code></p>
+          <p class="nl-sum-meta">Installer · Version 0.4.0 · ca. 40&nbsp;MB</p>
+          <p class="nl-hash"><span>SHA-256 für Version 0.4.0</span> <code>1e564261ad9c6dc58db91170feca0bb64329e3568c8fe7eece3ec1633a5cc518</code></p>
         </article>
         <article class="nl-sum-card">
           <h3>NetLab-Windows.zip</h3>
-          <p class="nl-sum-meta">Portable Version · Version 0.3.0 · ca. 54&nbsp;MB</p>
-          <p class="nl-hash"><span>SHA-256 für Version 0.3.0</span> <code>f5a7b4af56cf4945245343b3e18949ad7fa5423b491ee86ac39479eaee45b492</code></p>
+          <p class="nl-sum-meta">Portable Version · Version 0.4.0 · ca. 55&nbsp;MB</p>
+          <p class="nl-hash"><span>SHA-256 für Version 0.4.0</span> <code>39f85c41714ffc6174d230054c4b906ff1736b20a4fe9ace5ce3b73195c9718a</code></p>
         </article>
       </div>
     </div>
