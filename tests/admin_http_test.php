@@ -38,7 +38,7 @@ try {
     check(!str_contains($home,'/osi-sprint/') && !str_contains($home,'OSI Sprint'),'Startseite: einzelne Lernmodule werden nicht gezeigt');
     check(str_contains($home,'/fremd-projekt/'),'Startseite: andere HTML-Projekte bleiben sichtbar');
     check(!str_contains($home,'data-category="lernen"'),'Startseite: kein eigener Filter „DAU to Pro“ mehr');
-    check((bool)preg_match('~data-category="web"[^>]*>.*?Web-Apps <span>[1-9][0-9]*</span>~s',$home),'Startseite: Zähler „Web-Apps“ enthält die DAU-TO-PRO-Karte');
+    check((bool)preg_match('~data-category="web"[^>]*>.*?<strong>Web-Apps</strong>\s*<span class="category-count">\s*[1-9][0-9]* Projekte</span>~s',$home),'Startseite: Zähler „Web-Apps“ enthält die DAU-TO-PRO-Karte');
     check(str_contains(http('GET','/dau-to-pro/',[],false)['body'],'OSI Sprint'),'Lernmodule bleiben auf /dau-to-pro/ sichtbar');
     // --- Zugriffsschutz ---
     foreach(['/admin/index.php','/admin/dau_page.php','/admin/dau_card_preview.php','/admin/html_projects.php'] as $path){

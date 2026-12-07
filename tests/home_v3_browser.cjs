@@ -1,5 +1,5 @@
 'use strict';
-// Gering Digital V3: real PHP render, responsive portfolio, immutable original phone.
+// Gering Digital portfolio: real PHP render and responsive category navigation.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawn,spawnSync}=require('node:child_process');
@@ -14,7 +14,7 @@ let phpServer,browser;
 const phpInit=spawnSync('php',['-r',
   'require '+JSON.stringify(path.join(root,'lib.php'))+'; '+
   '$q=db()->prepare("INSERT INTO apps(name,short_description,icon,category,status,published,sort_order) VALUES(?,?,?,?,?,1,1)");'+
-  '$q->execute(["Test-App","Beispiel-App für die Layoutprüfung. Dieser zusätzliche Satz macht die Beschreibung lang genug, um Weiterlesen auch bei breiteren Karten zu prüfen. Der vollständige Text erscheint im Dialog.","assets/gering-digital-logo-icon.png","apps","entwicklung"]);'+
+  '$q->execute(["Test-App","Beispiel-App für die Layoutprüfung. Dieser zusätzliche Satz prüft, dass auch eine längere Beschreibung vollständig dargestellt wird.","assets/gering-digital-logo-icon.png","apps","entwicklung"]);'+
   '$q=db()->prepare("INSERT INTO html_pages(slug,title,description,category,published,preview_image) VALUES(?,?,?,?,1,?)");'+
   '$q->execute(["perlenwahn","Perlenwahn","Bügelperlen-Motive","sonstiges","assets/dau-to-pro-page-preview.webp"]);'
 ],{env,encoding:'utf8'});
@@ -30,7 +30,7 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     if(i===59)throw Error('Local PHP preview server unavailable');
     await pause(100);
   }
-  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  browser=await chromium.launch({headless:true,executablePath:process.env.GD_CHROMIUM_PATH||undefined,args:['--no-sandbox']});
   const screenshots=process.env.DTP_SCREENSHOT_DIR;
   if(screenshots)fs.mkdirSync(screenshots,{recursive:true});
   for(const [width,height] of [[1440,900],[820,920],[390,844],[320,680]]){
@@ -42,13 +42,34 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await page.locator('.dtp-portal-card a[href="dau-to-pro/"]').count(),1);
     assert.equal(await page.locator('.hero-stage, .gdv3-hero-title').count(),0);
     assert.equal(await page.locator('#apps .app-card:visible').count(),0);
-    assert.equal(await page.locator('.catalog-filter').count(),7);
+    assert.equal(await page.locator('.catalog-filter').count(),6);
     assert.equal(await page.locator('.catalog-filter[data-category="musik"]').count(),1);
     assert.equal(await page.locator('.catalog-filter[data-category="web"]').evaluate(el=>getComputedStyle(el).borderRadius),'0px');
+    if(screenshots && [390,1440].includes(width)) {
+      await page.screenshot({path:path.join(screenshots,'kategorien-'+width+'.png'),fullPage:true});
+    }
+    const overview = page.locator('.catalog-filters');
+    for (const tile of await overview.locator('a').all()) {
+      const slug = await tile.getAttribute('data-category');
+      const count = await page.locator('#apps .app-card[data-category="'+slug+'"]').count();
+      assert.equal((await tile.locator('.category-count').textContent()).trim(), count+' Projekte');
+    }
+    await page.locator('.catalog-filter[data-category="musik"]').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#catalog-empty').waitFor();
+    assert.equal(new URL(page.url()).hash,'#kategorie-musik');
+    await page.goBack();
+    await overview.waitFor();
     await page.locator('.catalog-filter[data-category="web"]').click();
+    await page.locator(".dtp-portal-card").waitFor();
     assert.equal(await page.locator('.dtp-portal-card').isVisible(),true);
     assert.equal(await page.locator('#apps .app-card:visible:not([data-category="web"])').count(),0);
-    await page.locator('.catalog-filter[data-category="alle"]').click();
+    await page.reload();
+    await page.locator('.dtp-portal-card').waitFor();
+    await page.locator('.catalog-back').click();
+    await overview.waitFor();
+    await page.locator('.catalog-all').click();
+    await page.locator('.dtp-portal-card').waitFor();
     assert.ok(await page.locator('#apps .app-card:visible').count()>=2);
     const details=await page.evaluate(()=>{
       const grid=document.querySelector('.gdv3-project-grid');
@@ -88,11 +109,8 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
       const visibleCards=page.locator('#apps .app-card:visible');
       const heights=await visibleCards.evaluateAll(cards=>cards.map(card=>card.getBoundingClientRect().height));
       assert.ok(Math.max(...heights)-Math.min(...heights)<1,'Mobile app cards have equal heights');
-      const more=visibleCards.filter({has:page.getByRole('heading',{name:'Test-App',exact:true})}).getByRole('button',{name:'Weiterlesen'});
-      await more.click();
-      const dialog=page.getByRole('dialog',{name:'Test-App'});
-      assert.match(await dialog.innerText(),/Der vollständige Text erscheint im Dialog/);
-      await dialog.getByRole('button',{name:'Schließen'}).click();
+      const description=visibleCards.filter({has:page.getByRole('heading',{name:'Test-App',exact:true})}).locator('.card-body > p');
+      assert.ok(await description.evaluate(p=>p.scrollHeight<=p.clientHeight+1),'Long descriptions remain readable');
 
       const cards=await page.locator('#apps .app-card:visible').evaluateAll(nodes=>nodes.map(card=>{
         const image=card.querySelector('.icon-wrap').getBoundingClientRect();
@@ -157,7 +175,8 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await page.locator('[data-project-type="android"] .icon-wrap').first().evaluate(node=>getComputedStyle(node,'::before').content),'none','Android uses the original icon presentation');
     const emblemColors=await page.locator('[data-project-type] .project-type-icon').evaluateAll(nodes=>[...new Set(nodes.map(node=>getComputedStyle(node).color))]);
     assert.equal(emblemColors.length,4,'The four project types use distinct emblem colors');
-    await page.locator('.catalog-filter[data-category="spiele"]').click();
+    await page.locator('.catalog-switch[data-category="spiele"]').click();
+    await page.locator('.catalog-switch[data-category="spiele"][aria-current]').waitFor();
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/speed/"]').count(),1);
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/zombies/"]').count(),1,'Zombie game must have exactly one playable card');
     assert.equal(await page.locator('a.html-card-link[href="/zombies/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'zombies/menu_bg.webp','Zombie preview must use the actual game artwork');
@@ -165,12 +184,20 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     assert.equal(await page.locator('a.html-card-link[href="/contra/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'contra/kachel.webp','IRON COBRA preview must use its tile artwork');
     assert.equal(await page.locator('#apps .app-card[data-category="spiele"]:visible a[href="/lastflight/"]').count(),1,'Last Flight appears once under games');
     assert.equal(await page.locator('a.html-card-link[href="/lastflight/"] + .project-preview-wide > .html-preview-image').getAttribute('src'),'lastflight/kachel.webp','Last Flight uses its approved cover');
-    await page.locator('.catalog-filter[data-category="apps"]').click();
+    await page.locator('.catalog-switch[data-category="apps"]').click();
+    await page.locator('.catalog-switch[data-category="apps"][aria-current]').waitFor();
     assert.equal(await page.locator('.dtp-portal-card').isVisible(),false,'Category filter should still work');
-    await page.locator('.catalog-filter[data-category="alle"]').click();
+    await page.locator('.catalog-switch[data-category="alle"]').click();
+    await page.locator('.dtp-portal-card').waitFor();
     assert.equal(await page.locator('.dtp-portal-card').isVisible(),true,'All filter restores featured project');
 
     if(screenshots)await page.screenshot({path:path.join(screenshots,'homepage-v3-'+width+'.png'),fullPage:true});
+    if(width<=800){
+      await page.locator('.mobile-menu-btn').click();
+      assert.equal(await page.locator('.mobile-menu-btn').getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.mobile-menu-btn').getAttribute('aria-expanded'),'false');
+    }
     await page.goto(base+'/deskrecall/');
     assert.equal(new URL(page.url()).pathname,'/deskcontrol/','Existing DeskRecall URLs redirect');
     assert.equal(await page.locator('h1').textContent(),'Desk Control');

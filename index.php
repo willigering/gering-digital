@@ -4,7 +4,7 @@ $db = db();
 $apps = $db->query("SELECT * FROM apps WHERE published=1 ORDER BY sort_order, id DESC")->fetchAll(PDO::FETCH_ASSOC);
 $zombieDescription='Retro-Zombie-Survival im Koop: Runde für Runde überleben, Waffen verbessern und gemeinsam möglichst spät sterben.';
 $lastFlightDescription='Sammle Rohstoffe auf schrumpfenden Mini-Planeten, baue deine Rakete und starte ins Ungewisse.';
-// DAU-TO-PRO-Lernmodule erscheinen nur auf /dau-to-pro/, hier steht stattdessen die eine DAU-TO-PRO-Karte unter „Sonstiges“.
+// DAU-TO-PRO-Lernmodule erscheinen nur auf /dau-to-pro/, hier steht stattdessen die eine DAU-TO-PRO-Karte unter „Web-Apps“.
 $webPages = $db->query("SELECT * FROM html_pages WHERE published=1 AND (IFNULL(category,'')<>'lernen' OR slug='speed') ORDER BY updated_at DESC,id DESC")->fetchAll(PDO::FETCH_ASSOC);
 foreach ($webPages as $page) {
     $preview=['src'=>$page['preview_image']??'','fit'=>$page['preview_fit']??'cover','x'=>(int)($page['preview_x']??50),'y'=>(int)($page['preview_y']??0)];
@@ -72,7 +72,7 @@ $apps=array_values(array_filter($apps,static function(array $app) use($labDetail
     return !in_array($details,$labDetails,true) && !in_array($app['name']??'',$labNames,true);
 }));
 $statusLabels=['entwicklung'=>'In Entwicklung','bald_verfuegbar'=>'Bald verfügbar','google'=>'Bei Google Play','apple'=>'Im Apple App Store','both'=>'Google Play & Apple App Store','download'=>'Kostenloser Download','web'=>'Online im Browser'];
-$categories=['spiele'=>'Spiele','windows'=>'Windows-Apps','web'=>'Web-Apps','apps'=>'Mobile Apps','musik'=>'Music','sonstiges'=>'Experimente'];
+$categories=portfolio_categories();
 foreach($apps as &$app){
     $cat=$app['category']??'apps';
     $status=$app['status']??'';
@@ -80,8 +80,9 @@ foreach($apps as &$app){
         in_array($cat,['music','musik'],true)=>'musik',
         $cat==='spiele'=>'spiele',
         $cat==='windows'||$status==='download'=>'windows',
-        !empty($app['is_html'])||$status==='web'=>'web',
+        ($app['slug']??'')==='perlenwahn'=>'web',
         $cat==='sonstiges'=>'sonstiges',
+        $cat==='web'||!empty($app['is_html'])||$status==='web'=>'web',
         default=>'apps',
     };
 }unset($app);
@@ -94,7 +95,7 @@ $categoryCounts['web']++;
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gering Digital – Meine Apps & Programme</title>
-<meta name="description" content="Gering Digital ist die persönliche Plattform von Willi: selbst entwickelte Apps und Programme aus Alltagsproblemen, Neugier und Vibe Coding.">
+<meta name="description" content="Spiele, Apps, Musik und Experimente von Gering Digital.">
 <link rel="stylesheet" href="style.css?v=<?=filemtime(__DIR__.'/style.css')?>">
 <link rel="stylesheet" href="assets/personal.css?v=<?=filemtime(__DIR__.'/assets/personal.css')?>">
 <link rel="stylesheet" href="assets/dtp-entry.css?v=<?=filemtime(__DIR__.'/assets/dtp-entry.css')?>">
@@ -102,52 +103,25 @@ $categoryCounts['web']++;
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="preload" as="image" type="image/webp" href="assets/gering-digital-logo-icon-312.webp" media="(max-width:800px)">
 
-<style>
-body.industrial-portfolio{background:#242d2d;color:#e5dfd1;--gdv3-gold:#d99870;--gdv3-cyan:#79a9a3;font-family:system-ui,sans-serif}
-.industrial-portfolio .nav{background:#202929!important;backdrop-filter:none!important;border-bottom:2px solid #79a9a3}
-.industrial-portfolio .brand-logo{border-radius:0!important}
-.industrial-portfolio .apps-section{padding:42px 0!important}
-.industrial-portfolio .gdv3-section-heading h1{font-size:clamp(38px,6vw,76px);text-transform:uppercase;letter-spacing:-.05em;line-height:1;margin:0}
-.industrial-portfolio #apps .catalog-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.industrial-portfolio #apps .catalog-filter{position:relative;isolation:isolate;overflow:hidden;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:145px;border:2px solid #242d2d!important;border-radius:0!important;background:#79a9a3!important;color:#182727!important;font-size:clamp(16px,2.4vw,27px);font-weight:900;text-transform:uppercase;padding:18px!important;box-shadow:3px 4px 0 #111b1b!important;letter-spacing:-.025em}
-.industrial-portfolio #apps .catalog-filter:nth-child(odd){background:#d99870!important}
-.industrial-portfolio #apps .catalog-filter:first-child{grid-column:1/-1;min-height:52px;flex-direction:row;align-items:center;font-size:15px;background:#d9d3c3!important}
-.industrial-portfolio #apps .catalog-filter::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(117deg,transparent 0 41px,#2032311c 42px,transparent 44px 83px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='110' viewBox='0 0 170 110'%3E%3Cg fill='%232d3937' opacity='.32'%3E%3Cpath d='M0 0h34l-8 4-5 8-9-3-7 12L0 18zM170 110h-27l9-5-3-4 14-7 7-13zM41 2l7 1-3 3-6-1zM77 106l16-2-7 6H69zM4 61l7-2-2 5-9 3zM166 33l4-6v15l-7 3z'/%3E%3C/g%3E%3C/svg%3E");background-size:auto,170px 110px}
-.industrial-portfolio #apps .catalog-filter i{font:700 12px monospace;font-style:normal}
-.industrial-portfolio #apps .catalog-filter span{background:#243232!important;color:#f2e9db!important;border-radius:0!important;padding:4px 8px;font-size:12px}
-.industrial-portfolio #apps .catalog-filter.is-active{outline:2px solid #f4e3cc;outline-offset:3px}
-.industrial-portfolio #apps .catalog-filter:hover{filter:brightness(1.1)}
-.industrial-portfolio #apps .app-card,.industrial-portfolio .btn,.industrial-portfolio .store,.industrial-portfolio .project-description,.industrial-portfolio .mobile-menu{border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
-.industrial-portfolio #apps .app-card{background:#303b3a!important;border:1px solid #647c77!important;transform:none!important}
-.industrial-portfolio #apps .app-card[hidden],.industrial-portfolio [hidden]{display:none!important}
-.industrial-portfolio #apps .app-card:hover{border-color:#d99870!important}
-.industrial-portfolio #apps .icon-wrap,.industrial-portfolio #apps .html-preview-image{border-radius:0!important}
-.industrial-portfolio .gdv3-gold-rule{background:#d99870}
-.industrial-portfolio #ueber-mich,.industrial-portfolio #leistungen{padding:24px 0!important;border-top:1px solid #647c77}
-.industrial-portfolio footer{background:#202929}
-.industrial-portfolio :focus-visible{outline:3px solid #f4c098;outline-offset:4px}
-@media(max-width:700px){.industrial-portfolio #apps .catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.industrial-portfolio #apps .catalog-filter{min-height:115px;padding:12px!important}}
-</style>
+<link rel="stylesheet" href="assets/portfolio.css?v=<?=filemtime(__DIR__.'/assets/portfolio.css')?>">
 </head>
 <body class="industrial-portfolio">
 <a class="skip-link" href="#apps">Zum Inhalt</a>
 
 
-<header class="nav glass-nav">
+<header class="nav">
   <div class="wrap navin">
-    <a class="brand" href="#top" aria-label="Gering Apps Startseite">
+    <a class="brand" href="#top" aria-label="Gering Digital Startseite">
       <picture><source media="(max-width:800px)" type="image/webp" srcset="assets/gering-digital-logo-icon-312.webp"><img class="brand-logo" src="assets/gering-digital-logo-icon.png" alt="Gering Digital Logo"></picture>
       <span><strong>GERING <em>DIGITAL</em></strong></span>
     </a>
     <nav class="desktop-nav" aria-label="Hauptnavigation">
-      <a href="#top">Startseite</a>
+      <a href="#apps">Projekte</a>
       <a href="#ueber-mich">Über mich</a>
       <a href="#leistungen">Wie ich entwickle</a>
     </nav>
-    <a class="btn small desktop-cta" href="#apps">Meine Projekte <b>→</b></a>
     <button class="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
     <nav class="mobile-menu" id="mobile-menu" aria-hidden="true" aria-label="Mobile Navigation">
-      <a href="#top">Startseite</a>
       <a href="#apps">Meine Projekte</a>
       <a href="#ueber-mich">Über mich</a>
       <a href="#leistungen">Wie ich entwickle</a>
@@ -162,21 +136,37 @@ body.industrial-portfolio{background:#242d2d;color:#e5dfd1;--gdv3-gold:#d99870;-
     <div id="apps" class="apps-panel gdv3-projects" data-parallax="0.025">
       <div class="gdv3-section-heading"><div><h1>Projekte</h1></div></div>
       <div class="gdv3-gold-rule" aria-hidden="true"></div>
-      <div class="catalog-filters" role="group" aria-label="Projekte nach Kategorie filtern">
-        <button type="button" class="catalog-filter" data-category="alle" aria-pressed="false">Alle Projekte <span><?=count($apps)+1?></span></button>
+      <?php
+        $categorySymbols = ['spiele'=>'✛','windows'=>'⊞','web'=>'◎','apps'=>'▯','musik'=>'♫','sonstiges'=>'◇'];
+      ?>
+      <nav class="catalog-filters" aria-label="Projektkategorien">
         <?php foreach($categories as $key=>$label): ?>
-        <button type="button" class="catalog-filter" data-category="<?=e($key)?>" aria-pressed="false"><i aria-hidden="true"><?=e(["spiele"=>"01","windows"=>"02","web"=>"03","apps"=>"04","musik"=>"05","sonstiges"=>"06"][$key])?></i><?=e($label)?> <span><?= (int)$categoryCounts[$key] ?></span></button>
+        <a class="catalog-filter" href="#kategorie-<?=e($key)?>" data-category="<?=e($key)?>">
+          <span class="category-symbol" aria-hidden="true"><?=e($categorySymbols[$key])?></span>
+          <strong><?=e($label)?></strong>
+          <span class="category-count"><?= (int)$categoryCounts[$key] ?> Projekte</span>
+        </a>
         <?php endforeach; ?>
-      </div>
+      </nav>
+      <nav class="catalog-navigation" aria-label="Kategorien wechseln" hidden>
+        <a href="#apps" class="catalog-back">← Kategorien</a>
+        <?php foreach($categories + ['alle'=>'Alle Projekte'] as $key=>$label): ?>
+        <a class="catalog-switch" href="#kategorie-<?=e($key)?>" data-category="<?=e($key)?>"><?=e($label)?></a>
+        <?php endforeach; ?>
+      </nav>
+      <a class="catalog-all" href="#kategorie-alle">Alle Projekte</a>
+      <h2 class="catalog-title" tabindex="-1" hidden></h2>
+      <noscript><style>.catalog-filters,.catalog-all{display:none!important}</style></noscript>
       <p id="catalog-empty" class="catalog-empty" role="status" hidden>Keine veröffentlichten Projekte in dieser Kategorie.</p>
       <?php
         $projectIcons = [
           'game' => '<path d="M7 6h10c3 0 5 8 4 10-1 2-3 1-5-1H8c-2 2-4 3-5 1-1-2 1-10 4-10Z M6 10h5m-2.5-2.5v5m7.5-2.5h.01m2 2h.01"/>',
           'website' => '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+          'ios' => '<rect x="7" y="2" width="10" height="20"/><path d="M11 18h2"/>',
           'android' => '<path d="M4 16a8 8 0 0 1 16 0Z M7 9 5 6m12 3 2-3m-10 7h.01m6 0h.01"/>',
           'windows' => '<path d="M4 5l16-2v18L4 19Z M4 12h16M11 4v16"/>',
         ];
-        $projectTypeLabels = ['game'=>'Spiel','website'=>'Website','android'=>'Android-App','windows'=>'Windows-App'];
+        $projectTypeLabels = ['game'=>'Spiel','website'=>'Website','android'=>'Android-App','ios'=>'iOS-App','windows'=>'Windows-App'];
         $projectTypeIcon = static function (string $type) use ($projectIcons, $projectTypeLabels): string {
           return '<span class="project-type-icon" role="img" aria-label="'.e($projectTypeLabels[$type]).'" title="'.e($projectTypeLabels[$type]).'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$projectIcons[$type].'</svg></span>';
         };
@@ -187,7 +177,6 @@ body.industrial-portfolio{background:#242d2d;color:#e5dfd1;--gdv3-gold:#d99870;-
           <div class="icon-wrap html-preview-wrap project-preview-wide"><img class="html-preview-image" src="assets/dau-to-pro-page-preview.webp" loading="lazy" width="640" height="360" alt=""></div>
           <div class="card-body"><h3>DAU TO PRO</h3>
           <p>Interaktive IT-Lernprogramme, Übungsaufgaben und Prüfungsvorbereitung.</p>
-          <button type="button" class="project-read-more" aria-haspopup="dialog" aria-controls="project-description" hidden>Weiterlesen</button>
           <span class="html-card-cta" aria-hidden="true">Lernplattform öffnen <b>↗</b></span></div>
           <?=$projectTypeIcon('website')?>
         </article>
@@ -202,7 +191,8 @@ body.industrial-portfolio{background:#242d2d;color:#e5dfd1;--gdv3-gold:#d99870;-
         $projectType=match(true) {
           $category==='windows'||$isSharpLab||$isDeskControl||$isPythonLab||$isJSLab||$isLabSuite => 'windows',
           $category==='spiele' => 'game',
-          $isHtml => 'website',
+          $isHtml||$category==='web'||$category==='musik'||($category==='sonstiges'&&!empty($app['details_url'])) => 'website',
+          !empty($app['apple_url'])&&empty($app['play_url']) => 'ios',
           default => 'android',
         }; ?>
         <article class="card glass-card app-card<?=$isPortal?' html-clickable-card':''?><?=$isSharpLab?' sharplab-portal-card':''?><?=$isDeskControl?' desk-control-portal-card':''?><?=$isPythonLab?' pythonlab-portal-card':''?><?=$isJSLab?' jslab-portal-card':''?><?=$isLabSuite?' labsuite-portal-card':''?><?=($app['slug']??'')==='perlenwahn'?' perlenwahn-project-card':''?>" data-project-type="<?=$projectType?>" data-category="<?=e(array_key_exists($app['category']??'apps',$categories)?$app['category']:'apps')?>">
@@ -232,19 +222,17 @@ body.industrial-portfolio{background:#242d2d;color:#e5dfd1;--gdv3-gold:#d99870;-
             <?php endif; ?>
           </div>
           <div class="card-body"><h3><?=e($app['name'])?></h3><p><?=e($app['short_description'])?></p>
-          <button type="button" class="project-read-more" aria-haspopup="dialog" aria-controls="project-description" hidden>Weiterlesen</button>
           <?php if($isSharpLab||$isDeskControl||$isPythonLab||$isJSLab||$isLabSuite): ?>
           <span class="html-card-cta" aria-hidden="true">Windows-App öffnen <b>↗</b></span>
           <?php elseif(empty($app['is_html'])): ?>
           <div class="app-status status-<?=e($st)?>"><?=e($statusLabels[$st]??$st)?></div>
-          <button class="app-details" type="button" aria-expanded="true">Details ausblenden <span>−</span></button><div class="store-links">
+          <div class="store-links">
           <?php if(in_array($st,['google','both'],true) && $app['play_url']): ?><a class="store" href="<?=e($app['play_url'])?>" target="_blank" rel="noopener">Google Play <b>↗</b></a><?php endif; ?>
           <?php if(in_array($st,['apple','both'],true) && !empty($app['apple_url'])): ?><a class="store" href="<?=e($app['apple_url'])?>" target="_blank" rel="noopener">Apple App Store <b>↗</b></a><?php endif; ?>
           <?php if($st==='download' && !empty($app['play_url'])): ?><a class="store" href="<?=e($app['play_url'])?>">Download für Windows <b>↓</b></a><?php endif; ?>
+          <?php if(in_array($category,['web','musik','sonstiges'],true) && !in_array($st,['google','apple','both','download'],true) && !empty($app['play_url'])): ?><a class="store" href="<?=e($app['play_url'])?>" target="_blank" rel="noopener"><?=$category==='musik'?'Anhören':'Öffnen'?> <b>↗</b></a><?php endif; ?>
           <?php if(!empty($app['source_url'])): ?><a class="store" href="<?=e($app['source_url'])?>" target="_blank" rel="noopener">Quellcode <b>↗</b></a><?php endif; ?>
           <?php if(!empty($app['details_url'])): ?><a class="store" href="<?=e($app['details_url'])?>">Mehr erfahren</a><?php endif; ?>
-          <?php if($st==='bald_verfuegbar'): ?><span class="store muted">Bald verfügbar</span><?php endif; ?>
-          <?php if($st==='entwicklung'): ?><span class="store muted">In Entwicklung</span><?php endif; ?>
           </div>
           <?php else: ?><span class="html-card-cta" aria-hidden="true"><?=$app['category']==='spiele'?'Spielen':'Im Browser öffnen'?> <b>↗</b></span>
           <?php endif; ?>
@@ -265,15 +253,8 @@ body.industrial-portfolio{background:#242d2d;color:#e5dfd1;--gdv3-gold:#d99870;-
 
 </main>
 
-<dialog class="project-description" id="project-description" aria-labelledby="project-description-title">
-  <h2 id="project-description-title"></h2>
-  <p></p>
-  <form method="dialog"><button type="submit" autofocus>Schließen</button></form>
-</dialog>
-
-<footer><div class="wrap footer"><a class="brand" href="#top"><picture><source media="(max-width:800px)" type="image/webp" srcset="assets/gering-digital-logo-icon-312.webp"><img class="brand-logo" src="assets/gering-digital-logo-icon.png" alt="Gering Digital Logo"></picture><span><strong>GERING <em>DIGITAL</em></strong></span></a><div><a href="impressum.php">Impressum</a> · <a href="datenschutz.php">Datenschutz</a> · <a href="admin/">Admin</a></div><small>© <?=date('Y')?> Gering Digital</small></div></footer>
+<footer><div class="wrap footer"><div><a href="impressum.php">Impressum</a> · <a href="datenschutz.php">Datenschutz</a> · <a href="admin/">Admin</a></div><small>© <?=date('Y')?> Gering Digital</small></div></footer>
 
 <script src="assets/site.js?v=<?=filemtime(__DIR__.'/assets/site.js')?>" defer></script>
 
-<script src="assets/sharplab-matrix.js?v=<?=filemtime(__DIR__.'/assets/sharplab-matrix.js')?>" defer></script>
 </body></html>

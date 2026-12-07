@@ -65,6 +65,18 @@ function catalog_sync(PDO $db): void {
         'download',
         'windows',
     ]);
+    catalog_sync_app($db, 'catalog_sync_convy', 'Convy', [
+        'Audio-, Video- und Bilddateien unter Windows konvertieren.',
+        'https://github.com/willigering/Convy/releases/latest/download/Convy.exe',
+        '',
+        'https://github.com/willigering/Convy',
+        '',
+        'assets/uploads/convy.png',
+        1,
+        10,
+        'download',
+        'windows',
+    ]);
     // Einmalige, sichere Aktualisierung: nur den unveränderten Einfüge-Text von 0.1.0 ersetzen.
     // Admin-Änderungen und andere Felder bleiben unangetastet.
     catalog_update_description_if_stock(
