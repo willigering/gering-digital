@@ -126,7 +126,12 @@
       if(empty)empty.hidden=visible>0;
     };
     buttons.forEach(button=>button.addEventListener('click',()=>applyCategory(button.dataset.category)));
-    applyCategory(buttons.find(button=>button.classList.contains('is-active'))?.dataset.category||buttons[0]?.dataset.category);
+    if(document.body.classList.contains('industrial-portfolio')){
+      cards.forEach(card=>card.hidden=true);
+      if(empty)empty.hidden=true;
+    }else{
+      applyCategory(buttons.find(button=>button.classList.contains('is-active'))?.dataset.category||buttons[0]?.dataset.category);
+    }
   }
   const reader=document.getElementById('project-description');
   const projectGrid=document.querySelector('.gdv3-project-grid');
