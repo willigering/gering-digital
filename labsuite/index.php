@@ -89,11 +89,11 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
           <div class="ls-suite-art">
             <div class="ls-suite-art-header"><span>DEV Suite · Module</span><span>5 Apps</span></div>
             <div class="ls-suite-app-grid">
-              <div class="ls-suite-app ls-lab-cs"><img src="../assets/sharplab-kachel.webp" alt="" width="1280" height="720"><div><strong>C#Lab</strong><span>C# / .NET</span></div></div>
-              <div class="ls-suite-app ls-lab-py"><img src="../assets/pythonlab-kachel.webp" alt="" width="1280" height="720"><div><strong>PythonLab</strong><span>Python</span></div></div>
-              <div class="ls-suite-app ls-lab-js"><img src="../assets/jslab-kachel.webp" alt="" width="1280" height="720"><div><strong>JSLab</strong><span>JavaScript</span></div></div>
-              <div class="ls-suite-app ls-lab-sql"><img src="../assets/sqllab-kachel.webp" alt="" width="1280" height="720"><div><strong>SQLLab</strong><span>Datenbanken</span></div></div>
-              <div class="ls-suite-app ls-lab-net"><img src="../assets/netlab-kachel.webp" alt="" width="1280" height="720"><div><strong>NetLab</strong><span>Netzwerke</span></div></div>
+              <div class="ls-suite-app ls-lab-cs"><div><strong>C#Lab</strong><span>C# / .NET</span></div><img src="../assets/sharplab-screenshot.webp" alt="" width="1280" height="720"></div>
+              <div class="ls-suite-app ls-lab-py"><div><strong>PythonLab</strong><span>Python</span></div><img src="../assets/pythonlab-screenshot.webp" alt="" width="1280" height="720"></div>
+              <div class="ls-suite-app ls-lab-js"><div><strong>JSLab</strong><span>JavaScript</span></div><img src="../assets/jslab-screenshot.webp" alt="" width="1280" height="720"></div>
+              <div class="ls-suite-app ls-lab-sql"><div><strong>SQLLab</strong><span>Datenbanken</span></div><img src="../assets/sqllab-kachel.webp" alt="" width="1280" height="720"></div>
+              <div class="ls-suite-app ls-lab-net"><div><strong>NetLab</strong><span>Netzwerke</span></div><img src="../assets/netlab-werkstatt.webp" alt="" width="1280" height="720"></div>
             </div>
             <div class="ls-suite-art-footer">Installieren <span>·</span> Öffnen <span>·</span> Aktualisieren</div>
           </div>
