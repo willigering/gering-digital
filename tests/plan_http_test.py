@@ -40,7 +40,22 @@ with tempfile.TemporaryDirectory() as temp:
   assert req('/plan/api.php',{'action':'save',**p,'started_on':'2026-02-31'},token)[0]==422
   assert req('/plan/api.php',{'action':'save',**p,'title':'Updated'},token)[0]==200
   assert req('/plan/api.php',{'action':'note','project_id':'missing','body':'x'},token)[0]==404
+  # Task lifecycle, optimistic conflicts, validation and backup round trip.
+  assert req('/plan/api.php',{'action':'task','project_id':p['id'],'title':'Browser prüfen','status':'Offen'},token)[0]==200
+  p=json.loads(req('/plan/api.php')[1])['projects'][0];task=p['tasks'][0]
+  assert task['title']=='Browser prüfen' and task['status']=='Offen'
+  assert req('/plan/api.php',{'action':'task',**task,'status':'In Bearbeitung'},token)[0]==200
+  assert req('/plan/api.php',{'action':'task',**task,'status':'Erledigt'},token)[0]==409
+  p=json.loads(req('/plan/api.php')[1])['projects'][0];task=p['tasks'][0]
+  assert req('/plan/api.php',{'action':'task',**task,'status':'Erledigt'},token)[0]==200
+  p=json.loads(req('/plan/api.php')[1])['projects'][0];assert p['tasks'][0]['status']=='Erledigt'
+  assert req('/plan/api.php',{'action':'task','project_id':'missing','title':'x'},token)[0]==404
+  assert req('/plan/api.php',{'action':'task','project_id':p['id'],'title':'x','status':'falsch'},token)[0]==422
+  assert req('/plan/api.php',{'action':'task','project_id':p['id'],'title':''},token)[0]==422
+
+  p={**p,'title':'Importierte Kopie'}
   response=json.loads(req('/plan/api.php',{'action':'import','projects':[p]},token)[1]);assert response['added']==1
+  imported=json.loads(req('/plan/api.php')[1])['projects'];assert all(x['tasks'][0]['status']=='Erledigt' for x in imported)
   response=json.loads(req('/plan/api.php',{'action':'import','projects':[p]},token)[1]);assert response['added']==0
   assert req('/plan/api.php',{'action':'password','current_password':'wrong','new_password':'new-test-password-only'},token)[0]==403
   assert req('/plan/api.php',{'action':'password','current_password':'test-password-only','new_password':'new-test-password-only'},token)[0]==200
