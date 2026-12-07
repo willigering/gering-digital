@@ -30,7 +30,15 @@ const {answer}=require('./support/cs1-answer.cjs');
  // Mit Nachschlagen zählt die Aufgabe nicht für die 8 von 10
  const hist=await page.evaluate(()=>JSON.parse(localStorage.getItem('cs1-start-path-v1')).st[0].hist.length);assert.equal(hist,histBeforeRef);
  // Meistern: 3 Aufgaben mit Hinweis zählen nicht, danach 8 von 10
- for(let i=0;i<25;i++){await page.locator('#practiceTask [data-r="next"]').click();await answer(page,'#practiceTask',true);const m=await page.evaluate(()=>JSON.parse(localStorage.getItem('cs1-start-path-v1')).st[0]);if(m.mastered){r.masteredAfter=i+1;assert.ok(m.hist.length===10);break}}
+ for(let i=0;i<25;i++){
+  await page.locator('#practiceTask [data-r="next"]').click();
+  await answer(page,'#practiceTask',true);
+  const mastery=await page.evaluate(()=>JSON.parse(localStorage.getItem('cs1-start-path-v1')).st[0]);
+  const recentAnswers=mastery.hist.slice(-10);
+  const passed=recentAnswers.length===10 && recentAnswers.filter(Boolean).length>=8;
+  assert.equal(Boolean(mastery.mastered),passed,'Mastery requires at least eight correct answers in the last ten');
+  if(mastery.mastered){r.masteredAfter=i+1;break}
+ }
  assert.ok(r.masteredAfter);
  await page.locator('#backToLesson').click();await page.waitForFunction(()=>!document.querySelector('dialog.dtp-practice-dialog[open]'));
  await page.locator('.stage-tile[data-stage="1"]').click();assert.match(await page.locator('#stageTitle').innerText(),/Compiler/);
