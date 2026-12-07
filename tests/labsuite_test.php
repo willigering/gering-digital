@@ -99,7 +99,7 @@ check(!str_contains($recht,'Lab Suite'),'Der Datenschutz nennt den sichtbaren Na
 check(str_contains($recht,'id="jslab"') && str_contains($recht,'id="pythonlab"') && str_contains($recht,'id="sharplab"') && str_contains($recht,'id="sqllab"'),'Datenschutz der Labs bleibt');
 $sql=file_get_contents("$root/sqllab/index.php");
 check(is_file("$root/sqllab/index.php") && str_contains($sql,'SQLLab-Setup.exe') && str_contains($sql,'SQLLab-Windows.zip'),'SQLLab-Seite verlinkt Installer und ZIP');
-check(str_contains($sql,'7945300f8ef596742a55b86f0f1e1439b7374ace4023cdd560d6f41db2a838db') && str_contains($sql,'b1e273da164fc5da7e2b41ab5eeb440b37e781a2133a8f9be3398a75e5313977'),'SQLLab-Prüfsummen von 1.0.0 stehen auf der Seite');
+check(str_contains($sql,'b23cbbe8f2e21c90a5d6cd7252e67c37a187dab7832c8e8eca30aa6c3fc3b79e') && str_contains($sql,'3578c2a00a7401a5e4b680e38929840494effe09ebc2e55581f4d88d90d1a7a0'),'SQLLab-Prüfsummen von 1.1.0 stehen auf der Seite');
 check(str_contains($sql,'Willi Gering, Gering Digital') && str_contains($sql,'../datenschutz.php#sqllab'),'SQLLab nennt Urheber und Datenschutz');
 check(!str_contains($home,'sqllab-portal-card') && !str_contains(file_get_contents("$root/catalog_lib.php"),'catalog_sync_sqllab'),'Keine zusätzliche SQLLab-Kachel auf der Startseite');
 $net=file_get_contents("$root/netlab/index.php");
