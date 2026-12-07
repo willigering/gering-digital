@@ -72,14 +72,22 @@ $apps=array_values(array_filter($apps,static function(array $app) use($labDetail
     return !in_array($details,$labDetails,true) && !in_array($app['name']??'',$labNames,true);
 }));
 $statusLabels=['entwicklung'=>'In Entwicklung','bald_verfuegbar'=>'Bald verfügbar','google'=>'Bei Google Play','apple'=>'Im Apple App Store','both'=>'Google Play & Apple App Store','download'=>'Kostenloser Download','web'=>'Online im Browser'];
-$categories=project_categories();
-unset($categories['lernen']); // kein eigener Filter mehr: DAU TO PRO läuft unter „Sonstiges“
+$categories=['spiele'=>'Spiele','windows'=>'Windows-Apps','web'=>'Web-Apps','apps'=>'Mobile Apps','musik'=>'Music','sonstiges'=>'Experimente'];
+foreach($apps as &$app){
+    $cat=$app['category']??'apps';
+    $status=$app['status']??'';
+    $app['category']=match(true){
+        in_array($cat,['music','musik'],true)=>'musik',
+        $cat==='spiele'=>'spiele',
+        $cat==='windows'||$status==='download'=>'windows',
+        !empty($app['is_html'])||$status==='web'=>'web',
+        $cat==='sonstiges'=>'sonstiges',
+        default=>'apps',
+    };
+}unset($app);
 $categoryCounts=array_fill_keys(array_keys($categories),0);
-foreach ($apps as $app) {
-    $category=$app['category']??'apps';
-    $categoryCounts[array_key_exists($category,$categories)?$category:'apps']++;
-}
-$categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
+foreach($apps as $app){$categoryCounts[$app['category']]++;}
+$categoryCounts['web']++;
 ?>
 <!doctype html>
 <html lang="de">
@@ -94,20 +102,42 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="preload" as="image" type="image/webp" href="assets/gering-digital-logo-icon-312.webp" media="(max-width:800px)">
 
+<style>
+body.industrial-portfolio{background:#242d2d;color:#e5dfd1;--gdv3-gold:#d99870;--gdv3-cyan:#79a9a3;font-family:system-ui,sans-serif}
+.industrial-portfolio .nav{background:#202929!important;backdrop-filter:none!important;border-bottom:2px solid #79a9a3}
+.industrial-portfolio .brand-logo{border-radius:0!important}
+.industrial-portfolio .apps-section{padding:42px 0!important}
+.industrial-portfolio .gdv3-section-heading h1{font-size:clamp(38px,6vw,76px);text-transform:uppercase;letter-spacing:-.05em;line-height:1;margin:0}
+.industrial-portfolio #apps .catalog-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.industrial-portfolio #apps .catalog-filter{position:relative;isolation:isolate;overflow:hidden;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:145px;border:2px solid #242d2d!important;border-radius:0!important;background:#79a9a3!important;color:#182727!important;font-size:clamp(16px,2.4vw,27px);font-weight:900;text-transform:uppercase;padding:18px!important;box-shadow:3px 4px 0 #111b1b!important;letter-spacing:-.025em}
+.industrial-portfolio #apps .catalog-filter:nth-child(odd){background:#d99870!important}
+.industrial-portfolio #apps .catalog-filter:first-child{grid-column:1/-1;min-height:52px;flex-direction:row;align-items:center;font-size:15px;background:#d9d3c3!important}
+.industrial-portfolio #apps .catalog-filter::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(117deg,transparent 0 41px,#2032311c 42px,transparent 44px 83px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='110' viewBox='0 0 170 110'%3E%3Cg fill='%232d3937' opacity='.32'%3E%3Cpath d='M0 0h34l-8 4-5 8-9-3-7 12L0 18zM170 110h-27l9-5-3-4 14-7 7-13zM41 2l7 1-3 3-6-1zM77 106l16-2-7 6H69zM4 61l7-2-2 5-9 3zM166 33l4-6v15l-7 3z'/%3E%3C/g%3E%3C/svg%3E");background-size:auto,170px 110px}
+.industrial-portfolio #apps .catalog-filter i{font:700 12px monospace;font-style:normal}
+.industrial-portfolio #apps .catalog-filter span{background:#243232!important;color:#f2e9db!important;border-radius:0!important;padding:4px 8px;font-size:12px}
+.industrial-portfolio #apps .catalog-filter.is-active{outline:2px solid #f4e3cc;outline-offset:3px}
+.industrial-portfolio #apps .catalog-filter:hover{filter:brightness(1.1)}
+.industrial-portfolio #apps .app-card,.industrial-portfolio .btn,.industrial-portfolio .store,.industrial-portfolio .project-description,.industrial-portfolio .mobile-menu{border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.industrial-portfolio #apps .app-card{background:#303b3a!important;border:1px solid #647c77!important;transform:none!important}
+.industrial-portfolio #apps .app-card[hidden],.industrial-portfolio [hidden]{display:none!important}
+.industrial-portfolio #apps .app-card:hover{border-color:#d99870!important}
+.industrial-portfolio #apps .icon-wrap,.industrial-portfolio #apps .html-preview-image{border-radius:0!important}
+.industrial-portfolio .gdv3-gold-rule{background:#d99870}
+.industrial-portfolio #ueber-mich,.industrial-portfolio #leistungen{padding:24px 0!important;border-top:1px solid #647c77}
+.industrial-portfolio footer{background:#202929}
+.industrial-portfolio :focus-visible{outline:3px solid #f4c098;outline-offset:4px}
+@media(max-width:700px){.industrial-portfolio #apps .catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.industrial-portfolio #apps .catalog-filter{min-height:115px;padding:12px!important}}
+</style>
 </head>
-<body>
+<body class="industrial-portfolio">
 <a class="skip-link" href="#apps">Zum Inhalt</a>
-<div class="ambient ambient-1" data-parallax="0.10"></div>
-<div class="ambient ambient-2" data-parallax="-0.06"></div>
-<div class="ambient ambient-3" data-parallax="0.16"></div>
-<div class="grain"></div>
-<div class="gdv3-world" aria-hidden="true"></div>
+
 
 <header class="nav glass-nav">
   <div class="wrap navin">
     <a class="brand" href="#top" aria-label="Gering Apps Startseite">
       <picture><source media="(max-width:800px)" type="image/webp" srcset="assets/gering-digital-logo-icon-312.webp"><img class="brand-logo" src="assets/gering-digital-logo-icon.png" alt="Gering Digital Logo"></picture>
-      <span><strong>GERING <em>DIGITAL</em></strong><small>EIGENE IDEEN · EIGENE APPS</small></span>
+      <span><strong>GERING <em>DIGITAL</em></strong></span>
     </a>
     <nav class="desktop-nav" aria-label="Hauptnavigation">
       <a href="#top">Startseite</a>
@@ -125,72 +155,20 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
   </div>
 </header>
 <main id="top">
-<section class="hero parallax-section" id="home">
-  <div class="hero-lines"></div>
-  <div class="hero-grid wrap">
-    <div class="hero-copy gdv3-hero-copy" data-parallax="0.05">
-      <p class="eyebrow gdv3-kicker">EIGENE APPS · PROGRAMME · EXPERIMENTE</p>
-      <h1 class="pd-hero-title gdv3-hero-title">AUS NEUGIER<br><span>UND IDEEN</span><br><span>WIRD CODE.</span></h1>
-      <p class="gdv3-hero-description">Mich nerven Dinge, die einfacher gehen müssten. Also entwickle ich Lösungen dafür. Apps, Lernprogramme und digitale Experimente – manchmal nützlich, manchmal einfach, weil ich wissen will, ob es geht.</p>
-      <div class="gdv3-hero-actions"><a class="btn" href="#apps">Projekte entdecken <b aria-hidden="true">↗</b></a><a class="gdv3-subtle-link" href="#ueber-mich">Die Geschichte dahinter <span aria-hidden="true">↓</span></a></div>
-      <p class="gdv3-hero-meta"><span class="gdv3-light-dot" aria-hidden="true"></span> UNABHÄNGIG ENTWICKELT <span aria-hidden="true">✦</span> MIT NEUGIER GEBAUT</p>
-    </div>
 
-    <div class="hero-stage">
-      <div class="depth-ring ring-1" data-parallax="0.05"></div>
-      <div class="depth-ring ring-2" data-parallax="-0.08"></div>
-      <div class="stage-grid" data-parallax="0.025"></div>
-      <div class="phone-glow" data-parallax="0.10"></div>
-      <div class="phone-orbit orbit-gold" data-parallax="-0.06"></div>
-      <div class="phone-orbit orbit-cyan" data-parallax="0.08"></div>
-
-      <div class="phone phone-locked" data-parallax="0.20">
-        <div class="phone-volume" aria-hidden="true"></div>
-        <div class="phone-back" aria-hidden="true"><div class="phone-camera"><i></i><i></i><i></i><i></i></div><picture><source media="(max-width:800px)" type="image/webp" srcset="assets/gering-digital-logo-icon-312.webp"><img src="assets/gering-digital-logo-icon.png" alt=""></picture></div>
-        <div class="phone-frame"><span class="phone-edge-glint" aria-hidden="true"></span>
-          <div class="phone-side-button button-a"></div><div class="phone-side-button button-b"></div>
-          <div class="phone-screen">
-            <div class="phone-notch"></div>
-            <div class="appbar phone-brandbar"><div class="phone-brand-lockup"><picture><source media="(max-width:800px)" type="image/webp" srcset="assets/gering-digital-logo-icon-312.webp"><img src="assets/gering-digital-logo-icon.png" alt="Gering Digital"></picture><strong>Gering Digital</strong></div><span>☰</span></div>
-            <div class="phone-clock-block" aria-label="Aktuelle Uhrzeit">
-              <div class="phone-tagline">DIGITALE IDEEN · REALE LÖSUNGEN.</div>
-              <time id="phone-digital-clock" class="phone-digital-clock" datetime="">00:00:00</time>
-            </div>
-            <div class="contact-hero pd-phone-fill">
-              <small>DIGITALE IDEEN · SOFTWARE · APPS</small>
-              <h3>Neugierig?<br><em>Sieh dich um!</em></h3>
-              <p>Apps, Lernprogramme und digitale Experimente.<br>Alles aus eigener Neugier entstanden.</p>
-            </div>
-            <div class="phone-contact-hit pd-phone-fill"><a class="phone-contact" href="#apps"><span class="mail-icon">▦</span><strong>Projekte entdecken</strong><b>→</b></a></div>
-            <div class="phone-tabs" aria-label="Navigation">
-              <a href="#apps"><span class="active">▦<small>Apps</small></span></a>
-              <a href="#leistungen"><span>⌘<small>Entwicklung</small></span></a>
-              <a href="#ueber-mich"><span>◉<small>Über mich</small></span></a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-      <button class="phone-spin-control" type="button" aria-label="Smartphone einmal drehen">↔ Zum Drehen ziehen</button>
-  <div class="scroll-hint"><span></span>SCROLL FÜR MEHR</div>
-</section>
 
 <section class="section apps-section">
   <div class="wrap">
     <div id="apps" class="apps-panel gdv3-projects" data-parallax="0.025">
-      <div class="gdv3-section-heading" data-gdv3-reveal>
-        <div><span class="gdv3-section-index">01 / DAS PORTFOLIO</span><h2>Hier wird gebaut.<br><em>Nicht nur geredet.</em></h2></div>
-        <p>Apps, Lernprogramme und Werkzeuge – entstanden aus eigenen Ideen und echten Alltagsproblemen.</p>
-      </div>
+      <div class="gdv3-section-heading"><div><h1>Projekte</h1></div></div>
       <div class="gdv3-gold-rule" aria-hidden="true"></div>
       <div class="catalog-filters" role="group" aria-label="Projekte nach Kategorie filtern">
-        <button type="button" class="catalog-filter is-active" data-category="alle" aria-pressed="true">Alle Projekte <span><?=count($apps)+1?></span></button>
+        <button type="button" class="catalog-filter" data-category="alle" aria-pressed="false">Alle Projekte <span><?=count($apps)+1?></span></button>
         <?php foreach($categories as $key=>$label): ?>
-        <button type="button" class="catalog-filter" data-category="<?=e($key)?>" aria-pressed="false"><?=e($label)?> <span><?= (int)$categoryCounts[$key] ?></span></button>
+        <button type="button" class="catalog-filter" data-category="<?=e($key)?>" aria-pressed="false"><i aria-hidden="true"><?=e(["spiele"=>"01","windows"=>"02","web"=>"03","apps"=>"04","musik"=>"05","sonstiges"=>"06"][$key])?></i><?=e($label)?> <span><?= (int)$categoryCounts[$key] ?></span></button>
         <?php endforeach; ?>
       </div>
-      <p id="catalog-empty" class="catalog-empty" role="status" hidden>Hier ist noch nichts gelandet. Aber die Ideen stehen schon Schlange. 😎</p>
+      <p id="catalog-empty" class="catalog-empty" role="status" hidden>Keine veröffentlichten Projekte in dieser Kategorie.</p>
       <?php
         $projectIcons = [
           'game' => '<path d="M7 6h10c3 0 5 8 4 10-1 2-3 1-5-1H8c-2 2-4 3-5 1-1-2 1-10 4-10Z M6 10h5m-2.5-2.5v5m7.5-2.5h.01m2 2h.01"/>',
@@ -204,11 +182,11 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
         };
       ?>
       <div class="cards gdv3-project-grid">
-        <article class="card glass-card app-card html-clickable-card dtp-portal-card" data-category="sonstiges" data-project-type="website">
+        <article class="card glass-card app-card html-clickable-card dtp-portal-card" data-category="web" data-project-type="website">
           <a class="html-card-link" href="dau-to-pro/" aria-label="DAU TO PRO – Lernplattform öffnen"></a>
           <div class="icon-wrap html-preview-wrap project-preview-wide"><img class="html-preview-image" src="assets/dau-to-pro-page-preview.webp" loading="lazy" width="640" height="360" alt=""></div>
           <div class="card-body"><h3>DAU TO PRO</h3>
-          <p>Von Null Plan zu echtem IT-Verständnis. Interaktive Lernprogramme, Übungsaufgaben und Prüfungsvorbereitung.</p>
+          <p>Interaktive IT-Lernprogramme, Übungsaufgaben und Prüfungsvorbereitung.</p>
           <button type="button" class="project-read-more" aria-haspopup="dialog" aria-controls="project-description" hidden>Weiterlesen</button>
           <span class="html-card-cta" aria-hidden="true">Lernplattform öffnen <b>↗</b></span></div>
           <?=$projectTypeIcon('website')?>
@@ -279,50 +257,11 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
   </div>
 </section>
 
-<section id="ueber-mich" class="section gdv3-about-section">
-  <div class="wrap gdv3-about-grid">
-    <div class="gdv3-about-copy" data-gdv3-reveal>
-      <span class="gdv3-section-index">02 / DER MENSCH DAHINTER</span>
-      <h2>20 Jahre<br>Produktion.<br><em>Jetzt Bits<br>und Bytes.</em></h2>
-      <p>Nach fast zwei Jahrzehnten in der Produktion habe ich einen Neustart gewagt: die Umschulung zum Fachinformatiker für Systemintegration. <strong>Ich habe nicht bei null angefangen – nur bei einem völlig anderen Thema.</strong></p>
-      <div class="gdv3-about-facts"><div><b>20</b><span>Jahre Produktion</span></div><div><b>∞</b><span>Neue Ideen</span></div></div>
-    </div>
-    <div class="gdv3-timeline" data-gdv3-reveal>
-      <div class="gdv3-time-item"><h3>Erst mal anpacken.</h3><p>Fast 20 Jahre Produktion haben mich geprägt: anpacken, umdenken und gute Kollegen schätzen.</p></div>
-      <div class="gdv3-time-item"><h3>Einfach mal anfangen.</h3><p>Aus einem Experiment wurde meine erste App. Die nächste ließ nicht lange auf sich warten.</p></div>
-      <div class="gdv3-time-item"><h3>Noch mal was Neues.</h3><p>Heute lerne ich Netzwerke, Server und Systemintegration – und entwickle weiter eigene Projekte.</p></div>
-      <div class="gdv3-terminal"><span aria-hidden="true">● ● ●</span><code>&gt; status: neugierig<br>&gt; modus: lernen + bauen<br>&gt; motivation: immer noch vorhanden_</code></div>
-    </div>
-  </div>
-</section>
+<section id="ueber-mich" class="section"><div class="wrap"><h2>Über mich</h2><p>Willi Gering – nach fast 20 Jahren in der Produktion in der Umschulung zum Fachinformatiker für Systemintegration.</p></div></section>
 
-<section id="leistungen" class="section gdv3-process-section">
-  <div class="feature-orbit orbit-a" data-parallax="0.13"></div>
-  <div class="feature-orbit orbit-b" data-parallax="-0.08"></div>
-  <div class="wrap">
-    <div class="gdv3-section-heading" data-gdv3-reveal>
-      <div><span class="gdv3-section-index">03 / WIE ICH ENTWICKLE</span><h2>Meine Idee.<br><em>KI als Werkzeug.</em></h2></div>
-      <p>Die Ideen und Entscheidungen kommen von mir. KI hilft beim Code. Prüfen, verstehen und verbessern übernehme ich selbst.</p>
-    </div>
-    <div class="gdv3-process-grid">
-      <article class="gdv3-step" data-gdv3-reveal><span>01</span><h3>Problem finden.</h3><p>Etwas nervt oder fehlt. Ich überlege, wie es besser gehen könnte.</p><small>DENKEN / KONZIPIEREN</small></article>
-      <article class="gdv3-step" data-gdv3-reveal><span>02</span><h3>Lösung bauen.</h3><p>Mit KI-Unterstützung wird aus der Idee ein funktionierender Prototyp.</p><small>BAUEN / AUSPROBIEREN</small></article>
-      <article class="gdv3-step" data-gdv3-reveal><span>03</span><h3>Nachbessern.</h3><p>Testen, Fehler finden, nachbessern. Bis die Anwendung tut, was sie soll.</p><small>PRÜFEN / VERBESSERN</small></article>
-    </div>
-    <div class="gdv3-process-caption" data-gdv3-reveal><strong>„Mein Werkzeug. <em>Nicht mein Autopilot.</em>“</strong><span>Auch wenn die KI manchmal die Aufgabenstellung überliest.</span></div>
-  </div>
-</section>
+<section id="leistungen" class="section"><div class="wrap"><h2>Entwicklung</h2><p>Eigene Softwareprojekte, entwickelt mit KI-Unterstützung und iterativen Tests.</p></div></section>
 
-<section id="warum" class="section gdv3-end-section">
-  <div class="wrap">
-    <div class="gdv3-end-content" data-gdv3-reveal>
-      <span class="gdv3-section-index">WARUM ICH MEINE PROJEKTE TEILE</span>
-      <h2>Gute Ideen gehören nicht<br><em>in die Schublade.</em></h2>
-      <p>Wenn eine App mir hilft, kann sie vielleicht auch anderen nützen. Deshalb teile ich meine Projekte – fertige und unfertige.</p>
-      <div class="gdv3-end-actions"><a class="btn" href="#apps">Projekte ansehen <b>↗</b></a><a class="gdv3-subtle-link" href="dau-to-pro/">DAU TO PRO entdecken <span>↗</span></a></div>
-    </div>
-  </div>
-</section>
+
 
 </main>
 
@@ -332,9 +271,9 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
   <form method="dialog"><button type="submit" autofocus>Schließen</button></form>
 </dialog>
 
-<footer><div class="wrap footer"><a class="brand" href="#top"><picture><source media="(max-width:800px)" type="image/webp" srcset="assets/gering-digital-logo-icon-312.webp"><img class="brand-logo" src="assets/gering-digital-logo-icon.png" alt="Gering Digital Logo"></picture><span><strong>GERING <em>DIGITAL</em></strong><small>Eigene Ideen. Echte Probleme. Digitale Lösungen.</small></span></a><p class="pd-footer-quote">„Entstanden aus Neugier, einer Portion Hartnäckigkeit und der Frage: Kann man das nicht irgendwie einfacher machen?“</p><div><a href="impressum.php">Impressum</a> · <a href="datenschutz.php">Datenschutz</a> · <a href="admin/">Admin</a></div><small>© <?=date('Y')?> Gering Digital</small></div></footer>
+<footer><div class="wrap footer"><a class="brand" href="#top"><picture><source media="(max-width:800px)" type="image/webp" srcset="assets/gering-digital-logo-icon-312.webp"><img class="brand-logo" src="assets/gering-digital-logo-icon.png" alt="Gering Digital Logo"></picture><span><strong>GERING <em>DIGITAL</em></strong></span></a><div><a href="impressum.php">Impressum</a> · <a href="datenschutz.php">Datenschutz</a> · <a href="admin/">Admin</a></div><small>© <?=date('Y')?> Gering Digital</small></div></footer>
 
 <script src="assets/site.js?v=<?=filemtime(__DIR__.'/assets/site.js')?>" defer></script>
-<script src="assets/home-v3.js?v=<?=filemtime(__DIR__.'/assets/home-v3.js')?>" defer></script>
+
 <script src="assets/sharplab-matrix.js?v=<?=filemtime(__DIR__.'/assets/sharplab-matrix.js')?>" defer></script>
 </body></html>
