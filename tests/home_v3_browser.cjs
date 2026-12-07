@@ -16,7 +16,9 @@ const phpInit=spawnSync('php',['-r',
   '$q=db()->prepare("INSERT INTO apps(name,short_description,icon,category,status,published,sort_order) VALUES(?,?,?,?,?,1,1)");'+
   '$q->execute(["Test-App","Beispiel-App für die Layoutprüfung. Dieser zusätzliche Satz prüft, dass auch eine längere Beschreibung vollständig dargestellt wird.","assets/gering-digital-logo-icon.png","apps","entwicklung"]);'+
   '$q=db()->prepare("INSERT INTO html_pages(slug,title,description,category,published,preview_image) VALUES(?,?,?,?,1,?)");'+
-  '$q->execute(["perlenwahn","Perlenwahn","Bügelperlen-Motive","sonstiges","assets/dau-to-pro-page-preview.webp"]);'
+  '$q->execute(["perlenwahn","Perlenwahn","Bügelperlen-Motive","sonstiges","assets/dau-to-pro-page-preview.webp"]);'+
+  'db()->prepare("UPDATE apps SET icon=? WHERE name=?")->execute(["assets/uploads/convy.png","Convy"]);'+
+  'db()->prepare("DELETE FROM settings WHERE key=?")->execute(["catalog_migrate_convy_cover"]);'
 ],{env,encoding:'utf8'});
 assert.equal(phpInit.status,0,phpInit.stderr||phpInit.stdout);
 const src=fs.readFileSync(path.join(root,'index.php'),'utf8');
@@ -64,6 +66,12 @@ assert.match(src,/foreach\(\$apps as \$app\)/,'All database apps must remain dyn
     await page.locator(".dtp-portal-card").waitFor();
     assert.equal(await page.locator('.dtp-portal-card').isVisible(),true);
     assert.equal(await page.locator('#apps .app-card:visible:not([data-category="web"])').count(),0);
+    await page.locator('.catalog-switch[data-category="windows"]').click();
+    const convyCover = page.locator('.app-card', {has:page.getByRole('heading', {name:'Convy', exact:true})}).locator('img');
+    assert.equal(await convyCover.getAttribute('src'),'assets/convy.png');
+    await convyCover.scrollIntoViewIfNeeded();
+    await convyCover.evaluate(img=>img.decode());
+    await page.locator('.catalog-switch[data-category="web"]').click();
     await page.reload();
     await page.locator('.dtp-portal-card').waitFor();
     await page.locator('.catalog-back').click();

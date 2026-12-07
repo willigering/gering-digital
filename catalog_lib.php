@@ -71,12 +71,20 @@ function catalog_sync(PDO $db): void {
         '',
         'https://github.com/willigering/Convy',
         '',
-        'assets/uploads/convy.png',
+        'assets/convy.png',
         1,
         10,
         'download',
         'windows',
     ]);
+    // Repoint the stock cover on installations that already seeded Convy.
+    $convyCoverMigrated = $db->query("SELECT value FROM settings WHERE key='catalog_migrate_convy_cover'");
+    if ($convyCoverMigrated->fetchColumn() === false && is_file(__DIR__.'/assets/convy.png')) {
+        $db->prepare('UPDATE apps SET icon=? WHERE name=? AND icon=?')
+            ->execute(['assets/convy.png', 'Convy', 'assets/uploads/convy.png']);
+        $db->exec("INSERT OR IGNORE INTO settings(key,value) VALUES('catalog_migrate_convy_cover','1')");
+    }
+
     // Einmalige, sichere Aktualisierung: nur den unveränderten Einfüge-Text von 0.1.0 ersetzen.
     // Admin-Änderungen und andere Felder bleiben unangetastet.
     catalog_update_description_if_stock(
