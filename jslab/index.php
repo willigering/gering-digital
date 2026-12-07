@@ -11,7 +11,7 @@ $year=(int)date('Y');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JSLab – Der interaktive JavaScript-Trainer | Gering Digital</title>
-<meta name="description" content="JSLab ist der interaktive JavaScript-Trainer von Willi Gering, Gering Digital. JavaScript lernen von null an, mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe für Windows. Version 0.1.0: kompletter Kurs mit 27 Lektionen, 216 Übungen und 75 freien Aufgaben.">
+<meta name="description" content="JSLab ist der interaktive JavaScript-Trainer von Willi Gering, Gering Digital. JavaScript lernen von null an, mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe für Windows. Version 0.2.0: kompletter Kurs mit 28 Lektionen, 224 Übungen und 75 freien Aufgaben.">
 <link rel="stylesheet" href="../style.css?v=<?=filemtime(__DIR__.'/../style.css')?>">
 <link rel="stylesheet" href="../assets/personal.css?v=<?=filemtime(__DIR__.'/../assets/personal.css')?>">
 <link rel="stylesheet" href="../assets/home-v3.css?v=<?=filemtime(__DIR__.'/../assets/home-v3.css')?>">
@@ -30,14 +30,14 @@ $year=(int)date('Y');
       <div class="hero-copy">
         <div class="kicker"><span class="jl-logo" aria-hidden="true"><span>JS</span></span> JSLAB // der interaktive JavaScript-Trainer</div>
         <h1 id="hero-title">Der interaktive <span>JavaScript-Trainer.</span></h1>
-        <div class="hero-strip"><span>VERSION 0.1.0</span><i aria-hidden="true"></i><span>27 LEKTIONEN</span><i aria-hidden="true"></i><span>216 ÜBUNGEN</span><i aria-hidden="true"></i><span>NODE.JS DABEI</span></div>
+        <div class="hero-strip"><span>VERSION 0.2.0</span><i aria-hidden="true"></i><span>28 LEKTIONEN</span><i aria-hidden="true"></i><span>224 ÜBUNGEN</span><i aria-hidden="true"></i><span>NODE.JS DABEI</span></div>
         <p class="hero-lead">Lerne JavaScript von null an. Aufgaben, Theorie und ein eingebauter Editor laufen direkt im Programm – mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe. Du musst nichts installieren, außer JSLab selbst.</p>
         <div class="hero-actions">
           <a class="primary-action" href="<?=e($download)?>" id="download">Installer herunterladen <span aria-hidden="true">↓</span></a>
           <a class="portable-action" href="<?=e($portable)?>">Portable Version (ZIP) <span aria-hidden="true">↓</span></a>
           <a class="secondary-action" href="<?=e($source)?>" target="_blank" rel="noopener">Quellcode auf GitHub <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-meta"><span><b>Version 0.1.0</b> · kompletter Kurs</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
+        <div class="hero-meta"><span><b>Version 0.2.0</b> · kompletter Kurs</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
       </div>
       <div class="hero-visual">
         <a class="hero-art-wrap" href="../assets/jslab-screenshot.webp" aria-label="JSLab-Vorschau in voller Größe öffnen" aria-haspopup="dialog" aria-controls="jl-preview">
@@ -51,7 +51,7 @@ $year=(int)date('Y');
 
   <section class="jl-section" id="stand" aria-labelledby="stand-title">
     <div class="section-shell">
-      <p class="jl-note" id="stand-title"><b>Version 0.1.0.</b> JSLab bringt den kompletten Kurs: 27 Lektionen in 5 Stufen, 216 Übungen, 81 Quizfragen, 72 Begriffe und 75 freie Aufgaben in drei Schwierigkeitsgraden. Rückmeldungen sind willkommen – in der App über den Knopf „Feedback“.</p>
+      <p class="jl-note" id="stand-title"><b>Version 0.2.0.</b> JSLab bringt den kompletten Kurs: 28 Lektionen in 5 Stufen, 224 Übungen, 84 Quizfragen, 73 Begriffe und 75 freie Aufgaben in drei Schwierigkeitsgraden. Rückmeldungen sind willkommen – in der App über den Knopf „Feedback“.</p>
     </div>
   </section>
 
@@ -66,7 +66,7 @@ $year=(int)date('Y');
         <span class="section-count">6 Punkte</span>
       </div>
       <div class="steps">
-        <article class="step"><span class="step-no">01</span><h3>Kompletter Kurs</h3><p>27 Lektionen in 5 Stufen – von den Grundlagen über Schleifen, Daten und Funktionen bis zu Klassen und eigenen Projekten. Jede Lektion hat Theorie, ein Quiz und 8 Übungen mit direkter Rückmeldung. Dazu kommen 75 freie Aufgaben.</p></article>
+        <article class="step"><span class="step-no">01</span><h3>Kompletter Kurs</h3><p>28 Lektionen in 5 Stufen – von den Grundlagen über Schleifen, Daten und Funktionen bis zu Klassen und eigenen Projekten. Jede Lektion hat Theorie, ein Quiz und 8 Übungen mit direkter Rückmeldung. Dazu kommen 75 freie Aufgaben.</p></article>
         <article class="step"><span class="step-no">02</span><h3>Node.js ist dabei</h3><p>JSLab bringt Node.js 24.18.0 mit. Du musst Node.js nicht selbst installieren, und dein Code läuft in einem eigenen Prozess.</p></article>
         <article class="step"><span class="step-no">03</span><h3>Autovervollständigung</h3><p>Vorschläge über TypeScript 5.9.3, inklusive deiner eigenen Namen. Mit Tab übernimmst du sie. Kürzel wie <code>cl</code>, <code>for</code>, <code>if</code> oder <code>fun</code> werden mit Tab Tab zu Codeausschnitten.</p></article>
         <article class="step"><span class="step-no">04</span><h3>Eingaben und Fehlermeldungen</h3><p><code>input()</code> funktioniert direkt in der Konsole. Fehlermeldungen werden auf Deutsch aufbereitet und zeigen die Zeile, in der es hakt.</p></article>
@@ -111,17 +111,17 @@ $year=(int)date('Y');
           <h2 id="sum-title">SHA-256 zur Kontrolle</h2>
         </div>
       </div>
-      <p class="jl-sum-intro">Die folgenden Prüfsummen gelten für Version 0.1.0. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
+      <p class="jl-sum-intro">Die folgenden Prüfsummen gelten für Version 0.2.0. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
       <div class="jl-sum-grid">
         <article class="jl-sum-card">
           <h3>JSLab-Setup.exe</h3>
-          <p class="jl-sum-meta">Installer · Version 0.1.0 · ca. 88&nbsp;MB</p>
-          <p class="jl-hash"><span>SHA-256 für Version 0.1.0</span> <code>17b8d1e532e25723c6c4192e2f2942921366feb00c9837eb0482cf63e4719073</code></p>
+          <p class="jl-sum-meta">Installer · Version 0.2.0 · ca. 88&nbsp;MB</p>
+          <p class="jl-hash"><span>SHA-256 für Version 0.2.0</span> <code>21f59f69fbd88b03ce92831a002cdc96f2d85ce37a591fe509ea06d698390ba0</code></p>
         </article>
         <article class="jl-sum-card">
           <h3>JSLab-Windows.zip</h3>
-          <p class="jl-sum-meta">Portable Version · Version 0.1.0 · ca. 103&nbsp;MB</p>
-          <p class="jl-hash"><span>SHA-256 für Version 0.1.0</span> <code>fbe687ee86af5dbac1c13c955181b78a6fc483303e0cc622e421d2760de177d9</code></p>
+          <p class="jl-sum-meta">Portable Version · Version 0.2.0 · ca. 103&nbsp;MB</p>
+          <p class="jl-hash"><span>SHA-256 für Version 0.2.0</span> <code>e8bd2b7745980769eaea931877e312df249b8ab9499c27dd23adc436f3fc20a7</code></p>
         </article>
       </div>
     </div>

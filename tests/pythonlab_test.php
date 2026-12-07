@@ -21,22 +21,25 @@ catalog_sync(db());
 $after=db()->query("SELECT short_description, COUNT(*) FROM apps WHERE name='PythonLab'")->fetch(PDO::FETCH_NUM);
 check($after[0]==='Geändert durch Admin' && (int)$after[1]===1,'Zweiter Sync überschreibt keine Admin-Änderung und legt nichts doppelt an');
 check(db()->query("SELECT COUNT(*) FROM apps WHERE details_url='/sharplab/'")->fetchColumn()==1,'C#Lab-Eintrag (Pfad /sharplab/) bleibt unverändert vorhanden');
-check(str_contains((string)$app['short_description'],'Version 0.2.0') && str_contains((string)$app['short_description'],'27 Lektionen') && !str_contains((string)$app['short_description'],'Lektion 1'),'Neuer Katalogtext nennt 0.2.0 und den kompletten Kurs');
+check(str_contains((string)$app['short_description'],'Version 0.3.0') && str_contains((string)$app['short_description'],'28 Lektionen') && !str_contains((string)$app['short_description'],'Lektion 1'),'Neuer Katalogtext nennt 0.3.0 und den kompletten Kurs');
 check((string)db()->query("SELECT value FROM settings WHERE key='catalog_update_pythonlab_0_2_0'")->fetchColumn()==='1','Aktualisierungs-Merker für 0.2.0 ist gesetzt');
+check((string)db()->query("SELECT value FROM settings WHERE key='catalog_update_pythonlab_0_3_0'")->fetchColumn()==='1','Aktualisierungs-Merker für 0.3.0 ist gesetzt');
 
 $altText='Der interaktive Python-Trainer. Python von null an lernen – mit mitgeliefertem Python, Autovervollständigung und KI-Hilfe. Version 0.1.0 mit Lektion 1, weitere folgen.';
 $neuText=(string)$app['short_description'];
 $sharplabVorher=(string)db()->query("SELECT short_description FROM apps WHERE details_url='/sharplab/'")->fetchColumn();
 db()->prepare("UPDATE apps SET short_description=? WHERE name='PythonLab'")->execute([$altText]);
 db()->prepare("DELETE FROM settings WHERE key='catalog_update_pythonlab_0_2_0'")->execute();
+db()->prepare("DELETE FROM settings WHERE key='catalog_update_pythonlab_0_3_0'")->execute();
 catalog_sync(db());
-check((string)db()->query("SELECT short_description FROM apps WHERE name='PythonLab'")->fetchColumn()===$neuText,'Unveränderter 0.1.0-Katalogtext wird auf 0.2.0 aktualisiert');
+check((string)db()->query("SELECT short_description FROM apps WHERE name='PythonLab'")->fetchColumn()===$neuText,'Unveränderter 0.1.0-Katalogtext wird über 0.2.0 auf 0.3.0 aktualisiert');
 check((string)db()->query("SELECT short_description FROM apps WHERE details_url='/sharplab/'")->fetchColumn()===$sharplabVorher,'C#Lab-Katalogtext bleibt bei der PythonLab-Aktualisierung unverändert');
 db()->prepare("UPDATE apps SET short_description=? WHERE name='PythonLab'")->execute(['Geändert durch Admin']);
 db()->prepare("DELETE FROM settings WHERE key='catalog_update_pythonlab_0_2_0'")->execute();
+db()->prepare("DELETE FROM settings WHERE key='catalog_update_pythonlab_0_3_0'")->execute();
 catalog_sync(db());
 check((string)db()->query("SELECT short_description FROM apps WHERE name='PythonLab'")->fetchColumn()==='Geändert durch Admin','Aktualisierung überschreibt keine abweichende Admin-Beschreibung');
-check((string)db()->query("SELECT value FROM settings WHERE key='catalog_update_pythonlab_0_2_0'")->fetchColumn()==='1','Merker bleibt auch nach übersprungener Admin-Änderung gesetzt');
+check((string)db()->query("SELECT value FROM settings WHERE key='catalog_update_pythonlab_0_3_0'")->fetchColumn()==='1','Merker bleibt auch nach übersprungener Admin-Änderung gesetzt');
 
 // --- Dateien ---
 foreach(['pythonlab/index.php','pythonlab/pythonlab.css','pythonlab/preview.js','assets/pythonlab-matrix.js','assets/pythonlab-kachel.webp','assets/pythonlab-screenshot.webp','assets/uploads/pythonlab.png','assets/app-previews/pythonlab.png.webp','assets/project-icons/pythonlab.png'] as $f)
@@ -62,9 +65,9 @@ check(str_contains($page,'Installer herunterladen') && str_contains($page,'Porta
 check(str_contains($pcss,'.pythonlab-page .primary-action{color:#07130b;background:var(--pl-green)') && str_contains($pcss,'.pythonlab-page .portable-action{color:#161406;background:#FFD43B'),'Installer grünlich, Portable gelb');
 check(str_contains($pcss,'--pl-accent:#FFD43B') && str_contains($pcss,'--pl-blue:#4B8BBE'),'Seitenfarben Gelb #FFD43B und Blau #4B8BBE');
 check(str_contains($page,'MIT-Lizenz') && !str_contains($page,'unter MIT') && !str_contains($page,'Kostenlos unter'),'Wortlaut „MIT-Lizenz“');
-check(str_contains($page,'Version 0.2.0') && str_contains($page,'27 Lektionen') && str_contains($page,'216 Übungen') && str_contains($page,'75 freie Aufgaben'),'Seite nennt Version 0.2.0 und den kompletten Kurs');
+check(str_contains($page,'Version 0.3.0') && str_contains($page,'28 Lektionen') && str_contains($page,'224 Übungen') && str_contains($page,'75 freie Aufgaben'),'Seite nennt Version 0.3.0 und den kompletten Kurs');
 check(!str_contains($page,'Frühe Version') && !str_contains($page,'weitere Lektionen folgen') && !str_contains($page,'Weitere Lektionen folgen') && !str_contains($page,'Lektion 1') && !str_contains($page,'0.1.0') && !str_contains($page,'0.1.1'),'Kein Prototyp- oder 0.1.x-Wortlaut mehr');
-check(str_contains($page,'5e421c3165478164d992450b36326c8056828bfa575cc629cb214ab7abdea6f9') && str_contains($page,'eed650ed163b5505f316d53854ef3f18e87d9a41b556b633a1106c880e980de3'),'SHA-256 beider v0.2.0-Dateien stehen auf der Seite');
+check(str_contains($page,'f08af8be58ec76a17392cfca340fcb00158046b84b51ec8e836e3c74092634dc') && str_contains($page,'6038072a7ea5c4745169f539b6a20825b3a6374f1a946b5b1c06be2fa5f095ec'),'SHA-256 beider v0.3.0-Dateien stehen auf der Seite');
 check(!str_contains(strtolower($page),'virustotal') && !str_contains(strtolower($page),'virenscan'),'Keine Virenscan-Behauptungen');
 check(!str_contains($page,'Windows 10') && !str_contains($page,'Windows 11'),'Keine nicht geprüften Windows-Versionsangaben');
 check(str_contains($page,'Willi Gering, Gering Digital'),'Urheber genannt');

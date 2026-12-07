@@ -42,12 +42,13 @@ check(str_contains($detail,'Installer herunterladen') && str_contains($detail,'S
 check(str_contains($detail,'Portable Version (ZIP)') && str_contains($detail,'SharpLab-Windows.zip'),'Detailseite bietet die portable ZIP als zweiten Link');
 check(str_contains($detail,'keine Administratorrechte') && str_contains($detail,'Startmenü') && str_contains($detail,'Auto-Update'),'Installationshinweis nennt Rechte, Verknüpfungen und Auto-Update');
 check(!str_contains($detail,'PLATZHALTER'),'Detailseite enthält keinen Platzhalter-Text');
-check(str_contains($detail,'15b3cf6764902aa141cf30825403c1025faa9afc3e842cc5510e842701d15f1e'),'SHA-256 des Installers steht auf der Detailseite');
-check(str_contains($detail,'152839c07bcb6413712435d7e258ca4db22f9c7916dcc177ac16bb959a61b28f'),'SHA-256 der portablen ZIP steht auf der Detailseite');
+check(str_contains($detail,'ecf392fa8a709c90bdc1bb0a90f17c15033a9298b7db2d91c92fba6be64cf7ca'),'SHA-256 des Installers 1.0.28 steht auf der Detailseite');
+check(str_contains($detail,'b3b40ad5f4db3aad0cf904711cd22dfbf446a885e751d8d18e9aee59bf5136c1'),'SHA-256 der portablen ZIP 1.0.28 steht auf der Detailseite');
 check(str_contains($detail,'virustotal.com/gui/file/15b3cf6764902aa141cf30825403c1025faa9afc3e842cc5510e842701d15f1e'),'Virenscan-Link des Installers ist gesetzt');
 check(str_contains($detail,'virustotal.com/gui/file/152839c07bcb6413712435d7e258ca4db22f9c7916dcc177ac16bb959a61b28f'),'Virenscan-Link der ZIP ist gesetzt');
 check(str_contains($detail,'69 von 70') && str_contains($detail,'Heuristik-Meldung') && str_contains($detail,'Kein Befund'),'Virenscan-Ergebnisse sind ehrlich beschrieben');
-check(str_contains($detail,'für Version 1.0.5') && str_contains($detail,'7,8'),'Angaben gelten ausdrücklich für Version 1.0.5 und nennen die Installer-Größe');
+check(str_contains($detail,'für Version 1.0.28') && str_contains($detail,'72'),'Prüfsummen gelten für Version 1.0.28 und nennen die Installer-Größe');
+check(str_contains($detail,'für Version 1.0.5') && str_contains($detail,'7,8') && str_contains($detail,'nicht für die aktuellen Dateien'),'Der Virenscan vom 20.11.2026 bleibt als Bericht zu Version 1.0.5 gekennzeichnet');
 check(str_contains($detail,'SmartScreen') && str_contains($detail,'SHA-256-Prüfsumme') && !str_contains($detail,'Trotzdem ausführen'),'Detailseite erklärt die SmartScreen-Warnung ohne pauschale Umgehung');
 check(str_contains($detail,'../datenschutz.php#sharplab'),'Detailseite verlinkt die SharpLab-Datenschutzhinweise');
 $privacy=file_get_contents(__DIR__.'/../datenschutz.php');

@@ -11,7 +11,7 @@ $year=(int)date('Y');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SQLLab – Der interaktive SQL-Trainer | Gering Digital</title>
-<meta name="description" content="SQLLab ist der interaktive SQL-Trainer von Willi Gering, Gering Digital. SQL lernen mit Kurs, Werkstatt und Prüfungssimulation für Windows. Version 1.1.0: 32 Lektionen, 256 Übungen und eine eigene Übungsdatenbank.">
+<meta name="description" content="SQLLab ist der interaktive SQL-Trainer von Willi Gering, Gering Digital. SQL lernen mit Kurs, Werkstatt und Prüfungssimulation für Windows. Version 1.2.0: 33 Lektionen, 264 Übungen und eine eigene Übungsdatenbank.">
 <link rel="stylesheet" href="../style.css?v=<?=filemtime(__DIR__.'/../style.css')?>">
 <link rel="stylesheet" href="../assets/personal.css?v=<?=filemtime(__DIR__.'/../assets/personal.css')?>">
 <link rel="stylesheet" href="../assets/home-v3.css?v=<?=filemtime(__DIR__.'/../assets/home-v3.css')?>">
@@ -28,14 +28,14 @@ $year=(int)date('Y');
       <div class="hero-copy">
         <div class="kicker"><span class="sl-logo" aria-hidden="true"><span>SQL</span></span> SQLLAB // der interaktive SQL-Trainer</div>
         <h1 id="hero-title">Der interaktive <span>SQL-Trainer.</span></h1>
-        <div class="hero-strip"><span>VERSION 1.1.0</span><i aria-hidden="true"></i><span>32 LEKTIONEN</span><i aria-hidden="true"></i><span>256 ÜBUNGEN</span><i aria-hidden="true"></i><span>SQLITE DABEI</span></div>
+        <div class="hero-strip"><span>VERSION 1.2.0</span><i aria-hidden="true"></i><span>33 LEKTIONEN</span><i aria-hidden="true"></i><span>264 ÜBUNGEN</span><i aria-hidden="true"></i><span>SQLITE DABEI</span></div>
         <p class="hero-lead">Lerne SQL direkt an einer Datenbank. Kurs, Übungen und eine Werkstatt laufen im Programm. SQLite ist enthalten. SQLLab lässt sich allein herunterladen, auch ohne die DEV Suite.</p>
         <div class="hero-actions">
           <a class="primary-action" href="<?=e($download)?>" id="download">Installer herunterladen <span aria-hidden="true">↓</span></a>
           <a class="portable-action" href="<?=e($portable)?>">Portable Version (ZIP) <span aria-hidden="true">↓</span></a>
           <a class="secondary-action" href="<?=e($source)?>" target="_blank" rel="noopener">Quellcode auf GitHub <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-meta"><span><b>Version 1.1.0</b> · Kurs und Werkstatt</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
+        <div class="hero-meta"><span><b>Version 1.2.0</b> · Kurs und Werkstatt</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
       </div>
       <div class="hero-visual">
         <a class="hero-art-wrap" href="../assets/sqllab-kachel.webp?v=20261206-code" aria-label="SQLLab-Vorschau in voller Größe öffnen" aria-haspopup="dialog" aria-controls="sl-preview">
@@ -49,7 +49,7 @@ $year=(int)date('Y');
 
   <section class="sl-section" id="stand" aria-labelledby="stand-title">
     <div class="section-shell">
-      <p class="sl-note" id="stand-title"><b>Version 1.1.0.</b> 32 Lektionen in 6 Stufen, 256 Übungen, 119 Quizfragen, 67 Begriffe und 75 freie Aufgaben mit neuen Übungsdatenbanken zu IT-Tickets, Netzwerkgeräten, Klinik (frei erfundene Personen), Personal und Warenlager. Stufe 6 ist Fachinformatik. Die Prüfungssimulation verwendet IHK-Notenschlüssel, ist aber keine offizielle IHK-Prüfung und ändert den Lernstand nicht.</p>
+      <p class="sl-note" id="stand-title"><b>Version 1.2.0.</b> 33 Lektionen in 6 Stufen, 264 Übungen, 122 Quizfragen, 70 Begriffe und 75 freie Aufgaben mit Übungsdatenbanken zu IT-Tickets, Netzwerkgeräten, Klinik (frei erfundene Personen), Personal und Warenlager. Stufe 6 ist Fachinformatik. Die Prüfungssimulation verwendet IHK-Notenschlüssel, ist aber keine offizielle IHK-Prüfung und ändert den Lernstand nicht.</p>
     </div>
   </section>
 
@@ -64,7 +64,7 @@ $year=(int)date('Y');
         <span class="section-count">6 Punkte</span>
       </div>
       <div class="steps">
-        <article class="step"><span class="step-no">01</span><h3>Kurs in sechs Stufen</h3><p>32 Lektionen mit Theorie, Quiz und Übungen. Jede Aufgabe hat mindestens zwei erfolgreiche Datenlagen. Stufe 6 behandelt Entitäten, Schlüssel, Integrität, ER- und Relationenmodell, Normalformen, ACID, Sichten, Indizes und Dialekte.</p></article>
+        <article class="step"><span class="step-no">01</span><h3>Kurs in sechs Stufen</h3><p>33 Lektionen mit Theorie, Quiz und Übungen. Jede Aufgabe hat mindestens zwei erfolgreiche Datenlagen. Stufe 6 behandelt Entitäten, Schlüssel, Integrität, ER- und Relationenmodell, Normalformen, ACID, Sichten, Indizes und Dialekte.</p></article>
         <article class="step"><span class="step-no">02</span><h3>SQLite ist dabei</h3><p>Übungen und die Spielwiese starten auf einer frischen Beispieldatenbank. Es ist keine eigene Datenbankinstallation nötig. F5 führt die Abfrage aus.</p></article>
         <article class="step"><span class="step-no">03</span><h3>Werkstatt</h3><p>Die Werkstatt ist ein eigener Modus mit eigener Datei, mehreren Reitern, Tabellenentwurf, ER-Diagramm, CSV-Import, Export und Transaktionen. Projekte bleiben Skripte gegen eine frische Beispieldatenbank.</p></article>
         <article class="step"><span class="step-no">04</span><h3>Prüfungssimulation</h3><p>Eine Übungssimulation mit IHK-Notenschlüsseln. Sie ist keine offizielle Prüfung. Musterlösung und KI-Hilfe bleiben währenddessen aus, und das Ergebnis zählt nicht zum Lernstand.</p></article>
@@ -110,17 +110,17 @@ $year=(int)date('Y');
           <h2 id="sum-title">SHA-256 zur Kontrolle</h2>
         </div>
       </div>
-      <p class="sl-sum-intro">Die folgenden Prüfsummen gelten für Version 1.1.0. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
+      <p class="sl-sum-intro">Die folgenden Prüfsummen gelten für Version 1.2.0. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
       <div class="sl-sum-grid">
         <article class="sl-sum-card">
           <h3>SQLLab-Setup.exe</h3>
-          <p class="sl-sum-meta">Installer · Version 1.1.0 · ca. 63&nbsp;MB</p>
-          <p class="sl-hash"><span>SHA-256 für Version 1.1.0</span> <code>b23cbbe8f2e21c90a5d6cd7252e67c37a187dab7832c8e8eca30aa6c3fc3b79e</code></p>
+          <p class="sl-sum-meta">Installer · Version 1.2.0 · ca. 63&nbsp;MB</p>
+          <p class="sl-hash"><span>SHA-256 für Version 1.2.0</span> <code>fdc7af445e153a46ad37bcf4751dfe3d0f926388122880fa38d9641c30313e01</code></p>
         </article>
         <article class="sl-sum-card">
           <h3>SQLLab-Windows.zip</h3>
-          <p class="sl-sum-meta">Portable Version · Version 1.1.0 · ca. 63&nbsp;MB</p>
-          <p class="sl-hash"><span>SHA-256 für Version 1.1.0</span> <code>3578c2a00a7401a5e4b680e38929840494effe09ebc2e55581f4d88d90d1a7a0</code></p>
+          <p class="sl-sum-meta">Portable Version · Version 1.2.0 · ca. 63&nbsp;MB</p>
+          <p class="sl-hash"><span>SHA-256 für Version 1.2.0</span> <code>6a830fa3660644fbeb2be26ae259b692543987359ed6773d84d3c8ca60af7bd1</code></p>
         </article>
       </div>
     </div>

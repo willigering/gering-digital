@@ -24,7 +24,17 @@ $after=db()->query("SELECT short_description, COUNT(*) FROM apps WHERE name='JSL
 check($after[0]==='Geändert durch Admin' && (int)$after[1]===1,'Zweiter Sync überschreibt keine Admin-Änderung und legt nichts doppelt an');
 check((string)db()->query("SELECT short_description FROM apps WHERE name='PythonLab'")->fetchColumn()===$pythonVorher,'PythonLab-Katalogtext bleibt bei JSLab unverändert');
 check((string)db()->query("SELECT short_description FROM apps WHERE details_url='/sharplab/'")->fetchColumn()===$csharpVorher,'C#Lab-Katalogtext bleibt bei JSLab unverändert');
-check(str_contains((string)$app['short_description'],'Version 0.1.0') && str_contains((string)$app['short_description'],'72 Begriffen'),'Katalogtext nennt 0.1.0 und 72 Begriffe');
+check(str_contains((string)$app['short_description'],'Version 0.2.0') && str_contains((string)$app['short_description'],'73 Begriffen'),'Katalogtext nennt 0.2.0 und 73 Begriffe');
+$altJs='Der interaktive JavaScript-Trainer. JavaScript von null an lernen – mit mitgeliefertem Node.js, Autovervollständigung und KI-Hilfe. Version 0.1.0: kompletter Kurs mit 27 Lektionen, 216 Übungen, 81 Quizfragen, 72 Begriffen und 75 freien Aufgaben.';
+$neuJs=(string)$app['short_description'];
+db()->prepare("UPDATE apps SET short_description=? WHERE name='JSLab'")->execute([$altJs]);
+db()->prepare("DELETE FROM settings WHERE key='catalog_update_jslab_0_2_0'")->execute();
+catalog_sync(db());
+check((string)db()->query("SELECT short_description FROM apps WHERE name='JSLab'")->fetchColumn()===$neuJs,'Unveränderter 0.1.0-Katalogtext wird auf 0.2.0 aktualisiert');
+db()->prepare("UPDATE apps SET short_description=? WHERE name='JSLab'")->execute(['Geändert durch Admin']);
+db()->prepare("DELETE FROM settings WHERE key='catalog_update_jslab_0_2_0'")->execute();
+catalog_sync(db());
+check((string)db()->query("SELECT short_description FROM apps WHERE name='JSLab'")->fetchColumn()==='Geändert durch Admin','JSLab-Aktualisierung überschreibt keine Admin-Beschreibung');
 
 foreach(['jslab/index.php','jslab/jslab.css','jslab/preview.js','assets/jslab-matrix.js','assets/jslab-kachel.webp','assets/jslab-screenshot.webp','assets/uploads/jslab.png','assets/app-previews/jslab.png.webp','assets/project-icons/jslab.png'] as $f)
     check(is_file("$root/$f"),"Datei vorhanden: $f");
@@ -49,9 +59,10 @@ check(str_contains($pcss,'.jslab-page .primary-action{color:#141414;background:#
 check(str_contains($pcss,'flex-direction:column'),'Portable-Knopf steht unter dem Installer');
 check(str_contains($pcss,'--jl-accent:#F7DF1E'),'Seitenfarbe Gelb #F7DF1E');
 check(str_contains($page,'MIT-Lizenz') && !str_contains($page,'unter MIT'),'Wortlaut „MIT-Lizenz“');
-check(str_contains($page,'Version 0.1.0') && str_contains($page,'27 Lektionen') && str_contains($page,'216 Übungen') && str_contains($page,'72 Begriffe') && str_contains($page,'75 freie Aufgaben'),'Seite nennt Version 0.1.0 und den Kurs');
+check(str_contains($page,'Version 0.2.0') && str_contains($page,'28 Lektionen') && str_contains($page,'224 Übungen') && str_contains($page,'73 Begriffe') && str_contains($page,'75 freie Aufgaben'),'Seite nennt Version 0.2.0 und den Kurs');
 check(str_contains($page,'Node.js 24.18.0') && str_contains($page,'TypeScript 5.9.3'),'Seite nennt Node.js 24.18.0 und TypeScript 5.9.3');
-check(str_contains($page,'17b8d1e532e25723c6c4192e2f2942921366feb00c9837eb0482cf63e4719073') && str_contains($page,'fbe687ee86af5dbac1c13c955181b78a6fc483303e0cc622e421d2760de177d9'),'SHA-256 von Installer und ZIP für Version 0.1.0');
+check(str_contains($page,'21f59f69fbd88b03ce92831a002cdc96f2d85ce37a591fe509ea06d698390ba0') && str_contains($page,'e8bd2b7745980769eaea931877e312df249b8ab9499c27dd23adc436f3fc20a7'),'SHA-256 von Installer und ZIP für Version 0.2.0');
+check(!str_contains($page,'0.1.0'),'Kein 0.1.0-Wortlaut mehr');
 check(!str_contains($page,'sobald die Dateien veröffentlicht sind'),'Die Seite verweist auf den veröffentlichten Download');
 check(!str_contains(strtolower($page),'virustotal') && !str_contains($page,'Windows 10') && !str_contains($page,'Windows 11'),'Keine Virenscan- oder Windows-Versionsbehauptungen');
 check(str_contains($page,'Willi Gering, Gering Digital'),'Urheber genannt');
