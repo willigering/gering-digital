@@ -104,7 +104,7 @@ check(str_contains($sql,'Willi Gering, Gering Digital') && str_contains($sql,'..
 check(!str_contains($home,'sqllab-portal-card') && !str_contains(file_get_contents("$root/catalog_lib.php"),'catalog_sync_sqllab'),'Keine zusätzliche SQLLab-Kachel auf der Startseite');
 $net=file_get_contents("$root/netlab/index.php");
 check(is_file("$root/netlab/index.php") && str_contains($net,'NetLab-Setup.exe') && str_contains($net,'NetLab-Windows.zip'),'NetLab-Seite verlinkt Installer und ZIP');
-check(str_contains($net,'b436a5672eafc66a3d7ff7e57145df6151747465cfe4a1e5fd71f85984bf9e96') && str_contains($net,'c072a6fa42db3483cd89b94054e23bbe91c09536898a0087d8ca9567f6d954fc'),'NetLab-Prüfsummen von 0.2.0 stehen auf der Seite');
+check(str_contains($net,'ac0dcce9bc4a6896efb8284b1635afcfab8e170fb03a3fddce7f55600f8f0e76') && str_contains($net,'f5a7b4af56cf4945245343b3e18949ad7fa5423b491ee86ac39479eaee45b492'),'NetLab-Prüfsummen von 0.3.0 stehen auf der Seite');
 check(str_contains($net,'Willi Gering, Gering Digital') && str_contains($net,'../datenschutz.php#netlab'),'NetLab nennt Urheber und Datenschutz');
 check(str_contains($page,'href="../netlab/"') && str_contains($page,'NetLab/releases/latest/download/NetLab-Setup.exe'),'DEV Suite verlinkt die NetLab-Seite und den Installer');
 check(!str_contains($home,'netlab-portal-card') && !str_contains(file_get_contents("$root/catalog_lib.php"),'catalog_sync_netlab'),'Keine zusätzliche NetLab-Kachel auf der Startseite');
