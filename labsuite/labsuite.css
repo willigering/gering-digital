@@ -197,3 +197,56 @@ html.ls-preview-open{overflow:hidden;}
 @media(max-width:900px){.labsuite-page .hero-inner{width:calc(100% - 40px);grid-template-columns:1fr;padding:24px;}.labsuite-page .hero-visual{max-width:680px;}.labsuite-page .hero{padding-bottom:40px;}}
 @media(max-width:700px){.ls-module-downloads{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.ls-module-body{padding:12px;}}
 @media(max-width:440px){.labsuite-page .hero-inner{width:calc(100% - 24px);padding:16px;}.ls-suite-app-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;padding:12px 5px 16px;}.ls-suite-app:nth-child(1),.ls-suite-app:nth-child(3){grid-column:1 / 5;}.ls-suite-app:nth-child(2),.ls-suite-app:nth-child(4){grid-column:5 / 9;}.ls-suite-app:nth-child(5){grid-column:3 / 7;}.ls-suite-app{--shift:0px!important;}.ls-suite-app strong{font-size:12px;}.ls-module-downloads{grid-template-columns:1fr;}.ls-module-body{padding:16px;}.labsuite-page .hero h1 img{width:48px;height:48px;}}
+
+
+/* The same coherent 3D window stack as the original GD Lab cover artwork. */
+.labsuite-page .hero-art-wrap{
+  border-color:#79528e66;
+  background:
+    radial-gradient(ellipse at 68% 48%,#51326755,transparent 68%),
+    linear-gradient(135deg,#17111f,#09080e);
+  box-shadow:0 24px 58px #0007;
+}
+.ls-suite-art{position:relative;isolation:isolate;padding:clamp(12px,2vw,24px);}
+.ls-suite-art::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(#c084fc0c 1px,transparent 1px),linear-gradient(90deg,#c084fc0c 1px,transparent 1px);
+  background-size:28px 28px;mask-image:linear-gradient(#000,transparent 95%);
+}
+.ls-suite-art-header{padding:0 4px 12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.04em;}
+.ls-suite-app-grid{
+  display:block;position:relative;aspect-ratio:1.55;perspective:none;
+  padding:0;margin:3px 4px 6px;
+  transform-style:preserve-3d;transform:perspective(1200px) rotateX(8deg) rotateY(-17deg) rotateZ(2deg);
+  background:none;
+}
+.ls-suite-app{
+  position:absolute;width:43%;min-width:0;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--lab) 63%,#21182b);border-radius:1px;
+  background:#101019;box-shadow:0 15px 32px #000b,0 0 22px color-mix(in srgb,var(--lab) 11%,transparent);
+  transform:translateZ(var(--depth,0px)) rotateZ(var(--angle,0deg));
+}
+.ls-suite-app:nth-child(1){left:4%;top:3%;--angle:-1.5deg;--depth:5px;z-index:1;}
+.ls-suite-app:nth-child(2){left:49%;top:0%;--angle:1deg;--depth:15px;z-index:2;}
+.ls-suite-app:nth-child(3){left:7%;top:34%;--angle:-1deg;--depth:28px;z-index:3;}
+.ls-suite-app:nth-child(4){left:53%;top:35%;--angle:1deg;--depth:35px;z-index:4;}
+.ls-suite-app:nth-child(5){left:28%;top:65%;--angle:-.6deg;--depth:48px;z-index:5;}
+.ls-suite-app>div{
+  min-height:24px;padding:5px 8px;display:flex;align-items:center;gap:6px;
+  background:color-mix(in srgb,var(--lab) 9%,#14111d);
+  border-bottom:1px solid color-mix(in srgb,var(--lab) 30%,#17121e);
+  font-family:ui-monospace,Consolas,monospace;
+}
+.ls-suite-app>div::before{content:"";display:block;width:6px;height:6px;background:var(--lab);flex:none;}
+.ls-suite-app strong{font-size:clamp(10px,1vw,14px);line-height:1.2;white-space:nowrap;overflow-wrap:normal;}
+.ls-suite-app>div>span{display:none;}
+.labsuite-page .ls-suite-app img{width:100%;height:auto;aspect-ratio:1.95;object-fit:cover;object-position:center top;display:block;}
+.labsuite-page .ls-suite-app.ls-lab-sql img{object-position:right center;}
+.ls-suite-art-footer{font-family:ui-monospace,Consolas,monospace;margin-top:12px;letter-spacing:.015em;}
+@media(max-width:600px){
+  .ls-suite-app-grid{aspect-ratio:1.24;transform:perspective(900px) rotateX(5deg) rotateY(-9deg) rotateZ(1deg);}
+  .ls-suite-app{width:44%;}
+  .ls-suite-app>div{padding:4px 6px;min-height:21px;}
+  .ls-suite-app strong{font-size:10px;}
+  .ls-suite-art-footer{margin-top:5px;font-size:10px;}
+}
