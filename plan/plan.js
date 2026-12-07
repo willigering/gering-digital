@@ -28,7 +28,8 @@ function renderCategories(grouped) {
     const category=button.dataset.category;
     const count=category?grouped.get(category).length:projects.length;
     button.setAttribute('aria-pressed',String(category===activeCategory));
-    button.lastElementChild.textContent=count===1?'1 Projekt':`${count} Projekte`;
+    button.lastElementChild.textContent=String(count);
+    button.setAttribute('aria-label',`${category||'Alle Kategorien'}: ${count} Projekte`);
   }
 }
 
@@ -66,7 +67,7 @@ $('#categories').addEventListener('click',event=>{
   activeCategory=button.dataset.category;
   render();
 });
-function details(id){selected=id;const p=projects.find(x=>x.id===id);if(!p)return;$('#detail-content').innerHTML=`<span class="badge">${esc(p.status)}</span><h2>${esc(p.title)}</h2><p>${esc(p.category)} · ${esc(p.date_kind)}: ${date(p.started_on)}</p><p class="detail-text">${esc(p.description)}</p><h3>Nächster Schritt</h3><p class="detail-text">${esc(p.next_step||'Noch offen.')}</p>${p.url?`<p><a class="quiet" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Projekt öffnen ↗</a></p>`:''}<button class="quiet" id="edit-project">Projekt bearbeiten</button>`;$('#notes').innerHTML=p.notes.map(n=>`<article class="note"><time datetime="${esc(n.created_at)}">${stamp(n.created_at)}</time><p>${esc(n.body)}</p></article>`).join('')||'<p>Noch keine Notizen. Halte den ersten Gedanken fest.</p>';renderTasks(p);$('#note-form').hidden=true;if(!$('#detail').open)$('#detail').showModal();$('#edit-project').onclick=()=>edit(p)}
+function details(id){$('#task-message').textContent='';selected=id;const p=projects.find(x=>x.id===id);if(!p)return;$('#detail-content').innerHTML=`<span class="badge">${esc(p.status)}</span><h2>${esc(p.title)}</h2><p>${esc(p.category)} · ${esc(p.date_kind)}: ${date(p.started_on)}</p><p class="detail-text">${esc(p.description)}</p><h3>Nächster Schritt</h3><p class="detail-text">${esc(p.next_step||'Noch offen.')}</p>${p.url?`<p><a class="quiet" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Projekt öffnen ↗</a></p>`:''}<button class="quiet" id="edit-project">Projekt bearbeiten</button>`;$('#notes').innerHTML=p.notes.map(n=>`<article class="note"><time datetime="${esc(n.created_at)}">${stamp(n.created_at)}</time><p>${esc(n.body)}</p></article>`).join('')||'<p>Noch keine Notizen. Halte den ersten Gedanken fest.</p>';renderTasks(p);$('#note-form').hidden=true;if(!$('#detail').open)$('#detail').showModal();$('#edit-project').onclick=()=>edit(p)}
 function edit(p){$('#detail').close();const f=$('#project-form');f.reset();for(const key of ['id','version','title','category','status','started_on','date_kind','description','next_step','url'])if(p&&f.elements[key])f.elements[key].value=p[key]??'';$('#editor-title').textContent=p?'Projekt bearbeiten':'Neues Projekt';f.querySelector('.form-error').textContent='';$('#editor').showModal()}
 $('#new-project').onclick=()=>edit();document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)$('#'+c.dataset.close).close();const o=e.target.closest('[data-open]');if(o)details(o.dataset.open)});for(const s of ['#search','#status'])$(s).addEventListener('input',render);
 $('#project-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.gold');b.disabled=true;try{await api({action:'save',...Object.fromEntries(new FormData(f))});await load();$('#editor').close();$('#message').textContent='Projekt gespeichert.'}catch(err){f.querySelector('.form-error').textContent=err.message}finally{b.disabled=false}};
