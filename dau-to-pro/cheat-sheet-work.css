@@ -33,3 +33,33 @@
 .work-shelf a{color:#d7fff4;font-size:1rem}
 @media(max-width:720px){.work-grid,.work-choice{grid-template-columns:1fr}}
 @media print{.work-page{color-scheme:light;color:#111;background:white;font-size:11pt}.work-main{width:100%;padding:0}.work-page .work-hero,.work-page .work-card,.work-page pre{background:#fff;color:#111;border-color:#aaa}.work-page .work-card p,.work-page .work-card h3,.work-page .work-hero p,.work-page h2 span,.work-kicker{color:#111}.work-page code{font-size:10pt}.work-card{break-inside:avoid}.work-section h2{break-after:avoid}.work-nav,.work-footer,.work-back{display:none}.work-grid,.work-choice{display:block}.work-card{margin-bottom:7pt}}
+
+/* Work guides share the original Pocket Guide tile components, not their sticky stack. */
+.work-tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.work-shelf .cheat-mini{color:#edf5ef}
+.work-p-board{font-size:var(--poster-fit,1rem);max-width:1800px;margin:0 auto;padding:.85em}
+.work-p-header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:.62em;padding:0 0 .45em;border-bottom:1px solid #394b55}
+.work-p-header h1{font-size:2.1em;line-height:1;margin:.06em 0 .12em}
+.work-p-header p{margin:0;color:#d9e3eb;font-size:.84em;line-height:1.2}
+.work-p-header p:first-child{color:var(--work-accent);font-weight:780;letter-spacing:.06em}
+.work-p-header .work-nav{font-size:.84em;gap:.32em}
+.work-p-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.54em;align-items:start}
+.work-p-column{min-width:0;background:#141e28;border:1px solid #334453;border-top:3px solid var(--work-accent);padding:.54em}
+.work-p-column h2{color:var(--work-accent);font-size:1.13em;line-height:1.14;margin:0 0 .25em}
+.work-p-column dl,.work-p-column dd{margin:0}
+.work-p-column dl>div{padding:.32em 0;border-top:1px solid #334453;overflow-wrap:anywhere;line-height:1.19}
+.work-p-column dt{font-weight:800;margin-bottom:.14em}
+.work-p-column code{display:block;color:#f5fbff;font-size:.93em;line-height:1.21;white-space:pre-wrap;overflow-wrap:anywhere;padding:.21em .27em;background:#0b141a;border-left:2px solid #587380}
+.work-p-column dd span{display:block;color:#d9e3eb;font-size:.90em;margin-top:.17em}
+@media(min-width:1000px){.work-poster-sql .work-p-grid{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.23fr)}}
+@media(max-width:999px){.work-p-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.work-p-grid,.work-tile-grid{grid-template-columns:1fr}}
+@media print{
+  .work-p-board{font-size:9pt!important;padding:0}
+  .work-p-header{color:#111}.work-p-header p,.work-p-header p:first-child{color:#111}
+  .work-p-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .work-poster-sql .work-p-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .work-p-column{background:#fff;border-color:#aaa;break-inside:avoid}
+  .work-p-column h2,.work-p-column dd span,.work-p-column code{color:#111;background:#fff}
+  .work-p-column code{font-size:.92em;border-color:#aaa}
+}

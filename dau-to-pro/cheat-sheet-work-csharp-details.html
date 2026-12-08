@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# · Cheatsheets for Work · DAU TO PRO</title>
+<link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cheat-sheet-work.css">
+</head>
+<body class="work-page" style="--work-accent:#a8b8ff">
+<main class="work-main" id="oben">
+<a class="work-back" href="./#cheatsheets-for-work">← DAU TO PRO</a>
+<header class="work-hero"><p class="work-kicker">CHEATSHEETS FOR WORK</p><h1>C#: ausführliche Beispiele</h1><p>C# · .NET 8 / Program.cs</p><p>Variablen, Umwandlungen, Schleifen, Methoden und Dateien im Alltag.</p></header>
+<nav class="work-nav" aria-label="Arbeits-Spickzettel"><a href="cheat-sheet-work-csharp.html">← Kompaktblatt</a><a href="cheat-sheet-work.html">Übersicht</a><a href="cheat-sheet-work-sql.html">SQL</a><a href="cheat-sheet-work-csharp.html">C#</a><a href="cheat-sheet-work-python.html">Python</a></nav>
+<nav class="work-nav work-jump" aria-label="Auf diesem Spickzettel"><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#werte">Variablen, Einlesen, Umwandeln</a><a href="#logik">Bedingungen &amp; Schleifen</a><a href="#sammlungen">Werte sammeln &amp; durchsuchen</a><a href="#bausteine">Methoden, Dateien &amp; Fehler</a></nav>
+<section class="work-section" id="zeichen" aria-labelledby="zeichen-titel">
+<h2 id="zeichen-titel"><span aria-hidden="true">01 / </span>Zeichen &amp; Schreibweise</h2>
+<div class="work-grid">
+<article class="work-card"><h3>; · Anweisung beenden</h3><p>Hinter Deklarationen, Zuweisungen, Aufrufen und return. Nicht hinter if, for oder while vor deren Block. do … while endet dagegen mit Semikolon.</p><pre><code>int anzahl = 3;
+Console.WriteLine(anzahl);</code></pre></article>
+<article class="work-card"><h3>, · Argumente und Werte trennen</h3><p>Komma zwischen Argumenten, Parametern oder Listenelementen. Dezimalzahlen im Code mit Punkt schreiben. Im for-Kopf trennen Semikolons die drei Teile.</p><pre><code>decimal preis = 12.50m;
+int[] werte = { 12, 25, 30 };
+Console.WriteLine(Math.Max(12, 25));</code></pre></article>
+<article class="work-card"><h3>&quot;…&quot; · string / &#39;…&#39; · char</h3><p>Doppelte Anführungszeichen für Text, einfache für ein Zeichen. In normalem Text sind \&quot; und \\ Escapes. Vorangestelltes @ macht Backslashes wörtlich.</p><pre><code>string name = &quot;Mila&quot;;
+char initiale = &#39;M&#39;;
+string pfad = @&quot;C:\Work\log.txt&quot;;</code></pre></article>
+<article class="work-card"><h3>() · {} · []</h3><p>Klammern für Aufrufe und Bedingungen. Geschweifte Klammern um Blöcke; eckige für Arraytypen und Indexzugriff. Index startet bei 0.</p><pre><code>int[] ports = { 80, 443 };
+if (ports[0] == 80)
+{
+    Console.WriteLine(&quot;HTTP&quot;);
+}</code></pre></article>
+<article class="work-card"><h3>= · == · != · //</h3><p>= weist zu, == vergleicht, != bedeutet ungleich. // kommentiert bis zum Ende der Zeile; /* … */ über mehrere Zeilen.</p><pre><code>int status = 200; // zuweisen
+bool ok = status == 200; // vergleichen</code></pre></article>
+</div>
+</section>
+<section class="work-section" id="werte" aria-labelledby="werte-titel">
+<h2 id="werte-titel"><span aria-hidden="true">02 / </span>Variablen, Einlesen, Umwandeln</h2>
+<div class="work-grid">
+<article class="work-card"><h3>int · double · decimal · bool · string</h3><p>int für ganze Zahlen, double für Messwerte, decimal (Suffix m) für Geld, bool für wahr/falsch. var leitet den festen Typ aus dem Startwert ab.</p><pre><code>int port; // Deklaration
+port = 443; // Initialisierung
+string dienst = &quot;HTTPS&quot;;
+var aktiv = true;</code></pre></article>
+<article class="work-card"><h3>Console.ReadLine · WriteLine · $&quot;…&quot;</h3><p>ReadLine liest eine Zeile (am Eingabeende null); WriteLine gibt Text mit Zeilenumbruch aus, Write ohne. Mit $ und {…} Werte einsetzen.</p><pre><code>Console.Write(&quot;Hostname: &quot;);
+string host = Console.ReadLine() ?? &quot;localhost&quot;;
+Console.WriteLine($&quot;Prüfe {host}&quot;);</code></pre></article>
+<article class="work-card"><h3>int.TryParse · int.Parse</h3><p>TryParse für Benutzereingaben: meldet Erfolg als bool, Ergebnis über out. Parse nur bei verlässlich gültigem Text; sonst kann eine Ausnahme entstehen.</p><pre><code>if (int.TryParse(Console.ReadLine(), out int port))
+{
+    Console.WriteLine($&quot;Port: {port}&quot;);
+}
+int standard = int.Parse(&quot;443&quot;);</code></pre></article>
+<article class="work-card"><h3>Convert.ToInt32 · Cast</h3><p>Convert für definierte Typumwandlungen. Bei double rundet Convert.ToInt32 zum nächsten int (bei exakt .5 zur geraden Zahl); (int) schneidet Richtung null ab.</p><pre><code>int ausText = Convert.ToInt32(&quot;42&quot;);
+int gerundet = Convert.ToInt32(3.8); // 4
+int abgeschnitten = (int)3.8; // 3</code></pre></article>
+<article class="work-card"><h3>+ · / · % · ??</h3><p>% liefert den Rest. int / int ergibt eine Ganzzahl, für Nachkommastellen einen Operanden umwandeln. ?? liefert Ersatz nur bei null.</p><pre><code>int rest = 7 % 2; // 1
+double anteil = (double)7 / 2; // 3.5
+string titel = Console.ReadLine() ?? &quot;Unbenannt&quot;;</code></pre></article>
+</div>
+</section>
+<section class="work-section" id="logik" aria-labelledby="logik-titel">
+<h2 id="logik-titel"><span aria-hidden="true">03 / </span>Bedingungen &amp; Schleifen</h2>
+<div class="work-grid">
+<article class="work-card"><h3>if · else if · else</h3><p>Verzweigen. &amp;&amp; heißt und, || heißt oder, ! kehrt einen bool-Wert um. &amp;&amp; und || werten rechts nur aus, wenn nötig.</p><pre><code>int port = 443;
+if (port &gt;= 1 &amp;&amp; port &lt;= 65535)
+{
+    Console.WriteLine(&quot;Gültiger Port&quot;);
+}
+else
+{
+    Console.WriteLine(&quot;Ungültig&quot;);
+}</code></pre></article>
+<article class="work-card"><h3>for · foreach</h3><p>for, wenn du Zähler oder Index brauchst. foreach, wenn du nacheinander alle Elemente verarbeitest.</p><pre><code>int[] ports = { 80, 443 };
+for (int i = 0; i &lt; ports.Length; i++)
+{
+    Console.WriteLine($&quot;{i}: {ports[i]}&quot;);
+}
+foreach (int port in ports) { Console.WriteLine(port); }</code></pre></article>
+<article class="work-card"><h3>while · do … while · break · continue</h3><p>while prüft vorher, do … while danach (läuft mindestens einmal). break beendet die Schleife, continue startet den nächsten Durchlauf.</p><pre><code>int versuche = 0;
+while (versuche &lt; 3)
+{
+    versuche++;
+    if (versuche == 2) continue;
+    Console.WriteLine(versuche);
+}</code></pre></article>
+<article class="work-card"><h3>do … while · switch</h3><p>do … while führt den Block mindestens einmal aus. switch wählt einen Fall anhand eines Werts; default deckt den Rest ab.</p><pre><code>int status = 200;
+do
+{
+    Console.WriteLine(status);
+    status++;
+} while (status &lt; 201);
+switch (status)
+{
+    case 200: Console.WriteLine(&quot;OK&quot;); break;
+    default: Console.WriteLine(&quot;Anderer Status&quot;); break;
+}</code></pre></article>
+</div>
+</section>
+<section class="work-section" id="sammlungen" aria-labelledby="sammlungen-titel">
+<h2 id="sammlungen-titel"><span aria-hidden="true">04 / </span>Werte sammeln &amp; durchsuchen</h2>
+<div class="work-grid">
+<article class="work-card"><h3>Array · List&lt;T&gt;</h3><p>Array mit fester Länge; List kann wachsen. Zugriff jeweils über [Index]; Länge über .Length (Array) oder .Count (List).</p><pre><code>using System.Collections.Generic;
+
+int[] ports = { 80, 443 };
+var hosts = new List&lt;string&gt; { &quot;pc01&quot; };
+hosts.Add(&quot;srv01&quot;);
+Console.WriteLine(hosts.Count);</code></pre></article>
+<article class="work-card"><h3>Dictionary&lt;TKey, TValue&gt;</h3><p>Ordnet Schlüsseln Werte zu. TryGetValue prüft und liest in einem Schritt, ohne Ausnahme bei fehlendem Schlüssel.</p><pre><code>using System.Collections.Generic;
+
+var dienste = new Dictionary&lt;int, string&gt; { [443] = &quot;HTTPS&quot; };
+if (dienste.TryGetValue(443, out var dienst))
+    Console.WriteLine(dienst);</code></pre></article>
+<article class="work-card"><h3>Where · Select · ToList</h3><p>LINQ filtert mit Where und wandelt mit Select um. ToList erstellt eine Liste aus dem Ergebnis. =&gt; trennt Parameter und Ausdruck.</p><pre><code>using System.Linq;
+
+int[] pings = { -1, 25 };
+var erreichbar = pings.Where(ms =&gt; ms &gt;= 0)
+                     .Select(ms =&gt; $&quot;{ms} ms&quot;).ToList();</code></pre></article>
+</div>
+</section>
+<section class="work-section" id="bausteine" aria-labelledby="bausteine-titel">
+<h2 id="bausteine-titel"><span aria-hidden="true">05 / </span>Methoden, Dateien &amp; Fehler</h2>
+<div class="work-grid">
+<article class="work-card"><h3>static · return · void</h3><p>Methoden kapseln wiederverwendbaren Code. Parameter sind Eingaben, return liefert das Ergebnis sofort zurück; void liefert keinen Wert. Beispiel in Program.cs mit Top-Level-Anweisungen.</p><pre><code>Console.WriteLine(IstErreichbar(25));
+
+static bool IstErreichbar(int pingMs)
+{
+    return pingMs &gt;= 0;
+}</code></pre></article>
+<article class="work-card"><h3>class · new · Eigenschaft</h3><p>Eine Klasse bündelt Zustand und Verhalten. new erzeugt ein Objekt; get liest eine Eigenschaft, init erlaubt Setzen bei der Erzeugung.</p><pre><code>var host = new Host { Name = &quot;srv01&quot; };
+Console.WriteLine(host.Name);
+
+class Host
+{
+    public string Name { get; init; } = &quot;&quot;;
+}</code></pre></article>
+<article class="work-card"><h3>try · catch · File.ReadAllText</h3><p>Fange erwartbare Dateifehler gezielt ab. File.ReadAllText liest die ganze Datei, File.ReadLines eignet sich für zeilenweises Lesen.</p><pre><code>using System.IO;
+
+try
+{
+    Console.WriteLine(File.ReadAllText(&quot;hosts.txt&quot;));
+}
+catch (IOException fehler)
+{
+    Console.WriteLine(fehler.Message);
+}</code></pre></article>
+<article class="work-card"><h3>dotnet new · run · build</h3><p>Im Projektordner im Terminal: Projekt anlegen, starten und bei Bedarf separat kompilieren. Erst in einen neuen, leeren Ordner wechseln.</p><pre><code>dotnet new console
+dotnet run
+dotnet build</code></pre></article>
+</div>
+</section>
+<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="https://learn.microsoft.com/de-de/dotnet/csharp/">Offizielle C#-Dokumentation ↗</a></footer>
+</main>
+</body>
+</html>
