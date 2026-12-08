@@ -306,3 +306,28 @@ body:has(.project-detail[open]) { overflow:hidden; }
 .log-entry p { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media(max-width:650px){ .project-detail { width:96vw; max-width:96vw; max-height:94dvh; } .project-detail #task-board {grid-template-columns:1fr;} .suite-children { padding-left:8px; } }
 @media(prefers-reduced-motion:reduce){ .project-detail,.project-detail::backdrop,.suite-chevron { transition:none; transform:none; } .project-detail[open]::backdrop { backdrop-filter:none; } }
+
+/* Private work overview: keep all open items readable without opening the project dialog. */
+.project-row-with-plan { margin: 0 0 12px; border-left: 2px solid var(--orange); background: #202827; }
+.project-row-with-plan > .project-row { margin-bottom: 0; border-left: 0; }
+.project-card-plan {
+  display: grid;
+  gap: 12px;
+  padding: 11px 14px 14px;
+  border: 1px solid var(--edge);
+  border-top: 0;
+  background: #1d2725;
+  min-width: 0;
+}
+.project-card-label { display: flex; align-items: center; gap: 8px; color: var(--orange); font-size: .82rem; letter-spacing: .045em; }
+.project-card-label span { padding: 0 5px; background: #3a302a; color: #ffe1ca; }
+.project-card-todos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 3px 22px;
+  margin: 5px 0 0;
+  padding-left: 1.15em;
+}
+.project-card-todos li, .project-card-next { color: var(--ink); font-size: .94rem; line-height: 1.45; overflow-wrap: anywhere; }
+.project-card-todos li::marker { color: var(--orange); }
+.project-card-next { margin: 4px 0 0; white-space: pre-wrap; }

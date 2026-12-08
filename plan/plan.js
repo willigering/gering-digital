@@ -4,6 +4,8 @@ let projects=[],selected=null;
 let activeCategory='';
 const taskStatuses=['Offen','In Bearbeitung','Erledigt'];
 const tasksOf=p=>p.tasks||[];
+const openTasksOf=p=>tasksOf(p).filter(t=>t.status==='Offen');
+const hasVisiblePlan=p=>isAdmin&&(openTasksOf(p).length>0||Boolean(p.next_step?.trim()));
 const detailPanel=$('#detail');
 const isAdmin=document.body.dataset.admin==='1';
 let suiteExpanded=false;
@@ -60,10 +62,13 @@ function render() {
   const showCompletedSeparately=!query && !status;
   const family=items.filter(p=>isSuite(p)||isLab(p));
   const other=items.filter(p=>!isSuite(p)&&!isLab(p));
-  const completed=showCompletedSeparately?other.filter(p=>p.status==='Abgeschlossen'):[];
-  const visible=showCompletedSeparately?other.filter(p=>p.status!=='Abgeschlossen'):other;
+  const completed=showCompletedSeparately?other.filter(p=>p.status==='Abgeschlossen'&&!hasVisiblePlan(p)):[];
+  const visible=showCompletedSeparately?other.filter(p=>p.status!=='Abgeschlossen'||hasVisiblePlan(p)):other;
   const parent=family.filter(isSuite), labs=family.filter(isLab);
-  const familyHtml=family.length?`<details class="suite-group"${suiteExpanded||query?' open':''}><summary><span><strong>DEV Suite</strong><small>${labs.length} Lab-Module · ${parent.length?'Suite-Projekt vorhanden':'Modulübersicht'}</small></span><span class="suite-chevron" aria-hidden="true">⌄</span></summary><div class="suite-children">${renderRows([...parent,...labs])}</div></details>`:'';
+  // Keep the suite project and every lab with open work outside the optional module list.
+  const pinned=isAdmin?[...parent,...labs.filter(hasVisiblePlan)]:[];
+  const more=isAdmin?labs.filter(p=>!hasVisiblePlan(p)):[...parent,...labs];
+  const familyHtml=renderRows(pinned)+(more.length?`<details class="suite-group"${suiteExpanded||query?' open':''}><summary><span><strong>${isAdmin?'Weitere DEV-Suite-Module':'DEV Suite'}</strong><small>${labs.length} Lab-Module · ${parent.length?'Suite-Projekt vorhanden':'Modulübersicht'}</small></span><span class="suite-chevron" aria-hidden="true">⌄</span></summary><div class="suite-children">${renderRows(more)}</div></details>`:'');
   const insertAt=family.length?visible.filter(p=>items.indexOf(p)<items.indexOf(family[0])).length:visible.length;
   const activeHtml=renderRows(visible.slice(0,insertAt))+familyHtml+renderRows(visible.slice(insertAt));
   $('#count').textContent=items.length;
@@ -78,15 +83,28 @@ function render() {
   if(completedGroup) completedGroup.addEventListener('toggle',()=>{completedExpanded=completedGroup.open});
 }
 
+function renderCardPlan(project) {
+  if(!isAdmin) return '';
+  const todos=openTasksOf(project);
+  const next=project.next_step?.trim()||'';
+  const showNext=next&&!todos.some(t=>t.title.trim().toLocaleLowerCase('de')===next.toLocaleLowerCase('de'));
+  if(!todos.length&&!showNext) return '';
+  return `<div class="project-card-plan">
+    ${todos.length?`<div><strong class="project-card-label">To-do <span>${todos.length}</span></strong>
+      <ul class="project-card-todos" aria-label="Offene Aufgaben">${todos.map(t=>`<li>${esc(t.title)}</li>`).join('')}</ul></div>`:''}
+    ${showNext?`<div><strong class="project-card-label">Geplant</strong><p class="project-card-next">${esc(next)}</p></div>`:''}
+  </div>`;
+}
+
 function renderRows(items) {
   if(!items.length) return '';
   return `<ul class="project-rows">${items.map(project=>`
-    <li><button type="button" class="project-row" data-open="${esc(project.id)}" aria-controls="detail" aria-expanded="${project.id===selected}">
+    <li${hasVisiblePlan(project)?' class="project-row-with-plan"':''}><button type="button" class="project-row" data-open="${esc(project.id)}" aria-controls="detail" aria-expanded="${project.id===selected}">
       <span class="project-name"><strong>${esc(project.title)}</strong><small>${esc(project.category)}</small></span>
       <span class="badge ${project.status==='Abgeschlossen'?'done':''}">${esc(project.status)}</span>
       <span class="project-date"><small>Projektbeginn</small>${project.date_kind==='Beginn'?date(project.started_on):'Offen'}</span>
       <span class="project-date"><small>Zuletzt bearbeitet</small>${stamp(project.updated_at)}</span>
-    </button></li>`).join('')}</ul>`;
+    </button>${renderCardPlan(project)}</li>`).join('')}</ul>`;
 }
 
 $('#categories').addEventListener('click',event=>{
