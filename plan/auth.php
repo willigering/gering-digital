@@ -24,6 +24,10 @@ function plan_schema($pdo){
     $pdo->exec("CREATE TABLE IF NOT EXISTS plan_images(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES plan_projects(id), caption TEXT NOT NULL, mime TEXT NOT NULL, content BLOB NOT NULL, created_at TEXT NOT NULL)");
     $pdo->exec('CREATE INDEX IF NOT EXISTS plan_images_project ON plan_images(project_id,created_at)');
     $pdo->exec('CREATE INDEX IF NOT EXISTS plan_tasks_project ON plan_tasks(project_id,created_at)');
+    $pdo->exec("CREATE TABLE IF NOT EXISTS plan_logs(id INTEGER PRIMARY KEY AUTOINCREMENT,project_id TEXT NOT NULL REFERENCES plan_projects(id),body TEXT NOT NULL,source TEXT NOT NULL,created_at TEXT NOT NULL)");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS plan_logs_project ON plan_logs(project_id,created_at)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS plan_log_limits(bucket TEXT NOT NULL,created_at INTEGER NOT NULL)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS plan_log_limits_time ON plan_log_limits(created_at,bucket)');
 }
 function plan_initial_projects($pdo,$password){
     $q=$pdo->query("SELECT value FROM settings WHERE key='plan_initial_v1'");if($q->fetchColumn()!==false)return;
@@ -42,4 +46,8 @@ function plan_initial_projects($pdo,$password){
         }
         $pdo->prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('plan_initial_v1','1')")->execute();$pdo->commit();
     }catch(Throwable $error){if($pdo->inTransaction())$pdo->rollBack();error_log('Project starter import failed: '.$error->getMessage());}
+}
+
+function plan_log($pdo,$project,$body,$source='system',$now=null){
+    $pdo->prepare('INSERT INTO plan_logs(project_id,body,source,created_at) VALUES(?,?,?,?)')->execute([$project,$body,$source,$now??gmdate('Y-m-d\TH:i:s\Z')]);
 }
