@@ -288,8 +288,8 @@ body[data-admin="0"] .owner-only { display:none !important; }
 .suite-chevron { font-size:1.35rem; transition:transform 240ms ease-in-out; }
 .suite-group[open] .suite-chevron { transform:rotate(180deg); }
 .suite-children { padding:0 10px 6px 22px; }
-.project-detail { position:fixed; inset:0; width:min(1100px,92vw); max-width:92vw; max-height:90dvh; margin:auto; overflow-y:auto; overscroll-behavior:contain; opacity:0; transform:translateY(14px) scale(.985); transition:opacity 280ms ease-in-out,transform 280ms ease-in-out,display 280ms allow-discrete,overlay 280ms allow-discrete; }
-.project-detail[open] { opacity:1; transform:none; }
+.project-detail { position:fixed; inset:0; width:min(1100px,92vw); max-width:92vw; max-height:90dvh; margin:auto; padding:0; overflow:hidden; opacity:0; transform:translateY(14px) scale(.985); transition:opacity 280ms ease-in-out,transform 280ms ease-in-out,display 280ms allow-discrete,overlay 280ms allow-discrete; }
+.project-detail[open] { display:grid; grid-template-rows:auto minmax(0,1fr); opacity:1; transform:none; }
 .project-detail::backdrop { background:rgba(7,11,11,0); backdrop-filter:blur(0px); transition:background 280ms ease-in-out,backdrop-filter 280ms ease-in-out,display 280ms allow-discrete,overlay 280ms allow-discrete; }
 .project-detail[open]::backdrop { background:rgba(7,11,11,.66); backdrop-filter:blur(7px); }
 @starting-style {
@@ -297,7 +297,8 @@ body[data-admin="0"] .owner-only { display:none !important; }
   .project-detail[open]::backdrop { background:rgba(7,11,11,0); backdrop-filter:blur(0px); }
 }
 body:has(.project-detail[open]) { overflow:hidden; }
-.project-detail .dialog-head { position:sticky; top:-1px; background:#25302e; padding:8px; z-index:2; border-bottom:1px solid var(--edge); }
+.project-detail > .dialog-head { background:#25302e; padding:8px clamp(15px,4vw,27px); border-bottom:1px solid var(--edge); }
+.detail-scroll { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:8px clamp(15px,4vw,27px) clamp(15px,4vw,27px); }
 .project-detail #task-board { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .activity-section { margin-top:26px; border-top:1px solid var(--edge); padding-top:16px; }
 .activity-hint { color:var(--muted); font-size:.82rem; }
