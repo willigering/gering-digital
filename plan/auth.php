@@ -21,6 +21,8 @@ function plan_schema($pdo){
     $pdo->exec("CREATE TABLE IF NOT EXISTS plan_notes(id INTEGER PRIMARY KEY AUTOINCREMENT,project_id TEXT NOT NULL REFERENCES plan_projects(id),body TEXT NOT NULL,created_at TEXT NOT NULL)");
     $pdo->exec('CREATE INDEX IF NOT EXISTS plan_notes_project ON plan_notes(project_id,created_at)');
     $pdo->exec("CREATE TABLE IF NOT EXISTS plan_tasks(id TEXT PRIMARY KEY,project_id TEXT NOT NULL REFERENCES plan_projects(id),title TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'Offen',version INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS plan_images(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES plan_projects(id), caption TEXT NOT NULL, mime TEXT NOT NULL, content BLOB NOT NULL, created_at TEXT NOT NULL)");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS plan_images_project ON plan_images(project_id,created_at)');
     $pdo->exec('CREATE INDEX IF NOT EXISTS plan_tasks_project ON plan_tasks(project_id,created_at)');
 }
 function plan_initial_projects($pdo,$password){

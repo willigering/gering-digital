@@ -1,5 +1,5 @@
 """Private project plan: real HTTP auth, CSRF, persistence, conflicts and import."""
-import http.cookiejar,json,os,re,socket,subprocess,tempfile,time,urllib.request,urllib.error,urllib.parse
+import base64,http.cookiejar,json,os,re,socket,subprocess,tempfile,time,urllib.request,urllib.error,urllib.parse
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp:
@@ -53,6 +53,29 @@ with tempfile.TemporaryDirectory() as temp:
   assert req('/plan/api.php',{'action':'task','project_id':p['id'],'title':'x','status':'falsch'},token)[0]==422
   assert req('/plan/api.php',{'action':'task','project_id':p['id'],'title':''},token)[0]==422
 
+  # Image bytes stay behind the plan session and upload updates project activity.
+  png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6BzsAAAAASUVORK5CYII=')
+  def upload_image(content,csrf_token):
+   boundary='plan-test-boundary'
+   body=(f'--{boundary}\r\nContent-Disposition: form-data; name="project_id"\r\n\r\n{p["id"]}\r\n'
+         f'--{boundary}\r\nContent-Disposition: form-data; name="caption"\r\n\r\nTestbild\r\n'
+         f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="concept.png"\r\n'
+         'Content-Type: image/png\r\n\r\n').encode()+content+f'\r\n--{boundary}--\r\n'.encode()
+   request=urllib.request.Request(base+'/plan/image.php',data=body,headers={'Content-Type':'multipart/form-data; boundary='+boundary,'X-CSRF-Token':csrf_token})
+   try:
+    with client.open(request) as response: return response.status,json.load(response)
+   except urllib.error.HTTPError as error: return error.code,json.load(error)
+  assert upload_image(png,'invalid')[0]==403
+  assert upload_image(b'<svg></svg>',token)[0]==422
+  status,image=upload_image(png,token);assert status==200
+  image_path='/plan/image.php?id='+image['id']
+  with client.open(base+image_path) as response:
+   assert response.headers['Content-Type']=='image/png' and 'no-store' in response.headers['Cache-Control']
+   assert response.read()==png
+  updated=json.loads(req('/plan/api.php')[1])['projects'][0]
+  assert updated['version']==p['version']+1
+  assert updated['images'][0]['caption']=='Testbild' and 'content' not in updated['images'][0]
+
   p={**p,'title':'Importierte Kopie'}
   response=json.loads(req('/plan/api.php',{'action':'import','projects':[p]},token)[1]);assert response['added']==1
   imported=json.loads(req('/plan/api.php')[1])['projects'];assert all(x['tasks'][0]['status']=='Erledigt' for x in imported)
@@ -62,10 +85,11 @@ with tempfile.TemporaryDirectory() as temp:
   assert req('/plan/api.php')[0]==200
   assert req('/plan/api.php',{'action':'logout'},token)[0]==200
   assert req('/plan/api.php')[0]==401
+  assert req(image_path)[0]==401
   _,html,_=req('/plan/')
   token=re.search('name="csrf-token" content="([^"]+)"',html)[1]
   _,html,_=req('/plan/',{'action':'login','csrf':token,'password':'new-test-password-only'},form=True);assert 'id="projects"' in html
   # The separate plan login must not authorize the website admin.
   _,admin,_=req('/admin/');assert 'Admin Login' in admin
-  print('PASS: login, private data, CSRF, project persistence, dated notes, edit conflicts, validation, import, logout')
+  print('PASS: login, private data, CSRF, project persistence, dated notes, edit conflicts, validation, private image upload, import, logout')
  finally:server.terminate();server.wait()
