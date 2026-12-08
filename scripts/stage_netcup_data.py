@@ -127,10 +127,15 @@ def connect(prefix):
     return ssh
 
 
-def main():
-    source_root = os.environ.get('STRATO_REMOTE_PATH', '').strip().rstrip('/')
-    if not source_root.startswith('/') or '..' in source_root.split('/'):
+def source_root_path(value):
+    value = value.strip()
+    if not value.startswith('/') or '..' in value.split('/'):
         raise RuntimeError('Invalid STRATO source root')
+    return value.rstrip('/') or '/'
+
+
+def main():
+    source_root = source_root_path(os.environ.get('STRATO_REMOTE_PATH', ''))
     if os.environ.get('NETCUP_REMOTE_PATH', '').strip().rstrip('/') != DEST_ROOT:
         raise RuntimeError('Unexpected netcup destination')
     with connect('STRATO') as source_ssh, connect('NETCUP') as target_ssh:
