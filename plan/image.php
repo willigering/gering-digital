@@ -76,6 +76,7 @@ try {
         $insert->bindValue($i + 1, $value, $i === 4 ? PDO::PARAM_LOB : PDO::PARAM_STR);
     }
     $insert->execute();
+    plan_log($pdo,$project,'Konzeptbild hinzugefügt.','system',$now);
     $pdo->commit();
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['id'=>$id]);
