@@ -120,7 +120,6 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
       <a href="#top">Startseite</a>
       <a href="#ueber-mich">Über mich</a>
       <a href="#leistungen">Wie ich entwickle</a>
-      <a href="/cheatsheets/">Cheatsheets</a>
     </nav>
     <a class="btn small desktop-cta" href="#apps">Meine Projekte <b>→</b></a>
     <button class="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
@@ -129,7 +128,6 @@ $categoryCounts['sonstiges']++; // DAU-TO-PRO-Karte
       <a href="#apps">Meine Projekte</a>
       <a href="#ueber-mich">Über mich</a>
       <a href="#leistungen">Wie ich entwickle</a>
-      <a href="/cheatsheets/">Cheatsheets</a>
     </nav>
   </div>
 </header>
