@@ -38,7 +38,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $pdo->prepare('UPDATE plan_projects SET updated_at=?,version=version+1 WHERE id=?')->execute([$now,$id]);
         $pdo->commit();
     }elseif($action==='logout'){unset($_SESSION['plan_user_id'],$_SESSION['plan_session_version']);session_regenerate_id(true);echo '{"ok":true}';exit;}
-    if($action==='password'){
+    elseif($action==='password'){
         $current=$in['current_password']??'';$new=$in['new_password']??'';
         if(!is_string($current)||!is_string($new)||strlen($new)<12||strlen($new)>72) fail_plan(422,'Das neue Passwort muss 12 bis 72 Byte lang sein.');
         $bucket=hash('sha256','plan-password:'.$_SESSION['plan_user_id']);
