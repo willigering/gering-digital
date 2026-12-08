@@ -5,7 +5,10 @@ let activeCategory='';
 const taskStatuses=['Offen','In Bearbeitung','Erledigt'];
 const tasksOf=p=>p.tasks||[];
 const detailPanel=$('#detail');
-const narrow=matchMedia('(max-width: 860px)');
+const isAdmin=document.body.dataset.admin==='1';
+let suiteExpanded=false;
+const isSuite=p=>/^(?:dev[\s-]*suite|lab[\s-]*suite)(?:\b|$)/i.test(p.title.trim())&&!isLab(p);
+const isLab=p=>/^(?:c\s*#\s*lab|csharp\s*lab|sharp\s*lab|python\s*lab|js\s*lab|javascript\s*lab|sql\s*lab|net\s*lab)(?:\b|$|\/)/i.test(p.title.trim());
 const projectFields=$('#project-form').elements;
 const statusNames=[...projectFields.status.options].map(option=>option.value);
 let completedExpanded=false;
@@ -46,7 +49,7 @@ function render() {
     grouped.get(category).push(project);
     if(activeCategory && category!==activeCategory) continue;
     if(status && project.status!==status) continue;
-    const text=[project.title,project.description,project.next_step,...project.notes.map(note=>note.body),...tasksOf(project).map(task=>task.title)].join(' ');
+    const text=[project.title,project.description,project.next_step,...project.notes.map(note=>note.body),...tasksOf(project).map(task=>task.title),...(project.logs||[]).map(log=>log.body)].join(' ');
     if(text.toLocaleLowerCase('de').includes(query)) items.push(project);
   }
   renderCategories(grouped);
@@ -55,14 +58,22 @@ function render() {
   const sortValue=project=>sort==='started_on' && project.date_kind!=='Beginn'?'':project[sort]||'';
   items.sort((a,b)=>sortValue(b).localeCompare(sortValue(a))||a.title.localeCompare(b.title,'de'));
   const showCompletedSeparately=!query && !status;
-  const completed=showCompletedSeparately?items.filter(p=>p.status==='Abgeschlossen'):[];
-  const visible=showCompletedSeparately?items.filter(p=>p.status!=='Abgeschlossen'):items;
+  const family=items.filter(p=>isSuite(p)||isLab(p));
+  const other=items.filter(p=>!isSuite(p)&&!isLab(p));
+  const completed=showCompletedSeparately?other.filter(p=>p.status==='Abgeschlossen'):[];
+  const visible=showCompletedSeparately?other.filter(p=>p.status!=='Abgeschlossen'):other;
+  const parent=family.filter(isSuite), labs=family.filter(isLab);
+  const familyHtml=family.length?`<details class="suite-group"${suiteExpanded||query?' open':''}><summary><span><strong>DEV Suite</strong><small>${labs.length} Lab-Module · ${parent.length?'Suite-Projekt vorhanden':'Modulübersicht'}</small></span><span class="suite-chevron" aria-hidden="true">⌄</span></summary><div class="suite-children">${renderRows([...parent,...labs])}</div></details>`:'';
+  const insertAt=family.length?visible.filter(p=>items.indexOf(p)<items.indexOf(family[0])).length:visible.length;
+  const activeHtml=renderRows(visible.slice(0,insertAt))+familyHtml+renderRows(visible.slice(insertAt));
   $('#count').textContent=items.length;
   $('#projects').innerHTML=items.length
-    ? renderRows(visible) + (completed.length
+    ? activeHtml + (completed.length
       ? `<details class="completed-projects"${completedExpanded?' open':''}><summary>Abgeschlossen · ${completed.length}</summary>${renderRows(completed)}</details>`
       : '')
     : '<p class="empty">Keine Projekte für diese Auswahl.</p>';
+  const suiteGroup=$('.suite-group');
+  if(suiteGroup) suiteGroup.addEventListener('toggle',()=>{if(!query)suiteExpanded=suiteGroup.open});
   const completedGroup=$('.completed-projects');
   if(completedGroup) completedGroup.addEventListener('toggle',()=>{completedExpanded=completedGroup.open});
 }
@@ -95,22 +106,26 @@ function details(id) {
   }
   $('#task-message').textContent='';
   $('#art-message').textContent='';
+  $('#log-message').textContent='';
   $('#detail-content').innerHTML=`
     <h2 id="detail-title" tabindex="-1">${esc(project.title)}</h2>
     <p>${esc(project.category)} · ${esc(project.date_kind)}: ${date(project.started_on)}</p>
-    <label>Projektstatus <select id="detail-status">${statusNames.map(status=>`<option${status===project.status?' selected':''}>${esc(status)}</option>`).join('')}</select></label>
+    ${isAdmin?`<label>Projektstatus <select id="detail-status">${statusNames.map(status=>`<option${status===project.status?' selected':''}>${esc(status)}</option>`).join('')}</select></label>
     <p id="detail-status-message" role="status"></p>
     <p class="detail-text">${esc(project.description)}</p>
     <h3>Nächster Schritt</h3><p class="detail-text">${esc(project.next_step||'Noch offen.')}</p>
     ${project.url?`<p><a class="quiet" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">Projekt öffnen ↗</a></p>`:''}
-    <button class="quiet" id="edit-project">Projekt bearbeiten</button>`;
+    <button class="quiet" id="edit-project">Projekt bearbeiten</button>`:`<p><span class="badge">${esc(project.status)}</span> · Zuletzt bearbeitet: ${stamp(project.updated_at)}</p><p class="activity-hint">Private Aufgaben, Notizen und Konzeptbilder sind in der Verwaltung verfügbar.</p>`}`;
   $('#notes').innerHTML=project.notes.map(note=>`<article class="note"><time datetime="${esc(note.created_at)}">${stamp(note.created_at)}</time><p>${esc(note.body)}</p></article>`).join('')||'<p>Noch keine Notizen.</p>';
   $('#art-gallery').innerHTML=(project.images||[]).map(image=>{
     const url='/plan/image.php?id='+encodeURIComponent(image.id);
     return `<figure><a href="${url}" target="_blank" rel="noopener" aria-label="Konzeptbild öffnen: ${esc(image.caption)}"><img src="${url}" loading="lazy" alt="${esc(image.caption||'Konzeptbild')}"></a>${image.caption?`<figcaption>${esc(image.caption)}</figcaption>`:''}</figure>`;
   }).join('')||'<p>Noch keine Konzeptbilder.</p>';
   renderTasks(project);
+  renderLogs(project);
   if(!sameProject) {
+    $('#log-form').reset();
+    $('#log-form .form-error').textContent='';
     for(const selector of ['#note-form','#art-form']) {
       const form=$(selector);
       form.hidden=true;
@@ -121,10 +136,10 @@ function details(id) {
     $('#task-form .form-error').textContent='';
   }
   if(!alreadyOpen) {
-    if(narrow.matches) detailPanel.showModal();
-    else detailPanel.show();
+    detailPanel.showModal();
   }
   if(!alreadyOpen) $('#detail-title').focus();
+  if(!isAdmin) return;
   $('#edit-project').onclick=()=>edit(project);
   $('#detail-status').onchange=async event=>{
     const field=event.currentTarget;
@@ -165,8 +180,10 @@ detailPanel.addEventListener('close',()=>{
   if(!$('#editor').open) row?.focus();
   selected=null;
 });
-narrow.addEventListener('change',()=>{
-  if(detailPanel.open) detailPanel.close();
+detailPanel.addEventListener('click',event=>{
+  if(event.target!==detailPanel)return;
+  const r=detailPanel.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) detailPanel.close();
 });
 
 $('#add-art').onclick=()=>{
@@ -207,12 +224,12 @@ $('#new-project').onclick=()=>edit();document.addEventListener('click',e=>{const
 $('#project-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.gold');b.disabled=true;try{await api({action:'save',...Object.fromEntries(new FormData(f))});await load();$('#editor').close();$('#message').textContent='Projekt gespeichert.'}catch(err){f.querySelector('.form-error').textContent=err.message}finally{b.disabled=false}};
 $('#add-note').onclick=()=>{$('#note-form').hidden=false;$('#note-form textarea').focus()};$('#cancel-note').onclick=()=>{$('#note-form').hidden=true};
 $('#note-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.gold'),id=selected;b.disabled=true;try{await api({action:'note',project_id:id,body:f.elements.body.value});await load();if(selected===id&&detailPanel.open){f.reset();f.hidden=true;details(id)}}catch(err){f.querySelector('.form-error').textContent=err.message}finally{b.disabled=false}};
-$('#logout').onclick=async()=>{try{await api({action:'logout'});location.reload()}catch(err){$('#message').textContent=err.message}};
+if($('#logout')) $('#logout').onclick=async()=>{try{await api({action:'logout'});location.reload()}catch(err){$('#message').textContent=err.message}};
 $('#export').onclick=async()=>{try{const data=await api();for(const project of data.projects) delete project.images;const url=URL.createObjectURL(new Blob([JSON.stringify({exported_at:new Date().toISOString(),...data},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='DG-Projektplan-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(err){$('#message').textContent=err.message}};
 $('#import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>2000000)throw Error('Datei ist zu groß.');const data=JSON.parse(await file.text());const r=await api({action:'import',projects:data.projects});await load();$('#message').textContent=`${r.added} Projekte importiert. Vorhandene Projektnamen wurden übersprungen.`}catch(err){$('#message').textContent=err.message}finally{e.target.value=''}};
 load().catch(err=>{$('#message').textContent=err.message});
 
-$('#account').onclick=()=>{$('#password-form').reset();$('#password-form .form-error').textContent='';$('#account-dialog').showModal()};
+if($('#account')) $('#account').onclick=()=>{$('#password-form').reset();$('#password-form .form-error').textContent='';$('#account-dialog').showModal()};
 $('#password-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.gold');if(f.elements.new_password.value!==f.elements.confirm_password.value){f.querySelector('.form-error').textContent='Die neuen Passwörter stimmen nicht überein.';return}b.disabled=true;try{await api({action:'password',current_password:f.elements.current_password.value,new_password:f.elements.new_password.value});f.reset();$('#account-dialog').close();$('#message').textContent='Dein Passwort wurde geändert.'}catch(err){f.querySelector('.form-error').textContent=err.message}finally{b.disabled=false}};
 
 function renderTasks(p){
@@ -220,3 +237,18 @@ function renderTasks(p){
 }
 $('#task-form').onsubmit=async event=>{event.preventDefault();const f=event.currentTarget,b=f.querySelector('button'),id=selected;b.disabled=true;f.querySelector('.form-error').textContent='';try{await api({action:'task',project_id:id,title:f.elements.title.value,status:f.elements.status.value});await load();if(selected===id&&detailPanel.open){f.reset();details(id);$('#task-message').textContent='Aufgabe gespeichert.'}}catch(err){f.querySelector('.form-error').textContent=err.message}finally{b.disabled=false}};
 $('#task-board').onchange=async event=>{const select=event.target.closest('[data-task]');if(!select)return;const id=selected,p=projects.find(p=>p.id===id),task=tasksOf(p).find(t=>t.id===select.dataset.task);select.disabled=true;try{await api({action:'task',...task,status:select.value});await load();if(selected===id&&detailPanel.open){details(id);$('#task-message').textContent='Status gespeichert.'}}catch(err){select.value=task.status;$('#task-message').textContent=err.message}finally{select.disabled=false}};
+
+function renderLogs(p){
+  const labels={system:'Automatisch',owner:'Verwaltung',public:'Öffentlicher Eintrag'};
+  $('#activity-log').innerHTML=(p.logs||[]).map(log=>`<article class="note log-entry"><div><time datetime="${esc(log.created_at)}">${stamp(log.created_at)}</time> <small>${esc(labels[log.source]||'Eintrag')}</small></div><p>${esc(log.body)}</p></article>`).join('')||'<p class="empty">Noch keine Log-Einträge.</p>';
+}
+$('#log-form').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget, id=selected, button=form.querySelector('button'), error=form.querySelector('.form-error');
+  button.disabled=true;error.textContent='';
+  try{
+    await api({action:'log',project_id:id,body:form.elements.body.value});
+    await load();
+    if(selected===id&&detailPanel.open){form.reset();details(id);$('#log-message').textContent='Log-Eintrag gespeichert.';}
+  }catch(err){if(selected===id)error.textContent=err.message;}finally{button.disabled=false;}
+};
