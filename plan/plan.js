@@ -138,7 +138,10 @@ function details(id) {
   if(!alreadyOpen) {
     detailPanel.showModal();
   }
-  if(!alreadyOpen) $('#detail-title').focus();
+  if(!alreadyOpen) {
+    detailPanel.querySelector('.detail-scroll').scrollTop=0;
+    $('#detail-title').focus({preventScroll:true});
+  }
   if(!isAdmin) return;
   $('#edit-project').onclick=()=>edit(project);
   $('#detail-status').onchange=async event=>{
