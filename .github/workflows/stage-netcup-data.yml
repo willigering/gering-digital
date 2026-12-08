@@ -1,0 +1,47 @@
+name: Stage current STRATO data on netcup (no activation)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/stage_netcup_data.py
+      - tests/netcup_data_stage_test.py
+      - .github/workflows/stage-netcup-data.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netcup-private-data-stage
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p netcup_data_stage_test.py
+  stage:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: netcup
+    env:
+      STRATO_HOST: ${{ secrets.STRATO_HOST }}
+      STRATO_PORT: ${{ secrets.STRATO_PORT }}
+      STRATO_USER: ${{ secrets.STRATO_USER }}
+      STRATO_PASSWORD: ${{ secrets.STRATO_PASSWORD }}
+      STRATO_REMOTE_PATH: ${{ secrets.STRATO_REMOTE_PATH }}
+      STRATO_KNOWN_HOSTS: ${{ secrets.STRATO_KNOWN_HOSTS }}
+      NETCUP_HOST: ${{ secrets.NETCUP_HOST }}
+      NETCUP_PORT: ${{ secrets.NETCUP_PORT }}
+      NETCUP_USER: ${{ secrets.NETCUP_USER }}
+      NETCUP_SSH_KEY: ${{ secrets.NETCUP_SSH_KEY }}
+      NETCUP_KEY_PASSPHRASE: ${{ secrets.NETCUP_KEY_PASSPHRASE }}
+      NETCUP_REMOTE_PATH: ${{ secrets.NETCUP_REMOTE_PATH }}
+      NETCUP_KNOWN_HOSTS: ${{ secrets.NETCUP_KNOWN_HOSTS }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install --disable-pip-version-check 'paramiko>=3.4,<5'
+      - run: python scripts/stage_netcup_data.py
