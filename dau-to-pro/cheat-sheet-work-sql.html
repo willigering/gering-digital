@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL · Cheatsheets for Work · DAU TO PRO</title>
+<link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cheat-sheet-work.css">
+</head>
+<body class="work-page" style="--work-accent:#7dd8ec">
+<main class="work-main" id="oben">
+<a class="work-back" href="./#cheatsheets-for-work">← DAU TO PRO</a>
+<header class="work-hero"><p class="work-kicker">CHEATSHEETS FOR WORK</p><h1>SQL</h1><p>MariaDB / MySQL · DBeaver oder XAMPP</p><p>Daten filtern, auswerten, ändern und Tabellen pflegen.</p></header>
+<nav class="work-nav" aria-label="Arbeits-Spickzettel"><a href="cheat-sheet-work.html">Übersicht</a><a href="cheat-sheet-work-sql.html" aria-current="page">SQL</a><a href="cheat-sheet-work-csharp.html">C#</a><a href="cheat-sheet-work-python.html">Python</a></nav>
+<nav class="work-nav work-jump" aria-label="Auf diesem Spickzettel"><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#lesen">Lesen, filtern, sortieren</a><a href="#auswerten">Tabellen verbinden &amp; auswerten</a><a href="#aendern">Daten sicher ändern</a><a href="#struktur">Tabellen anlegen &amp; pflegen</a></nav>
+<section class="work-section" id="zeichen" aria-labelledby="zeichen-titel">
+<h2 id="zeichen-titel"><span aria-hidden="true">01 / </span>Zeichen &amp; Schreibweise</h2>
+<div class="work-grid">
+<article class="work-card"><h3>; · Anweisung beenden</h3><p>Trennt SQL-Anweisungen im Skript. In DBeaver für mehrere Anweisungen verwenden.</p><pre><code>SELECT 1;
+SELECT 2;</code></pre></article>
+<article class="work-card"><h3>, · Listen trennen</h3><p>Zwischen Spalten, Werten oder Zuweisungen. Kein Komma vor FROM oder der schließenden Klammer.</p><pre><code>SELECT id, name, kontostand FROM kollegen;</code></pre></article>
+<article class="work-card"><h3>&#39;…&#39; · Text und Datum</h3><p>Einfache gerade Anführungszeichen. Ein Apostroph im Text wird verdoppelt. Zahlen und NULL stehen ohne Anführungszeichen.</p><pre><code>SELECT &#39;O&#39;&#39;Brien&#39;, &#39;2027-08-09&#39;, 12.50, NULL;</code></pre></article>
+<article class="work-card"><h3>`…` · Namen von Tabellen/Spalten</h3><p>Backticks (MySQL/MariaDB), wenn Namen Leerzeichen enthalten oder reserviert sind. Doppelte Anführungszeichen für Text meiden: ANSI_QUOTES ändert ihre Bedeutung.</p><pre><code>SELECT `Vorname Nachname` FROM `Meine Kollegen`;</code></pre></article>
+<article class="work-card"><h3>() · Werte, Funktionen und Bedingungen</h3><p>Bei VALUES und Funktionsaufrufen verwenden. Bedingungen einklammern, wenn AND und OR zusammen vorkommen.</p><pre><code>SELECT COUNT(*) FROM kollegen
+WHERE aktiv = 1 AND (team = &#39;IT&#39; OR team = &#39;Service&#39;);</code></pre></article>
+<article class="work-card"><h3>-- · Kommentar</h3><p>Nach den beiden Bindestrichen ein Leerzeichen setzen. Blockkommentare stehen zwischen /* und */.</p><pre><code>-- Nur aktive Kollegen anzeigen
+SELECT id FROM kollegen WHERE aktiv = 1;</code></pre></article>
+</div>
+</section>
+<section class="work-section" id="lesen" aria-labelledby="lesen-titel">
+<h2 id="lesen-titel"><span aria-hidden="true">02 / </span>Lesen, filtern, sortieren</h2>
+<div class="work-grid">
+<article class="work-card"><h3>SELECT … FROM</h3><p>Spalten gezielt aus einer Tabelle lesen. * zeigt alle Spalten, gezielte Auswahl ist übersichtlicher.</p><pre><code>SELECT id, name FROM kollegen;</code></pre></article>
+<article class="work-card"><h3>WHERE · AND · OR · NOT</h3><p>Nur passende Zeilen auswählen. = vergleicht in SQL, &lt;&gt; steht für ungleich. BETWEEN schließt beide Grenzen ein.</p><pre><code>SELECT name FROM kollegen
+WHERE team IN (&#39;IT&#39;, &#39;Service&#39;)
+  AND kontostand BETWEEN 100 AND 500;</code></pre></article>
+<article class="work-card"><h3>LIKE · IS NULL</h3><p>LIKE sucht Muster: % = beliebig viele Zeichen, _ = genau eins. Fehlende Werte mit IS NULL oder IS NOT NULL prüfen, nicht mit = NULL.</p><pre><code>SELECT name FROM kollegen
+WHERE name LIKE &#39;Ma%&#39; AND team IS NOT NULL;</code></pre></article>
+<article class="work-card"><h3>ORDER BY · LIMIT · DISTINCT</h3><p>Sortieren, begrenzen oder doppelte Ergebniswerte ausblenden. Bei LIMIT eine Sortierung angeben, wenn es auf die Reihenfolge ankommt.</p><pre><code>SELECT name, kontostand FROM kollegen
+ORDER BY kontostand DESC, id ASC LIMIT 5;</code></pre></article>
+</div>
+</section>
+<section class="work-section" id="auswerten" aria-labelledby="auswerten-titel">
+<h2 id="auswerten-titel"><span aria-hidden="true">03 / </span>Tabellen verbinden &amp; auswerten</h2>
+<div class="work-grid">
+<article class="work-card"><h3>JOIN · LEFT JOIN</h3><p>INNER JOIN zeigt Treffer auf beiden Seiten. LEFT JOIN behält alle linken Zeilen; fehlende rechte Werte werden NULL.</p><pre><code>SELECT k.name, t.bezeichnung
+FROM kollegen AS k
+LEFT JOIN teams AS t ON t.id = k.team_id;</code></pre></article>
+<article class="work-card"><h3>COUNT · SUM · AVG · MIN · MAX</h3><p>COUNT(*) zählt Zeilen, COUNT(spalte) nur Nicht-NULL-Werte. SUM summiert, AVG mittelt.</p><pre><code>SELECT COUNT(*) AS anzahl, AVG(kontostand) AS mittelwert
+FROM kollegen;</code></pre></article>
+<article class="work-card"><h3>GROUP BY · HAVING</h3><p>Pro Gruppe auswerten, z. B. Anzahl je Team. WHERE filtert vorher die Zeilen, HAVING danach die Gruppen.</p><pre><code>SELECT team, COUNT(*) AS anzahl
+FROM kollegen
+WHERE aktiv = 1
+GROUP BY team
+HAVING COUNT(*) &gt;= 2;</code></pre></article>
+<article class="work-card"><h3>COALESCE · CASE</h3><p>COALESCE verwendet den ersten Wert, der nicht NULL ist; CASE bildet Bedingungen in Ausgabewerte ab.</p><pre><code>SELECT name, COALESCE(team, &#39;Ohne Team&#39;) AS bereich,
+       CASE WHEN aktiv = 1 THEN &#39;Ja&#39; ELSE &#39;Nein&#39; END AS ist_aktiv
+FROM kollegen;</code></pre></article>
+<article class="work-card"><h3>DISTINCT · Reihenfolge einer Abfrage</h3><p>DISTINCT entfernt doppelte Ergebnistupel. Beim Schreiben gilt: SELECT → FROM/JOIN → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT.</p><pre><code>SELECT DISTINCT team FROM kollegen
+WHERE team IS NOT NULL
+ORDER BY team;</code></pre></article>
+</div>
+</section>
+<section class="work-section" id="aendern" aria-labelledby="aendern-titel">
+<h2 id="aendern-titel"><span aria-hidden="true">04 / </span>Daten sicher ändern</h2>
+<div class="work-grid">
+<article class="work-card"><h3>INSERT INTO · VALUES</h3><p>Spalten und Werte in derselben Reihenfolge aufführen; mehrere Zeilen mit Komma trennen.</p><pre><code>INSERT INTO kollegen (name, kontostand)
+VALUES (&#39;Mila&#39;, 125.50), (&#39;Maja&#39;, 85.00);</code></pre></article>
+<article class="work-card"><h3>UPDATE · SET · WHERE</h3><p>Bestehende Zeilen ändern. Dieselbe WHERE-Bedingung zuerst mit SELECT prüfen. Ohne WHERE trifft UPDATE jede Zeile.</p><pre><code>UPDATE kollegen
+SET kontostand = 250.00, aktiv = 1
+WHERE id = 7;</code></pre></article>
+<article class="work-card"><h3>DELETE FROM · WHERE</h3><p>Zeilen entfernen. Vorher mit SELECT prüfen, am besten über den Primärschlüssel. Ohne WHERE werden alle Zeilen gelöscht.</p><pre><code>DELETE FROM kollegen WHERE id = 7;</code></pre></article>
+<article class="work-card"><h3>START TRANSACTION · ROLLBACK · COMMIT</h3><p>Änderungen an InnoDB-Tabellen in derselben Verbindung testen. ROLLBACK verwirft, COMMIT bestätigt. Viele DDL-Befehle lösen einen impliziten Commit aus.</p><pre><code>START TRANSACTION;
+UPDATE kollegen SET aktiv = 0 WHERE id = 7;
+SELECT id, aktiv FROM kollegen WHERE id = 7;
+ROLLBACK; -- Zum Speichern stattdessen COMMIT;</code></pre></article>
+</div>
+</section>
+<section class="work-section" id="struktur" aria-labelledby="struktur-titel">
+<h2 id="struktur-titel"><span aria-hidden="true">05 / </span>Tabellen anlegen &amp; pflegen</h2>
+<div class="work-grid">
+<article class="work-card"><h3>CREATE TABLE · Datentypen</h3><p>INT für ganze Zahlen; VARCHAR(n) für Text bis n Zeichen; DECIMAL(p,s) für exakte Dezimalwerte (p Stellen gesamt, s davon nach dem Punkt); DATE für Datum.</p><pre><code>CREATE TABLE kollegen (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  kontostand DECIMAL(10,2) NOT NULL DEFAULT 0.00
+);</code></pre></article>
+<article class="work-card"><h3>ALTER TABLE · ADD COLUMN · MODIFY COLUMN</h3><p>ADD legt eine neue Spalte an; MODIFY ändert die Definition einer vorhandenen. Bei MODIFY gewünschte Eigenschaften wie NOT NULL und DEFAULT erneut angeben.</p><pre><code>ALTER TABLE kollegen ADD COLUMN aktiv TINYINT NOT NULL DEFAULT 1;
+ALTER TABLE kollegen
+  MODIFY COLUMN kontostand DECIMAL(12,2) NOT NULL DEFAULT 0.00;</code></pre></article>
+<article class="work-card"><h3>PRIMARY KEY · FOREIGN KEY · UNIQUE</h3><p>PRIMARY KEY identifiziert eine Zeile, UNIQUE verhindert doppelte Schlüsselwerte, FOREIGN KEY verweist auf eine andere Tabelle.</p><pre><code>CREATE TABLE tickets (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  code VARCHAR(20) NOT NULL UNIQUE,
+  kollege_id INT NOT NULL,
+  FOREIGN KEY (kollege_id) REFERENCES kollegen(id)
+);</code></pre></article>
+<article class="work-card"><h3>USE · SHOW · DESCRIBE · EXPLAIN</h3><p>Aktive Datenbank wählen, Tabellen und Spalten prüfen oder den Abfrageplan ansehen. In DBeaver auch die aktive Verbindung kontrollieren.</p><pre><code>USE werkstatt;
+SHOW TABLES;
+DESCRIBE kollegen;
+EXPLAIN SELECT id FROM kollegen WHERE id = 7;</code></pre></article>
+<article class="work-card"><h3>SHOW CREATE TABLE · ALTER TABLE</h3><p>Vor einer Strukturänderung bestehende Definition und Standardwerte ansehen. Wenn die Spalte noch fehlt, ADD COLUMN; wenn sie schon da ist, MODIFY COLUMN.</p><pre><code>SHOW CREATE TABLE kollegen;
+ALTER TABLE kollegen MODIFY COLUMN
+  kontostand DECIMAL(10,2) NOT NULL DEFAULT 0.00;</code></pre></article>
+</div>
+</section>
+<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="https://mariadb.com/docs/server/reference/sql-statements">Offizielle SQL-Dokumentation ↗</a></footer>
+</main>
+</body>
+</html>
