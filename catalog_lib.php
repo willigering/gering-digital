@@ -54,7 +54,7 @@ function catalog_sync(PDO $db): void {
         'windows',
     ], '/deskrecall/');
     catalog_sync_app($db, 'catalog_sync_labsuite', 'DEV Suite', [
-        'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab und NetLab.',
+        'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab, NetLab und LinuxLab.',
         'https://github.com/willigering/LabSuite/releases/latest/download/LabSuite-Setup.exe',
         '',
         'https://github.com/willigering/LabSuite',
@@ -93,6 +93,13 @@ function catalog_sync(PDO $db): void {
         'DEV Suite',
         'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab und SQLLab.',
         'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab und NetLab.'
+    );
+    catalog_update_description_if_stock(
+        $db,
+        'catalog_update_labsuite_linuxlab_text',
+        'DEV Suite',
+        'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab und NetLab.',
+        'Installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab, NetLab und LinuxLab.'
     );
     catalog_update_description_if_stock(
         $db,

@@ -1,24 +1,24 @@
 {
     "ok": true,
-    "version": "0.2.5",
-    "tag": "v0.2.5",
+    "version": "0.2.8",
+    "tag": "v0.2.8",
     "hinweis": "",
     "installer": {
         "name": "LabSuite-Setup.exe",
-        "url": "https://github.com/willigering/LabSuite/releases/download/v0.2.5/LabSuite-Setup.exe",
-        "bytes": 57907213,
-        "groesse": "55,2 MB",
-        "sha256": "32f0a17ccdf34fdf4917c6df520fe197634c801eb6bbac384a15ce699ab20000",
+        "url": "https://github.com/willigering/LabSuite/releases/download/v0.2.8/LabSuite-Setup.exe",
+        "bytes": 57995733,
+        "groesse": "55,3 MB",
+        "sha256": "8d039bfaded4605eb88dfcbb4811de31deb444a3a2f307abb34e5263cbda47e5",
         "konflikt": false,
-        "sidecarUrl": "https://github.com/willigering/LabSuite/releases/download/v0.2.5/LabSuite-Setup.exe.sha256"
+        "sidecarUrl": "https://github.com/willigering/LabSuite/releases/download/v0.2.8/LabSuite-Setup.exe.sha256"
     },
     "portable": {
         "name": "LabSuite-Windows.zip",
-        "url": "https://github.com/willigering/LabSuite/releases/download/v0.2.5/LabSuite-Windows.zip",
-        "bytes": 58949211,
-        "groesse": "56,2 MB",
-        "sha256": "f7fca38578bd9b6f69c7357a873f8f115694487ed068bd1d5b1dbadcbccbef24",
+        "url": "https://github.com/willigering/LabSuite/releases/download/v0.2.8/LabSuite-Windows.zip",
+        "bytes": 59016288,
+        "groesse": "56,3 MB",
+        "sha256": "155d333520657a2fa34c97a7083ee639c8d6b7b4d174c0877f6ced733eea5f1e",
         "konflikt": false,
-        "sidecarUrl": "https://github.com/willigering/LabSuite/releases/download/v0.2.5/LabSuite-Windows.zip.sha256"
+        "sidecarUrl": "https://github.com/willigering/LabSuite/releases/download/v0.2.8/LabSuite-Windows.zip.sha256"
     }
 }

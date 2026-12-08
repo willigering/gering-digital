@@ -3,10 +3,11 @@
 // Ohne Angabe der Sprache gilt C# (SharpLab) – der Wortlaut ist dann unverändert.
 declare(strict_types=1);
 
-/** "python" → Python (PythonLab); "javascript" → JavaScript (JSLab); alles andere, auch fehlend → C# (SharpLab). */
+/** "python" → Python (PythonLab); "javascript" → JavaScript (JSLab); "linux" → Linux (LinuxLab, Befehle in der Bash); alles andere, auch fehlend → C# (SharpLab). */
 function sl_ki_sprache($language): string {
     if ($language === 'python') return 'Python';
     if ($language === 'javascript') return 'JavaScript';
+    if ($language === 'linux') return 'Linux';
     return 'C#';
 }
 

@@ -63,7 +63,7 @@ $zeiten[] = $jetzt;
 @file_put_contents($tagDatei, (string)($tag + 1), LOCK_EX);
 
 require_once __DIR__ . '/ki_prompt.php';
-// Sprache der App: SharpLab schickt nichts (= C#), PythonLab schickt "language":"python", JSLab schickt "language":"javascript".
+// Sprache der App: SharpLab schickt nichts (= C#), PythonLab schickt "language":"python", JSLab schickt "language":"javascript", LinuxLab schickt "language":"linux".
 $sprache = sl_ki_sprache($d['language'] ?? null);
 [$system, $nutzer] = sl_ki_prompts($sprache, $modus, $stufe, $aufgabe, $code, $erwartet, $ausgabe, $meldung, $bisher, $frage);
 
