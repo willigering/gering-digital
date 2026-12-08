@@ -299,6 +299,15 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
   </div>
   </div><!-- /.cheat-stack-frame -->
   <div class="cheat-stack-runway" aria-hidden="true"></div>
+  <div class="programming-cheat-shelf" aria-labelledby="programming-cheat-title">
+    <h3 id="programming-cheat-title">PROGRAMMIER-CHEATSHEETS</h3>
+    <p>Befehle, Datentypen, Wertebereiche, Speichergrößen und Codebeispiele zum Nachschlagen.</p>
+    <div class="programming-cheat-links">
+      <a class="cheat-all" href="cheat-sheet-programming.html#sql"><strong>SQL</strong><span>MySQL / MariaDB · DBeaver</span><span>ÖFFNEN ↗</span></a>
+      <a class="cheat-all" href="cheat-sheet-programming.html#csharp"><strong>C#</strong><span>Datentypen · Convert · Methoden</span><span>ÖFFNEN ↗</span></a>
+      <a class="cheat-all" href="cheat-sheet-programming.html#python"><strong>PYTHON</strong><span>Syntax · Listen · Funktionen</span><span>ÖFFNEN ↗</span></a>
+    </div>
+  </div>
 </section>
 
 <section class="unterricht-collection" aria-labelledby="unterricht-title">
