@@ -1,4 +1,4 @@
-"""Private project plan: real HTTP auth, CSRF, persistence, conflicts and import."""
+"""Project plan: public log, private management, CSRF, persistence and conflicts."""
 import base64,http.cookiejar,json,os,re,socket,subprocess,tempfile,time,urllib.request,urllib.error,urllib.parse
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -22,13 +22,13 @@ with tempfile.TemporaryDirectory() as temp:
   for _ in range(100):
    try:status,html,headers=req('/plan/');break
    except OSError:time.sleep(.05)
-  assert status==200 and 'Projektplan öffnen' in html and 'id="projects"' not in html
+  assert status==200 and 'id="projects"' in html and 'data-admin="0"' in html
   assert 'name="username"' not in html and 'Benutzername' not in html
   assert 'no-store' in (headers['Cache-Control'] or '') and 'noindex' in headers['X-Robots-Tag']
-  assert req('/plan/api.php')[0]==401
+  assert req('/plan/api.php')[0]==200 and json.loads(req('/plan/api.php')[1])['projects']==[]
   token=re.search('name="csrf-token" content="([^"]+)"',html)[1]
   status,html,_=req('/plan/',{'action':'login','csrf':token,'password':'wrong'},form=True);assert 'stimmt nicht' in html
-  status,html,_=req('/plan/',{'action':'login','csrf':token,'password':'test-password-only'},form=True);assert 'id="projects"' in html
+  status,html,_=req('/plan/',{'action':'login','csrf':token,'password':'test-password-only'},form=True);assert 'data-admin="1"' in html
   assert req('/plan/api.php',{'action':'save'})[0]==403
   project=dict(title='<script>private idea</script>',category='Apps & Tools',status='Idee',started_on='2026-12-06',date_kind='Erstmals besprochen',description='private description',next_step='next',url='https://example.com')
   assert req('/plan/api.php',{'action':'save',**project},token)[0]==200
@@ -84,12 +84,25 @@ with tempfile.TemporaryDirectory() as temp:
   assert req('/plan/api.php',{'action':'password','current_password':'test-password-only','new_password':'new-test-password-only'},token)[0]==200
   assert req('/plan/api.php')[0]==200
   assert req('/plan/api.php',{'action':'logout'},token)[0]==200
-  assert req('/plan/api.php')[0]==401
+  assert req('/plan/api.php')[0]==200
   assert req(image_path)[0]==401
   _,html,_=req('/plan/')
   token=re.search('name="csrf-token" content="([^"]+)"',html)[1]
-  _,html,_=req('/plan/',{'action':'login','csrf':token,'password':'new-test-password-only'},form=True);assert 'id="projects"' in html
+  public=json.loads(req('/plan/api.php')[1])['projects']; assert len(public)==2
+  public_project=next(x for x in public if x['title']=='Updated')
+  assert all(public_project[k]=='' for k in ('description','next_step','url'))
+  assert all(public_project[k]==[] for k in ('notes','tasks','images')) and 'version' not in public_project
+  assert any(log['source']=='system' for log in public_project['logs'])
+  assert req('/plan/api.php',{'action':'save',**project},token)[0]==401
+  assert req('/plan/api.php',{'action':'note','project_id':public_project['id'],'body':'private'},token)[0]==401
+  assert req('/plan/api.php',{'action':'log','project_id':public_project['id'],'body':'Test ohne Login'})[0]==403
+  assert req('/plan/api.php',{'action':'log','project_id':public_project['id'],'body':'Test ohne Login'},token)[0]==200
+  public_project=next(x for x in json.loads(req('/plan/api.php')[1])['projects'] if x['title']=='Updated')
+  assert public_project['logs'][0]['source']=='public' and public_project['logs'][0]['body']=='Test ohne Login'
+  for n in range(9): assert req('/plan/api.php',{'action':'log','project_id':public_project['id'],'body':f'Test {n}'},token)[0]==200
+  assert req('/plan/api.php',{'action':'log','project_id':public_project['id'],'body':'Rate limit'},token)[0]==429
+  _,html,_=req('/plan/',{'action':'login','csrf':token,'password':'new-test-password-only'},form=True);assert 'data-admin="1"' in html
   # The separate plan login must not authorize the website admin.
   _,admin,_=req('/admin/');assert 'Admin Login' in admin
-  print('PASS: login, private data, CSRF, project persistence, dated notes, edit conflicts, validation, private image upload, import, logout')
+  print('PASS: public activity log, private management, rate limit, CSRF, persistence, conflicts, private images, import and login')
  finally:server.terminate();server.wait()
