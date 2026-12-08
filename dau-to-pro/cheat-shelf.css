@@ -58,3 +58,13 @@
     scroll-margin-top: calc(var(--nav-height) + 12px);
   }
 }
+
+/* Programming reference cards are independent of the existing sticky topic stack. */
+.programming-cheat-shelf{position:relative;margin:32px 0 12px;padding:20px 0;border-top:1px solid #70e5d439}
+.programming-cheat-shelf h3{margin:0 0 6px;font-size:clamp(18px,2.4vw,25px);letter-spacing:-.03em;color:#edba68}
+.programming-cheat-shelf p{margin:0 0 16px;color:#bdced2;font-size:13px}
+.programming-cheat-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.programming-cheat-links .cheat-all{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;border-radius:4px;min-width:0}
+.programming-cheat-links .cheat-all strong{font:900 24px ui-monospace,Consolas,monospace;color:#86e3d1}
+.programming-cheat-links .cheat-all span:first-of-type{font-size:12px;color:#bdced2}
+@media(max-width:600px){.programming-cheat-links{grid-template-columns:1fr}}
