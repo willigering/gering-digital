@@ -11,7 +11,7 @@ $year=(int)date('Y');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LinuxLab – Der interaktive Linux-Trainer | Gering Digital</title>
-<meta name="description" content="LinuxLab ist der interaktive Linux-Trainer von Willi Gering, Gering Digital. Linux im simulierten Terminal lernen: 30 Lektionen, 240 Übungen, freie Aufgaben und Projekte. Version 1.0.0 für Windows.">
+<meta name="description" content="LinuxLab ist der interaktive Linux-Trainer von Willi Gering, Gering Digital. Linux im simulierten Terminal lernen: 30 Lektionen, 240 Übungen, freie Aufgaben und Projekte. Version 1.0.1 für Windows.">
 <link rel="stylesheet" href="../style.css?v=<?=filemtime(__DIR__.'/../style.css')?>">
 <link rel="stylesheet" href="../assets/personal.css?v=<?=filemtime(__DIR__.'/../assets/personal.css')?>">
 <link rel="stylesheet" href="../assets/home-v3.css?v=<?=filemtime(__DIR__.'/../assets/home-v3.css')?>">
@@ -28,14 +28,14 @@ $year=(int)date('Y');
       <div class="hero-copy">
         <div class="kicker"><span class="lx-logo" aria-hidden="true"><span>LX</span></span> LINUXLAB // der interaktive Linux-Trainer</div>
         <h1 id="hero-title">Der interaktive <span>Linux-Trainer.</span></h1>
-        <div class="hero-strip"><span>VERSION 1.0.0</span><i aria-hidden="true"></i><span>30 LEKTIONEN</span><i aria-hidden="true"></i><span>240 ÜBUNGEN</span><i aria-hidden="true"></i><span>BASH</span><i aria-hidden="true"></i><span>CHMOD</span><i aria-hidden="true"></i><span>CRON</span></div>
+        <div class="hero-strip"><span>VERSION 1.0.1</span><i aria-hidden="true"></i><span>30 LEKTIONEN</span><i aria-hidden="true"></i><span>240 ÜBUNGEN</span><i aria-hidden="true"></i><span>BASH</span><i aria-hidden="true"></i><span>CHMOD</span><i aria-hidden="true"></i><span>CRON</span></div>
         <p class="hero-lead">Lerne Linux da, wo es passiert: im Terminal. LinuxLab bringt eine simulierte Bash mit Dateisystem, Benutzern, Rechten und Diensten mit. Nichts davon läuft auf deinem echten Rechner, du kannst also gefahrlos ausprobieren. LinuxLab lässt sich allein herunterladen, auch ohne die DEV Suite.</p>
         <div class="hero-actions">
           <a class="primary-action" href="<?=e($download)?>" id="download">Installer herunterladen <span aria-hidden="true">↓</span></a>
           <a class="portable-action" href="<?=e($portable)?>">Portable Version (ZIP) <span aria-hidden="true">↓</span></a>
           <a class="secondary-action" href="<?=e($source)?>" target="_blank" rel="noopener">Quellcode auf GitHub <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-meta"><span><b>Version 1.0.0</b> · Lernpfad, Terminal und Projekte</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
+        <div class="hero-meta"><span><b>Version 1.0.1</b> · Lernpfad, Terminal und Projekte</span><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
       </div>
       <div class="hero-visual">
         <a class="hero-art-wrap" href="../assets/linuxlab-kachel.webp" aria-label="LinuxLab-Grafik in voller Größe öffnen" aria-haspopup="dialog" aria-controls="lx-preview">
@@ -49,7 +49,7 @@ $year=(int)date('Y');
 
   <section class="lx-section" id="stand" aria-labelledby="stand-title">
     <div class="section-shell">
-      <p class="lx-note" id="stand-title"><b>Version 1.0.0.</b> Sechs Stufen von den Grundlagen bis zu Netzwerk und Skripten: 30 Lektionen mit 240 Übungen und 120 Quizfragen, 41 freie Aufgaben, 6 Projekte und 86 Begriffe. Das Terminal ist eine Simulation im Programm. Es führt keine Befehle in Windows aus und verändert keine Dateien auf deinem Rechner. Der Prompt lautet neutral user@linuxlab.</p>
+      <p class="lx-note" id="stand-title"><b>Version 1.0.1.</b> Sechs Stufen von den Grundlagen bis zu Netzwerk und Skripten: 30 Lektionen mit 240 Übungen und 120 Quizfragen, 41 freie Aufgaben, 6 Projekte und 86 Begriffe. Das Terminal ist eine Simulation im Programm. Es führt keine Befehle in Windows aus und verändert keine Dateien auf deinem Rechner. Der Prompt lautet neutral user@linuxlab.</p>
     </div>
   </section>
 
@@ -79,7 +79,7 @@ $year=(int)date('Y');
       <div class="section-heading">
         <div>
           <span class="eyebrow">ANSICHTEN</span>
-          <h2 id="shots-title">So sieht Version 1.0.0 aus</h2>
+          <h2 id="shots-title">So sieht Version 1.0.1 aus</h2>
           <p>Aufnahmen des Programmfensters, keine Montage.</p>
         </div>
       </div>
@@ -133,17 +133,17 @@ $year=(int)date('Y');
           <h2 id="sum-title">SHA-256 zur Kontrolle</h2>
         </div>
       </div>
-      <p class="lx-sum-intro">Die folgenden Prüfsummen gelten für Version 1.0.0. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
+      <p class="lx-sum-intro">Die folgenden Prüfsummen gelten für Version 1.0.1. Bei späteren Updates ändern sie sich. Unter Windows berechnest du sie in der PowerShell mit <code>Get-FileHash Dateiname</code>.</p>
       <div class="lx-sum-grid">
         <article class="lx-sum-card">
           <h3>LinuxLab-Setup.exe</h3>
-          <p class="lx-sum-meta">Installer · Version 1.0.0 · ca. 54&nbsp;MB</p>
-          <p class="lx-hash"><span>SHA-256 für Version 1.0.0</span> <code>f638a9dae1717fd9e0815439b5a7830254cbc71e78d961f587117499c08573f6</code></p>
+          <p class="lx-sum-meta">Installer · Version 1.0.1 · ca. 54&nbsp;MB</p>
+          <p class="lx-hash"><span>SHA-256 für Version 1.0.1</span> <code>3b45225c4b3e5e0a750e78cc2ca93e0cee525c9d2b09e248c295b68755b15bd9</code></p>
         </article>
         <article class="lx-sum-card">
           <h3>LinuxLab-Windows.zip</h3>
-          <p class="lx-sum-meta">Portable Version · Version 1.0.0 · ca. 55&nbsp;MB</p>
-          <p class="lx-hash"><span>SHA-256 für Version 1.0.0</span> <code>aed0f0f03175afc27b9ec8358b33fbf3b31bd0f507bd391defa4a375b226b59a</code></p>
+          <p class="lx-sum-meta">Portable Version · Version 1.0.1 · ca. 55&nbsp;MB</p>
+          <p class="lx-hash"><span>SHA-256 für Version 1.0.1</span> <code>3f38dcbe785a4104cff4f100a7cea55bd1c88a7b9d52fe9e1165e4f999edb27c</code></p>
         </article>
       </div>
     </div>
