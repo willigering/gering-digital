@@ -12,7 +12,7 @@ $source = 'https://github.com/willigering/LabSuite';
 $releases = 'https://github.com/willigering/LabSuite/releases';
 $hinweis = (string)($release['hinweis'] ?? '');
 $year = (int)date('Y');
-$beschreibung = 'DEV Suite installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab und NetLab.';
+$beschreibung = 'DEV Suite installiert, öffnet und aktualisiert JSLab, PythonLab, C#Lab, SQLLab, NetLab und LinuxLab.';
 if ($version !== '') {
     $beschreibung .= ' Version '.$version.'.';
 }
@@ -65,8 +65,8 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
       <div class="hero-copy">
         <div class="kicker"><img class="ls-logo" src="../assets/gering-digital-logo-icon.png" width="78" height="60" alt=""> GERING DIGITAL</div>
         <h1 id="hero-title"><img src="../assets/dev-suite-logo.svg" width="64" height="64" alt=""> DEV Suite</h1>
-        <div class="hero-strip"><?php if ($version !== ''): ?><span>VERSION <?=e($version)?></span><i aria-hidden="true"></i><?php endif; ?><span>JSLAB</span><i aria-hidden="true"></i><span>PYTHONLAB</span><i aria-hidden="true"></i><span>C#LAB</span><i aria-hidden="true"></i><span>SQLLAB</span><i aria-hidden="true"></i><span>NETLAB</span></div>
-        <p class="hero-lead">Alle Labs in einem Manager: Mit der DEV Suite installierst, öffnest und aktualisierst du JSLab, PythonLab, C#Lab, SQLLab und NetLab an einem Ort. Du wählst selbst, welche Module du nutzen möchtest. Ohne Anmeldung.</p>
+        <div class="hero-strip"><?php if ($version !== ''): ?><span>VERSION <?=e($version)?></span><i aria-hidden="true"></i><?php endif; ?><span>JSLAB</span><i aria-hidden="true"></i><span>PYTHONLAB</span><i aria-hidden="true"></i><span>C#LAB</span><i aria-hidden="true"></i><span>SQLLAB</span><i aria-hidden="true"></i><span>NETLAB</span><i aria-hidden="true"></i><span>LINUXLAB</span></div>
+        <p class="hero-lead">Alle Labs in einem Manager: Mit der DEV Suite installierst, öffnest und aktualisierst du JSLab, PythonLab, C#Lab, SQLLab, NetLab und LinuxLab an einem Ort. Du wählst selbst, welche Module du nutzen möchtest. Ohne Anmeldung.</p>
         <?php if ($hinweis !== ''): ?><p class="ls-hinweis" role="status"><?=e($hinweis)?></p><?php endif; ?>
         <div class="hero-actions">
           <?php if ($download !== ''): ?>
@@ -85,27 +85,28 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
         <div class="hero-meta"><?php if ($version !== ''): ?><span><b>Version <?=e($version)?></b></span><?php endif; ?><span>Kostenlos · MIT-Lizenz</span><span>Windows, 64-Bit</span></div>
       </div>
       <div class="hero-visual">
-        <a class="hero-art-wrap" href="../assets/labsuite-screenshot.webp?v=20261206-netlab" aria-label="DEV-Suite-Fenster in voller Größe öffnen" aria-haspopup="dialog" aria-controls="ls-preview">
+        <a class="hero-art-wrap" href="../assets/labsuite-screenshot.webp?v=20261208-linuxlab" aria-label="DEV-Suite-Fenster in voller Größe öffnen" aria-haspopup="dialog" aria-controls="ls-preview">
           <div class="ls-suite-art">
-            <div class="ls-suite-art-header"><span>DEV Suite · Module</span><span>5 Apps</span></div>
+            <div class="ls-suite-art-header"><span>DEV Suite · Module</span><span>6 Apps</span></div>
             <div class="ls-suite-app-grid">
               <div class="ls-suite-app ls-lab-cs"><div><strong>C#Lab</strong><span>C# / .NET</span></div><img src="../assets/sharplab-screenshot.webp" alt="" width="1280" height="720"></div>
               <div class="ls-suite-app ls-lab-py"><div><strong>PythonLab</strong><span>Python</span></div><img src="../assets/pythonlab-screenshot.webp" alt="" width="1280" height="720"></div>
               <div class="ls-suite-app ls-lab-js"><div><strong>JSLab</strong><span>JavaScript</span></div><img src="../assets/jslab-screenshot.webp" alt="" width="1280" height="720"></div>
               <div class="ls-suite-app ls-lab-sql"><div><strong>SQLLab</strong><span>Datenbanken</span></div><img src="../assets/sqllab-kachel.webp" alt="" width="1280" height="720"></div>
               <div class="ls-suite-app ls-lab-net"><div><strong>NetLab</strong><span>Netzwerke</span></div><img src="../assets/netlab-werkstatt.webp" alt="" width="1280" height="720"></div>
+              <div class="ls-suite-app ls-lab-lx"><div><strong>LinuxLab</strong><span>Linux</span></div><img src="../assets/linuxlab-uebung.webp" alt="" width="1600" height="960"></div>
             </div>
             <div class="ls-suite-art-footer">Installieren <span>·</span> Öffnen <span>·</span> Aktualisieren</div>
           </div>
         </a>
-        <p class="hero-caption">Alle fünf Apps · Originalansicht der DEV Suite öffnen</p>
+        <p class="hero-caption">Alle sechs Apps · Originalansicht der DEV Suite öffnen</p>
       </div>
     </div>
   </section>
 
   <section class="ls-section" id="labs" aria-labelledby="labs-title"><div class="section-shell">
-<div class="section-heading"><div><span class="eyebrow">EINZELNE MODULE</span><h2 id="labs-title">Einzelne Labs herunterladen</h2><p>Alle Labs lassen sich auch einzeln installieren. Auf der jeweiligen Unterseite findest du Bilder, Funktionen und weitere Downloads.</p></div><span class="section-count">5 Labs</span></div>
-<div class="ls-module-downloads"><article class="ls-module-card ls-lab-js"><a class="ls-module-art" href="../jslab/" aria-label="Mehr über JSLab"><img src="../assets/jslab-kachel.webp" alt="JSLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>JSLab</h3><p>JavaScript lernen und ausprobieren.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/JSLab/releases/latest/download/JSLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../jslab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-py"><a class="ls-module-art" href="../pythonlab/" aria-label="Mehr über PythonLab"><img src="../assets/pythonlab-kachel.webp" alt="PythonLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>PythonLab</h3><p>Python lernen und eigene Programme schreiben.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/PythonLab/releases/latest/download/PythonLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../pythonlab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-cs"><a class="ls-module-art" href="../sharplab/" aria-label="Mehr über C#Lab"><img src="../assets/sharplab-kachel.webp" alt="C#Lab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>C#Lab</h3><p>C# und .NET lernen – mit Kurs und Compiler.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/SharpLab/releases/latest/download/SharpLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../sharplab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-sql"><a class="ls-module-art" href="../sqllab/" aria-label="Mehr über SQLLab"><img src="../assets/sqllab-kachel.webp" alt="SQLLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>SQLLab</h3><p>SQL und Datenbanken verstehen und praktisch üben.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/SQLLab/releases/latest/download/SQLLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../sqllab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-net"><a class="ls-module-art" href="../netlab/" aria-label="Mehr über NetLab"><img src="../assets/netlab-kachel.webp" alt="NetLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>NetLab</h3><p>Netze bauen, Pakete verfolgen und Fehler suchen.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/NetLab/releases/latest/download/NetLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../netlab/">Details &amp; weitere Downloads</a></div></div></article></div></div></section>
+<div class="section-heading"><div><span class="eyebrow">EINZELNE MODULE</span><h2 id="labs-title">Einzelne Labs herunterladen</h2><p>Alle Labs lassen sich auch einzeln installieren. Auf der jeweiligen Unterseite findest du Bilder, Funktionen und weitere Downloads.</p></div><span class="section-count">6 Labs</span></div>
+<div class="ls-module-downloads"><article class="ls-module-card ls-lab-js"><a class="ls-module-art" href="../jslab/" aria-label="Mehr über JSLab"><img src="../assets/jslab-kachel.webp" alt="JSLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>JSLab</h3><p>JavaScript lernen und ausprobieren.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/JSLab/releases/latest/download/JSLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../jslab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-py"><a class="ls-module-art" href="../pythonlab/" aria-label="Mehr über PythonLab"><img src="../assets/pythonlab-kachel.webp" alt="PythonLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>PythonLab</h3><p>Python lernen und eigene Programme schreiben.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/PythonLab/releases/latest/download/PythonLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../pythonlab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-cs"><a class="ls-module-art" href="../sharplab/" aria-label="Mehr über C#Lab"><img src="../assets/sharplab-kachel.webp" alt="C#Lab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>C#Lab</h3><p>C# und .NET lernen – mit Kurs und Compiler.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/SharpLab/releases/latest/download/SharpLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../sharplab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-sql"><a class="ls-module-art" href="../sqllab/" aria-label="Mehr über SQLLab"><img src="../assets/sqllab-kachel.webp" alt="SQLLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>SQLLab</h3><p>SQL und Datenbanken verstehen und praktisch üben.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/SQLLab/releases/latest/download/SQLLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../sqllab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-net"><a class="ls-module-art" href="../netlab/" aria-label="Mehr über NetLab"><img src="../assets/netlab-kachel.webp" alt="NetLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>NetLab</h3><p>Netze bauen, Pakete verfolgen und Fehler suchen.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/NetLab/releases/latest/download/NetLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../netlab/">Details &amp; weitere Downloads</a></div></div></article><article class="ls-module-card ls-lab-lx"><a class="ls-module-art" href="../linuxlab/" aria-label="Mehr über LinuxLab"><img src="../assets/linuxlab-kachel.webp" alt="LinuxLab" loading="lazy" width="1280" height="720"></a><div class="ls-module-body"><h3>LinuxLab</h3><p>Linux im Terminal lernen – Befehle, Rechte und Skripte.</p><div class="ls-module-actions"><a class="primary-action" href="https://github.com/willigering/LinuxLab/releases/latest/download/LinuxLab-Setup.exe">Einzeln herunterladen</a><a class="portable-action" href="../linuxlab/">Details &amp; weitere Downloads</a></div></div></article></div></div></section>
 
   <section class="ls-section" id="funktionen" aria-labelledby="features-title">
     <div class="section-shell">
@@ -118,10 +119,10 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
         <span class="section-count">4 Punkte</span>
       </div>
       <div class="steps">
-        <article class="step"><span class="step-no">01</span><h3>Fünf Labs</h3><p>JSLab, PythonLab, C#Lab, SQLLab und NetLab stehen in einer Übersicht. Jedes Programm bleibt einzeln installierbar.</p></article>
+        <article class="step"><span class="step-no">01</span><h3>Sechs Labs</h3><p>JSLab, PythonLab, C#Lab, SQLLab, NetLab und LinuxLab stehen in einer Übersicht. Jedes Programm bleibt einzeln installierbar.</p></article>
         <article class="step"><span class="step-no">02</span><h3>Installieren und öffnen</h3><p>Jede Karte zeigt die installierte und die verfügbare Version. Je nach Stand gibt es Installieren, Öffnen oder Aktualisieren, plus den Installationsordner und die Deinstallation.</p></article>
         <article class="step"><span class="step-no">03</span><h3>Lernstand bleibt</h3><p>Updates ersetzen nur das Programm. Lernstände, Projekte, Notizen und Einstellungen der Labs bleiben auf dem Rechner. Die Suite löscht diese Ordner nicht.</p></article>
-        <article class="step"><span class="step-no">04</span><h3>Ohne Anmeldung</h3><p>Die Update-Prüfung fragt bei GitHub nach der neuesten Version. Es wird kein Konto angelegt und kein Lerninhalt hochgeladen. SQLLab und NetLab haben eigene Download-Seiten und lassen sich auch ohne die Suite installieren.</p></article>
+        <article class="step"><span class="step-no">04</span><h3>Ohne Anmeldung</h3><p>Die Update-Prüfung fragt bei GitHub nach der neuesten Version. Es wird kein Konto angelegt und kein Lerninhalt hochgeladen. SQLLab, NetLab und LinuxLab haben eigene Download-Seiten und lassen sich auch ohne die Suite installieren.</p></article>
       </div>
     </div>
   </section>
@@ -203,7 +204,7 @@ function labsuite_summe(string $titel, string $art, ?array $datei, string $versi
 
 <dialog class="ls-preview" id="ls-preview" aria-labelledby="ls-preview-title">
   <div class="ls-preview-header"><span id="ls-preview-title">DEV Suite · Fenster</span><button type="button" class="ls-preview-close" aria-label="Vorschau schließen" autofocus>×</button></div>
-  <img src="../assets/labsuite-screenshot.webp?v=20261206-netlab" width="1480" height="980" alt="DEV Suite mit den Karten von JSLab, PythonLab, C#Lab, SQLLab und NetLab">
+  <img src="../assets/labsuite-screenshot.webp?v=20261208-linuxlab" width="1480" height="980" alt="DEV Suite mit den Karten von JSLab, PythonLab, C#Lab, SQLLab, NetLab und LinuxLab">
 </dialog>
 <footer>
   <div class="wrap footer">

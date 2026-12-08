@@ -11,6 +11,9 @@ function check(bool $ok, string $label): void { global $failures, $count; $count
 check(sl_ki_sprache(null) === 'C#', 'Ohne language: C#');
 check(sl_ki_sprache('') === 'C#' && sl_ki_sprache('csharp') === 'C#' && sl_ki_sprache('PYTHON ') === 'C#' && sl_ki_sprache(['python']) === 'C#', 'Alles außer genau "python": C#');
 check(sl_ki_sprache('python') === 'Python', '"python": Python');
+check(sl_ki_sprache('linux') === 'Linux' && sl_ki_sprache('LINUX') === 'C#', '"linux": Linux (LinuxLab), nur genau so geschrieben');
+$lx = sl_ki_prompts('Linux', 'hint', 1, 'Zeige den Ordner an.', 'ls', 'a', 'b', 'Falsch', '', '');
+check(str_starts_with($lx[0], 'Du bist ein Lernhelfer in einer Linux-Lern-App') && !str_contains($lx[0], 'C#'), 'LinuxLab-Hinweis: Linux-Prompt ohne C#');
 
 // --- SharpLab: Wortlaut wie vor der Änderung ---
 $hint = sl_ki_prompts('C#', 'hint', 1, 'Gib Hallo aus.', 'Console.WriteLine(1);', 'Hallo', '1', 'Falsch', '', '');
@@ -74,6 +77,8 @@ try {
     check($st === 503, 'ki.php ohne Schlüssel (PythonLab-Anfrage): 503');
     [$st] = ki('POST', ['task' => 'a', 'code' => 'b', 'language' => 'javascript', 'app' => 'JSLab']);
     check($st === 503, 'ki.php ohne Schlüssel (JSLab-Anfrage): 503');
+    [$st] = ki('POST', ['task' => 'a', 'code' => 'b', 'language' => 'linux', 'app' => 'LinuxLab']);
+    check($st === 503, 'ki.php ohne Schlüssel (LinuxLab-Anfrage): 503');
 } finally {
     if (is_resource($server)) { proc_terminate($server); proc_close($server); }
 }

@@ -115,11 +115,12 @@ if (!sl_feedback_allow(sl_feedback_client_ip())) {
     sl_feedback_reply(429, false, 'Du hast gerade schon viel Feedback geschickt. Bitte später noch einmal versuchen.');
 }
 
-// App-Kennung: SharpLab schickt kein "app" (= SharpLab). PythonLab schickt "app":"PythonLab", JSLab schickt "app":"JSLab".
-// Nur diese drei Namen sind erlaubt, alles andere zählt als SharpLab.
+// App-Kennung: SharpLab schickt kein "app" (= SharpLab). PythonLab schickt "app":"PythonLab", JSLab schickt "app":"JSLab", LinuxLab schickt "app":"LinuxLab".
+// Nur diese vier Namen sind erlaubt, alles andere zählt als SharpLab.
 $appRaw = (string)($in['app'] ?? '');
 if ($appRaw === 'PythonLab') $appName = 'PythonLab';
 elseif ($appRaw === 'JSLab') $appName = 'JSLab';
+elseif ($appRaw === 'LinuxLab') $appName = 'LinuxLab';
 else $appName = 'SharpLab';
 if ($subject === '') $subject = 'Feedback';
 if (preg_match('/^(sharplab|'.preg_quote($appName, '/').'):\s*/iu', $subject)) {

@@ -96,6 +96,7 @@
 .ls-lab-py{--lab:#79B5E5;}
 .ls-lab-cs{--lab:#3FCB6E;}
 .ls-lab-sql{--lab:#3AA0FF;}
+.ls-lab-lx{--lab:#F28C28;}
 .ls-credit{padding:8px 0 24px;}
 .labsuite-page .ls-back-section{padding:20px 0 68px;position:relative;z-index:1;}
 .labsuite-page .ls-back-wrap{display:flex;justify-content:center;}
@@ -135,7 +136,7 @@ html.ls-preview-open{overflow:hidden;}
 
 .labsuite-page h1{display:flex;align-items:center;gap:18px}.labsuite-page h1 img{flex:none;width:64px;height:64px}
 
-.ls-module-card.ls-lab-js{--lab:#f7df1e}.ls-module-card.ls-lab-py{--lab:#7cb5df}.ls-module-card.ls-lab-cs{--lab:#8bd1ac}.ls-module-card.ls-lab-sql{--lab:#8ac8f3}.ls-module-card.ls-lab-net{--lab:#00D9DF}
+.ls-module-card.ls-lab-js{--lab:#f7df1e}.ls-module-card.ls-lab-py{--lab:#7cb5df}.ls-module-card.ls-lab-cs{--lab:#8bd1ac}.ls-module-card.ls-lab-sql{--lab:#8ac8f3}.ls-module-card.ls-lab-net{--lab:#00D9DF}.ls-module-card.ls-lab-lx{--lab:#F28C28}
 
 
 /* Featured suite: one large product card, with the five real module artworks. */
@@ -176,6 +177,7 @@ html.ls-preview-open{overflow:hidden;}
 .ls-suite-app.ls-lab-py{--lab:#7cb5df;}
 .ls-suite-app.ls-lab-sql{--lab:#8ac8f3;}
 .ls-suite-app.ls-lab-net{--lab:#00D9DF;}
+.ls-suite-app.ls-lab-lx{--lab:#F28C28;}
 .labsuite-page .ls-suite-app img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;}
 .ls-suite-app>div{padding:8px 9px 10px;display:grid;gap:3px;}
 .ls-suite-app strong{color:var(--lab,#c084fc);font-size:clamp(12px,1.15vw,16px);line-height:1.2;overflow-wrap:anywhere;}
@@ -184,7 +186,7 @@ html.ls-preview-open{overflow:hidden;}
 .ls-suite-art-footer span{color:#c084fc;}
 /* Secondary downloads: compact, equally sized cards. */
 .labsuite-page #labs{padding-top:12px;}
-.ls-module-downloads{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;}
+.ls-module-downloads{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;}
 .ls-module-card{display:flex;flex-direction:column;border-radius:10px;min-width:0;}
 .ls-module-body{padding:14px;display:flex;flex-direction:column;flex:1;min-width:0;}
 .ls-module-body h3{font-size:1.2rem;margin:0 0 8px;}
@@ -193,10 +195,10 @@ html.ls-preview-open{overflow:hidden;}
 .labsuite-page .ls-module-actions a{width:100%;min-height:44px;padding:9px 8px;font-size:.8rem;line-height:1.35;text-align:center;gap:0;overflow-wrap:anywhere;}
 .labsuite-page .ls-module-actions .primary-action{background:var(--lab,#c084fc);border-color:var(--lab,#c084fc);color:#101019;}
 .labsuite-page .ls-module-actions .primary-action:hover{filter:brightness(1.12);}
-@media(max-width:1100px){.ls-module-downloads{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:1300px){.ls-module-downloads{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:900px){.labsuite-page .hero-inner{width:calc(100% - 40px);grid-template-columns:1fr;padding:24px;}.labsuite-page .hero-visual{max-width:680px;}.labsuite-page .hero{padding-bottom:40px;}}
 @media(max-width:700px){.ls-module-downloads{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.ls-module-body{padding:12px;}}
-@media(max-width:440px){.labsuite-page .hero-inner{width:calc(100% - 24px);padding:16px;}.ls-suite-app-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;padding:12px 5px 16px;}.ls-suite-app:nth-child(1),.ls-suite-app:nth-child(3){grid-column:1 / 5;}.ls-suite-app:nth-child(2),.ls-suite-app:nth-child(4){grid-column:5 / 9;}.ls-suite-app:nth-child(5){grid-column:3 / 7;}.ls-suite-app{--shift:0px!important;}.ls-suite-app strong{font-size:12px;}.ls-module-downloads{grid-template-columns:1fr;}.ls-module-body{padding:16px;}.labsuite-page .hero h1 img{width:48px;height:48px;}}
+@media(max-width:440px){.labsuite-page .hero-inner{width:calc(100% - 24px);padding:16px;}.ls-suite-app-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;padding:12px 5px 16px;}.ls-suite-app:nth-child(1),.ls-suite-app:nth-child(3){grid-column:1 / 5;}.ls-suite-app:nth-child(2),.ls-suite-app:nth-child(4){grid-column:5 / 9;}.ls-suite-app:nth-child(5){grid-column:1 / 5;}.ls-suite-app:nth-child(6){grid-column:5 / 9;}.ls-suite-app{--shift:0px!important;}.ls-suite-app strong{font-size:12px;}.ls-module-downloads{grid-template-columns:1fr;}.ls-module-body{padding:16px;}.labsuite-page .hero h1 img{width:48px;height:48px;}}
 
 
 /* The same coherent 3D window stack as the original GD Lab cover artwork. */
@@ -215,7 +217,7 @@ html.ls-preview-open{overflow:hidden;}
 }
 .ls-suite-art-header{padding:0 4px 12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.04em;}
 .ls-suite-app-grid{
-  display:block;position:relative;aspect-ratio:1.55;perspective:none;
+  display:block;position:relative;aspect-ratio:1.25;perspective:none;
   padding:0;margin:3px 4px 6px;
   transform-style:preserve-3d;transform:perspective(1200px) rotateX(8deg) rotateY(-17deg) rotateZ(2deg);
   background:none;
@@ -226,11 +228,12 @@ html.ls-preview-open{overflow:hidden;}
   background:#101019;box-shadow:0 15px 32px #000b,0 0 22px color-mix(in srgb,var(--lab) 11%,transparent);
   transform:translateZ(var(--depth,0px)) rotateZ(var(--angle,0deg));
 }
-.ls-suite-app:nth-child(1){left:4%;top:3%;--angle:-1.5deg;--depth:5px;z-index:1;}
+.ls-suite-app:nth-child(1){left:4%;top:1%;--angle:-1.5deg;--depth:5px;z-index:1;}
 .ls-suite-app:nth-child(2){left:49%;top:0%;--angle:1deg;--depth:15px;z-index:2;}
-.ls-suite-app:nth-child(3){left:7%;top:34%;--angle:-1deg;--depth:28px;z-index:3;}
-.ls-suite-app:nth-child(4){left:53%;top:35%;--angle:1deg;--depth:35px;z-index:4;}
-.ls-suite-app:nth-child(5){left:28%;top:65%;--angle:-.6deg;--depth:48px;z-index:5;}
+.ls-suite-app:nth-child(3){left:6%;top:33%;--angle:-1deg;--depth:28px;z-index:3;}
+.ls-suite-app:nth-child(4){left:52%;top:34%;--angle:1deg;--depth:35px;z-index:4;}
+.ls-suite-app:nth-child(5){left:3%;top:65%;--angle:-.6deg;--depth:48px;z-index:5;}
+.ls-suite-app:nth-child(6){left:50%;top:66%;--angle:.8deg;--depth:56px;z-index:6;}
 .ls-suite-app>div{
   min-height:24px;padding:5px 8px;display:flex;align-items:center;gap:6px;
   background:color-mix(in srgb,var(--lab) 9%,#14111d);
@@ -244,7 +247,7 @@ html.ls-preview-open{overflow:hidden;}
 .labsuite-page .ls-suite-app.ls-lab-sql img{object-position:right center;}
 .ls-suite-art-footer{font-family:ui-monospace,Consolas,monospace;margin-top:12px;letter-spacing:.015em;}
 @media(max-width:600px){
-  .ls-suite-app-grid{aspect-ratio:1.24;transform:perspective(900px) rotateX(5deg) rotateY(-9deg) rotateZ(1deg);}
+  .ls-suite-app-grid{aspect-ratio:1.0;transform:perspective(900px) rotateX(5deg) rotateY(-9deg) rotateZ(1deg);}
   .ls-suite-app{width:44%;}
   .ls-suite-app>div{padding:4px 6px;min-height:21px;}
   .ls-suite-app strong{font-size:10px;}
