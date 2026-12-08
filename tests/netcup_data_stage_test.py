@@ -123,6 +123,13 @@ class StageTests(unittest.TestCase):
             self.run_stage()
         self.assertEqual(self.target.writes, [])
 
+    def test_chroot_source_root_is_valid(self):
+        self.assertEqual(stage.source_root_path('/'), '/')
+        self.assertEqual(stage.source_root_path('/gering-digital/'), '/gering-digital')
+        for invalid in ('', 'relative', '/site/../other'):
+            with self.assertRaises(RuntimeError):
+                stage.source_root_path(invalid)
+
     def test_existing_stage_never_reused(self):
         self.target.path('/hosting/stage').mkdir()
         with self.assertRaises(FileExistsError):
