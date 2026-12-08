@@ -55,12 +55,12 @@
 </dl></section>
 <section class="work-p-column work-data-types"><h2>Datentypen</h2><dl>
 
-<div><dt>INT / BIGINT</dt><dd><code>id INT · ereignis_id BIGINT</code><span>Ganze Zahlen: IDs und Zähler. BIGINT für sehr große Werte; 32 statt 64 Bit bei INT.</span></dd></div>
-<div><dt>VARCHAR(n) / CHAR(n)</dt><dd><code>name VARCHAR(100) · land CHAR(2)</code><span>Variabler Text bis n Zeichen; CHAR für fest lange Codes. PLZ als Text, nicht als Zahl.</span></dd></div>
+<div><dt>INT / BIGINT</dt><dd><code>id INT · ereignis_id BIGINT</code><span>Ganze IDs und Zähler. INT: 32 Bit, BIGINT: 64 Bit.</span></dd></div>
+<div><dt>VARCHAR(n) / CHAR(n)</dt><dd><code>name VARCHAR(100) · land CHAR(2)</code><span>Bis n Zeichen, CHAR für feste Länge. PLZ als Text.</span></dd></div>
 <div><dt>TEXT</dt><dd><code>notiz TEXT</code><span>Längere freie Texte; für kurze Namen meist VARCHAR.</span></dd></div>
-<div><dt>DECIMAL(p,s) / DOUBLE</dt><dd><code>preis DECIMAL(10,2) · messwert DOUBLE</code><span>Exakt für Geld: 10 Stellen gesamt, 2 nach dem Punkt. DOUBLE für Messwerte, die gerundet sein dürfen.</span></dd></div>
+<div><dt>DECIMAL(p,s) / DOUBLE</dt><dd><code>preis DECIMAL(10,2) · messwert DOUBLE</code><span>Geld exakt: 10 Stellen, davon 2 nach dem Punkt. DOUBLE für ungefähre Messwerte.</span></dd></div>
 <div><dt>DATE / DATETIME</dt><dd><code>geburtstag DATE · erstellt DATETIME</code><span>Nur Datum oder zusätzlich Uhrzeit.</span></dd></div>
-<div><dt>BOOLEAN</dt><dd><code>aktiv BOOLEAN DEFAULT TRUE</code><span>Ja/Nein; in MariaDB/MySQL ein Alias für TINYINT(1).</span></dd></div>
+<div><dt>BOOLEAN</dt><dd><code>aktiv BOOLEAN DEFAULT TRUE</code><span>Ja/Nein; Alias für TINYINT(1).</span></dd></div>
 
 </dl></section>
 </div>
