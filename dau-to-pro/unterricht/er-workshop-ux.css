@@ -57,3 +57,14 @@
 .center .toolbar .resume-label{width:auto;margin-left:auto}
 .center .toolbar .resume-label select{width:150px;padding:5px}
 .center .footer{flex-wrap:wrap}
+
+#boardwrap[data-background-image]::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:var(--workshop-photo) center / cover no-repeat;opacity:.24;
+}
+#boardwrap[data-background-image]>#canvas{position:relative}
+.editorContext .background-image-setting{display:grid;gap:6px;justify-content:stretch}
+.background-image-setting select{
+ width:100%;min-width:0;padding:6px;color:#f1edf6;background:#181322;
+ border:1px solid #6d5f78;border-radius:4px;
+}

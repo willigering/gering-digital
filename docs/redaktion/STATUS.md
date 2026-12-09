@@ -348,3 +348,5 @@ Prüfung: Chromium-Browsertest für beide Zeichenrichtungen, Altprojekt, Positio
 
 - Nach der Rückmeldung vom selben Tag sitzen die Einklapppfeile mittig an den Kanten des Zeichenfelds. Der Bedienhinweis steht unter der Fläche. Kardinalitäten werden über Rechtsklick oder Doppelklick auf eine Verbindung bearbeitet. Chromium-Regression für Position, Platzgewinn, Verbindungsziehen und bewusstes Öffnen des Editors bestanden.
 - Die Werkzeugleiste bündelt Zeichenwerkzeuge und Konvertierung. Speicherstatus und Bedienhinweis stehen unter der Fläche. Die Leiste bricht bei kleineren Breiten um.
+
+- Die Werkstatt bietet vier Chen-und-Codd-Szenen unter „Design“ an. Neue Zeichnungen starten ohne Bild. Die Auswahl wird beim Projekt gespeichert und liegt als abgedunkelte Ebene unter dem Diagramm. In Chromium sind Rastereinrasten beim Loslassen, Hintergrundauswahl, Wiederherstellen und Entfernen geprüft.
