@@ -2,7 +2,7 @@
 // ER-Werkstatt: account projects with database persistence and local recovery.
 declare(strict_types=1);
 require_once __DIR__.'/../material-access.php';
-header('X-Workshop-Version: edge-controls-20261209');
+header('X-Workshop-Version: design-backgrounds-20261209');
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex');
 header('X-Content-Type-Options: nosniff');
@@ -280,7 +280,7 @@ html.intro-on body{overflow:hidden}
 @media(max-width:760px){.app{height:auto;min-height:100dvh}.workspace.twoColumn{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'chen codd' 'board board';min-height:0}.chen-side{grid-area:chen}.codd-side{grid-area:codd}.mentor-side{position:relative;inset:auto;display:flex;width:auto;z-index:auto;overflow:visible}.mentor-side .tasksScroll{max-height:430px;overflow:auto}.center{grid-area:board;min-height:65dvh}.mentor-side .paletteArea{display:none}.mentor-side.mentor-active .paletteArea{display:block}.mentor-rest{font-size:12px;padding:10px}.mentor-head .task-select{font-size:12px}.playground-heading span{max-width:60%}.brand strong{font-size:14px}.header{height:auto;min-height:65px}.header .logo{display:none}.introBar #introToggle{display:none}.mentor-avatar{width:44px;height:58px}.mentor-activate strong{font-size:20px}.mentor-activate span span{font-size:11px}}
 </style><style>#chenHint,#tableHint{display:none!important}.mentor-side .paletteArea .helper[hidden]{display:none!important}</style><script>window.WERKSTATT_AI_ENDPOINT="./werkstatt-auswertung.php";</script><style>
 .boardwrap.codd-grid{background-image:linear-gradient(to right,#89e9c51a 1px,transparent 1px),linear-gradient(to bottom,#89e9c51a 1px,transparent 1px)!important;background-size:var(--sheet-w) var(--sheet-h)!important;background-position:var(--grid-x) var(--grid-y)!important;background-color:#101d23}.boardwrap.codd-grid.no-grid{background-image:none!important}.sheet-drawing .board{cursor:crosshair}.sheet-cell{cursor:cell}.sheet-cell:hover>rect{stroke:#adffe0;stroke-width:2}.sheet-port{cursor:crosshair;opacity:.5}.sheet-cell:hover .sheet-port{opacity:1}.sheet-title{cursor:grab}.sheet-title:active{cursor:grabbing}.sheet-size{cursor:nwse-resize}.sheet-key{cursor:pointer}.sheet-action{cursor:pointer}#sheetCellEditor{position:absolute;z-index:60;box-sizing:border-box;padding:4px 6px;background:#effff7;color:#102e28;border:2px solid #69dcad;border-radius:0;font:14px/1.3 system-ui;outline:0;min-width:0}#sheetCellEditor[hidden],#sheetCellMenu[hidden]{display:none}#sheetCellMenu{position:absolute;z-index:65;background:#192d2d;border:1px solid #72d5bf;border-radius:8px;padding:6px;min-width:210px;box-shadow:0 12px 30px #0008}#sheetCellMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:#e3f7ef;padding:9px;cursor:pointer;font-size:14px}#sheetCellMenu button:hover{background:#2b5249}.codd-grid .quickActions{display:none!important}.codd-grid .board text{user-select:none}.codd-side .shapeBtn[data-shape=table]{border-color:#69d7c6;background:#21483f}
-</style><link rel="stylesheet" href="er-workshop-ux.css?v=20261209-2"></head><body>
+</style><link rel="stylesheet" href="er-workshop-ux.css?v=20261209-3"></head><body>
 <dialog id="tableDialog" aria-labelledby="tableTitle">
 <form id="tableForm">
 <h2 id="tableTitle">Tabelle bearbeiten</h2>
@@ -333,7 +333,13 @@ const COLORS=['#100d18','#21182d','#363046','#60417f','#b49cff','#214979','#3f86
 const MIN_ZOOM=.001,MAX_ZOOM=3;
 const FIXED_EDGE_WIDTH=2.4;let routeCache=new Map();
 function indexRoutes(){routeCache=new Map();const groups=new Map();for(const e of doc().edges){const key=JSON.stringify([e.from,e.to].sort());if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)}for(const list of groups.values())list.forEach((e,index)=>routeCache.set(e.id,{index,count:list.length}))}
-const themeDefaults={background:'#100d18',gridDot:'#b49cff',edgeColor:'#b49cff',cardSize:14,gridSize:24,gridOpacity:0.14,snapGrid:true}; function theme(){return doc().theme||(doc().theme={...themeDefaults})}
+const workshopBackgrounds=new Map([
+ ['chen-server','Chen pariert im Serverraum'],
+ ['codd-server','Codd kontert im Rechenzentrum'],
+ ['chen-rooftop','Chen auf dem Gewitterdach'],
+ ['codd-warehouse','Codd in der Lagerhalle']
+]);
+const themeDefaults={background:'#100d18',backgroundImage:'',gridDot:'#b49cff',edgeColor:'#b49cff',cardSize:14,gridSize:24,gridOpacity:0.14,snapGrid:true}; function theme(){return doc().theme||(doc().theme={...themeDefaults})}
 const defaults={table:[320,84,'Tabelle\nPK | ID | INT'],entity:[150,76,'Entität'],weak:[160,82,'Schwache Entität'],relation:[144,88,'Beziehung'],identifying:[150,94,'Beziehung'],attribute:[154,66,'Attribut'],key:[154,66,'ID'],multivalued:[154,66,'Attribut'],text:[170,52,'Notiz'],image:[400,300,'Aufgabenbild']};
 function doc(){return state.documents[state.exercise]||(state.documents[state.exercise]={nodes:[],edges:[],theme:{...themeDefaults}})}
 function newid(){return 'n'+Math.random().toString(36).slice(2,10)}
@@ -344,7 +350,7 @@ function undo(){commitSheet();if(!history.length)return;closeMenus();finishInlin
 function redo(){commitSheet();if(!future.length)return;closeMenus();history.push(JSON.stringify({state,selected,multi:[...multi]}));restore(future.pop())}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add('hidden'),2400)}
 function val(v,min,max){return Math.max(min,Math.min(max,(Number.isFinite(Number(v))?Number(v):min)))}
-function snap(v){const t=theme();return t.snapGrid?Math.round(v/(t.gridSize||24))*(t.gridSize||24):v}
+function snap(v){const t=theme();return t.snapGrid!==false?Math.round(v/(t.gridSize||24))*(t.gridSize||24):v}
 
 function center(){const r=$('canvas').getBoundingClientRect();return{x:(r.width/2-viewport.x)/viewport.z,y:(r.height/2-viewport.y)/viewport.z}}
 function freeSpot(x,y,w,h){
@@ -584,7 +590,18 @@ function drawEdge(root,e){normalizeChenCard(e);const geo=edgeGeometry(e);if(!geo
  group.addEventListener('contextmenu',ev=>{ev.preventDefault();ev.stopPropagation();multi.clear();selected={type:'edge',id:e.id};render();openContext(ev.clientX,ev.clientY,'edge',e.id)});
  group.addEventListener('dblclick',ev=>{ev.stopPropagation();selected={type:'edge',id:e.id};openEdgeEditor(e)});
 }
-function render(reuseNodes=false){if(activeEdit)finishInlineEditor();indexRoutes();const connectTargetId=drag?.kind==='connectPort'&&connectPointer?nodeAtPoint(connectPointer,drag.from)?.id:null;const t=theme();$('boardwrap').style.setProperty('--canvas-bg',t.background);$('boardwrap').style.setProperty('--grid-dot',t.gridDot);
+function render(reuseNodes=false){if(activeEdit)finishInlineEditor();indexRoutes();const connectTargetId=drag?.kind==='connectPort'&&connectPointer?nodeAtPoint(connectPointer,drag.from)?.id:null;const t=theme();const board=$('boardwrap');
+const motif=workshopBackgrounds.has(t.backgroundImage)?t.backgroundImage:'';
+if((board.dataset.backgroundImage||'')!==motif){
+ if(motif){
+  board.dataset.backgroundImage=motif;
+  board.style.setProperty('--workshop-photo',`url("er-backgrounds/${motif}.webp")`);
+ }else{
+  delete board.dataset.backgroundImage;
+  board.style.removeProperty('--workshop-photo');
+ }
+}
+board.style.setProperty('--canvas-bg',t.background);$('boardwrap').style.setProperty('--grid-dot',t.gridDot);
 $('boardwrap').style.setProperty('--grid-opacity',Number(t.gridOpacity??.14));
 const gc=(t.gridDot||'#b49cff').replace('#','');const gr=parseInt(gc.slice(0,2),16),gg=parseInt(gc.slice(2,4),16),gb=parseInt(gc.slice(4,6),16);
 $('boardwrap').style.setProperty('--grid-line',`rgba(${gr},${gg},${gb},${Number(t.gridOpacity??.14)})`);
@@ -750,7 +767,19 @@ const addRange=(label,get,set,min,max,step=1)=>{const row=document.createElement
 const addToggle=(label,get,set)=>{const row=document.createElement('label');row.className='toggleRow';const span=document.createElement('span');span.textContent=label;const el=document.createElement('input');el.type='checkbox';el.checked=get();el.onchange=()=>{checkpoint();set(el.checked);render();save()};row.append(span,el);pop.append(row)};
 if(kind==='node'){const n=findNode(id);if(!n)return;addColor('Füllfarbe',()=>n.fill||({'entity':'#214979','weak':'#214979','relation':'#60417f','identifying':'#60417f','attribute':'#145b5b','key':'#145b5b','multivalued':'#145b5b','text':'#100d18'}[n.type]),v=>chosenIds().forEach(i=>findNode(i).fill=v));addColor('Kontur',()=>n.stroke||'#214979',v=>chosenIds().forEach(i=>findNode(i).stroke=v));addColor('Schrift',()=>n.textColor||'#f5f0df',v=>chosenIds().forEach(i=>findNode(i).textColor=v));addRange('Schriftgröße',()=>n.fontSize||16,v=>chosenIds().forEach(i=>findNode(i).fontSize=v),10,35)}
 else if(kind==='edge'){const e=doc().edges.find(e=>e.id===id);if(!e)return;addColor('Linienfarbe',()=>e.color||theme().edgeColor,v=>e.color=v)}
-else{const t=theme();addColor('Hintergrund',()=>t.background,v=>t.background=v);addColor('Rasterfarbe',()=>COLORS.includes(t.gridDot)?t.gridDot:'#b49cff',v=>t.gridDot=v);addColor('Standard-Verbindungen',()=>t.edgeColor,v=>t.edgeColor=v);addRange('Karo-Abstand',()=>t.gridSize||24,v=>t.gridSize=v,12,60,2);addRange('Raster-Sichtbarkeit (%)',()=>Math.round((t.gridOpacity??.14)*100),v=>t.gridOpacity=v/100,0,45,1);addToggle('An Rasterpunkten einrasten',()=>t.snapGrid!==false,v=>t.snapGrid=v)}
+else{
+const t=theme();
+const imageLabel=document.createElement('label');
+imageLabel.className='background-image-setting';
+imageLabel.append('Hintergrundbild');
+const imageSelect=document.createElement('select');
+imageSelect.id='workshopBackgroundSelect';
+imageSelect.add(new Option('Kein Bild',''));
+for(const [id,title] of workshopBackgrounds)imageSelect.add(new Option(title,id));
+imageSelect.value=workshopBackgrounds.has(t.backgroundImage)?t.backgroundImage:'';
+imageSelect.onchange=()=>{checkpoint();t.backgroundImage=imageSelect.value;render();save()};
+imageLabel.append(imageSelect);pop.append(imageLabel);
+addColor('Hintergrundfarbe',()=>t.background,v=>t.background=v);addColor('Rasterfarbe',()=>COLORS.includes(t.gridDot)?t.gridDot:'#b49cff',v=>t.gridDot=v);addColor('Standard-Verbindungen',()=>t.edgeColor,v=>t.edgeColor=v);addRange('Karo-Abstand',()=>t.gridSize||24,v=>t.gridSize=v,12,60,2);addRange('Raster-Sichtbarkeit (%)',()=>Math.round((t.gridOpacity??.14)*100),v=>t.gridOpacity=v/100,0,45,1);addToggle('An Rasterpunkten einrasten',()=>t.snapGrid!==false,v=>t.snapGrid=v)}
 addRange('Alle Kardinalitäten',()=>theme().cardSize,v=>theme().cardSize=v,10,30);const note=document.createElement('small');note.textContent='Kardinalitätsgröße wird live für alle Verbindungen geändert. Linienstärke ist fest.';pop.append(note);
 contextActions(pop,kind,id,clientX,clientY);const close=document.createElement('button');close.textContent='Schließen';close.onclick=closeMenus;pop.append(close);const rect=$('boardwrap').getBoundingClientRect();pop.style.left=Math.max(5,Math.min(rect.width-275,clientX-rect.left+6))+'px';pop.style.top=Math.max(5,Math.min(rect.height-350,clientY-rect.top+6))+'px';pop.classList.remove('hidden');$('boardwrap').classList.add('context-open');clampMenu(pop,clientX,clientY)}
 $('canvasSettings').onclick=()=>openContext($('canvas').getBoundingClientRect().right-300,$('canvas').getBoundingClientRect().top+85,'canvas');$('canvas').addEventListener('contextmenu',e=>{if(e.target.closest('.node,.connection'))return;e.preventDefault();openContext(e.clientX,e.clientY,'canvas')});
@@ -1064,7 +1093,7 @@ function validateProject(input){
  for(const task of TASKS){const d=input.documents[task.id];if(!d)continue;if(!Array.isArray(d.nodes)||!Array.isArray(d.edges)||d.nodes.length>3000||d.edges.length>10000)throw Error('Diagramm zu groß oder beschädigt');const ids=new Set();
  const nodes=d.nodes.map(n=>{if(!n||typeof n.id!=='string'||ids.has(n.id)||!defaults[n.type]||!['x','y','w','h'].every(k=>Number.isFinite(n[k]))||Math.abs(n.x)>1e6||Math.abs(n.y)>1e6)throw Error('Ungültiges Element');if(n.type==='image'&&!validImage(n.image))throw Error('Ungültiges Aufgabenbild');ids.add(n.id);return{image:n.type==='image'?n.image:undefined,id:n.id,type:n.type,x:n.x,y:n.y,w:val(n.w,70,3000),h:val(n.h,42,3000),text:String(n.text??'').slice(0,n.type==='table'?1921:140),tableView:n.type==='table'&&n.tableView==='data'?'data':undefined,tableRows:n.type==='table'?String(n.tableRows??'').slice(0,4000):undefined,tableGroup:n.type==='table'?String(n.tableGroup??'').slice(0,80):undefined,primary:!!n.primary,fill:safeColor(n.fill),stroke:safeColor(n.stroke),textColor:safeColor(n.textColor),fontSize:val(n.fontSize||16,10,35)}});
  const edgeIds=new Set();const edges=d.edges.map(e=>{if(!e||!ids.has(e.from)||!ids.has(e.to)||typeof e.id!=='string'||edgeIds.has(e.id))throw Error('Ungültige Verbindung');edgeIds.add(e.id);const card=v=>['','1','n','m','0..1','1..n','0..n'].includes(v)?v:'';return{id:e.id,from:e.from,to:e.to,left:card(e.left),right:card(e.right),label:String(e.label||'').slice(0,80),color:safeColor(e.color),bend:val(e.bend||0,-150,150),notation:['crow','uml','reference','distribution'].includes(e.notation)?e.notation:'',identifying:e.identifying===true,fromPort:String(e.fromPort??'').slice(0,1807),toPort:String(e.toPort??'').slice(0,1807)}});
- const t=d.theme||{},nt={...themeDefaults};for(const k of ['background','gridDot','edgeColor'])nt[k]=safeColor(t[k])||nt[k];nt.cardSize=val(t.cardSize||14,10,30);nt.gridSize=val(t.gridSize||24,12,60);nt.gridOpacity=val(t.gridOpacity??.14,0,.45);nt.snapGrid=t.snapGrid!==false;
+ const t=d.theme||{},nt={...themeDefaults};for(const k of ['background','gridDot','edgeColor'])nt[k]=safeColor(t[k])||nt[k];nt.cardSize=val(t.cardSize||14,10,30);nt.gridSize=val(t.gridSize||24,12,60);nt.gridOpacity=val(t.gridOpacity??.14,0,.45);nt.snapGrid=t.snapGrid!==false;if(workshopBackgrounds.has(t.backgroundImage))nt.backgroundImage=t.backgroundImage;
  result.documents[task.id]={nodes,edges,theme:nt,grid:d.grid!==false};if(d.viewport&&['x','y','z'].every(k=>Number.isFinite(d.viewport[k])))result.documents[task.id].viewport={x:d.viewport.x,y:d.viewport.y,z:val(d.viewport.z,MIN_ZOOM,MAX_ZOOM)};
  result.answers[task.id]={};for(const k of task.answers)result.answers[task.id][k]=String(input.answers?.[task.id]?.[k]||'').slice(0,50000);
  }return result;

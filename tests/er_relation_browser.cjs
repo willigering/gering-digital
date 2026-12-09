@@ -205,6 +205,9 @@ async function run() {
     assert.ok(await page.evaluate(()=>window.draggedElement.isConnected));
     await page.mouse.up();
 
+    const snapped=await first.evaluate(el=>[el.transform.baseVal.getItem(0).matrix.e,el.transform.baseVal.getItem(0).matrix.f]);
+    assert.deepEqual(snapped.map(n=>n%24),[0,0],'the moved shape snaps to the default grid on release');
+
     const x2=area.x+area.width*.75,y2=area.y+area.height*.55;
     await page.locator('[data-shape=relation]').press('Enter');
     await page.mouse.click(x2,y2);
@@ -234,6 +237,21 @@ async function run() {
     assert.ok((await canvas.boundingBox()).width>=370);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
 
+    await page.setViewportSize({width:1440,height:900});
+    const boardWrap=page.locator('#boardwrap');
+    const background=page.locator('#workshopBackgroundSelect');
+    assert.equal(await boardWrap.getAttribute('data-background-image'),null);
+    await page.locator('#canvasSettings').click();
+    assert.equal(await background.inputValue(),'');
+    assert.equal(await background.locator('option').count(),5);
+    await background.selectOption('codd-server');
+    assert.equal(await boardWrap.getAttribute('data-background-image'),'codd-server');
+    assert.match(await boardWrap.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/codd-server\.webp/);
+    await page.reload();
+    assert.equal(await boardWrap.getAttribute('data-background-image'),'codd-server');
+    await page.locator('#canvasSettings').click();
+    await background.selectOption('');
+    assert.equal(await boardWrap.getAttribute('data-background-image'),null);
     assert.deepEqual(errors, []);
     console.log('ER-Werkstatt: Altprojekt, Schema, Kardinalitäten, Zeilenverweise, Sharding und Grafikexporte geprüft.');
   } finally {
