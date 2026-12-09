@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C# · Cheatsheets for Work · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=2">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
 <script src="cheat-sheet-work-fit.js" defer></script>
 </head>
 <body class="work-page work-poster" style="--work-accent:#a8b8ff">
@@ -18,39 +18,44 @@
   <a href="cheat-sheet-work-csharp-details.html">Ausführliche Beispiele ↗</a>
  </nav>
 </header>
+<ul class="work-key" aria-label="Farblegende">
+ <li class="work-key-command">Befehl / Thema</li>
+ <li class="work-key-meaning">Bedeutung</li>
+ <li class="work-key-syntax">Schreibweise</li>
+</ul>
 <div class="work-p-grid">
 <section class="work-p-column"><h2>Zeichen</h2><dl>
-<div><dt>Semikolon</dt><dd><code>int port = 443;</code><span>Nach Zuweisung und Aufruf, nicht vor dem if-Block.</span></dd></div>
-<div><dt>Komma</dt><dd><code>Math.Max(12, 25)</code><span>Trennt Werte; Dezimalpunkt: 12.50m.</span></dd></div>
-<div><dt>Text und Zeichen</dt><dd><code>&quot;Hallo&quot; · &#39;H&#39; · $&quot;Port: {port}&quot;</code><span>string doppelt, char einfach, $ setzt Werte ein.</span></dd></div>
-<div><dt>Klammern</dt><dd><code>(port &gt; 0) · { … } · ports[0]</code><span>Bedingung, Block, Index ab 0.</span></dd></div>
-<div><dt>Vergleich und Kommentar</dt><dd><code>= · == · != · // Text</code><span>Zuweisen, vergleichen, ungleich, kommentieren.</span></dd></div>
+<div><dt>Semikolon</dt><dd><span class="work-meaning">Nach Zuweisung und Aufruf, nicht vor dem if-Block.</span><code>int port = 443;</code></dd></div>
+<div><dt>Komma</dt><dd><span class="work-meaning">Trennt Werte; Dezimalpunkt: 12.50m.</span><code>Math.Max(12, 25)</code></dd></div>
+<div><dt>Text und Zeichen</dt><dd><span class="work-meaning">string doppelt, char einfach, $ setzt Werte ein.</span><code>&quot;Hallo&quot; · &#39;H&#39; · $&quot;Port: {port}&quot;</code></dd></div>
+<div><dt>Klammern</dt><dd><span class="work-meaning">Bedingung, Block, Index ab 0.</span><code>(port &gt; 0) · { … } · ports[0]</code></dd></div>
+<div><dt>Vergleich und Kommentar</dt><dd><span class="work-meaning">Zuweisen, vergleichen, ungleich, kommentieren.</span><code>= · == · != · // Text</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Werte</h2><dl>
-<div><dt>Typen</dt><dd><code>int · double · decimal · bool · string</code><span>Ganze Zahl, Messwert, Geld, wahr/falsch, Text.</span></dd></div>
-<div><dt>Ein- und Ausgabe</dt><dd><code>Console.ReadLine() · Console.WriteLine(port);</code><span>Text lesen bzw. mit Zeilenumbruch ausgeben.</span></dd></div>
-<div><dt>Eingabe prüfen</dt><dd><code>int.TryParse(text, out int n)</code><span>Erfolg prüfen. int.Parse wirft bei ungültigem Text.</span></dd></div>
-<div><dt>Werte umwandeln</dt><dd><code>Convert.ToInt32(3.8) · (int)3.8</code><span>Ergibt 4 (runden) bzw. 3 (abschneiden).</span></dd></div>
-<div><dt>Rechnen und Ersatz</dt><dd><code>7 % 2 · 7.0 / 2 · text ?? &quot;–&quot;</code><span>Rest, echte Division, Ersatz für null.</span></dd></div>
+<div><dt>Typen</dt><dd><span class="work-meaning">Ganze Zahl, Messwert, Geld, wahr/falsch, Text.</span><code>int · double · decimal · bool · string</code></dd></div>
+<div><dt>ReadLine / WriteLine</dt><dd><span class="work-meaning">Text lesen bzw. mit Zeilenumbruch ausgeben.</span><code>Console.ReadLine() · Console.WriteLine(port);</code></dd></div>
+<div><dt>TryParse / Parse</dt><dd><span class="work-meaning">Erfolg prüfen. int.Parse wirft bei ungültigem Text.</span><code>int.TryParse(text, out int n)</code></dd></div>
+<div><dt>Convert.To…</dt><dd><span class="work-meaning">Ergibt 4 (runden) bzw. 3 (abschneiden).</span><code>Convert.ToInt32(3.8) · (int)3.8</code></dd></div>
+<div><dt>Rechnen und Ersatz</dt><dd><span class="work-meaning">Rest, echte Division, Ersatz für null.</span><code>7 % 2 · 7.0 / 2 · text ?? &quot;–&quot;</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Verzweigen</h2><dl>
-<div><dt>Bedingung</dt><dd><code>if (port &gt; 0) { … } else { … }</code><span>Fälle unterscheiden; else if ergänzt weitere.</span></dd></div>
-<div><dt>Logik</dt><dd><code>a &amp;&amp; b · a || b · !a</code><span>Und, oder, nicht.</span></dd></div>
-<div><dt>Zählerschleife</dt><dd><code>for (int i = 0; i &lt; a.Length; i++)</code><span>Semikolons im Schleifenkopf; Index verwenden.</span></dd></div>
-<div><dt>Elementschleife</dt><dd><code>foreach (int n in a) { … }</code><span>Alle Elemente einzeln verarbeiten.</span></dd></div>
-<div><dt>Bedingte Schleife</dt><dd><code>while (ok) { … }</code><span>do { … } while (ok); läuft mindestens einmal.</span></dd></div>
+<div><dt>if / else</dt><dd><span class="work-meaning">Fälle unterscheiden; else if ergänzt weitere.</span><code>if (port &gt; 0) { … } else { … }</code></dd></div>
+<div><dt>Logik</dt><dd><span class="work-meaning">Und, oder, nicht.</span><code>a &amp;&amp; b · a || b · !a</code></dd></div>
+<div><dt>for</dt><dd><span class="work-meaning">Semikolons im Schleifenkopf; Index verwenden.</span><code>for (int i = 0; i &lt; a.Length; i++)</code></dd></div>
+<div><dt>foreach</dt><dd><span class="work-meaning">Alle Elemente einzeln verarbeiten.</span><code>foreach (int n in a) { … }</code></dd></div>
+<div><dt>while</dt><dd><span class="work-meaning">do { … } while (ok); läuft mindestens einmal.</span><code>while (ok) { … }</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Sammlungen</h2><dl>
-<div><dt>Array</dt><dd><code>int[] ports = { 80, 443 };</code><span>Feste Länge; .Length und Index.</span></dd></div>
-<div><dt>Liste</dt><dd><code>var a = new List&lt;int&gt;(); a.Add(443);</code><span>Wächst; .Count liefert die Anzahl.</span></dd></div>
-<div><dt>Schlüssel und Wert</dt><dd><code>dict.TryGetValue(443, out var name)</code><span>Dictionary: sicher am Schlüssel nachschlagen.</span></dd></div>
-<div><dt>LINQ</dt><dd><code>a.Where(n =&gt; n &gt; 0).ToList()</code><span>Filtern; Select formt Werte um.</span></dd></div>
+<div><dt>T[]</dt><dd><span class="work-meaning">Feste Länge; .Length und Index.</span><code>int[] ports = { 80, 443 };</code></dd></div>
+<div><dt>List&lt;T&gt;</dt><dd><span class="work-meaning">Wächst; .Count liefert die Anzahl.</span><code>var a = new List&lt;int&gt;(); a.Add(443);</code></dd></div>
+<div><dt>Dictionary&lt;TKey, TValue&gt;</dt><dd><span class="work-meaning">Dictionary: sicher am Schlüssel nachschlagen.</span><code>dict.TryGetValue(443, out var name)</code></dd></div>
+<div><dt>LINQ</dt><dd><span class="work-meaning">Filtern; Select formt Werte um.</span><code>a.Where(n =&gt; n &gt; 0).ToList()</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Bausteine</h2><dl>
-<div><dt>Methode</dt><dd><code>static int Quadrat(int n) { return n * n; }</code><span>Wert zurückgeben; void ohne Rückgabewert.</span></dd></div>
-<div><dt>Objekt</dt><dd><code>new Host { Name = &quot;srv01&quot; }</code><span>Klasse bündelt Daten und Verhalten.</span></dd></div>
-<div><dt>Fehler und Dateien</dt><dd><code>try { … } catch (IOException e) { … }</code><span>Erwartete Dateifehler um File.ReadAllText abfangen.</span></dd></div>
-<div><dt>Starten</dt><dd><code>dotnet new console · dotnet run</code><span>Im Terminal ein Projekt anlegen und ausführen.</span></dd></div>
+<div><dt>Methode</dt><dd><span class="work-meaning">Wert zurückgeben; void ohne Rückgabewert.</span><code>static int Quadrat(int n) { return n * n; }</code></dd></div>
+<div><dt>class / new</dt><dd><span class="work-meaning">Klasse bündelt Daten und Verhalten.</span><code>new Host { Name = &quot;srv01&quot; }</code></dd></div>
+<div><dt>try / catch / File</dt><dd><span class="work-meaning">Erwartete Dateifehler um File.ReadAllText abfangen.</span><code>try { … } catch (IOException e) { … }</code></dd></div>
+<div><dt>dotnet run</dt><dd><span class="work-meaning">Im Terminal ein Projekt anlegen und ausführen.</span><code>dotnet new console · dotnet run</code></dd></div>
 </dl></section>
 </div>
 </main>
