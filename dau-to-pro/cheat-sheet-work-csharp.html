@@ -5,62 +5,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C# · Befehle &amp; Syntax · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=6">
+<link rel="stylesheet" href="cheat-sheet.css?v=20261117-bg-2">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=7">
 </head>
-<body class="work-page work-command-sheet" style="--work-accent:#a8b8ff">
-<main class="work-main" id="oben">
-<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
-<header class="work-hero">
-<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
-<h1>C#</h1>
-<p>C# · .NET 8 · Program.cs</p>
-</header>
-<nav class="work-nav work-pages" aria-label="C#-Arbeitsblätter">
+<body class="work-page work-command-sheet reading-sheet work-pocket" style="--work-accent:#a8b8ff;--sheet-tone:var(--work-accent);--tone:var(--work-accent)">
+<div class="sheet-backdrop" aria-hidden="true" style="--sheet-image:url('../assets/dau-backgrounds/circuit-1536.webp');--sheet-image-mobile:url('../assets/dau-backgrounds/circuit-768.webp')"></div>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topline">
+      <a class="back" href="cheat-sheet-work.html">← CHEATSHEETS FOR WORK</a>
+      <span class="brand">DAU TO PRO <b>/ POCKET GUIDES</b></span>
+    </div>
+    <nav class="work-nav work-pages" aria-label="C#-Arbeitsblätter">
 <a href="cheat-sheet-work-csharp.html" aria-current="page">1. Befehle &amp; Syntax</a>
 <a href="cheat-sheet-work-csharp-guide.html">2. Schritt für Schritt</a>
 <a href="cheat-sheet-work-csharp-details.html">3. Praxisbeispiele</a>
 </nav>
-<nav class="work-nav work-jump work-category-links" aria-label="Themen auf dieser Seite">
+    <nav class="sheet-jump work-jump work-category-links" aria-label="Themen auf dieser Seite">
 <a href="#thema-1" style="--category:#7ce4d1">Zeichen</a>
 <a href="#thema-2" style="--category:#ffd086">Werte</a>
 <a href="#thema-3" style="--category:#aabcfb">Verzweigen</a>
 <a href="#thema-4" style="--category:#a9e3ad">Sammlungen</a>
 <a href="#thema-5" style="--category:#d1baff">Bausteine</a>
 </nav>
+  </div>
+</header>
+<main class="work-main wrap" id="oben">
+<header class="detail-header work-sheet-heading">
+<h1>C#</h1>
+<p>C# · .NET 8 · Program.cs</p>
+</header>
 <ul class="work-key" aria-label="Farblegende">
  <li class="work-key-command">Befehl / Thema</li>
  <li class="work-key-meaning">Bedeutung</li>
  <li class="work-key-syntax">Schreibweise</li>
 </ul>
 <div class="work-p-grid">
-<section class="work-p-column" id="thema-1" style="--category:#7ce4d1"><h2>Zeichen</h2><dl>
+<section class="work-p-column sheet-panel" id="thema-1" style="--category:#7ce4d1"><h2>Zeichen</h2><dl>
 <div><dt>Semikolon</dt><dd><span class="work-meaning">Nach Zuweisung und Aufruf, nicht vor dem if-Block.</span><code>int port = 443;</code></dd></div>
 <div><dt>Komma</dt><dd><span class="work-meaning">Trennt Werte; Dezimalpunkt: 12.50m.</span><code>Math.Max(12, 25)</code></dd></div>
 <div><dt>Text und Zeichen</dt><dd><span class="work-meaning">string doppelt, char einfach, $ setzt Werte ein.</span><code>&quot;Hallo&quot; · &#39;H&#39; · $&quot;Port: {port}&quot;</code></dd></div>
 <div><dt>Klammern</dt><dd><span class="work-meaning">Bedingung, Block, Index ab 0.</span><code>(port &gt; 0) · { … } · ports[0]</code></dd></div>
 <div><dt>Vergleich und Kommentar</dt><dd><span class="work-meaning">Zuweisen, vergleichen, ungleich, kommentieren.</span><code>= · == · != · // Text</code></dd></div>
 </dl></section>
-<section class="work-p-column" id="thema-2" style="--category:#ffd086"><h2>Werte</h2><dl>
+<section class="work-p-column sheet-panel" id="thema-2" style="--category:#ffd086"><h2>Werte</h2><dl>
 <div><dt>Typen</dt><dd><span class="work-meaning">Ganze Zahl, Messwert, Geld, wahr/falsch, Text.</span><code>int · double · decimal · bool · string</code></dd></div>
 <div><dt>ReadLine / WriteLine</dt><dd><span class="work-meaning">Text lesen bzw. mit Zeilenumbruch ausgeben.</span><code>Console.ReadLine() · Console.WriteLine(port);</code></dd></div>
 <div><dt>TryParse / Parse</dt><dd><span class="work-meaning">Erfolg prüfen. int.Parse wirft bei ungültigem Text.</span><code>int.TryParse(text, out int n)</code></dd></div>
 <div><dt>Convert.To…</dt><dd><span class="work-meaning">Ergibt 4 (runden) bzw. 3 (abschneiden).</span><code>Convert.ToInt32(3.8) · (int)3.8</code></dd></div>
 <div><dt>Rechnen und Ersatz</dt><dd><span class="work-meaning">Rest, echte Division, Ersatz für null.</span><code>7 % 2 · 7.0 / 2 · text ?? &quot;–&quot;</code></dd></div>
 </dl></section>
-<section class="work-p-column" id="thema-3" style="--category:#aabcfb"><h2>Verzweigen</h2><dl>
+<section class="work-p-column sheet-panel" id="thema-3" style="--category:#aabcfb"><h2>Verzweigen</h2><dl>
 <div><dt>if / else</dt><dd><span class="work-meaning">Fälle unterscheiden; else if ergänzt weitere.</span><code>if (port &gt; 0) { … } else { … }</code></dd></div>
 <div><dt>Logik</dt><dd><span class="work-meaning">Und, oder, nicht.</span><code>a &amp;&amp; b · a || b · !a</code></dd></div>
 <div><dt>for</dt><dd><span class="work-meaning">Semikolons im Schleifenkopf; Index verwenden.</span><code>for (int i = 0; i &lt; a.Length; i++)</code></dd></div>
 <div><dt>foreach</dt><dd><span class="work-meaning">Alle Elemente einzeln verarbeiten.</span><code>foreach (int n in a) { … }</code></dd></div>
 <div><dt>while</dt><dd><span class="work-meaning">do { … } while (ok); läuft mindestens einmal.</span><code>while (ok) { … }</code></dd></div>
 </dl></section>
-<section class="work-p-column" id="thema-4" style="--category:#a9e3ad"><h2>Sammlungen</h2><dl>
+<section class="work-p-column sheet-panel" id="thema-4" style="--category:#a9e3ad"><h2>Sammlungen</h2><dl>
 <div><dt>T[]</dt><dd><span class="work-meaning">Feste Länge; .Length und Index.</span><code>int[] ports = { 80, 443 };</code></dd></div>
 <div><dt>List&lt;T&gt;</dt><dd><span class="work-meaning">Wächst; .Count liefert die Anzahl.</span><code>var a = new List&lt;int&gt;(); a.Add(443);</code></dd></div>
 <div><dt>Dictionary&lt;TKey, TValue&gt;</dt><dd><span class="work-meaning">Dictionary: sicher am Schlüssel nachschlagen.</span><code>dict.TryGetValue(443, out var name)</code></dd></div>
 <div><dt>LINQ</dt><dd><span class="work-meaning">Filtern; Select formt Werte um.</span><code>a.Where(n =&gt; n &gt; 0).ToList()</code></dd></div>
 </dl></section>
-<section class="work-p-column" id="thema-5" style="--category:#d1baff"><h2>Bausteine</h2><dl>
+<section class="work-p-column sheet-panel" id="thema-5" style="--category:#d1baff"><h2>Bausteine</h2><dl>
 <div><dt>Methode</dt><dd><span class="work-meaning">Wert zurückgeben; void ohne Rückgabewert.</span><code>static int Quadrat(int n) { return n * n; }</code></dd></div>
 <div><dt>class / new</dt><dd><span class="work-meaning">Klasse bündelt Daten und Verhalten.</span><code>new Host { Name = &quot;srv01&quot; }</code></dd></div>
 <div><dt>try / catch / File</dt><dd><span class="work-meaning">Erwartete Dateifehler um File.ReadAllText abfangen.</span><code>try { … } catch (IOException e) { … }</code></dd></div>
