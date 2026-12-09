@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python · Bestände aus einer Liste filtern · Cheatsheets for Work</title>
+<link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
+</head>
+<body class="work-page" style="--work-accent:#ffd086">
+<main class="work-main" id="oben">
+<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
+<header class="work-hero"><h1>Python · Bestände aus einer Liste filtern</h1></header>
+<nav class="work-nav" aria-label="Python-Spickzettel"><a href="cheat-sheet-work-python.html">Kompaktblatt</a><a href="cheat-sheet-work-python-guide.html" aria-current="page">Schritt-für-Schritt-Anleitung</a><a href="cheat-sheet-work-python-details.html">Weitere Beispiele</a></nav>
+<nav class="work-nav work-jump" aria-label="Schritte der Anleitung">
+<a href="#datei">1. Python-Datei anlegen</a>
+<a href="#programm">2. Liste durchsuchen und Ergebnisse ausgeben</a>
+<a href="#ausgabe">3. Skript ausführen</a>
+</nav>
+<section class="work-section" id="datei" aria-labelledby="datei-titel">
+<h2 id="datei-titel">1. Python-Datei anlegen</h2>
+<div class="work-card">
+<p>Speichere das vollständige Beispiel aus dem nächsten Abschnitt als <code>lager.py</code>. Die Liste <code>artikel</code> enthält drei Wörterbücher. In jedem stehen der Name und der Bestand eines Artikels.</p>
+
+
+</div>
+</section>
+<section class="work-section" id="programm" aria-labelledby="programm-titel">
+<h2 id="programm-titel">2. Liste durchsuchen und Ergebnisse ausgeben</h2>
+<div class="work-card">
+<p><code>input()</code> liest Text. <code>int()</code> wandelt ihn in eine ganze Zahl um. <code>except ValueError</code> fängt ungültigen Zahlentext ab. Im <code>else</code>-Block läuft die Funktion weiter, wenn die Umwandlung gelungen ist.</p>
+<pre><code>artikel = [
+    {"name": "Netzwerkkabel", "bestand": 12},
+    {"name": "Switch", "bestand": 5},
+    {"name": "USB-Adapter", "bestand": 0},
+]
+
+def zeige_niedrigen_bestand(liste, grenze):
+    for eintrag in liste:
+        if eintrag["bestand"] &lt; grenze:
+            print(f'{eintrag["name"]}: {eintrag["bestand"]} Stück')
+
+try:
+    grenze = int(input("Mindestbestand: "))
+except ValueError:
+    print("Bitte eine ganze Zahl eingeben.")
+else:
+    zeige_niedrigen_bestand(artikel, grenze)</code></pre>
+<div style="margin-top:.7rem">Die Funktion durchläuft mit <code>for</code> jeden Eintrag. Sie gibt nur Artikel unterhalb der eingegebenen Grenze aus. Nach <code>def</code>, <code>for</code>, <code>if</code>, <code>try</code>, <code>except</code> und <code>else</code> steht ein Doppelpunkt. Jeder zugehörige Block wird um vier Leerzeichen eingerückt.</div>
+</div>
+</section>
+<section class="work-section" id="ausgabe" aria-labelledby="ausgabe-titel">
+<h2 id="ausgabe-titel">3. Skript ausführen</h2>
+<div class="work-card">
+<p>Starte die Datei im Editor oder im Windows-Terminal aus ihrem Ordner. Gib <code>6</code> als Mindestbestand ein.</p>
+<pre><code>py lager.py</code></pre>
+<div style="margin-top:.7rem">Erwartete Ausgabe nach der Eingabe:<pre><code>Switch: 5 Stück
+USB-Adapter: 0 Stück</code></pre></div>
+</div>
+</section>
+<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-python-details.html">Weitere Python-Beispiele ↗</a></footer>
+</main>
+</body>
+</html>
