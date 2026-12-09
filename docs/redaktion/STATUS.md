@@ -339,3 +339,9 @@ Prüfstatus: JavaScript-Syntax lokal geprüft. Lokale PHP-Ausführung nicht verf
 ### 05.12.2026 – Chen-Kardinalitäten an der Entität
 Gezielte Bedienungsänderung: pro Entität–Beziehung-Verbindung eine Kardinalität nahe der Entität, unabhängig von Zeichenrichtung. Vorhandene Werte am Beziehungsende werden übernommen; vorhandener Entitätswert hat Vorrang. Kontextmenü, Dialog, Picker, Tastatur und SVG verwenden dieselbe Darstellung. Tabellenverbindungen behalten zwei Enden. Kein vollständiger Redaktionsdurchlauf.
 Prüfung: Chromium-Browsertest für beide Zeichenrichtungen, Altprojekt, Position, Dialog und Shift+N erfolgreich. Bestehender er_relation_browser.cjs mit lokalem Chromium erfolgreich; eingebettete Skripte syntaktisch geprüft. Deployment/Liveprüfung noch offen.
+
+## 09.12.2026 – ER- und Relationen-Werkstatt
+
+- Technische Überarbeitung der Zeichenfläche. Formen folgen beim Ziehen dem Zeiger. Raster und Ausrichtung greifen beim Loslassen. Beim Verschieben bleiben die SVG-Kacheln erhalten.
+- Links und rechts lassen sich unabhängig einklappen. Kardinalitäten erscheinen nach Auswahl einer vorhandenen Verbindung.
+- Chromium-Regression erfolgreich. Geprüft wurden Ziehen aus der Palette, Zeigerversatz, Vorschau, Verbindungen und Seitenleisten bei Desktop- und Smartphone-Breite sowie vorhandene Tests für Projekte, Tabellen, Kardinalitäten und Exporte.

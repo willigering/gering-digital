@@ -156,6 +156,73 @@ async function run() {
     await page.locator('#coddTaskStart').click();
     assert.equal(await given.count(), 1);
     assert.equal(await page.locator('#nodes > g').count(), 5);
+    // Chen palette, pointer tracking, independent panels and explicit edge editing.
+    await page.locator('#chenExperiment').click();
+    const canvas=page.locator('#canvas');
+    const left=page.locator('[aria-controls=taskPanel]');
+    const right=page.locator('[aria-controls=coddPanel]');
+    const initial=await canvas.boundingBox();
+    await right.click();
+    assert.equal(await right.getAttribute('aria-expanded'),'false');
+    assert.ok((await canvas.boundingBox()).width>initial.width);
+    await left.click();
+    assert.ok((await canvas.boundingBox()).width>initial.width+300);
+    await left.press('Enter');
+    assert.equal(await page.locator('#taskPanel').isVisible(),true);
+
+    const shape=await page.locator('[data-shape=entity]').boundingBox();
+    const area=await canvas.boundingBox();
+    const x=area.x+area.width*.32,y=area.y+area.height*.5;
+    await page.mouse.move(shape.x+shape.width/2,shape.y+shape.height/2);
+    await page.mouse.down();
+    await page.mouse.move(x,y,{steps:10});
+    const ghost=await page.locator('#placementGhost').boundingBox();
+    assert.ok(Math.abs(ghost.x+ghost.width/2-x)<1);
+    assert.ok(Math.abs(ghost.y+ghost.height/2-y)<1);
+    await page.mouse.up();
+    assert.equal(await page.locator('#placementGhost').isVisible(),false);
+    assert.equal(await page.locator('#edgeQuickTools').isVisible(),false);
+
+    const first=page.locator('#nodes > g').first();
+    const body=await first.locator('.body').boundingBox();
+    const cx=body.x+body.width/2,cy=body.y+body.height/2;
+    await page.mouse.move(cx,cy);
+    await page.mouse.down();
+    await first.evaluate(el=>{window.draggedElement=el;});
+    await page.mouse.move(cx+61,cy-33,{steps:8});
+    await page.waitForFunction(({cx,cy})=>{
+      const r=window.draggedElement.querySelector('.body').getBoundingClientRect();
+      return Math.abs(r.x+r.width/2-cx-61)<2 && Math.abs(r.y+r.height/2-cy+33)<2;
+    },{cx,cy});
+    assert.ok(await page.evaluate(()=>window.draggedElement.isConnected));
+    await page.mouse.up();
+
+    const x2=area.x+area.width*.75,y2=area.y+area.height*.55;
+    await page.locator('[data-shape=relation]').press('Enter');
+    await page.mouse.click(x2,y2);
+    const second=page.locator('#nodes > g').nth(1);
+    const end=await second.locator('.body').boundingBox();
+    await first.locator('.body').hover();
+    const port=await first.getByLabel('Verbinden: rechts').locator('.portHit').boundingBox();
+    await page.mouse.move(port.x+port.width/2,port.y+port.height/2);
+    await page.mouse.down();
+    await page.mouse.move(end.x+end.width/2,end.y+end.height/2,{steps:8});
+    await page.mouse.up();
+    assert.equal(await page.locator('#lines .connection').count(),1);
+    assert.equal(await page.locator('#edgeQuickTools').isVisible(),false);
+    await page.locator('#lines .connection').dispatchEvent('pointerdown',{button:0});
+    assert.equal(await page.locator('#edgeQuickTools').isVisible(),true);
+
+    await page.setViewportSize({width:390,height:844});
+    await right.click();
+    assert.equal(await page.locator('#coddPanel').isVisible(),true);
+    await left.click();
+    await right.click();
+    assert.equal(await page.locator('#taskPanel').isVisible(),false);
+    assert.equal(await page.locator('#coddPanel').isVisible(),false);
+    assert.ok((await canvas.boundingBox()).width>=370);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+
     assert.deepEqual(errors, []);
     console.log('ER-Werkstatt: Altprojekt, Schema, Kardinalitäten, Zeilenverweise, Sharding und Grafikexporte geprüft.');
   } finally {
