@@ -5,30 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C# · Schritt für Schritt · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=6">
+<link rel="stylesheet" href="cheat-sheet.css?v=20261117-bg-2">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=7">
 </head>
-<body class="work-page" style="--work-accent:#a8b8ff">
-<main class="work-main" id="oben">
-<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
-<header class="work-hero">
-<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
-<h1>C#</h1>
-<p>C# · .NET 8 · Program.cs</p>
-</header>
-<nav class="work-nav work-pages" aria-label="C#-Arbeitsblätter">
+<body class="work-page reading-sheet work-pocket" style="--work-accent:#a8b8ff;--sheet-tone:var(--work-accent);--tone:var(--work-accent)">
+<div class="sheet-backdrop" aria-hidden="true" style="--sheet-image:url('../assets/dau-backgrounds/circuit-1536.webp');--sheet-image-mobile:url('../assets/dau-backgrounds/circuit-768.webp')"></div>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topline">
+      <a class="back" href="cheat-sheet-work.html">← CHEATSHEETS FOR WORK</a>
+      <span class="brand">DAU TO PRO <b>/ POCKET GUIDES</b></span>
+    </div>
+    <nav class="work-nav work-pages" aria-label="C#-Arbeitsblätter">
 <a href="cheat-sheet-work-csharp.html">1. Befehle &amp; Syntax</a>
 <a href="cheat-sheet-work-csharp-guide.html" aria-current="page">2. Schritt für Schritt</a>
 <a href="cheat-sheet-work-csharp-details.html">3. Praxisbeispiele</a>
 </nav>
-<nav class="work-nav work-jump" aria-label="Schritte der Anleitung">
+    <nav class="sheet-jump work-jump" aria-label="Schritte der Anleitung">
 <a href="#projekt">1. Konsolenprojekt starten</a>
 <a href="#programm">2. Eingabe prüfen und eine Methode aufrufen</a>
 <a href="#ausgabe">3. Programm ausführen</a>
 <a href="#umwandeln">Eingaben und Datentypen umwandeln</a>
 </nav>
+  </div>
+</header>
+<main class="work-main wrap" id="oben">
+<header class="detail-header work-sheet-heading">
+<h1>C#</h1>
+<p>C# · .NET 8 · Program.cs</p>
+</header>
 <section class="work-section" id="projekt" aria-labelledby="projekt-titel">
 <h2 id="projekt-titel">1. Konsolenprojekt starten</h2>
-<div class="work-card">
+<div class="work-card sheet-panel">
 <p>Öffne in deinem C#-Editor ein Konsolenprojekt. Im Terminal kannst du in einem neuen, leeren Ordner mit dem .NET SDK ein Projekt anlegen. Öffne anschließend <code>Program.cs</code>.</p>
 <pre><code>dotnet new console</code></pre>
 
@@ -36,7 +44,7 @@
 </section>
 <section class="work-section" id="programm" aria-labelledby="programm-titel">
 <h2 id="programm-titel">2. Eingabe prüfen und eine Methode aufrufen</h2>
-<div class="work-card">
+<div class="work-card sheet-panel">
 <p>Ersetze den Inhalt von <code>Program.cs</code> durch das vollständige Beispiel. <code>ReadLine()</code> liest Text. <code>int.TryParse</code> liefert <code>true</code>, wenn die Umwandlung klappt, und legt die Zahl in <code>port</code> ab. <code>||</code> verbindet die drei Fehlerfälle. <code>return</code> beendet das Programm, wenn die Eingabe ungültig ist.</p>
 <pre><code>Console.Write("Port eingeben: ");
 string eingabe = Console.ReadLine() ?? "";
@@ -63,7 +71,7 @@ static string BeschreibePort(int port)
 </section>
 <section class="work-section" id="ausgabe" aria-labelledby="ausgabe-titel">
 <h2 id="ausgabe-titel">3. Programm ausführen</h2>
-<div class="work-card">
+<div class="work-card sheet-panel">
 <p>Starte es im Editor oder führe den Befehl im Projektordner aus. Probiere zuerst <code>443</code>, dann bei einem neuen Start <code>abc</code> oder <code>70000</code>.</p>
 <pre><code>dotnet run</code></pre>
 <div style="margin-top:.7rem">Bei 443 erscheint <code>Port 443: typischer HTTPS-Port.</code> Bei den anderen Eingaben erscheint der Hinweis auf den erlaubten Zahlenbereich.</div>
@@ -72,7 +80,7 @@ static string BeschreibePort(int port)
 <section class="work-section" id="umwandeln" aria-labelledby="umwandeln-titel">
 <h2 id="umwandeln-titel">Eingaben und Datentypen umwandeln</h2>
 <div class="work-grid">
-<div class="work-card"><h3>int.Parse und int.TryParse</h3>
+<div class="work-card sheet-panel"><h3>int.Parse und int.TryParse</h3>
 <p>Nimm <code>int.Parse</code>, wenn du garantiert gültigen Zahlentext hast. Bei Benutzereingaben hilft dir <code>int.TryParse</code>, einen ungültigen Text oder einen zu großen Wert abzufangen. Der <code>out</code>-Parameter enthält bei Erfolg die Zahl.</p>
 <pre><code>int festeZahl = int.Parse(&quot;12&quot;);
 string? eingabe = Console.ReadLine();
@@ -85,7 +93,7 @@ else
 {
     Console.WriteLine(&quot;Bitte eine ganze Zahl eingeben.&quot;);
 }</code></pre></div>
-<div class="work-card"><h3>Convert.ToInt32, Cast und Convert.ToDecimal</h3>
+<div class="work-card sheet-panel"><h3>Convert.ToInt32, Cast und Convert.ToDecimal</h3>
 <p>Bei <code>double</code> rundet <code>Convert.ToInt32</code> auf die nächste ganze Zahl, bei exakt .5 zur geraden Zahl. Ein Cast zu <code>int</code> schneidet die Nachkommastellen ab. Für Preise nutze <code>decimal</code>. Die explizite <code>de-DE</code>-Kultur liest das Dezimalkomma.</p>
 <pre><code>Console.WriteLine(Convert.ToInt32(3.5)); // 4
 Console.WriteLine(Convert.ToInt32(2.5)); // 2
