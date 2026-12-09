@@ -17,6 +17,7 @@
 <a href="#datenbank">2. CREATE DATABASE und USE</a>
 <a href="#tabelle">3. CREATE TABLE</a>
 <a href="#einzelzeile">4. INSERT INTO · eine Zeile</a>
+<a href="#objektiv-id">Beispiel mit objektiv_ID</a>
 <a href="#mehrere">5. INSERT INTO · mehrere Zeilen und Standardwert</a>
 <a href="#kontrolle">6. SELECT · Einträge kontrollieren</a>
 <a href="#aendern">7. UPDATE · genau eine Zeile ändern</a>
@@ -60,6 +61,20 @@ SELECT DATABASE();</code></pre>
 <pre><code>INSERT INTO artikel (id, name, preis, bestand)
 VALUES (1, 'Netzwerkkabel', 4.50, 12);</code></pre>
 <div style="margin-top:.7rem">Die 1 landet in <code>id</code>, der Text in <code>name</code>, 4.50 in <code>preis</code> und 12 in <code>bestand</code>.</div>
+</div>
+</section>
+<section class="work-section" id="objektiv-id" aria-labelledby="objektiv-id-titel">
+<h2 id="objektiv-id-titel">Beispiel mit objektiv_ID als Primärschlüssel</h2>
+<div class="work-card">
+<p>Dieses separate Beispiel verwendet eine vorhandene Tabelle <code>objektive</code> mit den Spalten <code>objektiv_ID</code> und <code>name</code>. Mit <code>SHOW CREATE TABLE objektive;</code> siehst du die tatsächlichen Spalten und ob die ID <code>AUTO_INCREMENT</code> hat.</p>
+<h3>INT ohne AUTO_INCREMENT</h3>
+<p>Gib eine freie ganze Zahl an. Die <code>1</code> ist der Wert für <code>objektiv_ID</code> und steht an der ersten Stelle, weil auch die ID in der Spaltenliste zuerst steht.</p>
+<pre><code>INSERT INTO objektive (objektiv_ID, name)
+VALUES (1, 'Canon 50mm');</code></pre>
+<h3 style="margin-top:.7rem">INT mit AUTO_INCREMENT</h3>
+<p>Lass <code>objektiv_ID</code> in der Spaltenliste und unter <code>VALUES</code> weg. Die Datenbank vergibt die ID beim Einfügen automatisch.</p>
+<pre><code>INSERT INTO objektive (name)
+VALUES ('Canon 50mm');</code></pre>
 </div>
 </section>
 <section class="work-section" id="mehrere" aria-labelledby="mehrere-titel">
