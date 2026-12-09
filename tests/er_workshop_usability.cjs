@@ -27,7 +27,7 @@ const root=path.join(__dirname,'..');
  });
  await page.addInitScript(()=>localStorage.setItem('erIntroOptions',JSON.stringify({intro:false})));
  await page.goto('http://workshop.test/');
- assert.match(await page.locator('#playgroundMode').innerText(),/Freies Experimentieren/);
+ assert.match(await page.locator('#workspaceResume option:checked').innerText(),/Freies Experimentieren/);
  assert.equal(await page.locator('#undoBtn').isVisible(),true);
  assert.equal(await page.locator('#redoBtn').isVisible(),true);
  // Both palettes work in the SAME free document.
@@ -46,13 +46,13 @@ const root=path.join(__dirname,'..');
  // Named save is an accessible page dialog and accurately identifies local-only storage.
  await page.locator('#exportJson').click();await page.locator('#projectNameInput').fill('Bedienungstest');await page.locator('#projectNameCommit').click();assert.equal(await page.locator('#projectNameDialog').isVisible(),false);assert.match(await page.locator('#saveStatus').innerText(),/Browser/);
  await page.locator('#taskPanel .side-task-tab summary').click();await page.locator('#chenTasks').selectOption('bibliothek'); // Selecting a preview must not switch.
- assert.match(await page.locator('#playgroundMode').innerText(),/Freies Experimentieren/);
+ assert.match(await page.locator('#workspaceResume option:checked').innerText(),/Freies Experimentieren/);
  await page.locator('#chenTaskStart').click();
- assert.match(await page.locator('#playgroundMode').innerText(),/Bibliotheksverwaltung/);if(process.env.ER_SCREENSHOTS)await page.screenshot({path:'/tmp/er-workshop-desktop.png'});
+ assert.match(await page.locator('#workspaceResume option:checked').innerText(),/Bibliotheksverwaltung/);if(process.env.ER_SCREENSHOTS)await page.screenshot({path:'/tmp/er-workshop-desktop.png'});
  assert.equal(await page.locator('.grade-button').isEnabled(),false);assert.match(await page.locator('.grade-login-hint').innerText(),/anmelden/);
  const order=await page.locator('#taskBody').evaluate(el=>[...el.children].map(c=>c.className));assert.ok(order.indexOf('assignment')<order.indexOf('task-context'));
  await page.locator('#taskFocus').click();await page.locator('#taskFocusDialog #taskBody').waitFor();await page.keyboard.press('Escape');await page.locator('.tasksScroll #taskBody').waitFor();
- await page.locator('[data-shape=entity]').click();const assignmentBoard=await page.locator('#canvas').boundingBox();await page.mouse.click(assignmentBoard.x+180,assignmentBoard.y+160);await page.getByRole('button',{name:'Text / Notiz',exact:true}).click();assert.match(await page.locator('#playgroundMode').innerText(),/Bibliotheksverwaltung/,'Text tool must not switch tasks');
+ await page.locator('[data-shape=entity]').click();const assignmentBoard=await page.locator('#canvas').boundingBox();await page.mouse.click(assignmentBoard.x+180,assignmentBoard.y+160);await page.getByRole('button',{name:'Text / Notiz',exact:true}).click();assert.match(await page.locator('#workspaceResume option:checked').innerText(),/Bibliotheksverwaltung/,'Text tool must not switch tasks');
  await page.locator('#chenExperiment').click();assert.equal(await page.locator('#nodes .node').count(),2);
  await page.locator('#undoBtn').click();assert.equal((await state()).documents.bibliothek.nodes.length,2,'Undo in one task preserves work in another');await page.locator('#redoBtn').click();assert.equal((await state()).documents.bibliothek.nodes.length,2);
  await page.reload();assert.equal(await page.locator('#nodes .node').count(),2);

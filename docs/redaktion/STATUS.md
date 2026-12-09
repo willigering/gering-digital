@@ -345,3 +345,6 @@ Prüfung: Chromium-Browsertest für beide Zeichenrichtungen, Altprojekt, Positio
 - Technische Überarbeitung der Zeichenfläche. Formen folgen beim Ziehen dem Zeiger. Raster und Ausrichtung greifen beim Loslassen. Beim Verschieben bleiben die SVG-Kacheln erhalten.
 - Links und rechts lassen sich unabhängig einklappen. Kardinalitäten erscheinen nach Auswahl einer vorhandenen Verbindung.
 - Chromium-Regression erfolgreich. Geprüft wurden Ziehen aus der Palette, Zeigerversatz, Vorschau, Verbindungen und Seitenleisten bei Desktop- und Smartphone-Breite sowie vorhandene Tests für Projekte, Tabellen, Kardinalitäten und Exporte.
+
+- Nach der Rückmeldung vom selben Tag sitzen die Einklapppfeile mittig an den Kanten des Zeichenfelds. Der Bedienhinweis steht unter der Fläche. Kardinalitäten werden über Rechtsklick oder Doppelklick auf eine Verbindung bearbeitet. Chromium-Regression für Position, Platzgewinn, Verbindungsziehen und bewusstes Öffnen des Editors bestanden.
+- Die Werkzeugleiste bündelt Zeichenwerkzeuge und Konvertierung. Speicherstatus und Bedienhinweis stehen unter der Fläche. Die Leiste bricht bei kleineren Breiten um.
