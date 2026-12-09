@@ -6,7 +6,7 @@
 <title>C# · Schritt für Schritt · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cheat-sheet.css?v=20261117-bg-2">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=7">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=8">
 </head>
 <body class="work-page reading-sheet work-pocket" style="--work-accent:#a8b8ff;--sheet-tone:var(--work-accent);--tone:var(--work-accent)">
 <div class="sheet-backdrop" aria-hidden="true" style="--sheet-image:url('../assets/dau-backgrounds/circuit-1536.webp');--sheet-image-mobile:url('../assets/dau-backgrounds/circuit-768.webp')"></div>
@@ -22,19 +22,20 @@
 <a href="cheat-sheet-work-csharp-details.html">3. Praxisbeispiele</a>
 </nav>
     <nav class="sheet-jump work-jump" aria-label="Schritte der Anleitung">
-<a href="#projekt">1. Konsolenprojekt starten</a>
-<a href="#programm">2. Eingabe prüfen und eine Methode aufrufen</a>
-<a href="#ausgabe">3. Programm ausführen</a>
-<a href="#umwandeln">Eingaben und Datentypen umwandeln</a>
+<a href="#projekt" style="--category:#7ce4d1">1. Konsolenprojekt starten</a>
+<a href="#programm" style="--category:#aabcfb">2. Eingabe prüfen und eine Methode aufrufen</a>
+<a href="#ausgabe" style="--category:#a9daff">3. Programm ausführen</a>
+<a href="#umwandeln" style="--category:#d1baff">Eingaben und Datentypen umwandeln</a>
 </nav>
   </div>
 </header>
-<main class="work-main wrap" id="oben">
+<main class="work-main wrap work-guide" id="oben">
 <header class="detail-header work-sheet-heading">
 <h1>C#</h1>
 <p>C# · .NET 8 · Program.cs</p>
 </header>
-<section class="work-section" id="projekt" aria-labelledby="projekt-titel">
+<div class="work-topic-grid">
+<section class="work-section sheet-panel" id="projekt" style="--category:#7ce4d1" aria-labelledby="projekt-titel">
 <h2 id="projekt-titel">1. Konsolenprojekt starten</h2>
 <div class="work-card sheet-panel">
 <p>Öffne in deinem C#-Editor ein Konsolenprojekt. Im Terminal kannst du in einem neuen, leeren Ordner mit dem .NET SDK ein Projekt anlegen. Öffne anschließend <code>Program.cs</code>.</p>
@@ -42,7 +43,7 @@
 
 </div>
 </section>
-<section class="work-section" id="programm" aria-labelledby="programm-titel">
+<section class="work-section sheet-panel" id="programm" style="--category:#aabcfb" aria-labelledby="programm-titel">
 <h2 id="programm-titel">2. Eingabe prüfen und eine Methode aufrufen</h2>
 <div class="work-card sheet-panel">
 <p>Ersetze den Inhalt von <code>Program.cs</code> durch das vollständige Beispiel. <code>ReadLine()</code> liest Text. <code>int.TryParse</code> liefert <code>true</code>, wenn die Umwandlung klappt, und legt die Zahl in <code>port</code> ab. <code>||</code> verbindet die drei Fehlerfälle. <code>return</code> beendet das Programm, wenn die Eingabe ungültig ist.</p>
@@ -69,7 +70,7 @@ static string BeschreibePort(int port)
 <div style="margin-top:.7rem">Bei einer gültigen Eingabe liefert <code>BeschreibePort</code> den Ausgabetext. Das <code>$</code> vor dem String setzt den Wert von <code>port</code> an der Stelle <code>{port}</code> ein. Geschweifte Klammern umschließen die Blöcke, Semikolons beenden einzelne Anweisungen.</div>
 </div>
 </section>
-<section class="work-section" id="ausgabe" aria-labelledby="ausgabe-titel">
+<section class="work-section sheet-panel" id="ausgabe" style="--category:#a9daff" aria-labelledby="ausgabe-titel">
 <h2 id="ausgabe-titel">3. Programm ausführen</h2>
 <div class="work-card sheet-panel">
 <p>Starte es im Editor oder führe den Befehl im Projektordner aus. Probiere zuerst <code>443</code>, dann bei einem neuen Start <code>abc</code> oder <code>70000</code>.</p>
@@ -77,7 +78,7 @@ static string BeschreibePort(int port)
 <div style="margin-top:.7rem">Bei 443 erscheint <code>Port 443: typischer HTTPS-Port.</code> Bei den anderen Eingaben erscheint der Hinweis auf den erlaubten Zahlenbereich.</div>
 </div>
 </section>
-<section class="work-section" id="umwandeln" aria-labelledby="umwandeln-titel">
+<section class="work-section sheet-panel" id="umwandeln" style="--category:#d1baff" aria-labelledby="umwandeln-titel">
 <h2 id="umwandeln-titel">Eingaben und Datentypen umwandeln</h2>
 <div class="work-grid">
 <div class="work-card sheet-panel"><h3>int.Parse und int.TryParse</h3>
@@ -104,6 +105,7 @@ decimal preis = Convert.ToDecimal(&quot;4,50&quot;, deutsch);
 Console.WriteLine(preis.ToString(&quot;0.00&quot;, deutsch)); // 4,50</code></pre></div>
 </div>
 </section>
+</div>
 <footer class="work-footer"><a href="cheat-sheet-work-csharp.html">← Befehle &amp; Syntax</a><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-csharp-details.html">Praxisbeispiele →</a></footer>
 </main>
 </body>

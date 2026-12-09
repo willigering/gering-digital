@@ -6,7 +6,7 @@
 <title>SQL · Praxisbeispiele · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cheat-sheet.css?v=20261117-bg-2">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=7">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=8">
 </head>
 <body class="work-page reading-sheet work-pocket" style="--work-accent:#7dd8ec;--sheet-tone:var(--work-accent);--tone:var(--work-accent)">
 <div class="sheet-backdrop" aria-hidden="true" style="--sheet-image:url('../assets/dau-backgrounds/hardware-connectors-1536.webp');--sheet-image-mobile:url('../assets/dau-backgrounds/hardware-connectors-768.webp')"></div>
@@ -21,10 +21,10 @@
 <a href="cheat-sheet-work-sql-guide.html">2. Schritt für Schritt</a>
 <a href="cheat-sheet-work-sql-details.html" aria-current="page">3. Praxisbeispiele</a>
 </nav>
-    <nav class="sheet-jump work-jump" aria-label="Auf diesem Spickzettel"><a href="#datenbank">Datenbank einrichten</a><a href="#datentypen">Datentypen wählen</a><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#lesen">Lesen, filtern, sortieren</a><a href="#auswerten">Tabellen verbinden &amp; auswerten</a><a href="#aendern">Daten sicher ändern</a><a href="#struktur">Tabellen anlegen &amp; pflegen</a></nav>
+    <nav class="sheet-jump work-jump" aria-label="Auf diesem Spickzettel"><a href="#datenbank" style="--category:#7ce4d1">Datenbank einrichten</a><a href="#datentypen" style="--category:#aabcfb">Datentypen wählen</a><a href="#zeichen" style="--category:#a9daff">Zeichen &amp; Schreibweise</a><a href="#lesen" style="--category:#d1baff">Lesen, filtern, sortieren</a><a href="#auswerten" style="--category:#ffd086">Tabellen verbinden &amp; auswerten</a><a href="#aendern" style="--category:#a9e3ad">Daten sicher ändern</a><a href="#struktur" style="--category:#f7bdce">Tabellen anlegen &amp; pflegen</a></nav>
   </div>
 </header>
-<main class="work-main wrap" id="oben">
+<main class="work-main wrap work-examples" id="oben">
 <header class="detail-header work-sheet-heading">
 <h1>SQL</h1>
 <p>MariaDB / MySQL · DBeaver oder XAMPP</p>
@@ -34,7 +34,8 @@
  <li class="work-key-meaning">Bedeutung</li>
  <li class="work-key-syntax">Schreibweise</li>
 </ul>
-<section class="work-section" id="datenbank" aria-labelledby="datenbank-titel">
+<div class="work-topic-grid">
+<section class="work-section sheet-panel" id="datenbank" style="--category:#7ce4d1" aria-labelledby="datenbank-titel">
 <h2 id="datenbank-titel">Datenbank einrichten</h2>
 <p>Im DBeaver-SQL-Editor mit deiner MariaDB-Verbindung erst die Datenbank anlegen, dann mit <code>USE</code> auswählen und anschließend die Tabelle erstellen.</p>
 <div class="work-grid">
@@ -50,7 +51,7 @@
 DESCRIBE team;</code></pre></article>
 </div>
 </section>
-<section class="work-section" id="datentypen" aria-labelledby="datentypen-titel">
+<section class="work-section sheet-panel" id="datentypen" style="--category:#aabcfb" aria-labelledby="datentypen-titel">
 <h2 id="datentypen-titel">Datentypen beim Anlegen einer Tabelle</h2>
 <p>Wähle den Typ danach, was du mit dem Wert machen musst. Wo du zählen oder rechnen willst, nimm eine Zahl. Wo führende Nullen oder Buchstaben erhalten bleiben müssen, speichere Text.</p>
 <div class="work-grid">
@@ -83,7 +84,7 @@ CHECK (preis &gt;= 0)</code></pre></article>
   aktiv BOOLEAN NOT NULL DEFAULT TRUE
 );</code></pre></article>
 </section>
-<section class="work-section" id="zeichen" aria-labelledby="zeichen-titel">
+<section class="work-section sheet-panel" id="zeichen" style="--category:#a9daff" aria-labelledby="zeichen-titel">
 <h2 id="zeichen-titel">Zeichen &amp; Schreibweise</h2>
 <div class="work-grid">
 <article class="work-card sheet-panel"><h3>; · Anweisung beenden</h3><p>Trennt SQL-Anweisungen im Skript. In DBeaver für mehrere Anweisungen verwenden.</p><pre><code>SELECT 1;
@@ -97,7 +98,7 @@ WHERE aktiv = 1 AND (team = &#39;IT&#39; OR team = &#39;Service&#39;);</code></p
 SELECT id FROM kollegen WHERE aktiv = 1;</code></pre></article>
 </div>
 </section>
-<section class="work-section" id="lesen" aria-labelledby="lesen-titel">
+<section class="work-section sheet-panel" id="lesen" style="--category:#d1baff" aria-labelledby="lesen-titel">
 <h2 id="lesen-titel">Lesen, filtern, sortieren</h2>
 <div class="work-grid">
 <article class="work-card sheet-panel"><h3>SELECT … FROM</h3><p>Spalten gezielt aus einer Tabelle lesen. * zeigt alle Spalten, gezielte Auswahl ist übersichtlicher.</p><pre><code>SELECT id, name FROM kollegen;</code></pre></article>
@@ -110,7 +111,7 @@ WHERE name LIKE &#39;Ma%&#39; AND team IS NOT NULL;</code></pre></article>
 ORDER BY kontostand DESC, id ASC LIMIT 5;</code></pre></article>
 </div>
 </section>
-<section class="work-section" id="auswerten" aria-labelledby="auswerten-titel">
+<section class="work-section sheet-panel" id="auswerten" style="--category:#ffd086" aria-labelledby="auswerten-titel">
 <h2 id="auswerten-titel">Tabellen verbinden &amp; auswerten</h2>
 <div class="work-grid">
 <article class="work-card sheet-panel"><h3>JOIN · LEFT JOIN</h3><p>INNER JOIN zeigt Treffer auf beiden Seiten. LEFT JOIN behält alle linken Zeilen; fehlende rechte Werte werden NULL.</p><pre><code>SELECT k.name, t.bezeichnung
@@ -131,7 +132,7 @@ WHERE team IS NOT NULL
 ORDER BY team;</code></pre></article>
 </div>
 </section>
-<section class="work-section" id="aendern" aria-labelledby="aendern-titel">
+<section class="work-section sheet-panel" id="aendern" style="--category:#a9e3ad" aria-labelledby="aendern-titel">
 <h2 id="aendern-titel">Daten sicher ändern</h2>
 <div class="work-grid">
 <article class="work-card sheet-panel"><h3>INSERT INTO · VALUES</h3><p>Spalten und Werte in derselben Reihenfolge aufführen; mehrere Zeilen mit Komma trennen.</p><pre><code>INSERT INTO kollegen (name, kontostand)
@@ -146,7 +147,7 @@ SELECT id, aktiv FROM kollegen WHERE id = 7;
 ROLLBACK; -- Zum Speichern stattdessen COMMIT;</code></pre></article>
 </div>
 </section>
-<section class="work-section" id="struktur" aria-labelledby="struktur-titel">
+<section class="work-section sheet-panel" id="struktur" style="--category:#f7bdce" aria-labelledby="struktur-titel">
 <h2 id="struktur-titel">Tabellen anlegen &amp; pflegen</h2>
 <div class="work-grid">
 <article class="work-card sheet-panel"><h3>CREATE TABLE · Datentypen</h3><p>INT für ganze Zahlen; VARCHAR(n) für Text bis n Zeichen; DECIMAL(p,s) für exakte Dezimalwerte (p Stellen gesamt, s davon nach dem Punkt); DATE für Datum.</p><pre><code>CREATE TABLE kollegen (
@@ -172,6 +173,7 @@ ALTER TABLE kollegen MODIFY COLUMN
   kontostand DECIMAL(10,2) NOT NULL DEFAULT 0.00;</code></pre></article>
 </div>
 </section>
+</div>
 <footer class="work-footer"><a href="cheat-sheet-work-sql-guide.html">← Schritt für Schritt</a><a href="#oben">↑ Nach oben</a></footer>
 </main>
 </body>

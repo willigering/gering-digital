@@ -6,7 +6,7 @@
 <title>SQL · Schritt für Schritt · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cheat-sheet.css?v=20261117-bg-2">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=7">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=8">
 </head>
 <body class="work-page reading-sheet work-pocket" style="--work-accent:#7dd8ec;--sheet-tone:var(--work-accent);--tone:var(--work-accent)">
 <div class="sheet-backdrop" aria-hidden="true" style="--sheet-image:url('../assets/dau-backgrounds/hardware-connectors-1536.webp');--sheet-image-mobile:url('../assets/dau-backgrounds/hardware-connectors-768.webp')"></div>
@@ -22,26 +22,27 @@
 <a href="cheat-sheet-work-sql-details.html">3. Praxisbeispiele</a>
 </nav>
     <nav class="sheet-jump work-jump" aria-label="Schritte der Anleitung">
-<a href="#start">1. DBeaver vorbereiten</a>
-<a href="#datenbank">2. CREATE DATABASE und USE</a>
-<a href="#tabelle">3. CREATE TABLE</a>
-<a href="#einzelzeile">4. INSERT INTO · eine Zeile</a>
-<a href="#objektiv-id">Beispiel mit objektiv_ID</a>
-<a href="#mehrere">5. INSERT INTO · mehrere Zeilen und Standardwert</a>
-<a href="#kontrolle">6. SELECT · Einträge kontrollieren</a>
-<a href="#aendern">7. UPDATE · genau eine Zeile ändern</a>
-<a href="#umbenennen">8. RENAME TABLE · Tabelle umbenennen</a>
-<a href="#loeschdemo">ALTER, DELETE und DROP anwenden</a>
-<a href="#tabellen-beziehung">Praxisskript · Hersteller und Objektive</a>
+<a href="#start" style="--category:#7ce4d1">1. DBeaver vorbereiten</a>
+<a href="#datenbank" style="--category:#aabcfb">2. CREATE DATABASE und USE</a>
+<a href="#tabelle" style="--category:#a9daff">3. CREATE TABLE</a>
+<a href="#einzelzeile" style="--category:#d1baff">4. INSERT INTO · eine Zeile</a>
+<a href="#objektiv-id" style="--category:#ffd086">Beispiel mit objektiv_ID</a>
+<a href="#mehrere" style="--category:#a9e3ad">5. INSERT INTO · mehrere Zeilen und Standardwert</a>
+<a href="#kontrolle" style="--category:#f7bdce">6. SELECT · Einträge kontrollieren</a>
+<a href="#aendern" style="--category:#ffc796">7. UPDATE · genau eine Zeile ändern</a>
+<a href="#umbenennen" style="--category:#fda9a9">8. RENAME TABLE · Tabelle umbenennen</a>
+<a href="#loeschdemo" style="--category:#7ce4d1">ALTER, DELETE und DROP anwenden</a>
+<a href="#tabellen-beziehung" style="--category:#aabcfb">Praxisskript · Hersteller und Objektive</a>
 </nav>
   </div>
 </header>
-<main class="work-main wrap" id="oben">
+<main class="work-main wrap work-guide" id="oben">
 <header class="detail-header work-sheet-heading">
 <h1>SQL</h1>
 <p>MariaDB / MySQL · DBeaver oder XAMPP</p>
 </header>
-<section class="work-section" id="start" aria-labelledby="start-titel">
+<div class="work-topic-grid">
+<section class="work-section sheet-panel" id="start" style="--category:#7ce4d1" aria-labelledby="start-titel">
 <h2 id="start-titel">1. DBeaver vorbereiten</h2>
 <div class="work-card sheet-panel">
 <p>Öffne einen SQL-Editor für deine MariaDB- oder MySQL-Verbindung. Setz den Cursor in die jeweilige Anweisung und drück <kbd>Strg</kbd> + <kbd>Enter</kbd>. Bei einem Block mit mehreren Anweisungen markierst du den ganzen Block und führst ihn als Skript mit <kbd>Alt</kbd> + <kbd>X</kbd> aus. Führe die Schritte von oben nach unten im selben Editor aus.</p>
@@ -49,7 +50,7 @@
 
 </div>
 </section>
-<section class="work-section" id="datenbank" aria-labelledby="datenbank-titel">
+<section class="work-section sheet-panel" id="datenbank" style="--category:#aabcfb" aria-labelledby="datenbank-titel">
 <h2 id="datenbank-titel">2. CREATE DATABASE und USE</h2>
 <div class="work-card sheet-panel">
 <p><code>CREATE DATABASE</code> legt die Beispieldatenbank an. <code>IF NOT EXISTS</code> lässt eine vorhandene Datenbank bestehen. <code>USE</code> wählt sie für die aktuelle Verbindung aus.</p>
@@ -59,7 +60,7 @@ SELECT DATABASE();</code></pre>
 <div style="margin-top:.7rem">Die letzte Abfrage soll work_lager anzeigen.</div>
 </div>
 </section>
-<section class="work-section" id="tabelle" aria-labelledby="tabelle-titel">
+<section class="work-section sheet-panel" id="tabelle" style="--category:#a9daff" aria-labelledby="tabelle-titel">
 <h2 id="tabelle-titel">3. CREATE TABLE</h2>
 <div class="work-card sheet-panel">
 <p>Der Tabellenname steht vor der Klammer. In der Klammer folgt pro Zeile <strong>Spaltenname + Datentyp + optionale Regeln</strong>. Kommas trennen die Spaltendefinitionen. Hinter der letzten Spalte folgt direkt die schließende Klammer. Das Semikolon beendet den Befehl.</p>
@@ -72,7 +73,7 @@ SELECT DATABASE();</code></pre>
 <div style="margin-top:.7rem"><code>INT</code> speichert ganze Zahlen, <code>VARCHAR(80)</code> Text bis 80 Zeichen und <code>DECIMAL(8,2)</code> einen exakten Preis mit zwei Nachkommastellen. <code>PRIMARY KEY</code> verlangt eine eindeutige ID, <code>NOT NULL</code> macht eine Angabe verpflichtend. <code>DEFAULT 0</code> liefert den Bestand, wenn du die Spalte beim Einfügen weglässt.</div>
 </div>
 </section>
-<section class="work-section" id="einzelzeile" aria-labelledby="einzelzeile-titel">
+<section class="work-section sheet-panel" id="einzelzeile" style="--category:#d1baff" aria-labelledby="einzelzeile-titel">
 <h2 id="einzelzeile-titel">4. INSERT INTO · eine Zeile</h2>
 <div class="work-card sheet-panel">
 <p>Nach dem Tabellennamen nennst du die Spalten. Nach <code>VALUES</code> gibst du pro genannter Spalte genau einen Wert in derselben Reihenfolge an. Text steht in einfachen Anführungszeichen. Preise stehen ohne Anführungszeichen und mit Dezimalpunkt.</p>
@@ -81,7 +82,7 @@ VALUES (1, 'Netzwerkkabel', 4.50, 12);</code></pre>
 <div style="margin-top:.7rem">Die 1 landet in <code>id</code>, der Text in <code>name</code>, 4.50 in <code>preis</code> und 12 in <code>bestand</code>.</div>
 </div>
 </section>
-<section class="work-section" id="objektiv-id" aria-labelledby="objektiv-id-titel">
+<section class="work-section sheet-panel" id="objektiv-id" style="--category:#ffd086" aria-labelledby="objektiv-id-titel">
 <h2 id="objektiv-id-titel">Beispiel mit objektiv_ID als Primärschlüssel</h2>
 <div class="work-card sheet-panel">
 <p>Dieses separate Beispiel verwendet eine vorhandene Tabelle <code>objektive</code> mit den Spalten <code>objektiv_ID</code> und <code>name</code>. Mit <code>SHOW CREATE TABLE objektive;</code> siehst du die tatsächlichen Spalten und ob die ID <code>AUTO_INCREMENT</code> hat.</p>
@@ -95,7 +96,7 @@ VALUES (1, 'Canon 50mm');</code></pre>
 VALUES ('Canon 50mm');</code></pre>
 </div>
 </section>
-<section class="work-section" id="mehrere" aria-labelledby="mehrere-titel">
+<section class="work-section sheet-panel" id="mehrere" style="--category:#a9e3ad" aria-labelledby="mehrere-titel">
 <h2 id="mehrere-titel">5. INSERT INTO · mehrere Zeilen und Standardwert</h2>
 <div class="work-card sheet-panel">
 <p>Ein Klammerpaar steht für eine Zeile. Zwischen zwei Zeilen steht ein Komma. In diesem Beispiel lassen wir <code>bestand</code> in der Spaltenliste und in jeder Werteliste weg. MariaDB setzt den Standardwert 0 ein.</p>
@@ -106,7 +107,7 @@ VALUES
 <div style="margin-top:.7rem">Führe die INSERT-Beispiele einmal aus. Bei einer Wiederholung meldet MariaDB für die bereits belegten IDs einen doppelten Primärschlüssel. Für zusätzliche Zeilen vergib neue IDs.</div>
 </div>
 </section>
-<section class="work-section" id="kontrolle" aria-labelledby="kontrolle-titel">
+<section class="work-section sheet-panel" id="kontrolle" style="--category:#f7bdce" aria-labelledby="kontrolle-titel">
 <h2 id="kontrolle-titel">6. SELECT · Einträge kontrollieren</h2>
 <div class="work-card sheet-panel">
 <p>Mit <code>SELECT</code> liest du die vier Spalten aus. <code>ORDER BY id</code> legt die Anzeigereihenfolge fest.</p>
@@ -116,7 +117,7 @@ ORDER BY id;</code></pre>
 <div style="margin-top:.7rem"><table style="width:100%;text-align:left"><caption>Erwartetes Ergebnis nach den beiden INSERT-Beispielen</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">preis</th><th scope="col">bestand</th></tr></thead><tbody><tr><td>1</td><td>Netzwerkkabel</td><td>4.50</td><td>12</td></tr><tr><td>2</td><td>Switch</td><td>29.90</td><td>0</td></tr><tr><td>3</td><td>USB-Adapter</td><td>9.95</td><td>0</td></tr></tbody></table></div>
 </div>
 </section>
-<section class="work-section" id="aendern" aria-labelledby="aendern-titel">
+<section class="work-section sheet-panel" id="aendern" style="--category:#ffc796" aria-labelledby="aendern-titel">
 <h2 id="aendern-titel">7. UPDATE · genau eine Zeile ändern</h2>
 <div class="work-card sheet-panel">
 <p>Prüfe mit <code>SELECT</code> und demselben <code>WHERE</code>, welche Zeile du triffst. Erst danach änderst du den Bestand. Ohne die <code>WHERE</code>-Klausel würde <code>UPDATE</code> alle Artikel ändern.</p>
@@ -128,7 +129,7 @@ SELECT id, name, bestand FROM artikel WHERE id = 2;</code></pre>
 <div style="margin-top:.7rem">Der Switch hat jetzt einen Bestand von 5.</div>
 </div>
 </section>
-<section class="work-section" id="umbenennen" aria-labelledby="umbenennen-titel">
+<section class="work-section sheet-panel" id="umbenennen" style="--category:#fda9a9" aria-labelledby="umbenennen-titel">
 <h2 id="umbenennen-titel">8. RENAME TABLE · Tabelle umbenennen</h2>
 <div class="work-card sheet-panel">
 <p>Optional zum Schluss. Hinter <code>RENAME TABLE</code> steht der alte Name, hinter <code>TO</code> der neue, noch freie Name. Die vorhandenen Spalten und Zeilen bleiben erhalten.</p>
@@ -138,7 +139,7 @@ SELECT id, name, bestand FROM lagerartikel ORDER BY id;</code></pre>
 <div style="margin-top:.7rem">Verwende ab jetzt <code>lagerartikel</code> in deinen Abfragen. Mit <code>RENAME TABLE lagerartikel TO artikel;</code> stellst du den ursprünglichen Namen wieder her.</div>
 </div>
 </section>
-<section class="work-section" id="loeschdemo" aria-labelledby="loeschdemo-titel">
+<section class="work-section sheet-panel" id="loeschdemo" style="--category:#7ce4d1" aria-labelledby="loeschdemo-titel">
 <h2 id="loeschdemo-titel">Tabelle ändern, Zeilen löschen und aufräumen</h2>
 <div class="work-grid">
 <article class="work-card sheet-panel"><h3>1. Übungsdaten anlegen</h3>
@@ -170,7 +171,7 @@ SELECT * FROM demo_objektive;</code></pre></article>
 DROP DATABASE IF EXISTS work_loeschdemo;</code></pre></article>
 </div>
 </section>
-<section class="work-section" id="tabellen-beziehung" aria-labelledby="tabellen-beziehung-titel">
+<section class="work-section sheet-panel" id="tabellen-beziehung" style="--category:#aabcfb" aria-labelledby="tabellen-beziehung-titel">
 <h2 id="tabellen-beziehung-titel">Praxisskript · Hersteller und Objektive</h2>
 <div class="work-grid">
 <div class="work-card sheet-panel"><h3>1. Datenbank und Tabellen anlegen</h3>
@@ -209,6 +210,7 @@ WHERE o.brennweite_mm &gt;= 50
 ORDER BY o.brennweite_mm;</code></pre></div>
 </div>
 </section>
+</div>
 <footer class="work-footer"><a href="cheat-sheet-work-sql.html">← Befehle &amp; Syntax</a><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-sql-details.html">Praxisbeispiele →</a></footer>
 </main>
 </body>
