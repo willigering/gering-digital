@@ -162,6 +162,14 @@ async function run() {
     const left=page.locator('[aria-controls=taskPanel]');
     const right=page.locator('[aria-controls=coddPanel]');
     const initial=await canvas.boundingBox();
+    assert.ok((await page.locator('.center .toolbar').boundingBox()).height<=80);
+    assert.equal(await page.locator('.center .toolbar #convertChen').isVisible(),true);
+    const hint=await page.locator('#hint').boundingBox();
+    assert.ok(hint.y>=initial.y+initial.height-1);
+    const leftBox=await left.boundingBox(),rightBox=await right.boundingBox();
+    assert.ok(Math.abs(leftBox.x-initial.x)<2);
+    assert.ok(Math.abs(rightBox.x+rightBox.width-initial.x-initial.width)<2);
+    assert.ok(Math.abs(leftBox.y+leftBox.height/2-initial.y-initial.height/2)<2);
     await right.click();
     assert.equal(await right.getAttribute('aria-expanded'),'false');
     assert.ok((await canvas.boundingBox()).width>initial.width);
@@ -181,7 +189,7 @@ async function run() {
     assert.ok(Math.abs(ghost.y+ghost.height/2-y)<1);
     await page.mouse.up();
     assert.equal(await page.locator('#placementGhost').isVisible(),false);
-    assert.equal(await page.locator('#edgeQuickTools').isVisible(),false);
+    assert.equal(await page.locator('#edgeEditor').isVisible(),false);
 
     const first=page.locator('#nodes > g').first();
     const body=await first.locator('.body').boundingBox();
@@ -209,9 +217,12 @@ async function run() {
     await page.mouse.move(end.x+end.width/2,end.y+end.height/2,{steps:8});
     await page.mouse.up();
     assert.equal(await page.locator('#lines .connection').count(),1);
-    assert.equal(await page.locator('#edgeQuickTools').isVisible(),false);
+    assert.equal(await page.locator('#edgeEditor').isVisible(),false);
     await page.locator('#lines .connection').dispatchEvent('pointerdown',{button:0});
-    assert.equal(await page.locator('#edgeQuickTools').isVisible(),true);
+    assert.equal(await page.locator('#edgeEditor').isVisible(),false);
+    await page.locator('#lines .connection').dispatchEvent('dblclick');
+    assert.equal(await page.locator('#edgeEditor').isVisible(),true);
+    await page.locator('#edgeDone').click();
 
     await page.setViewportSize({width:390,height:844});
     await right.click();
