@@ -5,22 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python · Praxisbeispiele · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=6">
+<link rel="stylesheet" href="cheat-sheet.css?v=20261117-bg-2">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=7">
 </head>
-<body class="work-page" style="--work-accent:#ffd086">
-<main class="work-main" id="oben">
-<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
-<header class="work-hero">
-<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
-<h1>Python</h1>
-<p>Python 3 · unter Windows mit py</p>
-</header>
-<nav class="work-nav work-pages" aria-label="Python-Arbeitsblätter">
+<body class="work-page reading-sheet work-pocket" style="--work-accent:#ffd086;--sheet-tone:var(--work-accent);--tone:var(--work-accent)">
+<div class="sheet-backdrop" aria-hidden="true" style="--sheet-image:url('../assets/dau-backgrounds/circuit-micro-1536.webp');--sheet-image-mobile:url('../assets/dau-backgrounds/circuit-micro-768.webp')"></div>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topline">
+      <a class="back" href="cheat-sheet-work.html">← CHEATSHEETS FOR WORK</a>
+      <span class="brand">DAU TO PRO <b>/ POCKET GUIDES</b></span>
+    </div>
+    <nav class="work-nav work-pages" aria-label="Python-Arbeitsblätter">
 <a href="cheat-sheet-work-python.html">1. Befehle &amp; Syntax</a>
 <a href="cheat-sheet-work-python-guide.html">2. Schritt für Schritt</a>
 <a href="cheat-sheet-work-python-details.html" aria-current="page">3. Praxisbeispiele</a>
 </nav>
-<nav class="work-nav work-jump" aria-label="Auf diesem Spickzettel"><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#werte">Variablen, Einlesen, Umwandeln</a><a href="#logik">Bedingungen &amp; Schleifen</a><a href="#sammlungen">Werte sammeln &amp; durchsuchen</a><a href="#bausteine">Funktionen, Dateien &amp; Ausführen</a></nav>
+    <nav class="sheet-jump work-jump" aria-label="Auf diesem Spickzettel"><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#werte">Variablen, Einlesen, Umwandeln</a><a href="#logik">Bedingungen &amp; Schleifen</a><a href="#sammlungen">Werte sammeln &amp; durchsuchen</a><a href="#bausteine">Funktionen, Dateien &amp; Ausführen</a></nav>
+  </div>
+</header>
+<main class="work-main wrap" id="oben">
+<header class="detail-header work-sheet-heading">
+<h1>Python</h1>
+<p>Python 3 · unter Windows mit py</p>
+</header>
 <ul class="work-key" aria-label="Farblegende">
  <li class="work-key-command">Befehl / Thema</li>
  <li class="work-key-meaning">Bedeutung</li>
@@ -29,19 +37,19 @@
 <section class="work-section" id="zeichen" aria-labelledby="zeichen-titel">
 <h2 id="zeichen-titel">Zeichen &amp; Schreibweise</h2>
 <div class="work-grid">
-<article class="work-card"><h3>Neue Zeile · kein ;</h3><p>Eine Anweisung endet normalerweise am Zeilenende. Ein Semikolon ist nicht nötig. Lange Ausdrücke innerhalb von (), [] oder {} können über mehrere Zeilen gehen.</p><pre><code>name = &quot;Mila&quot;
+<article class="work-card sheet-panel"><h3>Neue Zeile · kein ;</h3><p>Eine Anweisung endet normalerweise am Zeilenende. Ein Semikolon ist nicht nötig. Lange Ausdrücke innerhalb von (), [] oder {} können über mehrere Zeilen gehen.</p><pre><code>name = &quot;Mila&quot;
 print(name)</code></pre></article>
-<article class="work-card"><h3>, · Argumente, Listen und Tupel</h3><p>Komma trennt Werte. Der Dezimaltrenner im Code ist ein Punkt. Bei einem Tupel mit nur einem Wert ist das Komma Pflicht.</p><pre><code>werte = [12.5, 25.0]
+<article class="work-card sheet-panel"><h3>, · Argumente, Listen und Tupel</h3><p>Komma trennt Werte. Der Dezimaltrenner im Code ist ein Punkt. Bei einem Tupel mit nur einem Wert ist das Komma Pflicht.</p><pre><code>werte = [12.5, 25.0]
 punkt = (5,)
 print(&quot;Werte:&quot;, werte)</code></pre></article>
-<article class="work-card"><h3>&#39;…&#39; und &quot;…&quot; · Text</h3><p>Beides erzeugt einen String. Wähle die äußeren Zeichen so, dass innere Anführungszeichen direkt passen. \n im String ist ein Zeilenumbruch; dreifache Anführungszeichen für mehrzeiligen Text.</p><pre><code>name = &quot;Mila&quot;
+<article class="work-card sheet-panel"><h3>&#39;…&#39; und &quot;…&quot; · Text</h3><p>Beides erzeugt einen String. Wähle die äußeren Zeichen so, dass innere Anführungszeichen direkt passen. \n im String ist ein Zeilenumbruch; dreifache Anführungszeichen für mehrzeiligen Text.</p><pre><code>name = &quot;Mila&quot;
 text = &#39;Sie sagt: &quot;Hallo!&quot;&#39;
 pfad = r&quot;C:\Work\log.txt&quot;</code></pre></article>
-<article class="work-card"><h3>: · Einrückung</h3><p>Doppelpunkt nach if, for, while, def, class, try usw. Der zugehörige Block wird mit vier Leerzeichen eingerückt; Tabs nicht dazumischen.</p><pre><code>if 443 &gt; 0:
+<article class="work-card sheet-panel"><h3>: · Einrückung</h3><p>Doppelpunkt nach if, for, while, def, class, try usw. Der zugehörige Block wird mit vier Leerzeichen eingerückt; Tabs nicht dazumischen.</p><pre><code>if 443 &gt; 0:
     print(&quot;Gültig&quot;)
 else:
     print(&quot;Ungültig&quot;)</code></pre></article>
-<article class="work-card"><h3>() · [] · {} · #</h3><p>() für Aufrufe und Gruppierung; [] für Listen, Index oder Slices; {} für Dictionaries oder Sets. # leitet einen Kommentar ein.</p><pre><code>ports = [80, 443]
+<article class="work-card sheet-panel"><h3>() · [] · {} · #</h3><p>() für Aufrufe und Gruppierung; [] für Listen, Index oder Slices; {} für Dictionaries oder Sets. # leitet einen Kommentar ein.</p><pre><code>ports = [80, 443]
 dienste = {443: &quot;HTTPS&quot;}
 print(ports[0])  # erstes Element</code></pre></article>
 </div>
@@ -49,35 +57,35 @@ print(ports[0])  # erstes Element</code></pre></article>
 <section class="work-section" id="werte" aria-labelledby="werte-titel">
 <h2 id="werte-titel">Variablen, Einlesen, Umwandeln</h2>
 <div class="work-grid">
-<article class="work-card"><h3>int · float · str · bool · None</h3><p>= bindet einen Namen an einen Wert. Typen werden nicht vorab deklariert. None steht für keinen Wert; prüfe ihn mit is None.</p><pre><code>port = 443
+<article class="work-card sheet-panel"><h3>int · float · str · bool · None</h3><p>= bindet einen Namen an einen Wert. Typen werden nicht vorab deklariert. None steht für keinen Wert; prüfe ihn mit is None.</p><pre><code>port = 443
 ping_ms = 24.5
 online = True
 fehler = None</code></pre></article>
-<article class="work-card"><h3>input · print · f&quot;…&quot;</h3><p>input liefert Text, auch wenn man Zahlen eintippt. print schreibt Ausgaben. In f-Strings stehen einzusetzende Ausdrücke in {…}.</p><pre><code>host = input(&quot;Hostname: &quot;).strip()
+<article class="work-card sheet-panel"><h3>input · print · f&quot;…&quot;</h3><p>input liefert Text, auch wenn man Zahlen eintippt. print schreibt Ausgaben. In f-Strings stehen einzusetzende Ausdrücke in {…}.</p><pre><code>host = input(&quot;Hostname: &quot;).strip()
 print(f&quot;Prüfe {host}&quot;)</code></pre></article>
-<article class="work-card"><h3>int · float · str · try/except</h3><p>Werte umwandeln; ungültiger Zahlentext löst ValueError aus. float erwartet für Dezimalzahlen im Text einen Punkt, nicht das deutsche Komma.</p><pre><code>try:
+<article class="work-card sheet-panel"><h3>int · float · str · try/except</h3><p>Werte umwandeln; ungültiger Zahlentext löst ValueError aus. float erwartet für Dezimalzahlen im Text einen Punkt, nicht das deutsche Komma.</p><pre><code>try:
     port = int(input(&quot;Port: &quot;))
 except ValueError:
     print(&quot;Bitte eine ganze Zahl eingeben.&quot;)</code></pre></article>
-<article class="work-card"><h3>/ · // · % · **</h3><p>/ ergibt echte Division; // rundet den Quotienten nach unten; % liefert den Rest; ** potenziert.</p><pre><code>print(7 / 2, 7 // 2, 7 % 2, 2 ** 3)
+<article class="work-card sheet-panel"><h3>/ · // · % · **</h3><p>/ ergibt echte Division; // rundet den Quotienten nach unten; % liefert den Rest; ** potenziert.</p><pre><code>print(7 / 2, 7 // 2, 7 % 2, 2 ** 3)
 # 3.5 3 1 8</code></pre></article>
 </div>
 </section>
 <section class="work-section" id="logik" aria-labelledby="logik-titel">
 <h2 id="logik-titel">Bedingungen &amp; Schleifen</h2>
 <div class="work-grid">
-<article class="work-card"><h3>if · elif · else</h3><p>== vergleicht Werte, != bedeutet ungleich; and, or und not kombinieren Bedingungen. Mit in nach einem Element suchen.</p><pre><code>port = 443
+<article class="work-card sheet-panel"><h3>if · elif · else</h3><p>== vergleicht Werte, != bedeutet ungleich; and, or und not kombinieren Bedingungen. Mit in nach einem Element suchen.</p><pre><code>port = 443
 if port in [80, 443]:
     print(&quot;Webdienst&quot;)
 elif 1 &lt;= port &lt;= 65535:
     print(&quot;Anderer Port&quot;)
 else:
     print(&quot;Ungültig&quot;)</code></pre></article>
-<article class="work-card"><h3>for · range · enumerate</h3><p>for läuft über Elemente. range(1, 4) ergibt 1, 2, 3. enumerate liefert Index und Element.</p><pre><code>for index, port in enumerate([80, 443]):
+<article class="work-card sheet-panel"><h3>for · range · enumerate</h3><p>for läuft über Elemente. range(1, 4) ergibt 1, 2, 3. enumerate liefert Index und Element.</p><pre><code>for index, port in enumerate([80, 443]):
     print(index, port)
 for versuch in range(1, 4):
     print(versuch)</code></pre></article>
-<article class="work-card"><h3>while · break · continue</h3><p>while wiederholt, solange die Bedingung wahr ist. break beendet die Schleife; continue überspringt den Rest dieses Durchlaufs.</p><pre><code>versuche = 0
+<article class="work-card sheet-panel"><h3>while · break · continue</h3><p>while wiederholt, solange die Bedingung wahr ist. break beendet die Schleife; continue überspringt den Rest dieses Durchlaufs.</p><pre><code>versuche = 0
 while versuche &lt; 3:
     versuche += 1
     if versuche == 2:
@@ -88,18 +96,18 @@ while versuche &lt; 3:
 <section class="work-section" id="sammlungen" aria-labelledby="sammlungen-titel">
 <h2 id="sammlungen-titel">Werte sammeln &amp; durchsuchen</h2>
 <div class="work-grid">
-<article class="work-card"><h3>list · append · len · Slices</h3><p>Liste für veränderbare Reihenfolgen. Index beginnt bei 0. Bei [start:ende] ist das Ende ausgeschlossen.</p><pre><code>ports = [22, 80, 443]
+<article class="work-card sheet-panel"><h3>list · append · len · Slices</h3><p>Liste für veränderbare Reihenfolgen. Index beginnt bei 0. Bei [start:ende] ist das Ende ausgeschlossen.</p><pre><code>ports = [22, 80, 443]
 ports.append(3389)
 print(len(ports), ports[1:3])</code></pre></article>
-<article class="work-card"><h3>dict · get · items</h3><p>Schlüssel auf Werte abbilden. get liefert einen Standardwert, wenn ein Schlüssel fehlt. items liefert Schlüssel und Wert zusammen.</p><pre><code>dienste = {22: &quot;SSH&quot;, 443: &quot;HTTPS&quot;}
+<article class="work-card sheet-panel"><h3>dict · get · items</h3><p>Schlüssel auf Werte abbilden. get liefert einen Standardwert, wenn ein Schlüssel fehlt. items liefert Schlüssel und Wert zusammen.</p><pre><code>dienste = {22: &quot;SSH&quot;, 443: &quot;HTTPS&quot;}
 print(dienste.get(80, &quot;Unbekannt&quot;))
 for port, dienst in dienste.items():
     print(port, dienst)</code></pre></article>
-<article class="work-card"><h3>set · sorted · Listen-Ausdruck</h3><p>set entfernt Duplikate (keine feste Reihenfolge). sorted erstellt eine sortierte Liste. Ein Listen-Ausdruck kann filtern und umwandeln.</p><pre><code>ports = [443, 80, 443]
+<article class="work-card sheet-panel"><h3>set · sorted · Listen-Ausdruck</h3><p>set entfernt Duplikate (keine feste Reihenfolge). sorted erstellt eine sortierte Liste. Ein Listen-Ausdruck kann filtern und umwandeln.</p><pre><code>ports = [443, 80, 443]
 print(sorted(set(ports)))
 pings = [-1, 25, 30]
 erreichbar = [ms for ms in pings if ms &gt;= 0]</code></pre></article>
-<article class="work-card"><h3>.strip · .split · .join · .replace</h3><p>Leerraum außen entfernen, Text teilen, Teile zusammenfügen oder Text ersetzen. Strings werden dabei nicht verändert; nutze den Rückgabewert.</p><pre><code>hosts = &quot; pc01,srv01 &quot;.strip().split(&quot;,&quot;)
+<article class="work-card sheet-panel"><h3>.strip · .split · .join · .replace</h3><p>Leerraum außen entfernen, Text teilen, Teile zusammenfügen oder Text ersetzen. Strings werden dabei nicht verändert; nutze den Rückgabewert.</p><pre><code>hosts = &quot; pc01,srv01 &quot;.strip().split(&quot;,&quot;)
 print(&quot; / &quot;.join(hosts))
 print(hosts[0].replace(&quot;pc&quot;, &quot;client&quot;))</code></pre></article>
 </div>
@@ -107,26 +115,26 @@ print(hosts[0].replace(&quot;pc&quot;, &quot;client&quot;))</code></pre></articl
 <section class="work-section" id="bausteine" aria-labelledby="bausteine-titel">
 <h2 id="bausteine-titel">Funktionen, Dateien &amp; Ausführen</h2>
 <div class="work-grid">
-<article class="work-card"><h3>def · return · Standardparameter</h3><p>Funktion einmal definieren, mehrfach aufrufen. return liefert ein Ergebnis; ohne return gibt die Funktion None zurück.</p><pre><code>def ist_erreichbar(ping_ms=0):
+<article class="work-card sheet-panel"><h3>def · return · Standardparameter</h3><p>Funktion einmal definieren, mehrfach aufrufen. return liefert ein Ergebnis; ohne return gibt die Funktion None zurück.</p><pre><code>def ist_erreichbar(ping_ms=0):
     return ping_ms &gt;= 0
 
 print(ist_erreichbar(25))</code></pre></article>
-<article class="work-card"><h3>import · with · open</h3><p>import lädt ein Modul. with schließt die Datei auch bei Fehlern. UTF-8 für Umlaute angeben; &quot;w&quot; überschreibt den vorhandenen Inhalt.</p><pre><code>from pathlib import Path
+<article class="work-card sheet-panel"><h3>import · with · open</h3><p>import lädt ein Modul. with schließt die Datei auch bei Fehlern. UTF-8 für Umlaute angeben; &quot;w&quot; überschreibt den vorhandenen Inhalt.</p><pre><code>from pathlib import Path
 
 pfad = Path(&quot;hosts.txt&quot;)
 with pfad.open(&quot;r&quot;, encoding=&quot;utf-8&quot;) as datei:
     for zeile in datei:
         print(zeile.strip())</code></pre></article>
-<article class="work-card"><h3>try · except · Fehlermeldungen</h3><p>Nur erwartete Fehler abfangen. Im Traceback zuerst letzte Zeile lesen: Fehlertyp und Grund. Dann zur letzten passenden Zeile im eigenen Code springen.</p><pre><code>try:
+<article class="work-card sheet-panel"><h3>try · except · Fehlermeldungen</h3><p>Nur erwartete Fehler abfangen. Im Traceback zuerst letzte Zeile lesen: Fehlertyp und Grund. Dann zur letzten passenden Zeile im eigenen Code springen.</p><pre><code>try:
     with open(&quot;hosts.txt&quot;, encoding=&quot;utf-8&quot;) as datei:
         print(datei.read())
 except FileNotFoundError as fehler:
     print(fehler)</code></pre></article>
-<article class="work-card"><h3>py · venv · pip (Windows)</h3><p>Im Terminal, nicht im .py-Skript. venv hält Pakete je Projekt getrennt. Direkt die Python-Datei der Umgebung benutzen, wenn die PowerShell-Aktivierung gesperrt ist.</p><pre><code>py --version
+<article class="work-card sheet-panel"><h3>py · venv · pip (Windows)</h3><p>Im Terminal, nicht im .py-Skript. venv hält Pakete je Projekt getrennt. Direkt die Python-Datei der Umgebung benutzen, wenn die PowerShell-Aktivierung gesperrt ist.</p><pre><code>py --version
 py -m venv .venv
 .\.venv\Scripts\python.exe main.py
 .\.venv\Scripts\python.exe -m pip --version</code></pre></article>
-<article class="work-card"><h3>class · __init__ · self</h3><p>Eine Klasse bündelt Werte und Verhalten. __init__ initialisiert das Objekt; self meint dieses Objekt.</p><pre><code>class Host:
+<article class="work-card sheet-panel"><h3>class · __init__ · self</h3><p>Eine Klasse bündelt Werte und Verhalten. __init__ initialisiert das Objekt; self meint dieses Objekt.</p><pre><code>class Host:
     def __init__(self, name):
         self.name = name
 
