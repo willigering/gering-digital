@@ -18,3 +18,24 @@
 /* Keep the active assignment above the palettes; only its own body scrolls. */
 .mentor-side>.mentor-head{order:0}.mentor-side>.tasksScroll{order:1;flex:1;min-height:180px}.mentor-side>.paletteArea{order:2;flex-shrink:0}.mentor-side>.mentor-rest{order:1}
 @media(max-width:760px){.mentor-side>.tasksScroll{flex:none;min-height:0;max-height:320px}.mentor-side>.paletteArea{flex:none}}
+
+.panel-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;flex-basis:100%}
+.panel-controls .tool[aria-expanded="false"]{border-style:dashed}
+.mentor-side .shapeBtn{touch-action:none;user-select:none}
+.placementGhost{top:0;left:0;will-change:transform}
+@media(min-width:761px){
+ .workspace.twoColumn{--sidebar-width:clamp(245px,23vw,355px);--left-width:var(--sidebar-width);--right-width:var(--sidebar-width);grid-template-columns:var(--left-width) minmax(0,1fr) var(--right-width)}
+ .workspace.twoColumn.left-collapsed{--left-width:0px}
+ .workspace.twoColumn.right-collapsed{--right-width:0px}
+ .workspace.twoColumn>.chen-side{grid-column:1;grid-row:1}
+ .workspace.twoColumn>.center{grid-column:2;grid-row:1}
+ .workspace.twoColumn>.codd-side{grid-column:3;grid-row:1}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .workspace.twoColumn{--sidebar-width:245px}
+}
+@media(max-width:760px){
+ .workspace.twoColumn.left-collapsed{grid-template-areas:'codd codd' 'board board'}
+ .workspace.twoColumn.right-collapsed{grid-template-areas:'chen chen' 'board board'}
+ .workspace.twoColumn.left-collapsed.right-collapsed{grid-template-areas:'board board'}
+}
