@@ -6,7 +6,7 @@
 <title>Python · Schritt für Schritt · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cheat-sheet.css?v=20261117-bg-2">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=7">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=8">
 </head>
 <body class="work-page reading-sheet work-pocket" style="--work-accent:#ffd086;--sheet-tone:var(--work-accent);--tone:var(--work-accent)">
 <div class="sheet-backdrop" aria-hidden="true" style="--sheet-image:url('../assets/dau-backgrounds/circuit-micro-1536.webp');--sheet-image-mobile:url('../assets/dau-backgrounds/circuit-micro-768.webp')"></div>
@@ -22,19 +22,20 @@
 <a href="cheat-sheet-work-python-details.html">3. Praxisbeispiele</a>
 </nav>
     <nav class="sheet-jump work-jump" aria-label="Schritte der Anleitung">
-<a href="#datei">1. Python-Datei anlegen</a>
-<a href="#programm">2. Liste durchsuchen und Ergebnisse ausgeben</a>
-<a href="#ausgabe">3. Skript ausführen</a>
-<a href="#datei-praxis">Bestandsliste als JSON speichern und laden</a>
+<a href="#datei" style="--category:#7ce4d1">1. Python-Datei anlegen</a>
+<a href="#programm" style="--category:#aabcfb">2. Liste durchsuchen und Ergebnisse ausgeben</a>
+<a href="#ausgabe" style="--category:#a9daff">3. Skript ausführen</a>
+<a href="#datei-praxis" style="--category:#d1baff">Bestandsliste als JSON speichern und laden</a>
 </nav>
   </div>
 </header>
-<main class="work-main wrap" id="oben">
+<main class="work-main wrap work-guide" id="oben">
 <header class="detail-header work-sheet-heading">
 <h1>Python</h1>
 <p>Python 3 · unter Windows mit py</p>
 </header>
-<section class="work-section" id="datei" aria-labelledby="datei-titel">
+<div class="work-topic-grid">
+<section class="work-section sheet-panel" id="datei" style="--category:#7ce4d1" aria-labelledby="datei-titel">
 <h2 id="datei-titel">1. Python-Datei anlegen</h2>
 <div class="work-card sheet-panel">
 <p>Speichere das vollständige Beispiel aus dem nächsten Abschnitt als <code>lager.py</code>. Die Liste <code>artikel</code> enthält drei Wörterbücher. In jedem stehen der Name und der Bestand eines Artikels.</p>
@@ -42,7 +43,7 @@
 
 </div>
 </section>
-<section class="work-section" id="programm" aria-labelledby="programm-titel">
+<section class="work-section sheet-panel" id="programm" style="--category:#aabcfb" aria-labelledby="programm-titel">
 <h2 id="programm-titel">2. Liste durchsuchen und Ergebnisse ausgeben</h2>
 <div class="work-card sheet-panel">
 <p><code>input()</code> liest Text. <code>int()</code> wandelt ihn in eine ganze Zahl um. <code>except ValueError</code> fängt ungültigen Zahlentext ab. Im <code>else</code>-Block läuft die Funktion weiter, wenn die Umwandlung gelungen ist.</p>
@@ -66,7 +67,7 @@ else:
 <div style="margin-top:.7rem">Die Funktion durchläuft mit <code>for</code> jeden Eintrag. Sie gibt nur Artikel unterhalb der eingegebenen Grenze aus. Nach <code>def</code>, <code>for</code>, <code>if</code>, <code>try</code>, <code>except</code> und <code>else</code> steht ein Doppelpunkt. Jeder zugehörige Block wird um vier Leerzeichen eingerückt.</div>
 </div>
 </section>
-<section class="work-section" id="ausgabe" aria-labelledby="ausgabe-titel">
+<section class="work-section sheet-panel" id="ausgabe" style="--category:#a9daff" aria-labelledby="ausgabe-titel">
 <h2 id="ausgabe-titel">3. Skript ausführen</h2>
 <div class="work-card sheet-panel">
 <p>Starte die Datei im Editor oder im Windows-Terminal aus ihrem Ordner. Gib <code>6</code> als Mindestbestand ein.</p>
@@ -75,7 +76,7 @@ else:
 USB-Adapter: 0 Stück</code></pre></div>
 </div>
 </section>
-<section class="work-section" id="datei-praxis" aria-labelledby="datei-praxis-titel">
+<section class="work-section sheet-panel" id="datei-praxis" style="--category:#d1baff" aria-labelledby="datei-praxis-titel">
 <h2 id="datei-praxis-titel">Bestandsliste als JSON speichern und laden</h2>
 <div class="work-grid">
 <div class="work-card sheet-panel"><h3>Datei schreiben</h3>
@@ -95,6 +96,7 @@ datei.write_text(
 print(daten[0][&quot;bestand&quot;])</code></pre></div>
 </div>
 </section>
+</div>
 <footer class="work-footer"><a href="cheat-sheet-work-python.html">← Befehle &amp; Syntax</a><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-python-details.html">Praxisbeispiele →</a></footer>
 </main>
 </body>
