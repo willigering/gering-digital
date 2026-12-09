@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# · Eingaben prüfen und Methoden verwenden · Cheatsheets for Work</title>
+<link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
+</head>
+<body class="work-page" style="--work-accent:#a8b8ff">
+<main class="work-main" id="oben">
+<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
+<header class="work-hero"><h1>C# · Eingaben prüfen und Methoden verwenden</h1></header>
+<nav class="work-nav" aria-label="C#-Spickzettel"><a href="cheat-sheet-work-csharp.html">Kompaktblatt</a><a href="cheat-sheet-work-csharp-guide.html" aria-current="page">Schritt-für-Schritt-Anleitung</a><a href="cheat-sheet-work-csharp-details.html">Weitere Beispiele</a></nav>
+<nav class="work-nav work-jump" aria-label="Schritte der Anleitung">
+<a href="#projekt">1. Konsolenprojekt starten</a>
+<a href="#programm">2. Eingabe prüfen und eine Methode aufrufen</a>
+<a href="#ausgabe">3. Programm ausführen</a>
+</nav>
+<section class="work-section" id="projekt" aria-labelledby="projekt-titel">
+<h2 id="projekt-titel">1. Konsolenprojekt starten</h2>
+<div class="work-card">
+<p>Öffne in deinem C#-Editor ein Konsolenprojekt. Im Terminal kannst du in einem neuen, leeren Ordner mit dem .NET SDK ein Projekt anlegen. Öffne anschließend <code>Program.cs</code>.</p>
+<pre><code>dotnet new console</code></pre>
+
+</div>
+</section>
+<section class="work-section" id="programm" aria-labelledby="programm-titel">
+<h2 id="programm-titel">2. Eingabe prüfen und eine Methode aufrufen</h2>
+<div class="work-card">
+<p>Ersetze den Inhalt von <code>Program.cs</code> durch das vollständige Beispiel. <code>ReadLine()</code> liest Text. <code>int.TryParse</code> liefert <code>true</code>, wenn die Umwandlung klappt, und legt die Zahl in <code>port</code> ab. <code>||</code> verbindet die drei Fehlerfälle. <code>return</code> beendet das Programm, wenn die Eingabe ungültig ist.</p>
+<pre><code>Console.Write("Port eingeben: ");
+string eingabe = Console.ReadLine() ?? "";
+
+if (!int.TryParse(eingabe, out int port) || port &lt; 1 || port &gt; 65535)
+{
+    Console.WriteLine("Bitte eine ganze Zahl von 1 bis 65535 eingeben.");
+    return;
+}
+
+Console.WriteLine(BeschreibePort(port));
+
+static string BeschreibePort(int port)
+{
+    if (port == 443)
+    {
+        return "Port 443: typischer HTTPS-Port.";
+    }
+
+    return $"Port {port}: gültige Portnummer.";
+}</code></pre>
+<div style="margin-top:.7rem">Bei einer gültigen Eingabe liefert <code>BeschreibePort</code> den Ausgabetext. Das <code>$</code> vor dem String setzt den Wert von <code>port</code> an der Stelle <code>{port}</code> ein. Geschweifte Klammern umschließen die Blöcke, Semikolons beenden einzelne Anweisungen.</div>
+</div>
+</section>
+<section class="work-section" id="ausgabe" aria-labelledby="ausgabe-titel">
+<h2 id="ausgabe-titel">3. Programm ausführen</h2>
+<div class="work-card">
+<p>Starte es im Editor oder führe den Befehl im Projektordner aus. Probiere zuerst <code>443</code>, dann bei einem neuen Start <code>abc</code> oder <code>70000</code>.</p>
+<pre><code>dotnet run</code></pre>
+<div style="margin-top:.7rem">Bei 443 erscheint <code>Port 443: typischer HTTPS-Port.</code> Bei den anderen Eingaben erscheint der Hinweis auf den erlaubten Zahlenbereich.</div>
+</div>
+</section>
+<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-csharp-details.html">Weitere C#-Beispiele ↗</a></footer>
+</main>
+</body>
+</html>
