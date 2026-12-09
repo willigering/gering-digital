@@ -7,6 +7,29 @@
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cheat-sheet-work.css?v=3">
 <script src="cheat-sheet-work-fit.js" defer></script>
+<style>
+.work-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35em 1em;
+  margin-top: .65em;
+  padding: .5em .7em;
+  border: 1px solid #354952;
+  font-size: .85em;
+}
+.work-shortcuts strong { color: var(--work-accent); }
+.work-shortcuts kbd {
+  padding: .05em .26em;
+  border: 1px solid currentColor;
+  border-radius: .2em;
+  color: var(--work-syntax, inherit);
+  white-space: nowrap;
+}
+@media print {
+  .work-shortcuts strong { color: #111; }
+}
+</style>
 </head>
 <body class="work-page work-poster work-poster-sql" style="--work-accent:#7dd8ec">
 <main class="work-p-board">
@@ -78,6 +101,13 @@
 
 </dl></section>
 </div>
+<aside class="work-shortcuts" aria-label="DBeaver-Tastenkürzel">
+ <strong>DBeaver · Windows</strong>
+ <span><kbd>Strg</kbd> + <kbd>Enter</kbd> Anweisung am Cursor oder Auswahl ausführen</span>
+ <span><kbd>Alt</kbd> + <kbd>X</kbd> Skript ausführen</span>
+ <span><kbd>Strg</kbd> + <kbd>Umschalt</kbd> + <kbd>F</kbd> SQL formatieren</span>
+ <span><kbd>Strg</kbd> + <kbd>T</kbd> Ergebnisse ein-/ausblenden</span>
+</aside>
 </main>
 </body>
 </html>
