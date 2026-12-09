@@ -1678,7 +1678,7 @@ render=function(reuseNodes=false){
  const hasTable=selected?.type==='node'&&findNode(selected.id)?.type==='table';
  if(isFreeExperiment()&&!hasTable&&!sheetDrawMode)$('hint').textContent='ER: violette Punkte verbinden · Doppelklick beschriftet · Tabellen: grüne Punkte verbinden · Strg+Z macht rückgängig';
  else if(isCodd())$('hint').textContent=sheetDrawMode?'Rasterbereich für die neue Tabelle aufziehen. Escape bricht ab.':'Spaltenkopf: Struktur · Zellen darunter: Daten · Schlüssel anklicken: PK/FK wählen · grüne Punkte: verbinden';
- $('storageScope').textContent='DAU TO PRO · ER-WERKSTATT · '+(account?'Lernkonto verbunden · Speicherstatus oben beachten':'Nur in diesem Browser');
+ $('storageScope').textContent='DAU TO PRO · ER-WERKSTATT · '+(account?'Lernkonto verbunden':'Nur in diesem Browser');
 };
 // Keep the task dialog in place while rendering; do not hide an open assignment on resize.
 $('saveStatus').title=account?'Benannte Projekte werden mit dem Lernkonto synchronisiert. Fehler und ausstehende Änderungen stehen hier.':'Ohne Anmeldung bleibt die Sicherung auf diesem Gerät und in diesem Browser. Für eine Datei JSON exportieren.';
