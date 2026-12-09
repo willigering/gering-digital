@@ -350,3 +350,4 @@ Prüfung: Chromium-Browsertest für beide Zeichenrichtungen, Altprojekt, Positio
 - Die Werkzeugleiste bündelt Zeichenwerkzeuge und Konvertierung. Speicherstatus und Bedienhinweis stehen unter der Fläche. Die Leiste bricht bei kleineren Breiten um.
 
 - Die Werkstatt bietet vier Chen-und-Codd-Szenen unter „Design“ an. Neue Zeichnungen starten ohne Bild. Die Auswahl wird beim Projekt gespeichert und liegt als abgedunkelte Ebene unter dem Diagramm. In Chromium sind Rastereinrasten beim Loslassen, Hintergrundauswahl, Wiederherstellen und Entfernen geprüft.
+- Designänderungen sichern den aktuellen Arbeitsstand bei angemeldeten Lernenden automatisch als Kontoprojekt. Der Chromium-Test prüft Hintergrund und Rastereinrasten beim Speichern, Öffnen ohne Browserdaten und erneuten Ändern.

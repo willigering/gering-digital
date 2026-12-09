@@ -2,7 +2,7 @@
 // ER-Werkstatt: account projects with database persistence and local recovery.
 declare(strict_types=1);
 require_once __DIR__.'/../material-access.php';
-header('X-Workshop-Version: design-backgrounds-20261209');
+header('X-Workshop-Version: account-design-20261209');
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex');
 header('X-Content-Type-Options: nosniff');
@@ -343,7 +343,25 @@ const themeDefaults={background:'#100d18',backgroundImage:'',gridDot:'#b49cff',e
 const defaults={table:[320,84,'Tabelle\nPK | ID | INT'],entity:[150,76,'Entität'],weak:[160,82,'Schwache Entität'],relation:[144,88,'Beziehung'],identifying:[150,94,'Beziehung'],attribute:[154,66,'Attribut'],key:[154,66,'ID'],multivalued:[154,66,'Attribut'],text:[170,52,'Notiz'],image:[400,300,'Aufgabenbild']};
 function doc(){return state.documents[state.exercise]||(state.documents[state.exercise]={nodes:[],edges:[],theme:{...themeDefaults}})}
 function newid(){return 'n'+Math.random().toString(36).slice(2,10)}
-function save(){ $('projectName').textContent=state.name||'Unbenanntes Projekt';try{doc().viewport={...viewport};doc().grid=grid;try{localStorage.setItem(KEY,JSON.stringify({state,viewport,grid,activeProjectId}))}catch(e){if(!projectStore)throw e}if(activeProjectId){const list=readProjects(),entry=list.find(p=>p.id===activeProjectId);if(entry)writeProjects([{...entry,state:clone(state),name:state.name||entry.name,updated:Date.now()},...list.filter(p=>p.id!==activeProjectId)])}if(projectStore&&!activeProjectId)$('saveStatus').textContent='Aktuell nur im Browser · Speichern für Kontosicherung';if(!projectStore)$('saveStatus').textContent='Nur in diesem Browser · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saveStatus').textContent='Speichern fehlgeschlagen · JSON sichern';$('saveStatus').title=e.message;toast('Browser konnte nicht speichern. Bitte Projekt als JSON exportieren.')} }
+function save({designChanged=false}={}){
+ try{
+  doc().viewport={...viewport};doc().grid=grid;
+  if(activeProjectId||(designChanged&&projectStore)){
+   const list=readProjects();
+   const existing=list.find(p=>p.id===activeProjectId);
+   if(existing||(designChanged&&projectStore)){
+    activeProjectId=existing?.id||newid();
+    const name=state.name||existing?.name||'Arbeitsstand '+new Date().toLocaleString('de-DE');
+    state.name=name;
+    writeProjects([{...existing,id:activeProjectId,name,state:clone(state),updated:Date.now()},...list.filter(p=>p.id!==activeProjectId)]);
+   }
+  }
+  $('projectName').textContent=state.name||'Unbenanntes Projekt';
+  try{localStorage.setItem(KEY,JSON.stringify({state,viewport,grid,activeProjectId}))}catch(e){if(!projectStore)throw e}
+  if(projectStore&&!activeProjectId)$('saveStatus').textContent='Aktuell nur im Browser · Speichern für Kontosicherung';
+  if(!projectStore)$('saveStatus').textContent='Nur in diesem Browser · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ }catch(e){$('saveStatus').textContent='Speichern fehlgeschlagen · JSON sichern';$('saveStatus').title=e.message;toast('Browser konnte nicht speichern. Bitte Projekt als JSON exportieren.')}
+}
 function checkpoint(){history.push(JSON.stringify({state,selected,multi:[...multi]}));if(history.length>70)history.shift();future=[];dirty=false}
 function restore(s){try{const x=JSON.parse(s),id=state.exercise;state.documents[id]=x.state.documents[id]||{nodes:[],edges:[]};state.answers[id]=x.state.answers[id]||{};selected=x.selected;multi=new Set(x.multi||[]);renderTask();render();save()}catch(e){toast('Wiederherstellung fehlgeschlagen')}}
 function undo(){commitSheet();if(!history.length)return;closeMenus();finishInlineEditor();future.push(JSON.stringify({state,selected,multi:[...multi]}));restore(history.pop())}
@@ -762,9 +780,9 @@ document.querySelectorAll('[data-card]').forEach(b=>b.addEventListener('click',(
 $('cardClose').onclick=closePicker;
 function openContext(clientX,clientY,kind,id){closePicker();const pop=$('editorContext');pop.replaceChildren();const title=document.createElement('h3');title.textContent=kind==='node'?'Element gestalten':kind==='edge'?'Verbindung gestalten':'Diagramm gestalten';pop.append(title);
 const addColor=(label,get,set)=>{const wrap=document.createElement('div');wrap.className='colorBlock';const head=document.createElement('span');head.textContent=label;const swatches=document.createElement('div');swatches.className='swatches';
-for(const color of COLORS){const b=document.createElement('button');b.type='button';b.title=color;b.style.backgroundColor=color;b.setAttribute('aria-label',label+' '+color);b.setAttribute('aria-pressed',String(get().toLowerCase()===color));b.onclick=()=>{checkpoint();set(color);swatches.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();save()};swatches.append(b)}wrap.append(head,swatches);pop.append(wrap)};
-const addRange=(label,get,set,min,max,step=1)=>{const row=document.createElement('label');const span=document.createElement('span');span.textContent=label;const el=document.createElement('input');el.type='range';el.min=min;el.max=max;el.step=step;el.value=get();const num=document.createElement('b');num.textContent=el.value;let captured=false;el.addEventListener('pointerdown',()=>{checkpoint();captured=true});el.addEventListener('input',()=>{if(!captured){checkpoint();captured=true}num.textContent=el.value;set(+el.value);render();save()});el.addEventListener('change',()=>{captured=false;save()});row.append(span,el,num);pop.append(row)};
-const addToggle=(label,get,set)=>{const row=document.createElement('label');row.className='toggleRow';const span=document.createElement('span');span.textContent=label;const el=document.createElement('input');el.type='checkbox';el.checked=get();el.onchange=()=>{checkpoint();set(el.checked);render();save()};row.append(span,el);pop.append(row)};
+for(const color of COLORS){const b=document.createElement('button');b.type='button';b.title=color;b.style.backgroundColor=color;b.setAttribute('aria-label',label+' '+color);b.setAttribute('aria-pressed',String(get().toLowerCase()===color));b.onclick=()=>{checkpoint();set(color);swatches.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();save({designChanged:true})};swatches.append(b)}wrap.append(head,swatches);pop.append(wrap)};
+const addRange=(label,get,set,min,max,step=1)=>{const row=document.createElement('label');const span=document.createElement('span');span.textContent=label;const el=document.createElement('input');el.type='range';el.min=min;el.max=max;el.step=step;el.value=get();const num=document.createElement('b');num.textContent=el.value;let captured=false;el.addEventListener('pointerdown',()=>{checkpoint();captured=true});el.addEventListener('input',()=>{if(!captured){checkpoint();captured=true}num.textContent=el.value;set(+el.value);render();save({designChanged:true})});el.addEventListener('change',()=>{captured=false;save()});row.append(span,el,num);pop.append(row)};
+const addToggle=(label,get,set)=>{const row=document.createElement('label');row.className='toggleRow';const span=document.createElement('span');span.textContent=label;const el=document.createElement('input');el.type='checkbox';el.checked=get();el.onchange=()=>{checkpoint();set(el.checked);render();save({designChanged:true})};row.append(span,el);pop.append(row)};
 if(kind==='node'){const n=findNode(id);if(!n)return;addColor('Füllfarbe',()=>n.fill||({'entity':'#214979','weak':'#214979','relation':'#60417f','identifying':'#60417f','attribute':'#145b5b','key':'#145b5b','multivalued':'#145b5b','text':'#100d18'}[n.type]),v=>chosenIds().forEach(i=>findNode(i).fill=v));addColor('Kontur',()=>n.stroke||'#214979',v=>chosenIds().forEach(i=>findNode(i).stroke=v));addColor('Schrift',()=>n.textColor||'#f5f0df',v=>chosenIds().forEach(i=>findNode(i).textColor=v));addRange('Schriftgröße',()=>n.fontSize||16,v=>chosenIds().forEach(i=>findNode(i).fontSize=v),10,35)}
 else if(kind==='edge'){const e=doc().edges.find(e=>e.id===id);if(!e)return;addColor('Linienfarbe',()=>e.color||theme().edgeColor,v=>e.color=v)}
 else{
@@ -777,7 +795,7 @@ imageSelect.id='workshopBackgroundSelect';
 imageSelect.add(new Option('Kein Bild',''));
 for(const [id,title] of workshopBackgrounds)imageSelect.add(new Option(title,id));
 imageSelect.value=workshopBackgrounds.has(t.backgroundImage)?t.backgroundImage:'';
-imageSelect.onchange=()=>{checkpoint();t.backgroundImage=imageSelect.value;render();save()};
+imageSelect.onchange=()=>{checkpoint();t.backgroundImage=imageSelect.value;render();save({designChanged:true})};
 imageLabel.append(imageSelect);pop.append(imageLabel);
 addColor('Hintergrundfarbe',()=>t.background,v=>t.background=v);addColor('Rasterfarbe',()=>COLORS.includes(t.gridDot)?t.gridDot:'#b49cff',v=>t.gridDot=v);addColor('Standard-Verbindungen',()=>t.edgeColor,v=>t.edgeColor=v);addRange('Karo-Abstand',()=>t.gridSize||24,v=>t.gridSize=v,12,60,2);addRange('Raster-Sichtbarkeit (%)',()=>Math.round((t.gridOpacity??.14)*100),v=>t.gridOpacity=v/100,0,45,1);addToggle('An Rasterpunkten einrasten',()=>t.snapGrid!==false,v=>t.snapGrid=v)}
 addRange('Alle Kardinalitäten',()=>theme().cardSize,v=>theme().cardSize=v,10,30);const note=document.createElement('small');note.textContent='Kardinalitätsgröße wird live für alle Verbindungen geändert. Linienstärke ist fest.';pop.append(note);
@@ -1710,7 +1728,7 @@ render=function(reuseNodes=false){
  $('storageScope').textContent='DAU TO PRO · ER-WERKSTATT · '+(account?'Lernkonto verbunden':'Nur in diesem Browser');
 };
 // Keep the task dialog in place while rendering; do not hide an open assignment on resize.
-$('saveStatus').title=account?'Benannte Projekte werden mit dem Lernkonto synchronisiert. Fehler und ausstehende Änderungen stehen hier.':'Ohne Anmeldung bleibt die Sicherung auf diesem Gerät und in diesem Browser. Für eine Datei JSON exportieren.';
+$('saveStatus').title=account?'Designänderungen und benannte Projekte werden mit dem Lernkonto synchronisiert. Fehler und ausstehende Änderungen stehen hier.':'Ohne Anmeldung bleibt die Sicherung auf diesem Gerät und in diesem Browser. Für eine Datei JSON exportieren.';
 updateTaskChoices();
 
 try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw?.state?.documents){state=validateProject(raw.state);activeProjectId=typeof raw.activeProjectId==='string'?raw.activeProjectId:null;viewport=raw.viewport||viewport;grid=raw.grid!==false}}catch(e){toast('Gespeicherte Daten konnten nicht geladen werden. JSON-Sicherung importieren.')}if(!TASKS.some(t=>t.id===state.exercise))state.exercise=TASKS[0].id;chooseModel(!!TASKS.find(t=>t.id===state.exercise)?.rel);renderTask();render();$('projectName').textContent=state.name||'Unbenanntes Projekt';$('gridToggle').textContent=(grid?'✓ ':'')+'Raster';
