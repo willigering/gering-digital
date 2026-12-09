@@ -10,21 +10,34 @@ const root=path.join(__dirname,'..');
  const markup=account=>raw.replace(/^<\?php[\s\S]*?\?>\s*/,'').replace('<?=json_encode($account)?>',String(account)).replace('<?=json_encode($projectCsrf)?>','"test"');
  const browser=await chromium.launch(process.env.ER_TEST_BROWSER?{executablePath:process.env.ER_TEST_BROWSER}:{});
  try{
- const page=await browser.newPage({viewport:{width:1366,height:936}}),errors=[];
+ let page=await browser.newPage({viewport:{width:1366,height:936}});
+ const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  let account=0,gradePayload;
- await page.route('http://workshop.test/**',async route=>{
+ const accountProjects=new Map();
+ const routeWorkshop=async route=>{
   const request=route.request(),url=request.url();
   if(request.isNavigationRequest())return route.fulfill({contentType:'text/html',body:markup(account)});
   if(url.includes('er-project-store.js'))return route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(root,'dau-to-pro/er-project-store.js'),'utf8')});
-  if(url.includes('er-projects.php'))return route.fulfill({json:{ok:true,items:[],version:1}});
+  if(url.includes('er-projects.php')){
+   const body=request.postDataJSON();
+   assert.equal(body.account,'1');
+   assert.equal(request.headers()['x-dtp-csrf'],'test');
+   if(body.action==='list')return route.fulfill({json:{ok:true,items:[...accountProjects.values()]}});
+   assert.equal(body.action,'save');
+   const version=(accountProjects.get(body.id)?.version||0)+1;
+   assert.equal(body.version,version-1);
+   accountProjects.set(body.id,{id:body.id,version,deleted:false,entry:body.entry});
+   return route.fulfill({json:{ok:true,version}});
+  }
   if(url.includes('er-workshop-ux.css'))return route.fulfill({contentType:'text/css',body:css});
   if(url.includes('werkstatt-auswertung.php')){
    if(request.method()==='GET')return route.fulfill({json:{ok:true,csrf:'test'}});
    gradePayload=request.postDataJSON();return route.fulfill({json:{ok:true,result:{assessable:true,earned:10,maximum:20,explanation:'Test',correction:'Test',rubric:'10/20'}}});
   }
   return route.fulfill({status:404});
- });
+ };
+ await page.route('http://workshop.test/**',routeWorkshop);
  await page.addInitScript(()=>localStorage.setItem('erIntroOptions',JSON.stringify({intro:false})));
  await page.goto('http://workshop.test/');
  assert.match(await page.locator('#workspaceResume option:checked').innerText(),/Freies Experimentieren/);
@@ -63,6 +76,43 @@ const root=path.join(__dirname,'..');
  for(const width of [390,360]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No overflow at '+width);await page.locator('#taskFocus').click();assert.equal(await page.locator('#taskFocusDialog').isVisible(),true);if(process.env.ER_SCREENSHOTS)await page.screenshot({path:'/tmp/er-workshop-mobile-'+width+'.png'});await page.keyboard.press('Escape');}
  // Account: private notes stay local and out of the request body.
  account=1;await page.setViewportSize({width:1366,height:936});await page.goto('http://workshop.test/');await page.getByText('Aktuell nur im Browser · Speichern für Kontosicherung',{exact:true}).waitFor();await page.locator('#taskPanel .side-task-tab summary').click();await page.locator('#chenTaskStart').click();await page.locator('.assignment details summary').first().click();await page.locator('textarea.answer').first().fill('Private Notiz darf nicht übertragen werden');await page.locator('.grade-button').click();await page.getByText('10 / 20 Punkte',{exact:true}).waitFor();assert.deepEqual(gradePayload.answers,{});assert.ok(!JSON.stringify(gradePayload).includes('Private Notiz'));
+ // A design-only change creates one account project and keeps subsequent changes in it.
+ await page.locator('#chenExperiment').click();
+ await page.locator('#canvasSettings').click();
+ await page.locator('#workshopBackgroundSelect').selectOption('chen-server');
+ await page.getByLabel('Bilddeckkraft (%)').fill('37');
+ await page.getByText('Im Benutzerkonto gespeichert',{exact:true}).waitFor();
+ assert.equal(accountProjects.size,1);
+ const id=accountProjects.keys().next().value;
+ const getTheme=()=>accountProjects.get(id).entry.state.documents['codd-free'].theme;
+ assert.equal(getTheme().backgroundImage,'chen-server');
+ assert.equal(getTheme().backgroundOpacity,.37);
+ const snap=page.getByLabel('An Rasterpunkten einrasten');
+ assert.equal(await snap.isChecked(),true);
+ await snap.uncheck();
+ await page.getByText('Im Benutzerkonto gespeichert',{exact:true}).waitFor();
+ assert.equal(accountProjects.size,1);
+ assert.equal(getTheme().snapGrid,false);
+ await page.close();
+ page=await browser.newPage({viewport:{width:1366,height:936}});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('http://workshop.test/**',routeWorkshop);
+ await page.addInitScript(()=>localStorage.setItem('erIntroOptions',JSON.stringify({intro:false})));
+ await page.goto('http://workshop.test/');
+ await page.getByText('Aktuell nur im Browser · Speichern für Kontosicherung',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Meine Projekte',exact:true}).click();
+ await page.locator('#projectList').getByRole('button',{name:'Öffnen',exact:true}).click();
+ assert.equal(await page.locator('#boardwrap').getAttribute('data-background-image'),'chen-server');
+ await page.locator('#canvasSettings').click();
+ assert.equal(await page.getByLabel('Bilddeckkraft (%)').inputValue(),'37');
+ const restoredSnap=page.getByLabel('An Rasterpunkten einrasten');
+ assert.equal(await restoredSnap.isChecked(),false);
+ await restoredSnap.check();
+ await page.locator('#workshopBackgroundSelect').selectOption('');
+ await page.getByText('Im Benutzerkonto gespeichert',{exact:true}).waitFor();
+ assert.equal(getTheme().snapGrid,true);
+ assert.equal(getTheme().backgroundImage,'');
+ assert.equal(accountProjects.size,1);
  assert.deepEqual(errors,[]);
  console.log('ER usability: mixed canvas, exact PK column, undo/redo, save, task restoration, all 30 visual solutions, drawing-only grading and 360/390px passed.');
  }finally{await browser.close();}
