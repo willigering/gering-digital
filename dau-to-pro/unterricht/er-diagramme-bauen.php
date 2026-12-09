@@ -334,10 +334,10 @@ const MIN_ZOOM=.001,MAX_ZOOM=3;
 const FIXED_EDGE_WIDTH=2.4;let routeCache=new Map();
 function indexRoutes(){routeCache=new Map();const groups=new Map();for(const e of doc().edges){const key=JSON.stringify([e.from,e.to].sort());if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)}for(const list of groups.values())list.forEach((e,index)=>routeCache.set(e.id,{index,count:list.length}))}
 const workshopBackgrounds=new Map([
- ['chen-server','Chen pariert im Serverraum'],
- ['codd-server','Codd kontert im Rechenzentrum'],
- ['chen-rooftop','Chen auf dem Gewitterdach'],
- ['codd-warehouse','Codd in der Lagerhalle']
+ ['chen-server','Chen durchbricht das Tabellenraster'],
+ ['codd-server','Codd zerlegt die ER-Kette'],
+ ['chen-rooftop','Chen kontert auf dem Gewitterdach'],
+ ['codd-warehouse','Codds Tabellenwelle in der Lagerhalle']
 ]);
 const themeDefaults={background:'#100d18',backgroundImage:'',gridDot:'#b49cff',edgeColor:'#b49cff',cardSize:14,gridSize:24,gridOpacity:0.14,snapGrid:true}; function theme(){return doc().theme||(doc().theme={...themeDefaults})}
 const defaults={table:[320,84,'Tabelle\nPK | ID | INT'],entity:[150,76,'Entität'],weak:[160,82,'Schwache Entität'],relation:[144,88,'Beziehung'],identifying:[150,94,'Beziehung'],attribute:[154,66,'Attribut'],key:[154,66,'ID'],multivalued:[154,66,'Attribut'],text:[170,52,'Notiz'],image:[400,300,'Aufgabenbild']};
