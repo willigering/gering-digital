@@ -17,6 +17,9 @@ async function run() {
     page.on('pageerror', error => errors.push(error.message));
     await page.route('http://workshop.test/**', async route => {
       if(route.request().url().includes('er-workshop-ux.css'))return route.fulfill({contentType:'text/css',body:await fs.readFile(path.join(__dirname,'../dau-to-pro/unterricht/er-workshop-ux.css'),'utf8')});
+      if(route.request().url().endsWith('/er-backgrounds/codd-server.webp'))return route.fulfill({
+        path:path.join(__dirname,'../dau-to-pro/unterricht/er-backgrounds/codd-server.webp'),contentType:'image/webp'
+      });
       if (route.request().isNavigationRequest()) return route.fulfill({contentType: 'text/html', body: html});
       return route.fulfill({status: 404});
     });
@@ -247,9 +250,36 @@ async function run() {
     await background.selectOption('codd-server');
     assert.equal(await boardWrap.getAttribute('data-background-image'),'codd-server');
     assert.match(await boardWrap.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/codd-server\.webp/);
+    const opacity=page.getByLabel('Bilddeckkraft (%)');
+    await opacity.fill('41');
+    assert.equal(await boardWrap.evaluate(el=>getComputedStyle(el,'::before').opacity),'0.41');
     await page.reload();
     assert.equal(await boardWrap.getAttribute('data-background-image'),'codd-server');
+    assert.equal(await boardWrap.evaluate(el=>getComputedStyle(el,'::before').opacity),'0.41');
+    await page.locator('summary').filter({hasText:'Import & Export'}).click();
+    const include=page.getByLabel('Hintergrundbild mit exportieren');
+    assert.equal(await include.isChecked(),false);
+    async function downloadDiagram(id){
+      const pending=page.waitForEvent('download');
+      await page.locator('#'+id).click();
+      return fs.readFile(await (await pending).path());
+    }
+    const without=await downloadDiagram('exportSvg');
+    assert.doesNotMatch(without.toString(),/<image\b/);
+    const pngWithout=await downloadDiagram('exportPngSide');
+    const pdfWithout=await downloadDiagram('exportPdf');
+    await include.check();
+    const withImage=await downloadDiagram('exportSvg');
+    assert.match(withImage.toString(),/<image[^>]*opacity="0.41"[^>]*href="data:image\/webp;base64,[A-Za-z0-9+/=]+"/);
+    const png=await downloadDiagram('exportPngSide');
+    const pdf=await downloadDiagram('exportPdf');
+    assert.equal(png.subarray(1,4).toString(),'PNG');
+    assert.equal(pdf.subarray(0,4).toString(),'%PDF');
+    assert.notDeepEqual(png,pngWithout);
+    assert.notDeepEqual(pdf,pdfWithout);
     await page.locator('#canvasSettings').click();
+    await opacity.fill('0');
+    assert.equal(await boardWrap.evaluate(el=>getComputedStyle(el,'::before').opacity),'0');
     await background.selectOption('');
     assert.equal(await boardWrap.getAttribute('data-background-image'),null);
     assert.deepEqual(errors, []);

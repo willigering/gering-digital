@@ -351,3 +351,4 @@ Prüfung: Chromium-Browsertest für beide Zeichenrichtungen, Altprojekt, Positio
 
 - Die Werkstatt bietet vier Chen-und-Codd-Szenen unter „Design“ an. Neue Zeichnungen starten ohne Bild. Die Auswahl wird beim Projekt gespeichert und liegt als abgedunkelte Ebene unter dem Diagramm. In Chromium sind Rastereinrasten beim Loslassen, Hintergrundauswahl, Wiederherstellen und Entfernen geprüft.
 - Designänderungen sichern den aktuellen Arbeitsstand bei angemeldeten Lernenden automatisch als Kontoprojekt. Der Chromium-Test prüft Hintergrund und Rastereinrasten beim Speichern, Öffnen ohne Browserdaten und erneuten Ändern.
+- Die Deckkraft der Motive ist von 0 bis 100 Prozent einstellbar. PNG-, SVG- und PDF-Export übernehmen das Motiv auf Wunsch in der gewählten Deckkraft. Chromium prüft den Export mit und ohne Bild und das Wiederherstellen der Deckkraft.
