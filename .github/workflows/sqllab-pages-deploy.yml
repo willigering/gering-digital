@@ -1,0 +1,114 @@
+name: SQLLab legal and download pages deploy
+on:
+  push:
+    branches: [main]
+    paths:
+      - datenschutz.php
+      - sqllab/index.php
+      - .github/workflows/sqllab-pages-deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strato-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    env:
+      STRATO_HOST: ${{ secrets.STRATO_HOST }}
+      STRATO_PORT: ${{ secrets.STRATO_PORT }}
+      STRATO_USER: ${{ secrets.STRATO_USER }}
+      STRATO_PASSWORD: ${{ secrets.STRATO_PASSWORD }}
+      STRATO_REMOTE_PATH: ${{ secrets.STRATO_REMOTE_PATH }}
+      STRATO_KNOWN_HOSTS: ${{ secrets.STRATO_KNOWN_HOSTS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, mbstring
+      - name: Validate only SQLLab pages
+        run: |
+          php -l datenschutz.php
+          php -l sqllab/index.php
+          php tests/labsuite_test.php
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check 'paramiko>=3.4,<5'
+      - name: Publish exactly two pages using pinned production host key
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, os, pathlib, posixpath, stat, tempfile, uuid
+          import paramiko
+          required = ('STRATO_HOST','STRATO_USER','STRATO_PASSWORD','STRATO_REMOTE_PATH','STRATO_KNOWN_HOSTS')
+          if any(not os.environ.get(x,'').strip() for x in required):
+              raise SystemExit('Missing production deployment configuration')
+          root = os.environ['STRATO_REMOTE_PATH'].strip().rstrip('/') or '/'
+          if not root.startswith('/'):
+              raise SystemExit('Production root must be absolute')
+          port = int(os.environ.get('STRATO_PORT') or '22')
+          with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8') as known:
+              known.write(os.environ['STRATO_KNOWN_HOSTS'].strip()+'\n')
+              known.flush()
+              ssh = paramiko.SSHClient()
+              ssh.load_host_keys(known.name)
+              ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
+              ssh.connect(hostname=os.environ['STRATO_HOST'].strip(), port=port,
+                          username=os.environ['STRATO_USER'], password=os.environ['STRATO_PASSWORD'],
+                          look_for_keys=False, allow_agent=False, timeout=25)
+              try:
+                  sftp = ssh.open_sftp()
+                  try:
+                      for marker in ('index.php','lib.php','dau-to-pro','sqllab'):
+                          sftp.stat(posixpath.join(root,marker))
+                      for rel in ('datenschutz.php','sqllab/index.php'):
+                          target = posixpath.join(root,rel)
+                          mode = sftp.lstat(target).st_mode
+                          if not stat.S_ISREG(mode):
+                              raise SystemExit('Refusing to replace non-regular file: '+rel)
+                          temporary = posixpath.join(posixpath.dirname(target),'.sqllab-deploy-'+uuid.uuid4().hex+'.php')
+                          try:
+                              sftp.put(rel,temporary,confirm=True)
+                              sftp.chmod(temporary,stat.S_IMODE(mode))
+                              with sftp.open(temporary,'rb') as uploaded:
+                                  actual = hashlib.sha256(uploaded.read()).hexdigest()
+                              expected = hashlib.sha256(pathlib.Path(rel).read_bytes()).hexdigest()
+                              if actual != expected:
+                                  raise SystemExit('Upload checksum mismatch: '+rel)
+                              sftp.posix_rename(temporary,target)
+                              print('Published:',rel)
+                          finally:
+                              try: sftp.remove(temporary)
+                              except OSError: pass
+                  finally:
+                      sftp.close()
+              finally:
+                  ssh.close()
+          PY
+      - name: Verify live public pages
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, urllib.request
+          checks = {
+              '/datenschutz.php': 'Optionale MariaDB-Serverwerkstatt',
+              '/sqllab/': 'SQLLab-Setup.exe.sha256',
+          }
+          for path, marker in checks.items():
+              url = 'https://geringdigital.de'+path+'?release='+os.environ['GITHUB_SHA'][:12]
+              req = urllib.request.Request(url,headers={'User-Agent':'GeringDigital-Deployment-Check','Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req,timeout=30) as response:
+                  body=response.read().decode('utf-8',errors='replace')
+              if marker not in body:
+                  raise SystemExit('Public page does not show deployed content: '+path)
+              print('Verified live:',path)
+          PY
