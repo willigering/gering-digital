@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL · Cheatsheets for Work · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=2">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
 <script src="cheat-sheet-work-fit.js" defer></script>
 </head>
 <body class="work-page work-poster work-poster-sql" style="--work-accent:#7dd8ec">
@@ -18,49 +18,63 @@
   <a href="cheat-sheet-work-sql-details.html">Datentypen &amp; Beispiele ↗</a>
  </nav>
 </header>
+<ul class="work-key" aria-label="Farblegende">
+ <li class="work-key-command">Befehl / Thema</li>
+ <li class="work-key-meaning">Bedeutung</li>
+ <li class="work-key-syntax">Schreibweise</li>
+</ul>
 <div class="work-p-grid">
+<section class="work-p-column work-setup"><h2>Datenbank einrichten</h2><dl>
+<div><dt>CREATE DATABASE IF NOT EXISTS</dt><dd><span class="work-meaning">Legt die Datenbank nur bei Bedarf an. Vorhandene Daten bleiben erhalten.</span><code>CREATE DATABASE IF NOT EXISTS firma;</code></dd></div>
+<div><dt>USE</dt><dd><span class="work-meaning">Wählt die Datenbank für diese Verbindung. Danach reicht der Tabellenname.</span><code>USE firma;</code></dd></div>
+<div><dt>SELECT DATABASE()</dt><dd><span class="work-meaning">Zeigt die aktuell gewählte Datenbank. NULL bedeutet: keine gewählt.</span><code>SELECT DATABASE();</code></dd></div>
+<div><dt>SHOW DATABASES</dt><dd><span class="work-meaning">Listet Datenbanken auf, die du sehen darfst.</span><code>SHOW DATABASES;</code></dd></div>
+</dl></section>
 <section class="work-p-column"><h2>Zeichen</h2><dl>
-<div><dt>Semikolon</dt><dd><code>SELECT 1;</code><span>Anweisung abschließen.</span></dd></div>
-<div><dt>Komma</dt><dd><code>SELECT id, name FROM team;</code><span>Spalten und Werte trennen.</span></dd></div>
-<div><dt>Text</dt><dd><code>&#39;O&#39;&#39;Brien&#39;</code><span>Einfach zitieren, Apostroph verdoppeln.</span></dd></div>
-<div><dt>Bezeichner</dt><dd><code>`Mein Team`</code><span>Backticks für Namen mit Leerzeichen.</span></dd></div>
-<div><dt>Kommentar</dt><dd><code>-- Text</code><span>Leerzeichen nach -- setzen.</span></dd></div>
-<div><dt>Klammern</dt><dd><code>WHERE a AND (b OR c)</code><span>Bedingungen gruppieren.</span></dd></div>
+<div><dt>Semikolon</dt><dd><span class="work-meaning">Anweisung abschließen.</span><code>SELECT 1;</code></dd></div>
+<div><dt>Komma</dt><dd><span class="work-meaning">Spalten und Werte trennen.</span><code>SELECT id, name FROM team;</code></dd></div>
+<div><dt>Textliteral</dt><dd><span class="work-meaning">Einfach zitieren, Apostroph verdoppeln.</span><code>&#39;O&#39;&#39;Brien&#39;</code></dd></div>
+<div><dt>Backticks</dt><dd><span class="work-meaning">Backticks für Namen mit Leerzeichen.</span><code>`Mein Team`</code></dd></div>
+<div><dt>Kommentar</dt><dd><span class="work-meaning">Leerzeichen nach -- setzen.</span><code>-- Text</code></dd></div>
+<div><dt>Klammern</dt><dd><span class="work-meaning">Bedingungen gruppieren.</span><code>WHERE a AND (b OR c)</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Lesen</h2><dl>
-<div><dt>Auswählen</dt><dd><code>SELECT id, name FROM team;</code><span>Nur benötigte Spalten anzeigen.</span></dd></div>
-<div><dt>Filtern</dt><dd><code>WHERE aktiv = 1 AND id &lt;&gt; 7</code><span>= gleich, &lt;&gt; ungleich.</span></dd></div>
-<div><dt>Liste und Bereich</dt><dd><code>WHERE id IN (1, 3)</code><span>BETWEEN schließt Grenzen ein.</span></dd></div>
-<div><dt>Muster und NULL</dt><dd><code>LIKE &#39;Ma%&#39; · IS NULL</code><span>% beliebig, _ ein Zeichen; nicht = NULL.</span></dd></div>
-<div><dt>Sortieren</dt><dd><code>ORDER BY name ASC LIMIT 5</code><span>ASC aufsteigend, DESC absteigend.</span></dd></div>
+<div><dt>SELECT</dt><dd><span class="work-meaning">Nur benötigte Spalten anzeigen.</span><code>SELECT id, name FROM team;</code></dd></div>
+<div><dt>WHERE</dt><dd><span class="work-meaning">= gleich, &lt;&gt; ungleich.</span><code>WHERE aktiv = 1 AND id &lt;&gt; 7</code></dd></div>
+<div><dt>IN / BETWEEN</dt><dd><span class="work-meaning">BETWEEN schließt Grenzen ein.</span><code>WHERE id IN (1, 3)</code></dd></div>
+<div><dt>LIKE / IS NULL</dt><dd><span class="work-meaning">% beliebig, _ ein Zeichen; nicht = NULL.</span><code>LIKE &#39;Ma%&#39; · IS NULL</code></dd></div>
+<div><dt>ORDER BY / LIMIT</dt><dd><span class="work-meaning">ASC aufsteigend, DESC absteigend.</span><code>ORDER BY name ASC LIMIT 5</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Auswerten</h2><dl>
-<div><dt>Verbinden</dt><dd><code>LEFT JOIN team t ON t.id = k.team_id</code><span>Behält Zeilen der linken Tabelle.</span></dd></div>
-<div><dt>Gruppieren</dt><dd><code>GROUP BY team_id</code><span>Eine Ergebniszeile je Gruppe.</span></dd></div>
-<div><dt>Gruppen filtern</dt><dd><code>HAVING COUNT(*) &gt; 1</code><span>WHERE filtert vorher die Zeilen.</span></dd></div>
-<div><dt>Rechnen</dt><dd><code>COUNT(*) · SUM(gehalt) · AVG(gehalt)</code><span>COUNT(spalte) zählt nur Nicht-NULL.</span></dd></div>
-<div><dt>Ersatzwert</dt><dd><code>COALESCE(name, &#39;Unbekannt&#39;)</code><span>Erster Wert, der nicht NULL ist.</span></dd></div>
+<div><dt>LEFT JOIN</dt><dd><span class="work-meaning">Behält Zeilen der linken Tabelle.</span><code>LEFT JOIN team t ON t.id = k.team_id</code></dd></div>
+<div><dt>GROUP BY</dt><dd><span class="work-meaning">Eine Ergebniszeile je Gruppe.</span><code>GROUP BY team_id</code></dd></div>
+<div><dt>HAVING</dt><dd><span class="work-meaning">WHERE filtert vorher die Zeilen.</span><code>HAVING COUNT(*) &gt; 1</code></dd></div>
+<div><dt>COUNT / SUM / AVG</dt><dd><span class="work-meaning">COUNT(spalte) zählt nur Nicht-NULL.</span><code>COUNT(*) · SUM(gehalt) · AVG(gehalt)</code></dd></div>
+<div><dt>COALESCE</dt><dd><span class="work-meaning">Erster Wert, der nicht NULL ist.</span><code>COALESCE(name, &#39;Unbekannt&#39;)</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Ändern</h2><dl>
-<div><dt>Einfügen</dt><dd><code>INSERT INTO team (name) VALUES (&#39;IT&#39;);</code><span>Spalten und Werte in gleicher Reihenfolge.</span></dd></div>
-<div><dt>Aktualisieren</dt><dd><code>UPDATE team SET name = &#39;EDV&#39; WHERE id = 7;</code><span>WHERE erst mit SELECT prüfen.</span></dd></div>
-<div><dt>Löschen</dt><dd><code>DELETE FROM team WHERE id = 7;</code><span>Ohne WHERE löschst du alle Zeilen.</span></dd></div>
-<div><dt>Transaktion</dt><dd><code>START TRANSACTION; ROLLBACK;</code><span>COMMIT speichert Änderungen an InnoDB-Daten.</span></dd></div>
+<div><dt>INSERT INTO</dt><dd><span class="work-meaning">Spalten und Werte in gleicher Reihenfolge.</span><code>INSERT INTO team (name) VALUES (&#39;IT&#39;);</code></dd></div>
+<div><dt>UPDATE</dt><dd><span class="work-meaning">WHERE erst mit SELECT prüfen.</span><code>UPDATE team SET name = &#39;EDV&#39; WHERE id = 7;</code></dd></div>
+<div><dt>DELETE FROM</dt><dd><span class="work-meaning">Ohne WHERE löschst du alle Zeilen.</span><code>DELETE FROM team WHERE id = 7;</code></dd></div>
+<div><dt>START TRANSACTION</dt><dd><span class="work-meaning">COMMIT speichert Änderungen an InnoDB-Daten.</span><code>START TRANSACTION; ROLLBACK;</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Struktur</h2><dl>
-<div><dt>Tabelle &amp; Pflichtfeld</dt><dd><code>CREATE TABLE team (id INT PRIMARY KEY, name VARCHAR(100) NOT NULL);</code><span>Primärschlüssel identifiziert eine Zeile. NOT NULL macht einen Wert Pflicht.</span></dd></div>
-<div><dt>Struktur ändern</dt><dd><code>ALTER TABLE team ADD COLUMN aktiv BOOLEAN;</code><span>MODIFY ändert eine vorhandene Spalte; DESCRIBE zeigt ihre Struktur.</span></dd></div>
-<div><dt>Schlüssel</dt><dd><code>UNIQUE · FOREIGN KEY</code><span>Verhindert doppelte Werte oder verknüpft Tabellen.</span></dd></div>
-<div><dt>Tabelle prüfen</dt><dd><code>SHOW TABLES; DESCRIBE team;</code><span>EXPLAIN zeigt den Abfrageplan.</span></dd></div>
+<div><dt>CREATE TABLE IF NOT EXISTS</dt><dd><span class="work-meaning">Legt die Tabelle bei Bedarf an. Eine vorhandene Tabelle bleibt unverändert.</span><code>CREATE TABLE IF NOT EXISTS team (
+  id INT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL
+);</code></dd></div>
+<div><dt>ALTER TABLE</dt><dd><span class="work-meaning">MODIFY ändert eine vorhandene Spalte; DESCRIBE zeigt ihre Struktur.</span><code>ALTER TABLE team ADD COLUMN aktiv BOOLEAN;</code></dd></div>
+<div><dt>UNIQUE / FOREIGN KEY</dt><dd><span class="work-meaning">Verhindert doppelte Werte oder verknüpft Tabellen.</span><code>UNIQUE · FOREIGN KEY</code></dd></div>
+<div><dt>SHOW TABLES / DESCRIBE</dt><dd><span class="work-meaning">EXPLAIN zeigt den Abfrageplan.</span><code>SHOW TABLES; DESCRIBE team;</code></dd></div>
 </dl></section>
 <section class="work-p-column work-data-types"><h2>Datentypen</h2><dl>
 
-<div><dt>INT / BIGINT</dt><dd><code>id INT · ereignis_id BIGINT</code><span>Ganze IDs und Zähler. INT: 32 Bit, BIGINT: 64 Bit.</span></dd></div>
-<div><dt>VARCHAR(n) / CHAR(n)</dt><dd><code>name VARCHAR(100) · land CHAR(2)</code><span>Bis n Zeichen, CHAR für feste Länge. PLZ als Text.</span></dd></div>
-<div><dt>TEXT</dt><dd><code>notiz TEXT</code><span>Längere freie Texte; für kurze Namen meist VARCHAR.</span></dd></div>
-<div><dt>DECIMAL(p,s) / DOUBLE</dt><dd><code>preis DECIMAL(10,2) · messwert DOUBLE</code><span>Geld exakt: 10 Stellen, davon 2 nach dem Punkt. DOUBLE für ungefähre Messwerte.</span></dd></div>
-<div><dt>DATE / DATETIME</dt><dd><code>geburtstag DATE · erstellt DATETIME</code><span>Nur Datum oder zusätzlich Uhrzeit.</span></dd></div>
-<div><dt>BOOLEAN</dt><dd><code>aktiv BOOLEAN DEFAULT TRUE</code><span>Ja/Nein; Alias für TINYINT(1).</span></dd></div>
+<div><dt>INT / BIGINT</dt><dd><span class="work-meaning">Ganze IDs und Zähler. INT: 32 Bit, BIGINT: 64 Bit.</span><code>id INT · ereignis_id BIGINT</code></dd></div>
+<div><dt>VARCHAR(n) / CHAR(n)</dt><dd><span class="work-meaning">Bis n Zeichen, CHAR für feste Länge. PLZ als Text.</span><code>name VARCHAR(100) · land CHAR(2)</code></dd></div>
+<div><dt>TEXT</dt><dd><span class="work-meaning">Längere freie Texte; für kurze Namen meist VARCHAR.</span><code>notiz TEXT</code></dd></div>
+<div><dt>DECIMAL(p,s) / DOUBLE</dt><dd><span class="work-meaning">Geld exakt: 10 Stellen, davon 2 nach dem Punkt. DOUBLE für ungefähre Messwerte.</span><code>preis DECIMAL(10,2) · messwert DOUBLE</code></dd></div>
+<div><dt>DATE / DATETIME</dt><dd><span class="work-meaning">Nur Datum oder zusätzlich Uhrzeit.</span><code>geburtstag DATE · erstellt DATETIME</code></dd></div>
+<div><dt>BOOLEAN</dt><dd><span class="work-meaning">Ja/Nein; Alias für TINYINT(1).</span><code>aktiv BOOLEAN DEFAULT TRUE</code></dd></div>
 
 </dl></section>
 </div>
