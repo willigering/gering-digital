@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python · Befehle &amp; Syntax · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=5">
-<script src="cheat-sheet-work-reader.js" defer></script>
+<link rel="stylesheet" href="cheat-sheet-work.css?v=6">
 </head>
-<body class="work-page" style="--work-accent:#ffd086">
+<body class="work-page work-command-sheet" style="--work-accent:#ffd086">
 <main class="work-main" id="oben">
 <a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
 <header class="work-hero">
@@ -21,57 +20,47 @@
 <a href="cheat-sheet-work-python-guide.html">2. Schritt für Schritt</a>
 <a href="cheat-sheet-work-python-details.html">3. Praxisbeispiele</a>
 </nav>
-<nav class="work-nav work-jump" aria-label="Themen auf dieser Seite">
-<a href="#thema-1">Zeichen</a>
-<a href="#thema-2">Werte</a>
-<a href="#thema-3">Verzweigen</a>
-<a href="#thema-4">Sammlungen</a>
-<a href="#thema-5">Bausteine</a>
+<nav class="work-nav work-jump work-category-links" aria-label="Themen auf dieser Seite">
+<a href="#thema-1" style="--category:#7ce4d1">Zeichen</a>
+<a href="#thema-2" style="--category:#ffd086">Werte</a>
+<a href="#thema-3" style="--category:#aabcfb">Verzweigen</a>
+<a href="#thema-4" style="--category:#a9e3ad">Sammlungen</a>
+<a href="#thema-5" style="--category:#d1baff">Bausteine</a>
 </nav>
-<div class="work-reader-controls" hidden aria-label="Seitensteuerung">
-  <label>Thema <select aria-label="Zu einem Thema springen"></select></label>
-  <div class="work-reader-pagination">
-    <button type="button" aria-label="Vorherige Teilseite">← Zurück</button>
-    <output aria-live="polite"></output>
-    <button type="button" aria-label="Nächste Teilseite">Weiter →</button>
-  </div>
-</div>
-<div class="work-reader-window">
-<div class="work-reader-content">
 <ul class="work-key" aria-label="Farblegende">
  <li class="work-key-command">Befehl / Thema</li>
  <li class="work-key-meaning">Bedeutung</li>
  <li class="work-key-syntax">Schreibweise</li>
 </ul>
 <div class="work-p-grid">
-<section class="work-p-column" id="thema-1"><h2>Zeichen</h2><dl>
+<section class="work-p-column" id="thema-1" style="--category:#7ce4d1"><h2>Zeichen</h2><dl>
 <div><dt>Zeilenende</dt><dd><span class="work-meaning">Normalerweise kein Semikolon.</span><code>name = &quot;Mila&quot;</code></dd></div>
 <div><dt>Komma</dt><dd><span class="work-meaning">Werte trennen; Dezimalpunkt, Komma beim Einer-Tupel.</span><code>[12.5, 25.0] · (5,)</code></dd></div>
 <div><dt>Anführungszeichen</dt><dd><span class="work-meaning">Beide für Text; f fügt Werte ein.</span><code>&#39;Mila&#39; · &quot;Mila&quot; · f&quot;Hi {name}&quot;</code></dd></div>
 <div><dt>Doppelpunkt</dt><dd><span class="work-meaning">Danach den Block mit vier Leerzeichen einrücken.</span><code>if port &gt; 0:</code></dd></div>
 <div><dt>Klammern und Kommentar</dt><dd><span class="work-meaning">Aufruf (), Index [], Wörterbuch {}.</span><code>print(ports[0])  # erstes Element</code></dd></div>
 </dl></section>
-<section class="work-p-column" id="thema-2"><h2>Werte</h2><dl>
+<section class="work-p-column" id="thema-2" style="--category:#ffd086"><h2>Werte</h2><dl>
 <div><dt>Typen</dt><dd><span class="work-meaning">Zahl, Text, wahr/falsch, kein Wert. Prüfe is None.</span><code>int · float · str · bool · None</code></dd></div>
 <div><dt>input() / print()</dt><dd><span class="work-meaning">input liest immer Text; print gibt ihn aus.</span><code>text = input(&quot;Port: &quot;)
 print(text)</code></dd></div>
 <div><dt>int() / float() / str()</dt><dd><span class="work-meaning">Ungültiger Zahlentext löst ValueError aus.</span><code>int(&quot;443&quot;) · float(&quot;12.5&quot;) · str(443)</code></dd></div>
 <div><dt>Rechnen</dt><dd><span class="work-meaning">Division, abrunden, Rest, Potenz.</span><code>7 / 2 · 7 // 2 · 7 % 2 · 2 ** 3</code></dd></div>
 </dl></section>
-<section class="work-p-column" id="thema-3"><h2>Verzweigen</h2><dl>
+<section class="work-p-column" id="thema-3" style="--category:#aabcfb"><h2>Verzweigen</h2><dl>
 <div><dt>if / elif / else</dt><dd><span class="work-meaning">elif/else für weitere Fälle; and/or/not für Logik.</span><code>if port in [80, 443]:</code></dd></div>
 <div><dt>Vergleichen</dt><dd><span class="work-meaning">== vergleicht Werte, = weist zu.</span><code>1 &lt;= port &lt;= 65535 · port != 22</code></dd></div>
 <div><dt>for / range()</dt><dd><span class="work-meaning">range(1, 4) ergibt 1–3; enumerate liefert den Index.</span><code>for port in [80, 443]:</code></dd></div>
 <div><dt>while</dt><dd><span class="work-meaning">break beendet, continue springt zum nächsten Durchlauf.</span><code>while versuche &lt; 3:</code></dd></div>
 </dl></section>
-<section class="work-p-column" id="thema-4"><h2>Sammlungen</h2><dl>
+<section class="work-p-column" id="thema-4" style="--category:#a9e3ad"><h2>Sammlungen</h2><dl>
 <div><dt>list</dt><dd><span class="work-meaning">len zählt; Schnitt bis ohne Index 3.</span><code>ports.append(3389) · ports[1:3]</code></dd></div>
 <div><dt>dict</dt><dd><span class="work-meaning">Wert zum Schlüssel; .items() für Schlüssel + Wert.</span><code>dienste.get(443, &quot;Unbekannt&quot;)</code></dd></div>
 <div><dt>set() / sorted()</dt><dd><span class="work-meaning">Duplikate entfernen und sortieren.</span><code>sorted(set(ports))</code></dd></div>
 <div><dt>Listen-Ausdruck</dt><dd><span class="work-meaning">Neue Liste aus passenden Werten bauen.</span><code>[ms for ms in pings if ms &gt;= 0]</code></dd></div>
 <div><dt>split()</dt><dd><span class="work-meaning">Leerraum weg; &quot;,&quot;.join(teile) verbindet.</span><code>text.strip().split(&quot;,&quot;)</code></dd></div>
 </dl></section>
-<section class="work-p-column" id="thema-5"><h2>Bausteine</h2><dl>
+<section class="work-p-column" id="thema-5" style="--category:#d1baff"><h2>Bausteine</h2><dl>
 <div><dt>def / return</dt><dd><span class="work-meaning">return liefert das Ergebnis; sonst None.</span><code>def ist_online(ms):
    return ms &gt;= 0</code></dd></div>
 <div><dt>with / import</dt><dd><span class="work-meaning">with schließt; import lädt Module.</span><code>with open(&quot;log.txt&quot;, encoding=&quot;utf-8&quot;) as f:</code></dd></div>
@@ -79,8 +68,6 @@ print(text)</code></dd></div>
 <div><dt>class</dt><dd><span class="work-meaning">__init__ setzt Startwerte; self ist das Objekt.</span><code>class Host:</code></dd></div>
 <div><dt>py</dt><dd><span class="work-meaning">Im Windows-Terminal ausführen; venv trennt Pakete.</span><code>py main.py · py -m venv .venv</code></dd></div>
 </dl></section>
-</div>
-</div>
 </div>
 <footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-python-guide.html">Schritt für Schritt →</a></footer>
 </main>
