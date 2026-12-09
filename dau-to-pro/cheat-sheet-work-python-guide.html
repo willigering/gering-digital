@@ -3,19 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Python · Bestände aus einer Liste filtern · Cheatsheets for Work</title>
+<title>Python · Schritt für Schritt · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=4">
 </head>
 <body class="work-page" style="--work-accent:#ffd086">
 <main class="work-main" id="oben">
 <a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
-<header class="work-hero"><h1>Python · Bestände aus einer Liste filtern</h1></header>
-<nav class="work-nav" aria-label="Python-Spickzettel"><a href="cheat-sheet-work-python.html">Kompaktblatt</a><a href="cheat-sheet-work-python-guide.html" aria-current="page">Schritt-für-Schritt-Anleitung</a><a href="cheat-sheet-work-python-details.html">Weitere Beispiele</a></nav>
+<header class="work-hero">
+<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
+<h1>Python</h1>
+<p>Python 3 · unter Windows mit py</p>
+</header>
+<nav class="work-nav work-pages" aria-label="Python-Arbeitsblätter">
+<a href="cheat-sheet-work-python.html">1. Befehle &amp; Syntax</a>
+<a href="cheat-sheet-work-python-guide.html" aria-current="page">2. Schritt für Schritt</a>
+<a href="cheat-sheet-work-python-details.html">3. Praxisbeispiele</a>
+</nav>
 <nav class="work-nav work-jump" aria-label="Schritte der Anleitung">
 <a href="#datei">1. Python-Datei anlegen</a>
 <a href="#programm">2. Liste durchsuchen und Ergebnisse ausgeben</a>
 <a href="#ausgabe">3. Skript ausführen</a>
+<a href="#datei-praxis">Bestandsliste als JSON speichern und laden</a>
 </nav>
 <section class="work-section" id="datei" aria-labelledby="datei-titel">
 <h2 id="datei-titel">1. Python-Datei anlegen</h2>
@@ -58,7 +67,27 @@ else:
 USB-Adapter: 0 Stück</code></pre></div>
 </div>
 </section>
-<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-python-details.html">Weitere Python-Beispiele ↗</a></footer>
+<section class="work-section" id="datei-praxis" aria-labelledby="datei-praxis-titel">
+<h2 id="datei-praxis-titel">Bestandsliste als JSON speichern und laden</h2>
+<div class="work-grid">
+<div class="work-card"><h3>Datei schreiben</h3>
+<p>Importiere <code>json</code> und <code>Path</code> am Anfang. <code>json.dumps</code> macht aus der Python-Liste JSON-Text. <code>indent=2</code> rückt ihn lesbar ein. <code>write_text</code> legt die Datei im aktuellen Arbeitsordner an und überschreibt sie bei erneutem Ausführen.</p>
+<pre><code>import json
+from pathlib import Path
+
+datei = Path(&quot;bestand.json&quot;)
+artikel = [{&quot;name&quot;: &quot;Netzwerkkabel&quot;, &quot;bestand&quot;: 12}]
+datei.write_text(
+    json.dumps(artikel, ensure_ascii=False, indent=2),
+    encoding=&quot;utf-8&quot;,
+)</code></pre></div>
+<div class="work-card"><h3>Datei lesen und Bestand abrufen</h3>
+<p>Führe diesen Block im Anschluss aus. <code>json.loads</code> macht aus dem Text wieder eine Liste mit Dictionaries. <code>daten[0]</code> holt den ersten Eintrag und <code>['bestand']</code> dessen Stückzahl. Die Ausgabe ist <strong>12</strong>.</p>
+<pre><code>daten = json.loads(datei.read_text(encoding=&quot;utf-8&quot;))
+print(daten[0][&quot;bestand&quot;])</code></pre></div>
+</div>
+</section>
+<footer class="work-footer"><a href="cheat-sheet-work-python.html">← Befehle &amp; Syntax</a><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-python-details.html">Praxisbeispiele →</a></footer>
 </main>
 </body>
 </html>

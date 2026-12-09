@@ -3,19 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>C# · Eingaben prüfen und Methoden verwenden · Cheatsheets for Work</title>
+<title>C# · Schritt für Schritt · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=4">
 </head>
 <body class="work-page" style="--work-accent:#a8b8ff">
 <main class="work-main" id="oben">
 <a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
-<header class="work-hero"><h1>C# · Eingaben prüfen und Methoden verwenden</h1></header>
-<nav class="work-nav" aria-label="C#-Spickzettel"><a href="cheat-sheet-work-csharp.html">Kompaktblatt</a><a href="cheat-sheet-work-csharp-guide.html" aria-current="page">Schritt-für-Schritt-Anleitung</a><a href="cheat-sheet-work-csharp-details.html">Weitere Beispiele</a></nav>
+<header class="work-hero">
+<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
+<h1>C#</h1>
+<p>C# · .NET 8 · Program.cs</p>
+</header>
+<nav class="work-nav work-pages" aria-label="C#-Arbeitsblätter">
+<a href="cheat-sheet-work-csharp.html">1. Befehle &amp; Syntax</a>
+<a href="cheat-sheet-work-csharp-guide.html" aria-current="page">2. Schritt für Schritt</a>
+<a href="cheat-sheet-work-csharp-details.html">3. Praxisbeispiele</a>
+</nav>
 <nav class="work-nav work-jump" aria-label="Schritte der Anleitung">
 <a href="#projekt">1. Konsolenprojekt starten</a>
 <a href="#programm">2. Eingabe prüfen und eine Methode aufrufen</a>
 <a href="#ausgabe">3. Programm ausführen</a>
+<a href="#umwandeln">Eingaben und Datentypen umwandeln</a>
 </nav>
 <section class="work-section" id="projekt" aria-labelledby="projekt-titel">
 <h2 id="projekt-titel">1. Konsolenprojekt starten</h2>
@@ -60,7 +69,34 @@ static string BeschreibePort(int port)
 <div style="margin-top:.7rem">Bei 443 erscheint <code>Port 443: typischer HTTPS-Port.</code> Bei den anderen Eingaben erscheint der Hinweis auf den erlaubten Zahlenbereich.</div>
 </div>
 </section>
-<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-csharp-details.html">Weitere C#-Beispiele ↗</a></footer>
+<section class="work-section" id="umwandeln" aria-labelledby="umwandeln-titel">
+<h2 id="umwandeln-titel">Eingaben und Datentypen umwandeln</h2>
+<div class="work-grid">
+<div class="work-card"><h3>int.Parse und int.TryParse</h3>
+<p>Nimm <code>int.Parse</code>, wenn du garantiert gültigen Zahlentext hast. Bei Benutzereingaben hilft dir <code>int.TryParse</code>, einen ungültigen Text oder einen zu großen Wert abzufangen. Der <code>out</code>-Parameter enthält bei Erfolg die Zahl.</p>
+<pre><code>int festeZahl = int.Parse(&quot;12&quot;);
+string? eingabe = Console.ReadLine();
+
+if (int.TryParse(eingabe, out int menge))
+{
+    Console.WriteLine(menge * festeZahl);
+}
+else
+{
+    Console.WriteLine(&quot;Bitte eine ganze Zahl eingeben.&quot;);
+}</code></pre></div>
+<div class="work-card"><h3>Convert.ToInt32, Cast und Convert.ToDecimal</h3>
+<p>Bei <code>double</code> rundet <code>Convert.ToInt32</code> auf die nächste ganze Zahl, bei exakt .5 zur geraden Zahl. Ein Cast zu <code>int</code> schneidet die Nachkommastellen ab. Für Preise nutze <code>decimal</code>. Die explizite <code>de-DE</code>-Kultur liest das Dezimalkomma.</p>
+<pre><code>Console.WriteLine(Convert.ToInt32(3.5)); // 4
+Console.WriteLine(Convert.ToInt32(2.5)); // 2
+Console.WriteLine((int)3.5);             // 3
+
+var deutsch = System.Globalization.CultureInfo.GetCultureInfo(&quot;de-DE&quot;);
+decimal preis = Convert.ToDecimal(&quot;4,50&quot;, deutsch);
+Console.WriteLine(preis.ToString(&quot;0.00&quot;, deutsch)); // 4,50</code></pre></div>
+</div>
+</section>
+<footer class="work-footer"><a href="cheat-sheet-work-csharp.html">← Befehle &amp; Syntax</a><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-csharp-details.html">Praxisbeispiele →</a></footer>
 </main>
 </body>
 </html>

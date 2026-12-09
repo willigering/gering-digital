@@ -3,15 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>C# · Cheatsheets for Work · DAU TO PRO</title>
+<title>C# · Praxisbeispiele · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=4">
 </head>
 <body class="work-page" style="--work-accent:#a8b8ff">
 <main class="work-main" id="oben">
-<a class="work-back" href="./#cheatsheets-for-work">← DAU TO PRO</a>
-<header class="work-hero"><p class="work-kicker">CHEATSHEETS FOR WORK</p><h1>C#: ausführliche Beispiele</h1><p>C# · .NET 8 / Program.cs</p><p>Variablen, Umwandlungen, Schleifen, Methoden und Dateien im Alltag.</p></header>
-<nav class="work-nav" aria-label="Arbeits-Spickzettel"><a href="cheat-sheet-work-csharp-guide.html">Schritt-für-Schritt-Anleitung ↗</a><a href="cheat-sheet-work-csharp.html">← Kompaktblatt</a><a href="cheat-sheet-work.html">Übersicht</a><a href="cheat-sheet-work-sql.html">SQL</a><a href="cheat-sheet-work-csharp.html">C#</a><a href="cheat-sheet-work-python.html">Python</a></nav>
+<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
+<header class="work-hero">
+<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
+<h1>C#</h1>
+<p>C# · .NET 8 · Program.cs</p>
+</header>
+<nav class="work-nav work-pages" aria-label="C#-Arbeitsblätter">
+<a href="cheat-sheet-work-csharp.html">1. Befehle &amp; Syntax</a>
+<a href="cheat-sheet-work-csharp-guide.html">2. Schritt für Schritt</a>
+<a href="cheat-sheet-work-csharp-details.html" aria-current="page">3. Praxisbeispiele</a>
+</nav>
 <nav class="work-nav work-jump" aria-label="Auf diesem Spickzettel"><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#werte">Variablen, Einlesen, Umwandeln</a><a href="#logik">Bedingungen &amp; Schleifen</a><a href="#sammlungen">Werte sammeln &amp; durchsuchen</a><a href="#bausteine">Methoden, Dateien &amp; Fehler</a></nav>
 <ul class="work-key" aria-label="Farblegende">
  <li class="work-key-command">Befehl / Thema</li>
@@ -19,7 +27,7 @@
  <li class="work-key-syntax">Schreibweise</li>
 </ul>
 <section class="work-section" id="zeichen" aria-labelledby="zeichen-titel">
-<h2 id="zeichen-titel"><span aria-hidden="true">01 / </span>Zeichen &amp; Schreibweise</h2>
+<h2 id="zeichen-titel">Zeichen &amp; Schreibweise</h2>
 <div class="work-grid">
 <article class="work-card"><h3>; · Anweisung beenden</h3><p>Hinter Deklarationen, Zuweisungen, Aufrufen und return. Nicht hinter if, for oder while vor deren Block. do … while endet dagegen mit Semikolon.</p><pre><code>int anzahl = 3;
 Console.WriteLine(anzahl);</code></pre></article>
@@ -39,7 +47,7 @@ bool ok = status == 200; // vergleichen</code></pre></article>
 </div>
 </section>
 <section class="work-section" id="werte" aria-labelledby="werte-titel">
-<h2 id="werte-titel"><span aria-hidden="true">02 / </span>Variablen, Einlesen, Umwandeln</h2>
+<h2 id="werte-titel">Variablen, Einlesen, Umwandeln</h2>
 <div class="work-grid">
 <article class="work-card"><h3>int · double · decimal · bool · string</h3><p>int für ganze Zahlen, double für Messwerte, decimal (Suffix m) für Geld, bool für wahr/falsch. var leitet den festen Typ aus dem Startwert ab.</p><pre><code>int port; // Deklaration
 port = 443; // Initialisierung
@@ -62,7 +70,7 @@ string titel = Console.ReadLine() ?? &quot;Unbenannt&quot;;</code></pre></articl
 </div>
 </section>
 <section class="work-section" id="logik" aria-labelledby="logik-titel">
-<h2 id="logik-titel"><span aria-hidden="true">03 / </span>Bedingungen &amp; Schleifen</h2>
+<h2 id="logik-titel">Bedingungen &amp; Schleifen</h2>
 <div class="work-grid">
 <article class="work-card"><h3>if · else if · else</h3><p>Verzweigen. &amp;&amp; heißt und, || heißt oder, ! kehrt einen bool-Wert um. &amp;&amp; und || werten rechts nur aus, wenn nötig.</p><pre><code>int port = 443;
 if (port &gt;= 1 &amp;&amp; port &lt;= 65535)
@@ -100,7 +108,7 @@ switch (status)
 </div>
 </section>
 <section class="work-section" id="sammlungen" aria-labelledby="sammlungen-titel">
-<h2 id="sammlungen-titel"><span aria-hidden="true">04 / </span>Werte sammeln &amp; durchsuchen</h2>
+<h2 id="sammlungen-titel">Werte sammeln &amp; durchsuchen</h2>
 <div class="work-grid">
 <article class="work-card"><h3>Array · List&lt;T&gt;</h3><p>Array mit fester Länge; List kann wachsen. Zugriff jeweils über [Index]; Länge über .Length (Array) oder .Count (List).</p><pre><code>using System.Collections.Generic;
 
@@ -121,7 +129,7 @@ var erreichbar = pings.Where(ms =&gt; ms &gt;= 0)
 </div>
 </section>
 <section class="work-section" id="bausteine" aria-labelledby="bausteine-titel">
-<h2 id="bausteine-titel"><span aria-hidden="true">05 / </span>Methoden, Dateien &amp; Fehler</h2>
+<h2 id="bausteine-titel">Methoden, Dateien &amp; Fehler</h2>
 <div class="work-grid">
 <article class="work-card"><h3>static · return · void</h3><p>Methoden kapseln wiederverwendbaren Code. Parameter sind Eingaben, return liefert das Ergebnis sofort zurück; void liefert keinen Wert. Beispiel in Program.cs mit Top-Level-Anweisungen.</p><pre><code>Console.WriteLine(IstErreichbar(25));
 
@@ -151,7 +159,7 @@ dotnet run
 dotnet build</code></pre></article>
 </div>
 </section>
-<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="https://learn.microsoft.com/de-de/dotnet/csharp/">Offizielle C#-Dokumentation ↗</a></footer>
+<footer class="work-footer"><a href="cheat-sheet-work-csharp-guide.html">← Schritt für Schritt</a><a href="#oben">↑ Nach oben</a></footer>
 </main>
 </body>
 </html>

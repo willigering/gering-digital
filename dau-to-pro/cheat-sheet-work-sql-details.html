@@ -3,15 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SQL · Cheatsheets for Work · DAU TO PRO</title>
+<title>SQL · Praxisbeispiele · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=4">
 </head>
 <body class="work-page" style="--work-accent:#7dd8ec">
 <main class="work-main" id="oben">
-<a class="work-back" href="./#cheatsheets-for-work">← DAU TO PRO</a>
-<header class="work-hero"><p class="work-kicker">CHEATSHEETS FOR WORK</p><h1>SQL: ausführliche Beispiele</h1><p>MariaDB / MySQL · DBeaver oder XAMPP</p><p>Daten filtern, auswerten, ändern und Tabellen pflegen.</p></header>
-<nav class="work-nav" aria-label="Arbeits-Spickzettel"><a href="cheat-sheet-work-sql-guide.html">Schritt-für-Schritt-Anleitung ↗</a><a href="cheat-sheet-work-sql.html">← Kompaktblatt</a><a href="cheat-sheet-work.html">Übersicht</a><a href="cheat-sheet-work-sql.html">SQL</a><a href="cheat-sheet-work-csharp.html">C#</a><a href="cheat-sheet-work-python.html">Python</a></nav>
+<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
+<header class="work-hero">
+<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
+<h1>SQL</h1>
+<p>MariaDB / MySQL · DBeaver oder XAMPP</p>
+</header>
+<nav class="work-nav work-pages" aria-label="SQL-Arbeitsblätter">
+<a href="cheat-sheet-work-sql.html">1. Befehle &amp; Syntax</a>
+<a href="cheat-sheet-work-sql-guide.html">2. Schritt für Schritt</a>
+<a href="cheat-sheet-work-sql-details.html" aria-current="page">3. Praxisbeispiele</a>
+</nav>
 <nav class="work-nav work-jump" aria-label="Auf diesem Spickzettel"><a href="#datenbank">Datenbank einrichten</a><a href="#datentypen">Datentypen wählen</a><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#lesen">Lesen, filtern, sortieren</a><a href="#auswerten">Tabellen verbinden &amp; auswerten</a><a href="#aendern">Daten sicher ändern</a><a href="#struktur">Tabellen anlegen &amp; pflegen</a></nav>
 <ul class="work-key" aria-label="Farblegende">
  <li class="work-key-command">Befehl / Thema</li>
@@ -68,7 +76,7 @@ CHECK (preis &gt;= 0)</code></pre></article>
 );</code></pre></article>
 </section>
 <section class="work-section" id="zeichen" aria-labelledby="zeichen-titel">
-<h2 id="zeichen-titel"><span aria-hidden="true">01 / </span>Zeichen &amp; Schreibweise</h2>
+<h2 id="zeichen-titel">Zeichen &amp; Schreibweise</h2>
 <div class="work-grid">
 <article class="work-card"><h3>; · Anweisung beenden</h3><p>Trennt SQL-Anweisungen im Skript. In DBeaver für mehrere Anweisungen verwenden.</p><pre><code>SELECT 1;
 SELECT 2;</code></pre></article>
@@ -82,7 +90,7 @@ SELECT id FROM kollegen WHERE aktiv = 1;</code></pre></article>
 </div>
 </section>
 <section class="work-section" id="lesen" aria-labelledby="lesen-titel">
-<h2 id="lesen-titel"><span aria-hidden="true">02 / </span>Lesen, filtern, sortieren</h2>
+<h2 id="lesen-titel">Lesen, filtern, sortieren</h2>
 <div class="work-grid">
 <article class="work-card"><h3>SELECT … FROM</h3><p>Spalten gezielt aus einer Tabelle lesen. * zeigt alle Spalten, gezielte Auswahl ist übersichtlicher.</p><pre><code>SELECT id, name FROM kollegen;</code></pre></article>
 <article class="work-card"><h3>WHERE · AND · OR · NOT</h3><p>Nur passende Zeilen auswählen. = vergleicht in SQL, &lt;&gt; steht für ungleich. BETWEEN schließt beide Grenzen ein.</p><pre><code>SELECT name FROM kollegen
@@ -95,7 +103,7 @@ ORDER BY kontostand DESC, id ASC LIMIT 5;</code></pre></article>
 </div>
 </section>
 <section class="work-section" id="auswerten" aria-labelledby="auswerten-titel">
-<h2 id="auswerten-titel"><span aria-hidden="true">03 / </span>Tabellen verbinden &amp; auswerten</h2>
+<h2 id="auswerten-titel">Tabellen verbinden &amp; auswerten</h2>
 <div class="work-grid">
 <article class="work-card"><h3>JOIN · LEFT JOIN</h3><p>INNER JOIN zeigt Treffer auf beiden Seiten. LEFT JOIN behält alle linken Zeilen; fehlende rechte Werte werden NULL.</p><pre><code>SELECT k.name, t.bezeichnung
 FROM kollegen AS k
@@ -116,7 +124,7 @@ ORDER BY team;</code></pre></article>
 </div>
 </section>
 <section class="work-section" id="aendern" aria-labelledby="aendern-titel">
-<h2 id="aendern-titel"><span aria-hidden="true">04 / </span>Daten sicher ändern</h2>
+<h2 id="aendern-titel">Daten sicher ändern</h2>
 <div class="work-grid">
 <article class="work-card"><h3>INSERT INTO · VALUES</h3><p>Spalten und Werte in derselben Reihenfolge aufführen; mehrere Zeilen mit Komma trennen.</p><pre><code>INSERT INTO kollegen (name, kontostand)
 VALUES (&#39;Mila&#39;, 125.50), (&#39;Maja&#39;, 85.00);</code></pre></article>
@@ -131,7 +139,7 @@ ROLLBACK; -- Zum Speichern stattdessen COMMIT;</code></pre></article>
 </div>
 </section>
 <section class="work-section" id="struktur" aria-labelledby="struktur-titel">
-<h2 id="struktur-titel"><span aria-hidden="true">05 / </span>Tabellen anlegen &amp; pflegen</h2>
+<h2 id="struktur-titel">Tabellen anlegen &amp; pflegen</h2>
 <div class="work-grid">
 <article class="work-card"><h3>CREATE TABLE · Datentypen</h3><p>INT für ganze Zahlen; VARCHAR(n) für Text bis n Zeichen; DECIMAL(p,s) für exakte Dezimalwerte (p Stellen gesamt, s davon nach dem Punkt); DATE für Datum.</p><pre><code>CREATE TABLE kollegen (
   id INT PRIMARY KEY AUTO_INCREMENT,
@@ -156,7 +164,7 @@ ALTER TABLE kollegen MODIFY COLUMN
   kontostand DECIMAL(10,2) NOT NULL DEFAULT 0.00;</code></pre></article>
 </div>
 </section>
-<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="https://mariadb.com/docs/server/reference/sql-statements">Offizielle SQL-Dokumentation ↗</a></footer>
+<footer class="work-footer"><a href="cheat-sheet-work-sql-guide.html">← Schritt für Schritt</a><a href="#oben">↑ Nach oben</a></footer>
 </main>
 </body>
 </html>

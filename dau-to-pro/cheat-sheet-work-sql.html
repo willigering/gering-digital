@@ -3,58 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SQL · Cheatsheets for Work · DAU TO PRO</title>
+<title>SQL · Befehle &amp; Syntax · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
-<script src="cheat-sheet-work-fit.js" defer></script>
-<style>
-.work-shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .35em 1em;
-  margin-top: .65em;
-  padding: .5em .7em;
-  border: 1px solid #354952;
-  font-size: .85em;
-}
-.work-shortcuts strong { color: var(--work-accent); }
-.work-shortcuts kbd {
-  padding: .05em .26em;
-  border: 1px solid currentColor;
-  border-radius: .2em;
-  color: var(--work-syntax, inherit);
-  white-space: nowrap;
-}
-@media print {
-  .work-shortcuts strong { color: #111; }
-}
-</style>
+<link rel="stylesheet" href="cheat-sheet-work.css?v=4">
 </head>
-<body class="work-page work-poster work-poster-sql" style="--work-accent:#7dd8ec">
-<main class="work-p-board">
-<header class="work-p-header">
- <div><p>DAU TO PRO / CHEATSHEETS FOR WORK</p><h1>SQL</h1><p>MariaDB / MySQL</p></div>
- <nav class="work-nav" aria-label="Arbeits-Spickzettel">
-  <a href="./#cheatsheets-for-work">← Übersicht</a>
-  <a href="cheat-sheet-work-sql.html" aria-current="page">SQL</a><a href="cheat-sheet-work-csharp.html">C#</a><a href="cheat-sheet-work-python.html">Python</a>
-  <a href="cheat-sheet-work-sql-guide.html">Anleitung ↗</a>
-  <a href="cheat-sheet-work-sql-details.html">Datentypen &amp; Beispiele ↗</a>
- </nav>
+<body class="work-page" style="--work-accent:#7dd8ec">
+<main class="work-main" id="oben">
+<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
+<header class="work-hero">
+<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
+<h1>SQL</h1>
+<p>MariaDB / MySQL · DBeaver oder XAMPP</p>
 </header>
+<nav class="work-nav work-pages" aria-label="SQL-Arbeitsblätter">
+<a href="cheat-sheet-work-sql.html" aria-current="page">1. Befehle &amp; Syntax</a>
+<a href="cheat-sheet-work-sql-guide.html">2. Schritt für Schritt</a>
+<a href="cheat-sheet-work-sql-details.html">3. Praxisbeispiele</a>
+</nav>
+<nav class="work-nav work-jump" aria-label="Themen auf dieser Seite">
+<a href="#thema-1">Datenbank einrichten</a>
+<a href="#thema-2">Zeichen</a>
+<a href="#thema-3">Lesen</a>
+<a href="#thema-4">Auswerten</a>
+<a href="#thema-5">Ändern</a>
+<a href="#thema-6">Struktur</a>
+<a href="#thema-7">Datentypen</a>
+</nav>
 <ul class="work-key" aria-label="Farblegende">
  <li class="work-key-command">Befehl / Thema</li>
  <li class="work-key-meaning">Bedeutung</li>
  <li class="work-key-syntax">Schreibweise</li>
 </ul>
 <div class="work-p-grid">
-<section class="work-p-column work-setup"><h2>Datenbank einrichten</h2><dl>
+<section class="work-p-column work-setup" id="thema-1"><h2>Datenbank einrichten</h2><dl>
 <div><dt>CREATE DATABASE IF NOT EXISTS</dt><dd><span class="work-meaning">Legt die Datenbank nur bei Bedarf an. Vorhandene Daten bleiben erhalten.</span><code>CREATE DATABASE IF NOT EXISTS firma;</code></dd></div>
 <div><dt>USE</dt><dd><span class="work-meaning">Wählt die Datenbank für diese Verbindung. Danach reicht der Tabellenname.</span><code>USE firma;</code></dd></div>
 <div><dt>SELECT DATABASE()</dt><dd><span class="work-meaning">Zeigt die aktuell gewählte Datenbank. NULL bedeutet: keine gewählt.</span><code>SELECT DATABASE();</code></dd></div>
 <div><dt>SHOW DATABASES</dt><dd><span class="work-meaning">Listet Datenbanken auf, die du sehen darfst.</span><code>SHOW DATABASES;</code></dd></div>
 </dl></section>
-<section class="work-p-column"><h2>Zeichen</h2><dl>
+<section class="work-p-column" id="thema-2"><h2>Zeichen</h2><dl>
 <div><dt>Semikolon</dt><dd><span class="work-meaning">Anweisung abschließen.</span><code>SELECT 1;</code></dd></div>
 <div><dt>Komma</dt><dd><span class="work-meaning">Spalten und Werte trennen.</span><code>SELECT id, name FROM team;</code></dd></div>
 <div><dt>Textliteral</dt><dd><span class="work-meaning">Einfach zitieren, Apostroph verdoppeln.</span><code>&#39;O&#39;&#39;Brien&#39;</code></dd></div>
@@ -62,36 +49,38 @@
 <div><dt>Kommentar</dt><dd><span class="work-meaning">Leerzeichen nach -- setzen.</span><code>-- Text</code></dd></div>
 <div><dt>Klammern</dt><dd><span class="work-meaning">Bedingungen gruppieren.</span><code>WHERE a AND (b OR c)</code></dd></div>
 </dl></section>
-<section class="work-p-column"><h2>Lesen</h2><dl>
+<section class="work-p-column" id="thema-3"><h2>Lesen</h2><dl>
 <div><dt>SELECT</dt><dd><span class="work-meaning">Nur benötigte Spalten anzeigen.</span><code>SELECT id, name FROM team;</code></dd></div>
 <div><dt>WHERE</dt><dd><span class="work-meaning">= gleich, &lt;&gt; ungleich.</span><code>WHERE aktiv = 1 AND id &lt;&gt; 7</code></dd></div>
 <div><dt>IN / BETWEEN</dt><dd><span class="work-meaning">BETWEEN schließt Grenzen ein.</span><code>WHERE id IN (1, 3)</code></dd></div>
 <div><dt>LIKE / IS NULL</dt><dd><span class="work-meaning">% beliebig, _ ein Zeichen; nicht = NULL.</span><code>LIKE &#39;Ma%&#39; · IS NULL</code></dd></div>
 <div><dt>ORDER BY / LIMIT</dt><dd><span class="work-meaning">ASC aufsteigend, DESC absteigend.</span><code>ORDER BY name ASC LIMIT 5</code></dd></div>
 </dl></section>
-<section class="work-p-column"><h2>Auswerten</h2><dl>
+<section class="work-p-column" id="thema-4"><h2>Auswerten</h2><dl>
 <div><dt>LEFT JOIN</dt><dd><span class="work-meaning">Behält Zeilen der linken Tabelle.</span><code>LEFT JOIN team t ON t.id = k.team_id</code></dd></div>
 <div><dt>GROUP BY</dt><dd><span class="work-meaning">Eine Ergebniszeile je Gruppe.</span><code>GROUP BY team_id</code></dd></div>
 <div><dt>HAVING</dt><dd><span class="work-meaning">WHERE filtert vorher die Zeilen.</span><code>HAVING COUNT(*) &gt; 1</code></dd></div>
 <div><dt>COUNT / SUM / AVG</dt><dd><span class="work-meaning">COUNT(spalte) zählt nur Nicht-NULL.</span><code>COUNT(*) · SUM(gehalt) · AVG(gehalt)</code></dd></div>
 <div><dt>COALESCE</dt><dd><span class="work-meaning">Erster Wert, der nicht NULL ist.</span><code>COALESCE(name, &#39;Unbekannt&#39;)</code></dd></div>
 </dl></section>
-<section class="work-p-column"><h2>Ändern</h2><dl>
+<section class="work-p-column" id="thema-5"><h2>Ändern</h2><dl>
 <div><dt>INSERT INTO</dt><dd><span class="work-meaning">Spalten und Werte in gleicher Reihenfolge.</span><code>INSERT INTO team (name) VALUES (&#39;IT&#39;);</code></dd></div>
 <div><dt>UPDATE</dt><dd><span class="work-meaning">WHERE erst mit SELECT prüfen.</span><code>UPDATE team SET name = &#39;EDV&#39; WHERE id = 7;</code></dd></div>
-<div><dt>DELETE FROM</dt><dd><span class="work-meaning">Ohne WHERE löschst du alle Zeilen.</span><code>DELETE FROM team WHERE id = 7;</code></dd></div>
+<div><dt>DELETE FROM</dt><dd><span class="work-meaning">Löscht die Zeilen, die WHERE treffen. Ohne WHERE werden alle Zeilen gelöscht. Die Tabelle bleibt erhalten.</span><code>DELETE FROM team WHERE id = 7;</code></dd></div>
 <div><dt>START TRANSACTION</dt><dd><span class="work-meaning">COMMIT speichert Änderungen an InnoDB-Daten.</span><code>START TRANSACTION; ROLLBACK;</code></dd></div>
 </dl></section>
-<section class="work-p-column"><h2>Struktur</h2><dl>
+<section class="work-p-column" id="thema-6"><h2>Struktur</h2><dl>
 <div><dt>CREATE TABLE IF NOT EXISTS</dt><dd><span class="work-meaning">Legt die Tabelle bei Bedarf an. Eine vorhandene Tabelle bleibt unverändert.</span><code>CREATE TABLE IF NOT EXISTS team (
   id INT PRIMARY KEY,
   name VARCHAR(100) NOT NULL
 );</code></dd></div>
-<div><dt>ALTER TABLE</dt><dd><span class="work-meaning">MODIFY ändert eine vorhandene Spalte; DESCRIBE zeigt ihre Struktur.</span><code>ALTER TABLE team ADD COLUMN aktiv BOOLEAN;</code></dd></div>
+<div><dt>ALTER TABLE</dt><dd><span class="work-meaning">Ändert die Struktur einer Tabelle. ADD COLUMN ergänzt eine Spalte, MODIFY COLUMN ändert ihre Definition, DROP COLUMN entfernt sie samt Werten.</span><code>ALTER TABLE team ADD COLUMN aktiv BOOLEAN;</code></dd></div>
+<div><dt>DROP TABLE IF EXISTS</dt><dd><span class="work-meaning">Entfernt die Tabelle samt Spalten und Daten. IF EXISTS unterdrückt den Fehler bei einer fehlenden Tabelle.</span><code>DROP TABLE IF EXISTS demo_objektive;</code></dd></div>
+<div><dt>DROP DATABASE IF EXISTS</dt><dd><span class="work-meaning">Entfernt die gesamte Datenbank einschließlich aller Tabellen und Daten.</span><code>DROP DATABASE IF EXISTS work_loeschdemo;</code></dd></div>
 <div><dt>UNIQUE / FOREIGN KEY</dt><dd><span class="work-meaning">Verhindert doppelte Werte oder verknüpft Tabellen.</span><code>UNIQUE · FOREIGN KEY</code></dd></div>
 <div><dt>SHOW TABLES / DESCRIBE</dt><dd><span class="work-meaning">EXPLAIN zeigt den Abfrageplan.</span><code>SHOW TABLES; DESCRIBE team;</code></dd></div>
 </dl></section>
-<section class="work-p-column work-data-types"><h2>Datentypen</h2><dl>
+<section class="work-p-column work-data-types" id="thema-7"><h2>Datentypen</h2><dl>
 
 <div><dt>INT / BIGINT</dt><dd><span class="work-meaning">Ganze IDs und Zähler. INT: 32 Bit, BIGINT: 64 Bit.</span><code>id INT · ereignis_id BIGINT</code></dd></div>
 <div><dt>VARCHAR(n) / CHAR(n)</dt><dd><span class="work-meaning">Bis n Zeichen, CHAR für feste Länge. PLZ als Text.</span><code>name VARCHAR(100) · land CHAR(2)</code></dd></div>
@@ -109,6 +98,7 @@
  <span><kbd>Strg</kbd> + <kbd>Umschalt</kbd> + <kbd>F</kbd> SQL formatieren</span>
  <span><kbd>Strg</kbd> + <kbd>T</kbd> Ergebnisse ein-/ausblenden</span>
 </aside>
+<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-sql-guide.html">Schritt für Schritt →</a></footer>
 </main>
 </body>
 </html>

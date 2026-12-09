@@ -3,15 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Python · Cheatsheets for Work · DAU TO PRO</title>
+<title>Python · Praxisbeispiele · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=4">
 </head>
 <body class="work-page" style="--work-accent:#ffd086">
 <main class="work-main" id="oben">
-<a class="work-back" href="./#cheatsheets-for-work">← DAU TO PRO</a>
-<header class="work-hero"><p class="work-kicker">CHEATSHEETS FOR WORK</p><h1>Python: ausführliche Beispiele</h1><p>Python 3 · unter Windows mit py</p><p>Skripte schreiben, Daten verarbeiten und Dateien lesen.</p></header>
-<nav class="work-nav" aria-label="Arbeits-Spickzettel"><a href="cheat-sheet-work-python-guide.html">Schritt-für-Schritt-Anleitung ↗</a><a href="cheat-sheet-work-python.html">← Kompaktblatt</a><a href="cheat-sheet-work.html">Übersicht</a><a href="cheat-sheet-work-sql.html">SQL</a><a href="cheat-sheet-work-csharp.html">C#</a><a href="cheat-sheet-work-python.html">Python</a></nav>
+<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
+<header class="work-hero">
+<p class="work-kicker">DAU TO PRO / CHEATSHEETS FOR WORK</p>
+<h1>Python</h1>
+<p>Python 3 · unter Windows mit py</p>
+</header>
+<nav class="work-nav work-pages" aria-label="Python-Arbeitsblätter">
+<a href="cheat-sheet-work-python.html">1. Befehle &amp; Syntax</a>
+<a href="cheat-sheet-work-python-guide.html">2. Schritt für Schritt</a>
+<a href="cheat-sheet-work-python-details.html" aria-current="page">3. Praxisbeispiele</a>
+</nav>
 <nav class="work-nav work-jump" aria-label="Auf diesem Spickzettel"><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#werte">Variablen, Einlesen, Umwandeln</a><a href="#logik">Bedingungen &amp; Schleifen</a><a href="#sammlungen">Werte sammeln &amp; durchsuchen</a><a href="#bausteine">Funktionen, Dateien &amp; Ausführen</a></nav>
 <ul class="work-key" aria-label="Farblegende">
  <li class="work-key-command">Befehl / Thema</li>
@@ -19,7 +27,7 @@
  <li class="work-key-syntax">Schreibweise</li>
 </ul>
 <section class="work-section" id="zeichen" aria-labelledby="zeichen-titel">
-<h2 id="zeichen-titel"><span aria-hidden="true">01 / </span>Zeichen &amp; Schreibweise</h2>
+<h2 id="zeichen-titel">Zeichen &amp; Schreibweise</h2>
 <div class="work-grid">
 <article class="work-card"><h3>Neue Zeile · kein ;</h3><p>Eine Anweisung endet normalerweise am Zeilenende. Ein Semikolon ist nicht nötig. Lange Ausdrücke innerhalb von (), [] oder {} können über mehrere Zeilen gehen.</p><pre><code>name = &quot;Mila&quot;
 print(name)</code></pre></article>
@@ -39,7 +47,7 @@ print(ports[0])  # erstes Element</code></pre></article>
 </div>
 </section>
 <section class="work-section" id="werte" aria-labelledby="werte-titel">
-<h2 id="werte-titel"><span aria-hidden="true">02 / </span>Variablen, Einlesen, Umwandeln</h2>
+<h2 id="werte-titel">Variablen, Einlesen, Umwandeln</h2>
 <div class="work-grid">
 <article class="work-card"><h3>int · float · str · bool · None</h3><p>= bindet einen Namen an einen Wert. Typen werden nicht vorab deklariert. None steht für keinen Wert; prüfe ihn mit is None.</p><pre><code>port = 443
 ping_ms = 24.5
@@ -56,7 +64,7 @@ except ValueError:
 </div>
 </section>
 <section class="work-section" id="logik" aria-labelledby="logik-titel">
-<h2 id="logik-titel"><span aria-hidden="true">03 / </span>Bedingungen &amp; Schleifen</h2>
+<h2 id="logik-titel">Bedingungen &amp; Schleifen</h2>
 <div class="work-grid">
 <article class="work-card"><h3>if · elif · else</h3><p>== vergleicht Werte, != bedeutet ungleich; and, or und not kombinieren Bedingungen. Mit in nach einem Element suchen.</p><pre><code>port = 443
 if port in [80, 443]:
@@ -78,7 +86,7 @@ while versuche &lt; 3:
 </div>
 </section>
 <section class="work-section" id="sammlungen" aria-labelledby="sammlungen-titel">
-<h2 id="sammlungen-titel"><span aria-hidden="true">04 / </span>Werte sammeln &amp; durchsuchen</h2>
+<h2 id="sammlungen-titel">Werte sammeln &amp; durchsuchen</h2>
 <div class="work-grid">
 <article class="work-card"><h3>list · append · len · Slices</h3><p>Liste für veränderbare Reihenfolgen. Index beginnt bei 0. Bei [start:ende] ist das Ende ausgeschlossen.</p><pre><code>ports = [22, 80, 443]
 ports.append(3389)
@@ -97,7 +105,7 @@ print(hosts[0].replace(&quot;pc&quot;, &quot;client&quot;))</code></pre></articl
 </div>
 </section>
 <section class="work-section" id="bausteine" aria-labelledby="bausteine-titel">
-<h2 id="bausteine-titel"><span aria-hidden="true">05 / </span>Funktionen, Dateien &amp; Ausführen</h2>
+<h2 id="bausteine-titel">Funktionen, Dateien &amp; Ausführen</h2>
 <div class="work-grid">
 <article class="work-card"><h3>def · return · Standardparameter</h3><p>Funktion einmal definieren, mehrfach aufrufen. return liefert ein Ergebnis; ohne return gibt die Funktion None zurück.</p><pre><code>def ist_erreichbar(ping_ms=0):
     return ping_ms &gt;= 0
@@ -126,7 +134,7 @@ host = Host(&quot;srv01&quot;)
 print(host.name)</code></pre></article>
 </div>
 </section>
-<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="https://docs.python.org/3/tutorial/">Offizielle Python-Dokumentation ↗</a></footer>
+<footer class="work-footer"><a href="cheat-sheet-work-python-guide.html">← Schritt für Schritt</a><a href="#oben">↑ Nach oben</a></footer>
 </main>
 </body>
 </html>

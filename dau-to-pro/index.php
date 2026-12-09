@@ -88,7 +88,7 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
 <?php if($reveal): ?>  <script src="highscore-reveal.js?v=<?=filemtime(__DIR__.'/highscore-reveal.js')?>" defer></script>
 <?php endif; ?>
   <?=dtp_feedback_assets()?>
-<style>.catalog-panel{container-type:inline-size}.urgent-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:center;margin:12px 0 42px}.urgent-module{position:relative;grid-column:2;min-width:0}.mini-module{grid-column:3;width:50%;min-width:0}.mini-module .module-card{--mod:#ed973c;text-decoration:none}.mini-module .module-body{padding:12px}.mini-module .module-category{font-size:9px;letter-spacing:.1em}.mini-module .module-body h2{font-size:17px;margin:6px 0 2px}.mini-module .mini-alias{color:var(--mod);font-size:12px;font-weight:750;line-height:1.3;margin-bottom:6px}.mini-module .module-body p{font-size:11.5px;line-height:1.45;margin:0 0 10px}.mini-module .module-footer{font-size:11px;padding-top:8px}.urgent-module .module-card{width:100%;display:flex}.urgent-module .module-art{aspect-ratio:16/9}.urgent-flag{position:absolute;right:-8px;top:18px;z-index:3;background:#ed973c;color:#17100a;padding:10px 24px 10px 18px;font-weight:900;letter-spacing:.12em;clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%);box-shadow:0 6px 20px #0006}@container (max-width: 955px){.urgent-row{grid-template-columns:repeat(2,minmax(0,1fr))}.urgent-module{grid-column:1}.mini-module{grid-column:2}}@container (max-width: 630px){.urgent-row{grid-template-columns:minmax(0,1fr)}.urgent-module,.mini-module{grid-column:1}.mini-module{justify-self:center}}@media(max-width:600px){.urgent-flag{right:-4px}}</style><link rel="stylesheet" href="cheat-sheet-work.css?v=2">
+<style>.catalog-panel{container-type:inline-size}.urgent-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:center;margin:12px 0 42px}.urgent-module{position:relative;grid-column:2;min-width:0}.mini-module{grid-column:3;width:50%;min-width:0}.mini-module .module-card{--mod:#ed973c;text-decoration:none}.mini-module .module-body{padding:12px}.mini-module .module-category{font-size:9px;letter-spacing:.1em}.mini-module .module-body h2{font-size:17px;margin:6px 0 2px}.mini-module .mini-alias{color:var(--mod);font-size:12px;font-weight:750;line-height:1.3;margin-bottom:6px}.mini-module .module-body p{font-size:11.5px;line-height:1.45;margin:0 0 10px}.mini-module .module-footer{font-size:11px;padding-top:8px}.urgent-module .module-card{width:100%;display:flex}.urgent-module .module-art{aspect-ratio:16/9}.urgent-flag{position:absolute;right:-8px;top:18px;z-index:3;background:#ed973c;color:#17100a;padding:10px 24px 10px 18px;font-weight:900;letter-spacing:.12em;clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%);box-shadow:0 6px 20px #0006}@container (max-width: 955px){.urgent-row{grid-template-columns:repeat(2,minmax(0,1fr))}.urgent-module{grid-column:1}.mini-module{grid-column:2}}@container (max-width: 630px){.urgent-row{grid-template-columns:minmax(0,1fr)}.urgent-module,.mini-module{grid-column:1}.mini-module{justify-self:center}}@media(max-width:600px){.urgent-flag{right:-4px}}</style><link rel="stylesheet" href="cheat-sheet-work.css?v=4">
 </head>
 <body class="dtp-landing">
 <?=dtp_backdrop()?>
@@ -276,7 +276,7 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
 ]; ?>
 <section class="work-shelf" id="cheatsheets-for-work" aria-labelledby="work-shelf-title">
   <h2 id="work-shelf-title">Cheatsheets for Work</h2>
-  <p>Arbeits-Spickzettel zum Nachschlagen und Kopieren. Ohne Prüfungsfragen.</p>
+  <p>Befehle, Schritt-für-Schritt-Anleitungen und kopierbare Praxisbeispiele.</p>
   <div class="work-tile-grid">
     <a class="cheat-mini" style="--cheat:#7dd8ec" href="cheat-sheet-work-sql.html">
       <span class="cheat-mini-bar"><span>WORK GUIDE 01</span><b>SQL</b></span>
@@ -284,7 +284,7 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
       <span class="cheat-mini-kind">MariaDB / MySQL</span>
       <strong class="cheat-mini-title">SQL</strong>
       <span class="cheat-mini-desc">Abfragen, JOINs und Tabellen ändern</span>
-      <span class="cheat-mini-foot"><span>1 ARBEITSBLATT</span><strong>ÖFFNEN ↗</strong></span>
+      <span class="cheat-mini-foot"><span>3 SEITEN</span><strong>ÖFFNEN ↗</strong></span>
     </a>
     <a class="cheat-mini" style="--cheat:#a8b8ff" href="cheat-sheet-work-csharp.html">
       <span class="cheat-mini-bar"><span>WORK GUIDE 02</span><b>C#</b></span>
@@ -292,7 +292,7 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
       <span class="cheat-mini-kind">C# / .NET</span>
       <strong class="cheat-mini-title">C#</strong>
       <span class="cheat-mini-desc">Datentypen, Schleifen und Methoden</span>
-      <span class="cheat-mini-foot"><span>1 ARBEITSBLATT</span><strong>ÖFFNEN ↗</strong></span>
+      <span class="cheat-mini-foot"><span>3 SEITEN</span><strong>ÖFFNEN ↗</strong></span>
     </a>
     <a class="cheat-mini" style="--cheat:#ffd086" href="cheat-sheet-work-python.html">
       <span class="cheat-mini-bar"><span>WORK GUIDE 03</span><b>PY</b></span>
@@ -300,7 +300,7 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
       <span class="cheat-mini-kind">Python 3</span>
       <strong class="cheat-mini-title">Python</strong>
       <span class="cheat-mini-desc">Einrückung, Skripte und Dateien</span>
-      <span class="cheat-mini-foot"><span>1 ARBEITSBLATT</span><strong>ÖFFNEN ↗</strong></span>
+      <span class="cheat-mini-foot"><span>3 SEITEN</span><strong>ÖFFNEN ↗</strong></span>
     </a>
   </div>
 </section>
