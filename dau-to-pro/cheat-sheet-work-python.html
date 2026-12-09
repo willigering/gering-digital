@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python · Cheatsheets for Work · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=2">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
 <script src="cheat-sheet-work-fit.js" defer></script>
 </head>
 <body class="work-page work-poster" style="--work-accent:#ffd086">
@@ -18,41 +18,46 @@
   <a href="cheat-sheet-work-python-details.html">Ausführliche Beispiele ↗</a>
  </nav>
 </header>
+<ul class="work-key" aria-label="Farblegende">
+ <li class="work-key-command">Befehl / Thema</li>
+ <li class="work-key-meaning">Bedeutung</li>
+ <li class="work-key-syntax">Schreibweise</li>
+</ul>
 <div class="work-p-grid">
 <section class="work-p-column"><h2>Zeichen</h2><dl>
-<div><dt>Zeilenende</dt><dd><code>name = &quot;Mila&quot;</code><span>Normalerweise kein Semikolon.</span></dd></div>
-<div><dt>Komma</dt><dd><code>[12.5, 25.0] · (5,)</code><span>Werte trennen; Dezimalpunkt, Komma beim Einer-Tupel.</span></dd></div>
-<div><dt>Anführungszeichen</dt><dd><code>&#39;Mila&#39; · &quot;Mila&quot; · f&quot;Hi {name}&quot;</code><span>Beide für Text; f fügt Werte ein.</span></dd></div>
-<div><dt>Doppelpunkt</dt><dd><code>if port &gt; 0:</code><span>Danach den Block mit vier Leerzeichen einrücken.</span></dd></div>
-<div><dt>Klammern und Kommentar</dt><dd><code>print(ports[0])  # erstes Element</code><span>Aufruf (), Index [], Wörterbuch {}.</span></dd></div>
+<div><dt>Zeilenende</dt><dd><span class="work-meaning">Normalerweise kein Semikolon.</span><code>name = &quot;Mila&quot;</code></dd></div>
+<div><dt>Komma</dt><dd><span class="work-meaning">Werte trennen; Dezimalpunkt, Komma beim Einer-Tupel.</span><code>[12.5, 25.0] · (5,)</code></dd></div>
+<div><dt>Anführungszeichen</dt><dd><span class="work-meaning">Beide für Text; f fügt Werte ein.</span><code>&#39;Mila&#39; · &quot;Mila&quot; · f&quot;Hi {name}&quot;</code></dd></div>
+<div><dt>Doppelpunkt</dt><dd><span class="work-meaning">Danach den Block mit vier Leerzeichen einrücken.</span><code>if port &gt; 0:</code></dd></div>
+<div><dt>Klammern und Kommentar</dt><dd><span class="work-meaning">Aufruf (), Index [], Wörterbuch {}.</span><code>print(ports[0])  # erstes Element</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Werte</h2><dl>
-<div><dt>Typen</dt><dd><code>int · float · str · bool · None</code><span>Zahl, Text, wahr/falsch, kein Wert. Prüfe is None.</span></dd></div>
-<div><dt>Ein- und Ausgabe</dt><dd><code>text = input(&quot;Port: &quot;)
-print(text)</code><span>input liest immer Text; print gibt ihn aus.</span></dd></div>
-<div><dt>Umwandeln</dt><dd><code>int(&quot;443&quot;) · float(&quot;12.5&quot;) · str(443)</code><span>Ungültiger Zahlentext löst ValueError aus.</span></dd></div>
-<div><dt>Rechnen</dt><dd><code>7 / 2 · 7 // 2 · 7 % 2 · 2 ** 3</code><span>Division, abrunden, Rest, Potenz.</span></dd></div>
+<div><dt>Typen</dt><dd><span class="work-meaning">Zahl, Text, wahr/falsch, kein Wert. Prüfe is None.</span><code>int · float · str · bool · None</code></dd></div>
+<div><dt>input() / print()</dt><dd><span class="work-meaning">input liest immer Text; print gibt ihn aus.</span><code>text = input(&quot;Port: &quot;)
+print(text)</code></dd></div>
+<div><dt>int() / float() / str()</dt><dd><span class="work-meaning">Ungültiger Zahlentext löst ValueError aus.</span><code>int(&quot;443&quot;) · float(&quot;12.5&quot;) · str(443)</code></dd></div>
+<div><dt>Rechnen</dt><dd><span class="work-meaning">Division, abrunden, Rest, Potenz.</span><code>7 / 2 · 7 // 2 · 7 % 2 · 2 ** 3</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Verzweigen</h2><dl>
-<div><dt>Bedingung</dt><dd><code>if port in [80, 443]:</code><span>elif/else für weitere Fälle; and/or/not für Logik.</span></dd></div>
-<div><dt>Vergleichen</dt><dd><code>1 &lt;= port &lt;= 65535 · port != 22</code><span>== vergleicht Werte, = weist zu.</span></dd></div>
-<div><dt>Schleife</dt><dd><code>for port in [80, 443]:</code><span>range(1, 4) ergibt 1–3; enumerate liefert den Index.</span></dd></div>
-<div><dt>Solange</dt><dd><code>while versuche &lt; 3:</code><span>break beendet, continue springt zum nächsten Durchlauf.</span></dd></div>
+<div><dt>if / elif / else</dt><dd><span class="work-meaning">elif/else für weitere Fälle; and/or/not für Logik.</span><code>if port in [80, 443]:</code></dd></div>
+<div><dt>Vergleichen</dt><dd><span class="work-meaning">== vergleicht Werte, = weist zu.</span><code>1 &lt;= port &lt;= 65535 · port != 22</code></dd></div>
+<div><dt>for / range()</dt><dd><span class="work-meaning">range(1, 4) ergibt 1–3; enumerate liefert den Index.</span><code>for port in [80, 443]:</code></dd></div>
+<div><dt>while</dt><dd><span class="work-meaning">break beendet, continue springt zum nächsten Durchlauf.</span><code>while versuche &lt; 3:</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Sammlungen</h2><dl>
-<div><dt>Liste</dt><dd><code>ports.append(3389) · ports[1:3]</code><span>len zählt; Schnitt bis ohne Index 3.</span></dd></div>
-<div><dt>Wörterbuch</dt><dd><code>dienste.get(443, &quot;Unbekannt&quot;)</code><span>Wert zum Schlüssel; .items() für Schlüssel + Wert.</span></dd></div>
-<div><dt>Menge und Sortierung</dt><dd><code>sorted(set(ports))</code><span>Duplikate entfernen und sortieren.</span></dd></div>
-<div><dt>Listen-Ausdruck</dt><dd><code>[ms for ms in pings if ms &gt;= 0]</code><span>Neue Liste aus passenden Werten bauen.</span></dd></div>
-<div><dt>Text teilen</dt><dd><code>text.strip().split(&quot;,&quot;)</code><span>Leerraum weg; &quot;,&quot;.join(teile) verbindet.</span></dd></div>
+<div><dt>list</dt><dd><span class="work-meaning">len zählt; Schnitt bis ohne Index 3.</span><code>ports.append(3389) · ports[1:3]</code></dd></div>
+<div><dt>dict</dt><dd><span class="work-meaning">Wert zum Schlüssel; .items() für Schlüssel + Wert.</span><code>dienste.get(443, &quot;Unbekannt&quot;)</code></dd></div>
+<div><dt>set() / sorted()</dt><dd><span class="work-meaning">Duplikate entfernen und sortieren.</span><code>sorted(set(ports))</code></dd></div>
+<div><dt>Listen-Ausdruck</dt><dd><span class="work-meaning">Neue Liste aus passenden Werten bauen.</span><code>[ms for ms in pings if ms &gt;= 0]</code></dd></div>
+<div><dt>split()</dt><dd><span class="work-meaning">Leerraum weg; &quot;,&quot;.join(teile) verbindet.</span><code>text.strip().split(&quot;,&quot;)</code></dd></div>
 </dl></section>
 <section class="work-p-column"><h2>Bausteine</h2><dl>
-<div><dt>Funktion</dt><dd><code>def ist_online(ms):
-   return ms &gt;= 0</code><span>return liefert das Ergebnis; sonst None.</span></dd></div>
-<div><dt>Datei und Modul</dt><dd><code>with open(&quot;log.txt&quot;, encoding=&quot;utf-8&quot;) as f:</code><span>with schließt; import lädt Module.</span></dd></div>
-<div><dt>Fehler</dt><dd><code>except ValueError:</code><span>Nach try gezielt den erwarteten Fehler abfangen.</span></dd></div>
-<div><dt>Objekt</dt><dd><code>class Host:</code><span>__init__ setzt Startwerte; self ist das Objekt.</span></dd></div>
-<div><dt>Starten</dt><dd><code>py main.py · py -m venv .venv</code><span>Im Windows-Terminal ausführen; venv trennt Pakete.</span></dd></div>
+<div><dt>def / return</dt><dd><span class="work-meaning">return liefert das Ergebnis; sonst None.</span><code>def ist_online(ms):
+   return ms &gt;= 0</code></dd></div>
+<div><dt>with / import</dt><dd><span class="work-meaning">with schließt; import lädt Module.</span><code>with open(&quot;log.txt&quot;, encoding=&quot;utf-8&quot;) as f:</code></dd></div>
+<div><dt>try / except</dt><dd><span class="work-meaning">Nach try gezielt den erwarteten Fehler abfangen.</span><code>except ValueError:</code></dd></div>
+<div><dt>class</dt><dd><span class="work-meaning">__init__ setzt Startwerte; self ist das Objekt.</span><code>class Host:</code></dd></div>
+<div><dt>py</dt><dd><span class="work-meaning">Im Windows-Terminal ausführen; venv trennt Pakete.</span><code>py main.py · py -m venv .venv</code></dd></div>
 </dl></section>
 </div>
 </main>
