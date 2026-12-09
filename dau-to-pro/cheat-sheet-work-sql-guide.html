@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL in DBeaver · vom CREATE TABLE zur ersten Abfrage · Cheatsheets for Work</title>
+<link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=3">
+</head>
+<body class="work-page" style="--work-accent:#7dd8ec">
+<main class="work-main" id="oben">
+<a class="work-back" href="cheat-sheet-work.html">← Cheatsheets for Work</a>
+<header class="work-hero"><h1>SQL in DBeaver · vom CREATE TABLE zur ersten Abfrage</h1></header>
+<nav class="work-nav" aria-label="SQL-Spickzettel"><a href="cheat-sheet-work-sql.html">Kompaktblatt</a><a href="cheat-sheet-work-sql-guide.html" aria-current="page">Schritt-für-Schritt-Anleitung</a><a href="cheat-sheet-work-sql-details.html">Weitere Beispiele</a></nav>
+<nav class="work-nav work-jump" aria-label="Schritte der Anleitung">
+<a href="#start">1. DBeaver vorbereiten</a>
+<a href="#datenbank">2. CREATE DATABASE und USE</a>
+<a href="#tabelle">3. CREATE TABLE</a>
+<a href="#einzelzeile">4. INSERT INTO · eine Zeile</a>
+<a href="#mehrere">5. INSERT INTO · mehrere Zeilen und Standardwert</a>
+<a href="#kontrolle">6. SELECT · Einträge kontrollieren</a>
+<a href="#aendern">7. UPDATE · genau eine Zeile ändern</a>
+<a href="#umbenennen">8. RENAME TABLE · Tabelle umbenennen</a>
+</nav>
+<section class="work-section" id="start" aria-labelledby="start-titel">
+<h2 id="start-titel">1. DBeaver vorbereiten</h2>
+<div class="work-card">
+<p>Öffne einen SQL-Editor für deine MariaDB- oder MySQL-Verbindung. Setz den Cursor in die jeweilige Anweisung und drück <kbd>Strg</kbd> + <kbd>Enter</kbd>. Bei einem Block mit mehreren Anweisungen markierst du den ganzen Block und führst ihn als Skript mit <kbd>Alt</kbd> + <kbd>X</kbd> aus. Führe die Schritte von oben nach unten im selben Editor aus.</p>
+
+
+</div>
+</section>
+<section class="work-section" id="datenbank" aria-labelledby="datenbank-titel">
+<h2 id="datenbank-titel">2. CREATE DATABASE und USE</h2>
+<div class="work-card">
+<p><code>CREATE DATABASE</code> legt die Beispieldatenbank an. <code>IF NOT EXISTS</code> lässt eine vorhandene Datenbank bestehen. <code>USE</code> wählt sie für die aktuelle Verbindung aus.</p>
+<pre><code>CREATE DATABASE IF NOT EXISTS work_lager;
+USE work_lager;
+SELECT DATABASE();</code></pre>
+<div style="margin-top:.7rem">Die letzte Abfrage soll work_lager anzeigen.</div>
+</div>
+</section>
+<section class="work-section" id="tabelle" aria-labelledby="tabelle-titel">
+<h2 id="tabelle-titel">3. CREATE TABLE</h2>
+<div class="work-card">
+<p>Der Tabellenname steht vor der Klammer. In der Klammer folgt pro Zeile <strong>Spaltenname + Datentyp + optionale Regeln</strong>. Kommas trennen die Spaltendefinitionen. Hinter der letzten Spalte folgt direkt die schließende Klammer. Das Semikolon beendet den Befehl.</p>
+<pre><code>CREATE TABLE IF NOT EXISTS artikel (
+    id INT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    preis DECIMAL(8,2) NOT NULL,
+    bestand INT NOT NULL DEFAULT 0
+);</code></pre>
+<div style="margin-top:.7rem"><code>INT</code> speichert ganze Zahlen, <code>VARCHAR(80)</code> Text bis 80 Zeichen und <code>DECIMAL(8,2)</code> einen exakten Preis mit zwei Nachkommastellen. <code>PRIMARY KEY</code> verlangt eine eindeutige ID, <code>NOT NULL</code> macht eine Angabe verpflichtend. <code>DEFAULT 0</code> liefert den Bestand, wenn du die Spalte beim Einfügen weglässt.</div>
+</div>
+</section>
+<section class="work-section" id="einzelzeile" aria-labelledby="einzelzeile-titel">
+<h2 id="einzelzeile-titel">4. INSERT INTO · eine Zeile</h2>
+<div class="work-card">
+<p>Nach dem Tabellennamen nennst du die Spalten. Nach <code>VALUES</code> gibst du pro genannter Spalte genau einen Wert in derselben Reihenfolge an. Text steht in einfachen Anführungszeichen. Preise stehen ohne Anführungszeichen und mit Dezimalpunkt.</p>
+<pre><code>INSERT INTO artikel (id, name, preis, bestand)
+VALUES (1, 'Netzwerkkabel', 4.50, 12);</code></pre>
+<div style="margin-top:.7rem">Die 1 landet in <code>id</code>, der Text in <code>name</code>, 4.50 in <code>preis</code> und 12 in <code>bestand</code>.</div>
+</div>
+</section>
+<section class="work-section" id="mehrere" aria-labelledby="mehrere-titel">
+<h2 id="mehrere-titel">5. INSERT INTO · mehrere Zeilen und Standardwert</h2>
+<div class="work-card">
+<p>Ein Klammerpaar steht für eine Zeile. Zwischen zwei Zeilen steht ein Komma. In diesem Beispiel lassen wir <code>bestand</code> in der Spaltenliste und in jeder Werteliste weg. MariaDB setzt den Standardwert 0 ein.</p>
+<pre><code>INSERT INTO artikel (id, name, preis)
+VALUES
+    (2, 'Switch', 29.90),
+    (3, 'USB-Adapter', 9.95);</code></pre>
+<div style="margin-top:.7rem">Führe die INSERT-Beispiele einmal aus. Bei einer Wiederholung meldet MariaDB für die bereits belegten IDs einen doppelten Primärschlüssel. Für zusätzliche Zeilen vergib neue IDs.</div>
+</div>
+</section>
+<section class="work-section" id="kontrolle" aria-labelledby="kontrolle-titel">
+<h2 id="kontrolle-titel">6. SELECT · Einträge kontrollieren</h2>
+<div class="work-card">
+<p>Mit <code>SELECT</code> liest du die vier Spalten aus. <code>ORDER BY id</code> legt die Anzeigereihenfolge fest.</p>
+<pre><code>SELECT id, name, preis, bestand
+FROM artikel
+ORDER BY id;</code></pre>
+<div style="margin-top:.7rem"><table style="width:100%;text-align:left"><caption>Erwartetes Ergebnis nach den beiden INSERT-Beispielen</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">preis</th><th scope="col">bestand</th></tr></thead><tbody><tr><td>1</td><td>Netzwerkkabel</td><td>4.50</td><td>12</td></tr><tr><td>2</td><td>Switch</td><td>29.90</td><td>0</td></tr><tr><td>3</td><td>USB-Adapter</td><td>9.95</td><td>0</td></tr></tbody></table></div>
+</div>
+</section>
+<section class="work-section" id="aendern" aria-labelledby="aendern-titel">
+<h2 id="aendern-titel">7. UPDATE · genau eine Zeile ändern</h2>
+<div class="work-card">
+<p>Prüfe mit <code>SELECT</code> und demselben <code>WHERE</code>, welche Zeile du triffst. Erst danach änderst du den Bestand. Ohne die <code>WHERE</code>-Klausel würde <code>UPDATE</code> alle Artikel ändern.</p>
+<pre><code>SELECT id, name, bestand FROM artikel WHERE id = 2;
+
+UPDATE artikel SET bestand = 5 WHERE id = 2;
+
+SELECT id, name, bestand FROM artikel WHERE id = 2;</code></pre>
+<div style="margin-top:.7rem">Der Switch hat jetzt einen Bestand von 5.</div>
+</div>
+</section>
+<section class="work-section" id="umbenennen" aria-labelledby="umbenennen-titel">
+<h2 id="umbenennen-titel">8. RENAME TABLE · Tabelle umbenennen</h2>
+<div class="work-card">
+<p>Optional zum Schluss. Hinter <code>RENAME TABLE</code> steht der alte Name, hinter <code>TO</code> der neue, noch freie Name. Die vorhandenen Spalten und Zeilen bleiben erhalten.</p>
+<pre><code>RENAME TABLE artikel TO lagerartikel;
+SHOW TABLES;
+SELECT id, name, bestand FROM lagerartikel ORDER BY id;</code></pre>
+<div style="margin-top:.7rem">Verwende ab jetzt <code>lagerartikel</code> in deinen Abfragen. Mit <code>RENAME TABLE lagerartikel TO artikel;</code> stellst du den ursprünglichen Namen wieder her.</div>
+</div>
+</section>
+<footer class="work-footer"><a href="#oben">↑ Nach oben</a><a href="cheat-sheet-work-sql-details.html">Weitere SQL-Beispiele ↗</a></footer>
+</main>
+</body>
+</html>
