@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL · Praxisbeispiele · DAU TO PRO</title>
 <link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cheat-sheet-work.css?v=4">
+<link rel="stylesheet" href="cheat-sheet-work.css?v=5">
+<script src="cheat-sheet-work-reader.js" defer></script>
 </head>
 <body class="work-page" style="--work-accent:#7dd8ec">
 <main class="work-main" id="oben">
@@ -21,6 +22,16 @@
 <a href="cheat-sheet-work-sql-details.html" aria-current="page">3. Praxisbeispiele</a>
 </nav>
 <nav class="work-nav work-jump" aria-label="Auf diesem Spickzettel"><a href="#datenbank">Datenbank einrichten</a><a href="#datentypen">Datentypen wählen</a><a href="#zeichen">Zeichen &amp; Schreibweise</a><a href="#lesen">Lesen, filtern, sortieren</a><a href="#auswerten">Tabellen verbinden &amp; auswerten</a><a href="#aendern">Daten sicher ändern</a><a href="#struktur">Tabellen anlegen &amp; pflegen</a></nav>
+<div class="work-reader-controls" hidden aria-label="Seitensteuerung">
+  <label>Thema <select aria-label="Zu einem Thema springen"></select></label>
+  <div class="work-reader-pagination">
+    <button type="button" aria-label="Vorherige Teilseite">← Zurück</button>
+    <output aria-live="polite"></output>
+    <button type="button" aria-label="Nächste Teilseite">Weiter →</button>
+  </div>
+</div>
+<div class="work-reader-window">
+<div class="work-reader-content">
 <ul class="work-key" aria-label="Farblegende">
  <li class="work-key-command">Befehl / Thema</li>
  <li class="work-key-meaning">Bedeutung</li>
@@ -164,6 +175,8 @@ ALTER TABLE kollegen MODIFY COLUMN
   kontostand DECIMAL(10,2) NOT NULL DEFAULT 0.00;</code></pre></article>
 </div>
 </section>
+</div>
+</div>
 <footer class="work-footer"><a href="cheat-sheet-work-sql-guide.html">← Schritt für Schritt</a><a href="#oben">↑ Nach oben</a></footer>
 </main>
 </body>
