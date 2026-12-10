@@ -31,7 +31,7 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     assert.ok(await overflow() <= 0, name + ': horizontaler Überlauf');
     assert.equal(await visible(page), 113);
     assert.equal(await page.locator('.drawer').count(), 14);
-    assert.deepEqual(await page.locator('.stats b').allTextContents(), ['8.742', '113', '14', '88']);
+    assert.deepEqual(await page.locator('.stats b').allTextContents(), ['113', '14', '88']);
     if (shots) await page.screenshot({ path: `${shots}/${name}-start.png` });
 
     // Suche: sachliche und humorvolle Kategorienamen
@@ -82,7 +82,9 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     }
     await page.evaluate(() => { const a = document.querySelector('[data-ki="1"]'); a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click(); });
     assert.equal(await page.locator('#lent').textContent(), '8.767');
-    assert.ok(await page.locator('.portrait img').evaluate(i => i.complete && i.naturalWidth > 0), 'Porträt fehlt');
+    assert.equal(await page.evaluate(() => Promise.all([...document.querySelectorAll('.scene image')].map(i => new Promise(done => {
+      const img = new Image(); img.onload = () => done(true); img.onerror = () => done(false); img.src = new URL(i.getAttribute('href'), location.href);
+    }))).then(all => all.length === 5 && all.every(Boolean))), true, 'Bildebene fehlt');
     for (const id of ['zehn', 'darsteller', 'betreut', 'merken']) assert.ok((await unlocked(page)).includes(id), id);
 
     // Selbst denken

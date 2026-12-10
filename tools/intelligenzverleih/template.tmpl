@@ -13,27 +13,39 @@
 <div class="sky" aria-hidden="true"><div class="orb o1" data-speed="0.12"></div><div class="orb o2" data-speed="-0.08"></div><div class="orb o3" data-speed="-0.16"></div><canvas></canvas></div>
 
 <header class="hero" id="top">
-  <div class="layer" data-depth="0.35" data-mouse="12" aria-hidden="true"><div class="ring r3"></div></div>
-  <div class="layer" data-depth="0.22" data-mouse="22" aria-hidden="true"><div class="ring r1"></div></div>
-  <div class="layer" data-depth="0.12" data-mouse="34" aria-hidden="true"><div class="ring r2"></div></div>
-  <div class="herotop">
+  <div class="stage">
+  <div class="scene">
+    <svg viewBox="34 0 1638 941" role="img" aria-label="Willi Gering lehnt im Ledersessel eines Zukunftslabors und hält einen Becher. Eine Roboterfrau schenkt ihm Kaffee ein, davor schwebt ein leuchtendes Gehirn.">
+      <image class="layer" data-depth="0.08" data-mouse="-10" href="raum.webp" x="-22" y="-14" width="1716" height="966"/>
+      <image href="roboter.webp" x="645" y="-17" width="450" height="450"/>
+      <image href="willi.webp" x="0" y="0" width="1672" height="941"/>
+      <g class="pour">
+        <path class="coffee" d="M930 255Q957 268 958 375"/>
+        <path class="gleam" d="M930 255Q957 268 958 375"/>
+        <ellipse class="splash" cx="958" cy="374" rx="9" ry="2.5"/>
+        <path class="steam s1" d="M978 362c-16-22 14-34 0-58s6-34 2-48"/>
+        <path class="steam s2" d="M1000 364c14-20-12-36 2-56s-8-30 0-44"/>
+        <path class="steam s3" d="M940 366c-14-16 6-30-6-46"/>
+      </g>
+      <image href="tisch.webp" x="0" y="800" width="1672" height="141"/>
+      <image class="layer brain" data-depth="0" data-mouse="6" href="gehirn.webp" x="397" y="273" width="738" height="738"/>
+    </svg>
+  </div>
   <div class="herotext">
-    <button class="eyebrow" id="eyebrow" type="button">Gering Digital</button>
-    <div class="title">
-      <span class="ghost" aria-hidden="true">INTELLIGENZVERLEIH</span>
-      <h1>Intelligenz&shy;verleih<em>Eigenes Denken optional.</em></h1>
-    </div>
-    <p class="lead">Eine kuratierte Sammlung digitaler Werkzeuge für Menschen mit großen Ideen, begrenzter Geduld und gelegentlichem Kompetenzmangel.<br>Für alles, was du theoretisch auch selbst könntest.</p>
-    <p class="saying" id="saying">Leih dir, was du gerade brauchst: Ideen, Analysen, Lösungen, Perspektiven – künstlich, schnell und überraschend nützlich.</p>
+    <button class="eyebrow" id="eyebrow" type="button"><img src="gd.webp" alt="" width="372" height="207"><span>Gering Digital</span></button>
+    <h1><span class="name">Intelligenzverleih</span><svg class="stroke" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11C70 6 190 3 298 2c-60 3-120 6-170 11 40-4 80-5 110-4"/></svg><em>Eigenes Denken optional.</em></h1>
+    <p class="lead">Eine kuratierte Sammlung digitaler Werkzeuge für Menschen mit großen Ideen, begrenzter Geduld und gelegentlichem Kompetenzmangel.</p>
+    <p class="lead">Für alles, was du theoretisch auch selbst könntest.</p>
     <div class="stats">
-      <div title="Gezählt hat niemand. Jedes Werkzeug, das du öffnest, zählt aber wirklich dazu."><b id="lent">8.742</b><span>Verliehene Intelligenzen</span><small>frei erfunden</small></div>
-      <div title="Jede davon sehr überzeugend."><b>{{TOTAL}}</b><span>Ausreden</span><small>Werkzeuge</small></div>
-      <div title="In der dritten liegt noch ein Ladekabel."><b>{{CATS}}</b><span>Schubladen</span><small>Kategorien</small></div>
-      <div title="Inklusive derer, für die du ein KI-Abo brauchst. Kleingedrucktes eben."><b>{{FREE}}</b><span>Für Lau</span><small>frei nutzbar</small></div>
+      <div title="Jede davon sehr überzeugend."><b>{{TOTAL}}</b><span>Ausreden</span><small>(Werkzeuge)</small></div>
+      <div title="In der dritten liegt noch ein Ladekabel."><b>{{CATS}}</b><span>Schubladen</span><small>(Kategorien)</small></div>
+      <div title="Inklusive derer, für die du ein KI-Abo brauchst. Kleingedrucktes eben."><b>{{FREE}}</b><span>Für Lau</span><small>(Frei nutzbar)</small></div>
     </div>
+    <a class="enter" href="#werkzeuge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M12 5c-1-2-5-2-5 1-3 0-4 4-2 5-2 2 0 6 3 5 0 3 3 4 4 2M12 5c1-2 5-2 5 1 3 0 4 4 2 5 2 2 0 6-3 5 0 3-3 4-4 2M7 9l3 2M17 9l-3 2M8 15l4-2 4 2"/></svg><span>So tun, als könnte ich was.</span><i aria-hidden="true">›</i></a>
+    <p class="lent" title="Gezählt hat niemand. Jedes Werkzeug, das du öffnest, zählt aber wirklich dazu."><b id="lent">8.742</b> verliehene Intelligenzen <small>frei erfunden</small></p>
   </div>
-  <figure class="portrait"><img src="willi.webp" width="942" height="941" alt="Willi Gering, Chief Artificial Officer, mit einem leuchtenden Gehirn über der Hand" fetchpriority="high"></figure>
   </div>
+  <p class="saying" id="saying">Leih dir, was du gerade brauchst: Ideen, Analysen, Lösungen, Perspektiven – künstlich, schnell und überraschend nützlich.</p>
   <div class="herosearch">
     <div class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
@@ -41,7 +53,6 @@
       <button type="button" class="chip gold" data-f="0" aria-pressed="false" title="Nur kostenlose Werkzeuge">Für Lau</button>
       <button type="button" class="chip" data-f="2" aria-pressed="false" title="Nur Werkzeuge mit Gratis-Stufe (Freemium)">Der erste Fehler ist kostenlos</button>
     </div>
-    <a class="enter" href="#werkzeuge">So tun, als könnte ich was.</a>
   </div>
   <nav class="drawers" aria-label="Schubladen">{{DRAWERS}}</nav>
   <div class="heroline">
