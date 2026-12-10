@@ -94,7 +94,7 @@ assert(html.includes('class="fisi-pill ab"')&&html.includes('>AB</span>'),"Yello
 assert(!html.includes('fisi-pill unklar'),"Unklar must not show a pill");
 assert(html.includes('data-filter="fisi"')&&html.includes('data-filter="ab"')&&html.includes('f==="ab"'),"AB FISI and AB filter chips are wired");
 assert(html.includes('ab:"Ausbildungsbetrieb (ohne FISI)"'),"CSV label for ab");
-assert(html.includes('bewerbungen-theme.css?v=bewerbungsnachweis-20261210'),"CSS cache tag bumped");
+assert(html.includes('bewerbungen-theme.css?v=bewerbungsnachweis-fisi-20261210'),"CSS cache tag bumped");
 assert(html.includes('"FISI-Ausbildung","FISI-Quelle"'),"FISI included in CSV export");
 assert(theme.includes(".fisi-pill{")&&theme.includes(".fisi-pill.ab{")&&theme.includes(".filter-ab{")&&theme.includes(".filter-fisi{"),"FISI pill styles exist");
 for(const op of ["setup","login","logout","save","delete","import","state"]){

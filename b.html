@@ -42,7 +42,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .mobile-card.row-rejected:hover{background:rgba(145,86,89,.28)}
 .internship-pill{display:inline-block;margin-inline-start:.45em;padding:.1em .45em;border:1px solid #78d9c566;border-radius:5px;color:var(--teal);font-size:.72em;white-space:nowrap}
 </style>
-<link rel="stylesheet" href="bewerbungen-theme.css?v=bewerbungsnachweis-20261210">
+<link rel="stylesheet" href="bewerbungen-theme.css?v=bewerbungsnachweis-fisi-20261210">
 <style>
 @media(min-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1500px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #pendingStat{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}#pendingStat .num{color:#f0ad64}#pendingStat:hover,#pendingStat:focus-visible,#pendingStat[aria-pressed="true"]{border-color:#f0ad64;outline-offset:3px}#kpiYes{color:#89e8ae}#rejectedStat{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}#rejectedStat .num{color:#e69b9b}#rejectedStat:hover,#rejectedStat:focus-visible,#rejectedStat[aria-pressed="true"]{border-color:#e69b9b;outline-offset:3px}
@@ -273,7 +273,7 @@ function renderProofChoices(){
     var status=Object.hasOwn(statusLabels,r.status)?statusLabels[r.status]:"Nicht beworben";
     if(isPending(r))status="Offen · "+status;
     return '<tr class="'+rowStateClass(r.status)+'"><td class="proof-choice"><input type="checkbox" checked aria-label="'+
-      e(r.company)+' auswählen"></td><th scope="row">'+e(r.company)+'</th><td>'+e(r.city||r.postCity||"–")+
+      e(r.company)+' auswählen"></td><th scope="row">'+e(r.company)+(r.fisi==="ja"?fisiPill(r):"")+'</th><td>'+e(r.city||r.postCity||"–")+
       '</td><td class="proof-date">'+e(fmtDate(r.appliedAt))+'</td><td>'+e(status)+'</td></tr>';
   }).join("");
   updateProofCount();
@@ -306,7 +306,15 @@ $("proofPrint").addEventListener("click",function(){
   var info=document.createElement("p");
   info.textContent="Stand "+new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+
     " · "+rows.length+(rows.length===1?" Betrieb":" Betriebe");
-  $("proofReport").replaceChildren(heading,info,table);
+  var report=$("proofReport");
+  report.replaceChildren(heading,info);
+  if(table.querySelector(".fisi-pill")){
+    var legend=document.createElement("p");
+    legend.className="proof-legend";
+    legend.textContent="AB FISI = Ausbildungsbetrieb für Fachinformatiker Systemintegration";
+    report.append(legend);
+  }
+  report.append(table);
   document.body.classList.add("proof-printing");
   window.print();
 });

@@ -10,9 +10,9 @@ const {chromium}=require("playwright");
 const {PDFDocument,PDFName,decodePDFRawStream}=require("pdf-lib");
 
 const companies=[
- {id:"betrieb-lage",company:"Musterfirma Lage",city:"Lage",street:"Bahnhofstr. 10",postal:"32791",postCity:"Lage",recipient:"Personalabteilung",email:"lage@example.org",distanceKm:2,status:"beworben",appliedAt:"2026-11-10"},
+ {id:"betrieb-lage",company:"Musterfirma Lage",city:"Lage",street:"Bahnhofstr. 10",postal:"32791",postCity:"Lage",recipient:"Personalabteilung",email:"lage@example.org",distanceKm:2,fisi:"ja",status:"beworben",appliedAt:"2026-11-10"},
  {id:"betrieb-detmold",company:"Musterfirma Detmold",city:"Detmold",street:"Testweg 7",postal:"32756",postCity:"Detmold",recipient:"Frau Beispiel",email:"detmold@example.org",distanceKm:9,status:"absage",appliedAt:""},
- {id:"betrieb-lemgo",company:"Musterfirma Lemgo",city:"Lemgo",street:"Kirchweg 8",postal:"32657",postCity:"Lemgo",recipient:"Personal",email:"lemgo@example.org",distanceKm:13,status:"nicht_beworben",appliedAt:""}
+ {id:"betrieb-lemgo",company:"Musterfirma Lemgo",city:"Lemgo",street:"Kirchweg 8",postal:"32657",postCity:"Lemgo",recipient:"Personal",email:"lemgo@example.org",distanceKm:13,fisi:"ab",status:"nicht_beworben",appliedAt:""}
 ];
 const cfg={
  senderName:"Willi Gering",senderStreet:"Musterallee 1",senderPostal:"32791",senderCity:"Lage",
@@ -144,6 +144,8 @@ async function run(){
    assert.equal(await page.locator("#proofCount").innerText(),"1 von 1 ausgewählt","Current view respects the status filter");
    assert.match(await page.locator("#proofChoices tr").innerText(),/Musterfirma Detmold[\s\S]*Absage/);
    await page.locator("#proofScope").selectOption("all");
+   assert.equal(await page.locator("#proofChoices .fisi-pill").count(),1,"Only confirmed FISI training is marked in the preview");
+   assert.match(await page.locator("#proofChoices .fisi-pill").locator("..").innerText(),/Musterfirma Lage.*AB FISI/);
    await page.locator("#proofSelectNone").click();
    assert.equal(await page.locator("#proofPrint").isDisabled(),true,"An empty selection cannot be printed");
    await page.locator("#proofSelectAll").click();
@@ -155,6 +157,8 @@ async function run(){
    assert.equal(printedRows.length,2);
    assert.match(printedRows[0],/Musterfirma Lage.*10\.11\.2026.*Offen · Beworben/);
    assert.match(printedRows[1],/Musterfirma Lemgo.*–.*Nicht beworben/);
+   assert.equal(await report.locator(".fisi-pill").count(),1,"The confirmation is retained in the print report");
+   assert.match(await report.locator(".proof-legend").textContent(),/Ausbildungsbetrieb für Fachinformatiker Systemintegration/);
    assert.equal(await report.locator("input").count(),0,"Selection controls are absent from print");
    await page.emulateMedia({media:"print"});
    assert.equal(await report.isVisible(),true,"A4 report is visible in print media");
