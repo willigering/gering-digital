@@ -3,14 +3,14 @@ name: Intelligenzverleih prüfen und auf STRATO deployen
 on:
   pull_request:
     paths:
-      - 'intelligenzverleih/**'
+      - 'ai/**'
       - 'tools/intelligenzverleih/**'
       - 'tests/intelligenzverleih_browser.cjs'
       - '.github/workflows/intelligenzverleih.yml'
   push:
     branches: [main]
     paths:
-      - 'intelligenzverleih/**'
+      - 'ai/**'
       - 'tools/intelligenzverleih/**'
       - 'tests/intelligenzverleih_browser.cjs'
       - '.github/workflows/intelligenzverleih.yml'
@@ -30,8 +30,8 @@ jobs:
       - name: Seite neu bauen und mit dem eingecheckten Stand vergleichen
         run: |
           python3 tools/intelligenzverleih/build.py
-          git diff --exit-code -- intelligenzverleih
-          node --check intelligenzverleih/app.js
+          git diff --exit-code -- ai
+          node --check ai/app.js
       - name: Browsertests
         env:
           NODE_PATH: ${{ runner.temp }}/iv-browser/node_modules

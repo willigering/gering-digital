@@ -1,13 +1,13 @@
-"""Erzeugt intelligenzverleih/index.html und fonts.css aus data.py und template.tmpl.
+"""Erzeugt ai/index.html und fonts.css aus data.py und template.tmpl.
 
 Aufruf (aus beliebigem Ordner): python tools/intelligenzverleih/build.py
-Eigenes Logo statt Schriftzug: intelligenzverleih/logos/<name>.webp ablegen, neu bauen.
+Eigenes Logo statt Schriftzug: ai/logos/<name>.webp ablegen, neu bauen.
 """
 import base64, hashlib, html, pathlib, re, urllib.parse
 from data import CATS, SOURCES, INSPIRATION
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE.parent.parent / "intelligenzverleih"
+OUT = HERE.parent.parent / "ai"
 E = lambda s: html.escape(s, quote=True)
 
 TIERS = ["Kostenlos", "Kostenlos · KI-Zugang nötig", "Gratis-Stufe", "Kostenpflichtig"]

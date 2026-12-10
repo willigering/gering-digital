@@ -1,9 +1,9 @@
-// Browsertest für /intelligenzverleih/ (Desktop, Tablet, Smartphone, reduzierte Bewegung).
+// Browsertest für /ai/ (Desktop, Tablet, Smartphone, reduzierte Bewegung).
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const url = pathToFileURL(path.resolve(__dirname, '../intelligenzverleih/index.html')).href;
+const url = pathToFileURL(path.resolve(__dirname, '../ai/index.html')).href;
 const shots = process.env.DTP_SCREENSHOT_DIR;
 
 (async () => {
@@ -31,7 +31,7 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     assert.ok(await overflow() <= 0, name + ': horizontaler Überlauf');
     assert.equal(await visible(page), 113);
     assert.equal(await page.locator('.drawer').count(), 14);
-    assert.deepEqual(await page.locator('.stats b').allTextContents(), ['113', '14', '88']);
+    assert.deepEqual(await page.locator('.stats b').allTextContents(), ['8.742', '113', '14', '88']);
     if (shots) await page.screenshot({ path: `${shots}/${name}-start.png` });
 
     // Suche: sachliche und humorvolle Kategorienamen
@@ -81,6 +81,8 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
       }, i);
     }
     await page.evaluate(() => { const a = document.querySelector('[data-ki="1"]'); a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click(); });
+    assert.equal(await page.locator('#lent').textContent(), '8.767');
+    assert.ok(await page.locator('.portrait img').evaluate(i => i.complete && i.naturalWidth > 0), 'Porträt fehlt');
     for (const id of ['zehn', 'darsteller', 'betreut', 'merken']) assert.ok((await unlocked(page)).includes(id), id);
 
     // Selbst denken

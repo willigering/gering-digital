@@ -41,8 +41,8 @@ const END = [
 let bag = [];
 const draw1 = () => { if (!bag.length) bag = [...SAYINGS].sort(() => Math.random() - .5); return bag.pop(); };
 const pick = a => a[Math.random() * a.length | 0];
-$$('[data-quip]').forEach(el => {
-  el.textContent = draw1(); el.title = 'Klick für den nächsten. Besser wird er nicht.';
+$$('[data-quip], #saying').forEach(el => {
+  if (el.id !== 'saying') el.textContent = draw1(); el.title = 'Klick für den nächsten. Besser wird er nicht.';
   el.addEventListener('click', () => { el.textContent = draw1(); });
 });
 $('.footquip').textContent = pick(FOOT);
@@ -109,7 +109,7 @@ function renderAch() {
 const achbox = $('#achbox');
 $$('.trophies').forEach(b => b.addEventListener('click', () => { renderAch(); achbox.showModal(); }));
 $('.close', achbox).addEventListener('click', () => achbox.close());
-$('.wipe', achbox).addEventListener('click', () => { store = fresh(); save(); renderAch(); renderFavs(); apply(); });
+$('.wipe', achbox).addEventListener('click', () => { store = fresh(); save(); renderAch(); renderFavs(); lent(); apply(); });
 
 /* ---------- Selbst denken ---------- */
 const thinkbox = $('#thinkbox'), thinktext = $('.thinktext'), thinkDefault = thinktext.textContent;
@@ -200,10 +200,11 @@ $$('.fav').forEach(b => b.addEventListener('click', () => {
 }));
 
 /* ---------- Geöffnete Werkzeuge ---------- */
+const lent = () => { $('#lent').textContent = (8742 + store.open.length).toLocaleString('de-DE'); };
 function opened(e) {
   const a = e.target.closest('[data-tool]'); if (!a || (e.type === 'auxclick' && e.button !== 1)) return;
   const id = a.dataset.tool;
-  if (!store.open.includes(id)) { store.open.push(id); save(); }
+  if (!store.open.includes(id)) { store.open.push(id); save(); lent(); }
   if (a.dataset.ki === '1') unlock('betreut');
   if (store.open.length >= 10) unlock('zehn');
   if (store.open.length >= 25) unlock('darsteller');
@@ -241,7 +242,7 @@ function spy() {
 
 /* ---------- Scrollen: Parallax, Restintelligenz ---------- */
 const STATES = [[100, 'Eigenständiges Denken möglich'], [75, 'Erste Anzeichen von Bequemlichkeit'], [50, 'Promptabhängigkeit festgestellt'], [25, 'Kompetenz erfolgreich ausgelagert'], [0, 'Vollständig digitalisiert']];
-const layers = $$('.layer'), orbs = $$('.orb'), heroText = $('.herotext'), prog = $('.progress'), bar = $('.bar'), dock = $('.dock'), top_ = $('.totop');
+const layers = $$('.layer'), orbs = $$('.orb'), prog = $('.progress'), bar = $('.bar'), dock = $('.dock'), top_ = $('.totop');
 const meter = $('.meter'), meterNum = $('.meterhead b'), meterFill = $('.meterbar i'), meterText = $('.meter small');
 const cv = $('.sky canvas'), cx = cv.getContext('2d');
 let W, H, dust = [], mx = 0, my = 0, queued = false, ended = false;
@@ -331,6 +332,6 @@ if (!seen && !calm) {
   setTimeout(() => { l.classList.add('out'); setTimeout(() => l.remove(), 500); }, 750);
 }
 
-renderFavs(); renderAch(); apply(); size();
+renderFavs(); renderAch(); lent(); apply(); size();
 if (new Date().getHours() < 5) setTimeout(() => unlock('nacht'), 2500);
 })();
