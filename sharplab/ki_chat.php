@@ -1,9 +1,8 @@
 <?php
 // Freier Code-Chat der DEV Suite (Cheatcode "chiquita"). Nutzt denselben Schlüssel wie die KI-Hilfe,
-// aber eigene Längen und ein eigenes Kontingent, damit er die Hinweise der Lernenden nicht aufbraucht.
+// aber eigene Längen und ein eigenes Tageskontingent, damit er die Hinweise der Lernenden nicht aufbraucht.
 declare(strict_types=1);
 
-const CHAT_PRO_STUNDE = 20;   // Anfragen pro IP und Stunde
 const CHAT_PRO_TAG    = 100;  // Anfragen insgesamt pro Tag (Kostenbremse)
 
 /** @return array{0:string,1:string} [Systemprompt, Nutzerprompt] */
@@ -31,15 +30,9 @@ function sl_chat(array $d, string $key, string $modell): void {
     if (!is_string($d['question'] ?? null) || trim($d['question']) === '') antwort(400, false, 'Die Frage fehlt.');
     [$system, $nutzer] = sl_chat_prompts($d);
 
-    $jetzt = time();
-    $ipDatei = sys_get_temp_dir() . '/sharplab-chat-' . hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . __FILE__) . '.json';
-    $zeiten = array_values(array_filter(json_decode(@file_get_contents($ipDatei) ?: '[]', true) ?: [], fn($t) => $t > $jetzt - 3600));
-    if (count($zeiten) >= CHAT_PRO_STUNDE) antwort(429, false, 'Chat-Limit pro Stunde erreicht. Versuch es später noch einmal.');
     $tagDatei = sys_get_temp_dir() . '/sharplab-chat-tag-' . hash('sha256', __FILE__) . '-' . date('Ymd') . '.txt';
     $tag = (int)(@file_get_contents($tagDatei) ?: 0);
     if ($tag >= CHAT_PRO_TAG) antwort(429, false, 'Der Chat ist für heute ausgeschöpft. Versuch es morgen wieder.');
-    $zeiten[] = $jetzt;
-    @file_put_contents($ipDatei, json_encode($zeiten), LOCK_EX);
     @file_put_contents($tagDatei, (string)($tag + 1), LOCK_EX);
 
     $ch = curl_init('https://api.openai.com/v1/chat/completions');
