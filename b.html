@@ -42,7 +42,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .mobile-card.row-rejected:hover{background:rgba(145,86,89,.28)}
 .internship-pill{display:inline-block;margin-inline-start:.45em;padding:.1em .45em;border:1px solid #78d9c566;border-radius:5px;color:var(--teal);font-size:.72em;white-space:nowrap}
 </style>
-<link rel="stylesheet" href="bewerbungen-theme.css?v=ab-gelb-20261117">
+<link rel="stylesheet" href="bewerbungen-theme.css?v=bewerbungsnachweis-20261210">
 <style>
 @media(min-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1500px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #pendingStat{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}#pendingStat .num{color:#f0ad64}#pendingStat:hover,#pendingStat:focus-visible,#pendingStat[aria-pressed="true"]{border-color:#f0ad64;outline-offset:3px}#kpiYes{color:#89e8ae}#rejectedStat{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}#rejectedStat .num{color:#e69b9b}#rejectedStat:hover,#rejectedStat:focus-visible,#rejectedStat[aria-pressed="true"]{border-color:#e69b9b;outline-offset:3px}
@@ -101,7 +101,7 @@ body:has(.drawer.open){overflow:hidden}
   <section id="listView">
     <div class="section-head"><div><h2 id="listHeading">Bewerbungsübersicht</h2></div><p id="countHint">Sortiert nach Entfernung ab Lage</p></div>
     <div class="panel">
-      <div class="toolbar"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Unternehmen, Ort oder Ansprechpartner …" autocomplete="off" aria-label="Betriebe durchsuchen"></label><div class="right-tools"><select class="select" id="sortSelect" aria-label="Sortieren"><option value="distance">Entfernung ↑</option><option value="name">Name A–Z</option><option value="city">Ort A–Z</option><option value="date">Bewerbung neueste</option><option value="status">Bewerbungsstatus</option></select><button class="button secondary small" id="exportQuick">↓ Export</button></div></div>
+      <div class="toolbar"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Unternehmen, Ort oder Ansprechpartner …" autocomplete="off" aria-label="Betriebe durchsuchen"></label><div class="right-tools"><select class="select" id="sortSelect" aria-label="Sortieren"><option value="distance">Entfernung ↑</option><option value="name">Name A–Z</option><option value="city">Ort A–Z</option><option value="date">Bewerbung neueste</option><option value="status">Bewerbungsstatus</option></select><button type="button" class="button secondary small" id="proofOpen" disabled>Bewerbungsnachweis drucken</button><button class="button secondary small" id="exportQuick">↓ Export</button></div></div>
       <div class="filters" id="filters" role="group" aria-label="Status filtern"></div>
       <p class="results-label" id="resultCount"></p>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Unternehmen</th><th>Ort</th><th>Entfernung</th><th>Status</th><th>Beworben am</th><th></th></tr></thead><tbody id="tableBody"></tbody></table></div>
@@ -163,6 +163,32 @@ body:has(.drawer.open){overflow:hidden}
     </form><small>Deine persönlichen Bewerbungsdaten liegen nicht im öffentlichen GitHub-Repository.</small>
   </div>
 </section>
+<dialog class="proof-dialog" id="proofDialog" aria-labelledby="proofTitle">
+  <form method="dialog" class="proof-header">
+    <h2 id="proofTitle">Bewerbungsnachweis</h2>
+    <button class="button secondary small" aria-label="Bewerbungsnachweis schließen">Schließen</button>
+  </form>
+  <div class="proof-tools">
+    <label for="proofScope">Betriebe</label>
+    <select class="select" id="proofScope">
+      <option value="all">Alle Betriebe</option>
+      <option value="filtered">Aktuelle Ansicht</option>
+    </select>
+    <button type="button" class="button secondary small" id="proofSelectAll">Alle markieren</button>
+    <button type="button" class="button secondary small" id="proofSelectNone">Auswahl aufheben</button>
+  </div>
+  <div class="proof-scroll">
+    <table class="proof-table" aria-label="Betriebe für den Nachweis">
+      <thead><tr><th scope="col" class="proof-choice">Auswahl</th><th scope="col">Betrieb</th><th scope="col">Ort</th><th scope="col">Beworben am</th><th scope="col">Status</th></tr></thead>
+      <tbody id="proofChoices"></tbody>
+    </table>
+  </div>
+  <div class="proof-tools proof-footer">
+    <span id="proofCount" aria-live="polite"></span>
+    <button type="button" class="button" id="proofPrint">Drucken / als PDF speichern</button>
+  </div>
+</dialog>
+<section id="proofReport"></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
@@ -189,10 +215,10 @@ $("authForm").addEventListener("submit",async function(ev){ev.preventDefault();v
 function setView(v){state.view=v;if(v==="sent")state.filter="sent";else if(v==="all"||v==="overview")state.filter="all";$("overviewHeader").classList.toggle("hidden",v!=="overview");$("listView").classList.toggle("hidden",v==="settings");$("settingsView").classList.toggle("hidden",v!=="settings");$("crumb").textContent=views[v]||"Übersicht";document.querySelectorAll(".nav-item").forEach(function(btn){btn.classList.toggle("active",btn.dataset.view===v)});render();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav-item").forEach(function(btn){btn.addEventListener("click",function(){setView(btn.dataset.view)})});
 function matches(r){var f=state.filter;if(f==="fisi"||f==="ab"||f==="internship"){if(f==="internship"?r.internship!=="ja":r.fisi!==(f==="fisi"?"ja":"ab"))return false;if(state.view==="sent"&&!["beworben","rueckmeldung","gespraech","zusage","absage"].includes(r.status))return false}else{if(f==="sent"&&!["beworben","rueckmeldung","gespraech","zusage","absage"].includes(r.status))return false;if(f==="pending"&&!isPending(r))return false;if(!["all","sent","pending"].includes(f)&&r.status!==f)return false}var needle=state.search.trim().toLocaleLowerCase("de");return !needle||[r.company,r.city,r.contact,r.email,r.notes,r.street].join(" ").toLocaleLowerCase("de").includes(needle)}
-function sorted(){
+function sorted(rows=state.rows.filter(matches)){
   var statusOrder=Object.keys(statusLabels);
   var byName=function(a,b){return String(a.company).localeCompare(String(b.company),"de")};
-  return state.rows.filter(matches).sort(function(a,b){
+  return rows.slice().sort(function(a,b){
     if(state.sort==="name")return byName(a,b);
     if(state.sort==="city")return String(a.city).localeCompare(String(b.city),"de");
     if(state.sort==="date")return String(b.appliedAt||"").localeCompare(String(a.appliedAt||""))||byName(a,b);
@@ -215,7 +241,7 @@ var upcoming=state.rows.filter(function(r){return r.followUpAt&&r.status!=="absa
 var nearest=state.rows.filter(function(r){return r.status==="nicht_beworben"}).sort(function(a,b){return (a.distanceKm==null?999999:a.distanceKm)-(b.distanceKm==null?999999:b.distanceKm)})[0];
 if(upcoming){$("nextTitle").textContent="Nachfassen: "+fmtDate(upcoming.followUpAt);$("nextBody").textContent=upcoming.company+" · "+(upcoming.city||"Kontakt")}else if(nearest){$("nextTitle").textContent="Nächster möglicher Kontakt";$("nextBody").textContent=nearest.company+" · "+nearest.city+" · "+numKm(nearest.distanceKm)}else{$("nextTitle").textContent="Alles im Blick";$("nextBody").textContent="Lege einen Betrieb oder einen Wiedervorlagetermin an."}
 $("syncText").textContent=state.mode==="ready"?"Auf dem Server gespeichert":state.mode==="local"?"Nur in diesem Browser":"Geschützter Zugang";$("syncDot").style.background=state.mode==="ready"?"var(--teal)":"var(--gold)";$("storageInfo").textContent=state.mode==="ready"?"Geschützte Speicherung auf deinem STRATO-Webserver. Änderungen werden nach dem Speichern auf anderen Geräten verfügbar.":state.mode==="local"?"Dieser Browser nutzt lokalen Speicher. Es findet keine Synchronisation statt.":"Melde dich an, um Daten abzurufen.";$("localWarning").style.display=state.mode==="local"?"block":"none";$("logoutBtn").style.display=state.mode==="ready"?"inline-flex":"none";$("logoutTop").classList.toggle("hidden",state.mode!=="ready");
-$("listHeading").textContent=state.view==="sent"?"Versendete Bewerbungen":state.view==="all"?"Alle Unternehmen":"Bewerbungsübersicht";renderFilters();var r=sorted();$("resultCount").textContent=r.length+" von "+state.rows.length+" Unternehmen";$("footerCount").textContent=r.length+" Einträge";$("tableBody").innerHTML=r.map(rowHtml).join("");$("mobileCards").innerHTML=r.map(cardHtml).join("");var empty=r.length===0;$("emptyBox").classList.toggle("hidden",!empty);if(empty){$("emptyTitle").textContent=state.rows.length?"Keine Treffer":"Hier beginnt deine Liste";$("emptyText").textContent=state.rows.length?"Versuche eine andere Suche oder einen anderen Status.":"Importiere deine bisherigen 30 Betriebe aus der vorbereiteten JSON-Datei oder lege einen neuen Kontakt an.";$("emptyAction").style.display=state.rows.length?"none":"inline-flex"}document.dispatchEvent(new Event("bewerbungen:render"))}
+$("listHeading").textContent=state.view==="sent"?"Versendete Bewerbungen":state.view==="all"?"Alle Unternehmen":"Bewerbungsübersicht";renderFilters();var r=sorted();$("proofOpen").disabled=!state.rows.length||!["ready","local"].includes(state.mode);$("resultCount").textContent=r.length+" von "+state.rows.length+" Unternehmen";$("footerCount").textContent=r.length+" Einträge";$("tableBody").innerHTML=r.map(rowHtml).join("");$("mobileCards").innerHTML=r.map(cardHtml).join("");var empty=r.length===0;$("emptyBox").classList.toggle("hidden",!empty);if(empty){$("emptyTitle").textContent=state.rows.length?"Keine Treffer":"Hier beginnt deine Liste";$("emptyText").textContent=state.rows.length?"Versuche eine andere Suche oder einen anderen Status.":"Importiere deine bisherigen 30 Betriebe aus der vorbereiteten JSON-Datei oder lege einen neuen Kontakt an.";$("emptyAction").style.display=state.rows.length?"none":"inline-flex"}document.dispatchEvent(new Event("bewerbungen:render"))}
 $("rejectedStat").addEventListener("click",function(){state.filter=state.filter==="absage"?"all":"absage";state.search="";$("searchInput").value="";render()});
 $("pendingStat").addEventListener("click",function(){state.filter=state.filter==="pending"?"all":"pending";state.search="";$("searchInput").value="";render()});
 $("filters").addEventListener("click",function(ev){var b=ev.target.closest("[data-filter]");if(!b)return;state.filter=b.dataset.filter;render()});
@@ -225,7 +251,7 @@ function openEdit(id){var obj=id?state.rows.find(function(r){return String(r.id)
 function closeEdit(){$("scrim").classList.remove("open");$("drawer").classList.remove("open");$("drawer").setAttribute("aria-hidden","true")}
 $("newTop").addEventListener("click",function(){openEdit(null)});$("closeDrawer").addEventListener("click",closeEdit);$("cancelEdit").addEventListener("click",closeEdit);$("scrim").addEventListener("click",closeEdit);
 document.addEventListener("click",function(ev){var el=ev.target.closest("[data-edit]");if(!el||ev.target.closest("a"))return;openEdit(el.dataset.edit)});
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeEdit();if(ev.key==="/"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)&&!$("drawer").classList.contains("open")){ev.preventDefault();setView("all");$("searchInput").focus()}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeEdit();if(ev.key==="/"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)&&!$("drawer").classList.contains("open")&&!$("proofDialog").open){ev.preventDefault();setView("all");$("searchInput").focus()}});
 function fromForm(){var f=$("editorForm"),obj=state.editing?Object.assign({},state.rows.find(function(r){return r.id===state.editing})):{};["company","city","contact","email","phone","contactInfo","website","status","appliedAt","followUpAt","notes","street","postal","postCity","recipient","source","fisi","fisiSource","internship"].forEach(function(k){obj[k]=f.elements.namedItem(k).value.trim()});var distance=f.elements.namedItem("distanceKm").value;obj.distanceKm=distance===""?null:Number(distance);obj.id=obj.id||("betrieb-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9));return obj}
 async function saveOne(obj){if(state.mode==="ready"){var r=await request("save",{item:obj});state.rows=r.items||[]}else{var pos=state.rows.findIndex(function(x){return x.id===obj.id});if(pos>=0)state.rows[pos]=obj;else state.rows.push(obj);saveLocal()}}
 $("editorForm").addEventListener("submit",async function(ev){ev.preventDefault();if(!this.reportValidity())return;var obj=fromForm();try{$("saveEntry").disabled=true;await saveOne(obj);closeEdit();render();toast("Eintrag gespeichert.")}catch(err){toast("Speichern fehlgeschlagen: "+err.message,true)}finally{$("saveEntry").disabled=false}});
@@ -233,6 +259,61 @@ $("deleteEntry").addEventListener("click",async function(){if(!state.editing)ret
 function download(name,content,mime){var blob=new Blob([mime.indexOf("text/csv")===0?"\ufeff":"",content],{type:mime});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500)}
 function exportJson(){download("bewerbungen-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({version:1,exportedAt:new Date().toISOString(),items:state.rows},null,2),"application/json;charset=utf-8")}
 function exportCsv(){var cols=["company","city","status","appliedAt","followUpAt","contact","email","phone","contactInfo","distanceKm","website","notes","street","postal","postCity","recipient","source","fisi","fisiSource","internship"];var labels=["Betrieb","Ort","Status","Beworben am","Nachfassen am","Ansprechpartner","E-Mail","Telefon","Weitere Kontaktinfos","km Luftlinie","URL","Notizen","Straße","PLZ","Postort","Brief an","Herkunft","FISI-Ausbildung","FISI-Quelle","Praktikum möglich"];function cell(v){var s=String(v==null?"":v);if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}var lines=[labels.map(cell).join(";")];state.rows.forEach(function(r){lines.push(cols.map(function(k){var v=k==="status"?(statusLabels[r[k]]||r[k]):k==="fisi"?(fisiLabels[r[k]||""]||r[k]):r[k];return cell(v)}).join(";"))});download("bewerbungen-"+new Date().toISOString().slice(0,10)+".csv",lines.join("\r\n"),"text/csv;charset=utf-8")}
+function updateProofCount(){
+  var total=$("proofChoices").querySelectorAll('input[type="checkbox"]').length;
+  var selected=$("proofChoices").querySelectorAll("input:checked").length;
+  $("proofCount").textContent=selected+" von "+total+" ausgewählt";
+  $("proofPrint").disabled=!selected;
+  $("proofSelectAll").disabled=selected===total;
+  $("proofSelectNone").disabled=!selected;
+}
+function renderProofChoices(){
+  var rows=$("proofScope").value==="filtered"?sorted():sorted(state.rows);
+  $("proofChoices").innerHTML=rows.map(function(r){
+    var status=Object.hasOwn(statusLabels,r.status)?statusLabels[r.status]:"Nicht beworben";
+    if(isPending(r))status="Offen · "+status;
+    return '<tr class="'+rowStateClass(r.status)+'"><td class="proof-choice"><input type="checkbox" checked aria-label="'+
+      e(r.company)+' auswählen"></td><th scope="row">'+e(r.company)+'</th><td>'+e(r.city||r.postCity||"–")+
+      '</td><td class="proof-date">'+e(fmtDate(r.appliedAt))+'</td><td>'+e(status)+'</td></tr>';
+  }).join("");
+  updateProofCount();
+}
+function selectProofRows(checked){
+  $("proofChoices").querySelectorAll('input[type="checkbox"]').forEach(function(input){input.checked=checked});
+  updateProofCount();
+}
+$("proofOpen").addEventListener("click",function(){
+  $("proofScope").value="all";
+  renderProofChoices();
+  $("proofDialog").showModal();
+});
+$("proofDialog").addEventListener("close",function(){$("proofChoices").replaceChildren()});
+$("proofScope").addEventListener("change",renderProofChoices);
+$("proofChoices").addEventListener("change",updateProofCount);
+$("proofSelectAll").addEventListener("click",function(){selectProofRows(true)});
+$("proofSelectNone").addEventListener("click",function(){selectProofRows(false)});
+$("proofPrint").addEventListener("click",function(){
+  var rows=Array.from($("proofChoices").querySelectorAll("input:checked"),function(input){return input.closest("tr")});
+  if(!rows.length)return;
+  var preview=$("proofChoices").closest("table");
+  var table=preview.cloneNode(false);
+  table.append(preview.tHead.cloneNode(true));
+  var body=table.createTBody();
+  rows.forEach(function(row){body.append(row.cloneNode(true))});
+  table.querySelectorAll(".proof-choice").forEach(function(cell){cell.remove()});
+  var heading=document.createElement("h1");
+  heading.textContent="Bewerbungsnachweis";
+  var info=document.createElement("p");
+  info.textContent="Stand "+new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+
+    " · "+rows.length+(rows.length===1?" Betrieb":" Betriebe");
+  $("proofReport").replaceChildren(heading,info,table);
+  document.body.classList.add("proof-printing");
+  window.print();
+});
+window.addEventListener("afterprint",function(){
+  document.body.classList.remove("proof-printing");
+  $("proofReport").replaceChildren();
+});
 $("exportQuick").addEventListener("click",exportCsv);$("exportJson").addEventListener("click",exportJson);$("exportCsv").addEventListener("click",exportCsv);
 $("importBtn").addEventListener("click",function(){$("importFile").click()});$("emptyAction").addEventListener("click",function(){setView("settings");$("importFile").click()});
 $("importFile").addEventListener("change",async function(){var file=this.files[0];this.value="";if(!file)return;try{var parsed=JSON.parse(await file.text());var arr=Array.isArray(parsed)?parsed:parsed.items;if(!Array.isArray(arr))throw new Error("Die Datei enthält keine gültige Bewerbungs-Liste.");if(arr.length>1000)throw new Error("Maximal 1000 Einträge pro Import.");if(!confirm(arr.length+" Einträge importieren? Bestehende Einträge mit derselben ID werden aktualisiert."))return;if(state.mode==="ready"){var r=await request("import",{items:arr});state.rows=r.items||[]}else{var m=new Map(state.rows.map(function(v){return [String(v.id),v]}));arr.forEach(function(v,i){if(v&&typeof v==="object"&&v.company){var id=String(v.id||"import-"+i+"-"+Date.now());m.set(id,Object.assign({},v,{id:id}))}});state.rows=Array.from(m.values());saveLocal()}state.filter="all";state.search="";$("searchInput").value="";setView("overview");toast(arr.length+" Datensätze importiert.")}catch(err){toast("Import fehlgeschlagen: "+err.message,true)}});
