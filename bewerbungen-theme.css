@@ -109,6 +109,7 @@ body::before{opacity:.09;z-index:0;mask-image:linear-gradient(180deg,#0008,trans
 .proof-table .proof-choice,.proof-date{white-space:nowrap}
 .proof-choice{text-align:center}
 .proof-choice input{width:17px;height:17px;margin:0;vertical-align:middle;accent-color:var(--teal)}
+.proof-table .fisi-pill{white-space:nowrap}
 .proof-table .row-applied{background:rgba(66,139,115,.23)}
 .proof-table .row-rejected{background:rgba(151,81,86,.23)}
 #proofReport{display:none}
@@ -120,6 +121,9 @@ body::before{opacity:.09;z-index:0;mask-image:linear-gradient(180deg,#0008,trans
   body.proof-printing #proofReport{display:block;page:bewerbungsnachweis;color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   #proofReport h1{font-size:20pt;margin:0 0 3mm}
   #proofReport p{margin:0 0 6mm}
+  #proofReport .proof-legend{font-size:9pt;margin-top:-3mm}
+  #proofReport .fisi-pill{margin:0 0 0 1.5mm;padding:0 1.5mm;color:#104338;background:#d9f0e9;border:1px solid #639888;box-shadow:none;font-size:8pt;line-height:1.35;vertical-align:baseline}
+  #proofReport .fisi-pill::before{display:none}
   #proofReport table{table-layout:fixed}
   #proofReport thead{display:table-header-group}
   #proofReport tr{break-inside:avoid}
