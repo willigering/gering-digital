@@ -3,7 +3,7 @@
 // Der OpenAI-Key steht NUR auf dem Server: Das Deployment schreibt ihn aus dem GitHub-Secret OPENAI_API_KEY
 // (optional OPENAI_MODEL) in sharplab/data/ki.php. Die Datei ist gesperrt, beginnt mit einem PHP-Abbruch
 // und ist nie im Repo.
-// Erwartet POST application/json: {task, code, expected, actual, message, mode ("hint"|"solution"|"explain"|"ask"), appVersion, language (optional: "python" oder "javascript"), app (optional), website (Honeypot)}
+// Erwartet POST application/json: {task, code, expected, actual, message, mode ("hint"|"solution"|"explain"|"ask"|"chat" – siehe ki_chat.php), appVersion, language (optional: "python", "javascript", "linux" oder "sql"), app (optional), website (Honeypot)}
 // und Header X-SharpLab-Client: 1. Antwort: {"ok":true,"text":"..."} bzw. {"ok":false,"error":"..."}.
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
@@ -36,6 +36,12 @@ $konfig = ki_konfig(__DIR__ . '/data/ki.php');
 if (!is_array($konfig) || empty($konfig['key'])) antwort(503, false, 'Die KI-Hilfe ist noch nicht eingerichtet.');
 $modell = (string)($konfig['model'] ?? '') !== '' ? (string)$konfig['model'] : 'gpt-4o-mini';
 
+// Freier Code-Chat der Apps (eigene Längen und eigenes Kontingent).
+if (($d['mode'] ?? '') === 'chat') {
+    require_once __DIR__ . '/ki_chat.php';
+    sl_chat($d, (string)$konfig['key'], $modell);
+}
+
 $aufgabe = begrenzt((string)($d['task'] ?? ''), 3000);
 $code    = begrenzt((string)($d['code'] ?? ''), 8000);
 $erwartet = begrenzt((string)($d['expected'] ?? ''), 3000);
@@ -63,7 +69,7 @@ $zeiten[] = $jetzt;
 @file_put_contents($tagDatei, (string)($tag + 1), LOCK_EX);
 
 require_once __DIR__ . '/ki_prompt.php';
-// Sprache der App: SharpLab schickt nichts (= C#), PythonLab schickt "language":"python", JSLab schickt "language":"javascript", LinuxLab schickt "language":"linux".
+// Sprache der App: SharpLab schickt nichts (= C#), PythonLab schickt "language":"python", JSLab schickt "language":"javascript", LinuxLab schickt "language":"linux", SQLLab schickt "language":"sql".
 $sprache = sl_ki_sprache($d['language'] ?? null);
 [$system, $nutzer] = sl_ki_prompts($sprache, $modus, $stufe, $aufgabe, $code, $erwartet, $ausgabe, $meldung, $bisher, $frage);
 

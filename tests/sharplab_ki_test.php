@@ -4,10 +4,20 @@
 declare(strict_types=1);
 $root = realpath(__DIR__ . '/..');
 require $root . '/sharplab/ki_prompt.php';
+require $root . '/sharplab/ki_chat.php';
 $failures = 0; $count = 0;
 function check(bool $ok, string $label): void { global $failures, $count; $count++; if (!$ok) { $failures++; fwrite(STDERR, "✗ $label\n"); } }
 
+// --- Freier Chat ---
+[$cs, $cn] = sl_chat_prompts(['language' => 'python', 'code' => 'print(x)', 'actual' => 'NameError', 'question' => 'Warum?', 'task' => ['kein', 'Text']]);
+check(str_contains($cs, 'für Python') && str_contains($cn, 'NameError') && str_contains($cn, 'print(x)'), 'Chat: Sprache, Code und Konsole');
+check(!str_contains($cn, 'ZUSATZINFOS') && str_ends_with($cn, "FRAGE DES NUTZERS:\nWarum?"), 'Chat: Nicht-Text wird ignoriert, Frage steht am Ende');
+check(mb_strlen(sl_chat_prompts(['code' => str_repeat('ä', 20000), 'question' => 'x'])[1]) < 12100, 'Chat: Code wird gekürzt');
+
 // --- Sprache wählen ---
+check(sl_ki_sprache('sql') === 'SQL' && sl_ki_sprache('SQL') === 'C#', '"sql": SQL (SQLLab), nur genau so geschrieben');
+$sq = sl_ki_prompts('SQL', 'solution', 1, 'A', 'SELECT 1;', '', '', '', '', '');
+check(str_contains($sq[0], 'SQL-Lern-App') && str_contains($sq[0], 'als SQL-Code') && !str_contains($sq[0], 'C#'), 'SQLLab: SQL-Prompts statt C#');
 check(sl_ki_sprache(null) === 'C#', 'Ohne language: C#');
 check(sl_ki_sprache('') === 'C#' && sl_ki_sprache('csharp') === 'C#' && sl_ki_sprache('PYTHON ') === 'C#' && sl_ki_sprache(['python']) === 'C#', 'Alles außer genau "python": C#');
 check(sl_ki_sprache('python') === 'Python', '"python": Python');
