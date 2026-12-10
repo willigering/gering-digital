@@ -233,17 +233,16 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
         <div class="module-footer"><span>Werkstatt öffnen</span><b aria-hidden="true">↗</b></div>
       </div>
     </a>
-    <a class="module-card" style="--mod:#79e2ce" href="unterricht/csharp-schleifen.php" aria-label="C# Schleifenlabor öffnen">
+    <a class="module-card" style="--mod:#79e2ce" href="csharp-lernwerkstatt.html">
       <div class="module-art unterricht-art">
         <span class="unterricht-art-orbit" aria-hidden="true"></span>
-        <span class="module-art-symbol" aria-hidden="true">i<span>++</span></span>
-        <span class="unterricht-art-label">SCHLEIFENLABOR <b>09</b></span>
+        <span class="module-art-symbol" aria-hidden="true">C<span>#</span></span>
       </div>
       <div class="module-body">
         <span class="module-category">C#</span>
-        <h2>Schleifenlabor</h2>
-        <p>for, while, do … while und foreach Schritt für Schritt ausführen, Ausgaben vorhersagen und typische Fehler finden.</p>
-        <div class="module-footer"><span>4 SCHLEIFEN · 8 ÜBUNGEN</span><b aria-hidden="true">↗</b></div>
+        <h2>C#-Lernwerkstatt</h2>
+        <p>Methoden, Klassen und Objekte mit Schaubildern und einem Gitarrenshop verstehen. Mit 129 Dozentenfragen zum Üben.</p>
+        <div class="module-footer"><span>Lernwerkstatt öffnen</span><b aria-hidden="true">↗</b></div>
       </div>
     </a>
     <article class="module-card is-coming-soon" style="--mod:#e8b84a">

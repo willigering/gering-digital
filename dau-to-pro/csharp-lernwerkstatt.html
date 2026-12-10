@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101416">
+<title>C# Lernwerkstatt · DAU TO PRO</title>
+<link rel="icon" href="../assets/dau-to-pro-pixelpilz.svg" type="image/svg+xml">
+<style>:root{color-scheme:dark;--base:#0d1012;--panel:#161c20;--raised:#1b2226;--line:#344248;--soft:#263237;--text:#f2eee4;--muted:#aebbbb;--teal:#76ddc4;--orange:#f5ae78;--lav:#c8b7ff;--red:#ffa59a;--mono:Consolas,"Cascadia Mono",monospace;--max:1600px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--text);background:radial-gradient(ellipse at 86% 0%,#1a2c2d 0,transparent 55%),var(--base);font:16px/1.58 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(#6fada311 1px,transparent 1px),linear-gradient(90deg,#6fada311 1px,transparent 1px);background-size:35px 35px;mask-image:linear-gradient(#000,#0000)}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;z-index:10;top:.7rem;left:.7rem;padding:.7rem;background:var(--panel)}
+.top{position:sticky;z-index:5;top:0;background:#111719f8;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.top-inner{max-width:var(--max);margin:auto;height:71px;display:grid;grid-template-columns:235px minmax(0,480px) auto;align-items:center;gap:26px;padding:0 30px}
+.brand{display:flex;align-items:center;gap:12px;width:max-content;font-size:.95rem;letter-spacing:.07em;line-height:1.04}
+.brand-icon{display:grid;place-items:center;width:40px;height:40px;font:800 21px/1 var(--mono);color:#142724;background:var(--teal);clip-path:polygon(0 0,78% 0,100% 22%,100% 100%,0 100%)}
+.brand strong span{display:block;color:var(--muted);font:600 .68rem/1.4 var(--mono);margin-top:4px;letter-spacing:.08em}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;padding:9px 43px 9px 13px;border:1px solid var(--line);background:#0b1114;color:var(--text);border-radius:0}
+.search-wrap input::placeholder{color:var(--muted)}
+.search-wrap span{position:absolute;right:11px;top:9px;padding:0 5px;color:var(--muted);border:1px solid var(--line);font:14px/22px var(--mono);pointer-events:none}
+.search-wrap:focus-within span{display:none}
+.top-exam{justify-self:end;color:var(--teal);font-weight:760;font-size:.9rem;white-space:nowrap}
+.top-exam span,.sub-link{color:var(--orange)}
+.layout{max-width:var(--max);margin:auto;padding:28px 30px 60px;display:grid;grid-template-columns:223px minmax(0,1fr);gap:38px;align-items:start}
+.sidebar{position:sticky;top:96px;max-height:calc(100vh - 106px);overflow:auto;padding-right:13px;border-right:1px solid var(--soft);scrollbar-width:thin}
+.sidebar nav{display:grid;gap:3px}
+.sidebar a{min-height:41px;padding:9px 7px 9px 10px;display:flex;align-items:center;gap:10px;font-size:.89rem;font-weight:650;color:var(--muted);line-height:1.2;border-left:2px solid transparent}
+.sidebar a span{display:inline-block;width:27px;white-space:nowrap;flex-shrink:0;text-align:center;color:var(--teal);font:750 .83rem/1 var(--mono)}
+.sidebar a[aria-current="page"]{color:var(--text);background:linear-gradient(90deg,#29423f,#1a242600);border-left-color:var(--teal)}
+.sidebar a:hover{color:var(--text);background:#1e2d31}
+.nav-divider{height:1px;background:var(--soft);margin:8px 0}
+.side-progress{border:1px solid var(--soft);margin:22px 4px 12px;padding:12px;color:var(--muted);font-size:.77rem}
+.side-progress b{color:var(--text);display:block;margin-bottom:6px}
+progress{display:block;width:100%;height:7px;appearance:none;border:0;background:#344349;color:var(--teal);accent-color:var(--teal)}
+progress::-webkit-progress-bar{background:#344349}
+progress::-webkit-progress-value{background:var(--teal)}
+progress::-moz-progress-bar{background:var(--teal)}
+.mobile-nav{display:none}
+main{min-width:0}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:337px;display:grid;align-items:center;background:linear-gradient(110deg,#182324,#111b1e 58%,#152725);border:1px solid #45655e;border-top:2px solid var(--teal)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#172324 7%,#172324e8 43%,#17232400 72%);pointer-events:none}
+.hero-art{position:absolute;z-index:-2;right:-5px;top:50%;transform:translateY(-50%);height:106%;width:auto;max-width:65%;opacity:.94}
+.hero-content{padding:27px clamp(19px,3vw,43px) 25px;position:relative}
+.eyebrow{margin:0 0 9px;color:var(--teal);font:800 .77rem/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+h1,h2,h3,h4,p{overflow-wrap:anywhere}
+h1{font-size:clamp(2.15rem,4.4vw,4.7rem);line-height:.98;font-weight:900;letter-spacing:-.066em;margin:0 0 10px;text-wrap:balance}
+.hero h1{max-width:100%;text-wrap:nowrap}
+.hero-sub{font-size:clamp(1.25rem,2.4vw,2.3rem);margin:0;color:var(--orange);font-weight:740;line-height:1.16;letter-spacing:-.035em}
+.hero-sub span{color:var(--text)}
+.hero-copy{max-width:43ch;color:#c5d1ce;margin:15px 0 19px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:7px 18px;font:700 .79rem/1.4 var(--mono);color:var(--muted);margin-top:19px}
+.hero-stats strong{color:var(--teal)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px 11px}
+.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:8px 13px;border:1px solid #586a6f;background:#202a2d;color:var(--text);border-radius:0;font-weight:720;line-height:1.28;text-align:center}
+.btn:hover,button:hover{border-color:var(--teal);background:#27383a}
+.primary,.primary:hover{color:#102321;background:var(--teal);border-color:var(--teal)}
+.primary:hover{background:#a3efd9}
+button:disabled{opacity:.55;cursor:default}
+.section-header{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:24px 0 13px}
+h2{font-size:clamp(1.26rem,2vw,2rem);line-height:1.17;letter-spacing:-.032em;margin:0 0 .55em}
+h3{font-size:1.15rem;line-height:1.28;margin:0 0 .55em}
+h4{font-size:.98rem;margin:.75em 0 .4em}
+.section-header h2{margin:0}
+.section-header .eyebrow{margin-bottom:4px}
+.sub-link{font-weight:680;font-size:.9rem}
+.sub-link:hover{text-decoration:underline}
+.chapter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.chapter{--tone:var(--teal);position:relative;min-width:0;min-height:155px;padding:13px 12px 12px;display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(152deg,#233433,#141c20 57%);border:1px solid var(--line);border-top:2px solid var(--tone)}
+.chapter:nth-child(2n){--tone:var(--orange);background:linear-gradient(152deg,#352d28,#171d21 61%)}
+.chapter:hover{border-color:var(--tone)}
+.chapter .chapter-icon{color:var(--tone);font:800 1.4rem/1 var(--mono);white-space:nowrap;margin-bottom:10px}
+.chapter strong{line-height:1.18}
+.chapter small{font-size:.77rem;color:var(--muted);margin:7px 0 9px;line-height:1.4}
+.chapter .go{color:var(--tone);margin-top:auto;font:750 .77rem/1.4 var(--mono)}
+.definition-grid,.diagram-grid,.pane-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.def,.panel,details.fold{background:var(--panel);border:1px solid var(--line)}
+.def{padding:12px 15px}
+.def a{color:var(--teal);font-weight:800}
+.def p,.panel p:last-child{margin-bottom:0}
+.def p{margin-top:3px;color:#c5cfce}
+.panel{padding:clamp(13px,2vw,22px);min-width:0}
+.view-title{padding:18px 0 17px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.view-title h1{font-size:clamp(2rem,4vw,3.8rem);text-wrap:initial}
+.view-title p:last-child{margin:9px 0 0;color:var(--muted);max-width:74ch}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin:0 0 16px}
+.toolbar label{display:grid;gap:3px;color:var(--muted);font-size:.85rem}
+.toolbar select,.toolbar input,textarea{border-radius:0;background:#10181a;color:var(--text);border:1px solid #586a6f;padding:8px;max-width:100%;min-height:39px}
+.fold{margin:0 0 8px;scroll-margin-top:94px}
+.fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 15px;cursor:pointer;font-weight:780;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"+";font:700 1.15rem/1 var(--mono);color:var(--teal)}
+.fold[open]>summary::after{content:"−"}
+.fold summary:hover{background:#243335}
+.fold[open]>summary{border-bottom:1px solid var(--line)}
+.fold-body{padding:15px}
+.fold-body .fold{background:#131b1d}
+.fold-body p{margin:0 0 10px}
+.fold-body .pane-columns{margin-top:13px}
+.facts{margin:0}
+.facts dt{color:var(--teal);font-weight:790;margin:0 0 2px}
+.facts dd{margin:0 0 12px}
+.facts dd:last-child{margin-bottom:0}
+.code-label{display:block;font:800 .8rem/1.3 var(--mono);color:var(--muted);margin:8px 0 4px}
+pre{margin:4px 0 12px;padding:12px;background:#0d1417;border:1px solid var(--soft);border-left:2px solid var(--teal);overflow:auto;tab-size:4;line-height:1.52;font-size:.9rem}
+code{font-family:var(--mono)}
+code:not(pre code){overflow-wrap:anywhere;color:var(--teal);font-size:.93em}
+.output{border-color:#66503f;color:#f6ddd0;background:#1a1716;white-space:pre-wrap}
+.kw{color:#c8b7ff}.str{color:#f5b680}.num{color:#97dcc0}.com{color:#9ba9ad}.type{color:#88ddd2}.fn{color:#f4e3a8}.op{color:#b7c8ce}
+.note{margin:13px 0;padding:10px 12px;border-left:2px solid var(--orange);background:#27221f}
+.memory{border-left-color:var(--teal);background:#1b2b2a}
+.note strong{color:var(--orange)}
+.memory strong{color:var(--teal)}
+.mini{font-size:.86rem;color:var(--muted)}
+.qhead{display:grid;gap:4px;text-align:left}
+.qmeta{font:700 .75rem/1.4 var(--mono);color:var(--teal)}
+.qanswer{margin-top:12px;padding:13px;background:#182825;border:1px solid #43645b}
+.qanswer p{margin:0 0 8px}
+.qanswer p:last-child{margin-bottom:0}
+.qanswer strong{color:var(--teal)}
+.exam{max-width:890px}
+.exam h2{margin-top:9px}
+.exam .actions{margin-top:15px}
+.exam textarea{width:100%;min-height:92px;resize:vertical;margin-top:3px}
+.exam label{display:block;font-weight:680}
+.choices{border:1px solid var(--line);margin:12px 0;padding:7px 11px}
+.choices label{font-weight:500;display:flex;align-items:baseline;gap:9px;margin:6px 0}
+.choices input{accent-color:var(--teal)}
+.rating{padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+.rating p{margin:0 0 8px}
+.rating button[data-score="good"]{border-color:var(--teal)}
+.rating button[data-score="part"]{border-color:var(--orange)}
+.rating button[data-score="bad"]{border-color:var(--red)}
+.feedback{color:var(--teal);min-height:1.4em}
+.danger{border-color:#a9675e}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.steps{counter-reset:step;list-style:none;padding:0;margin:0}
+.steps li{border-bottom:1px solid var(--soft);padding:8px 0}
+.steps li:last-child{border:0}
+.steps code{display:block;font-weight:700}
+.diagram-grid .panel h2{font-size:1.2rem}
+.diagram-grid .panel p{font-size:.92rem;color:#c2cecc}
+.flow,.compare{display:flex;align-items:stretch;gap:6px;margin:15px 0}
+.flow>div,.compare>div,.branch-root,.branch-children>div{border:1px solid #4b6a62;padding:8px;flex:1;min-width:0;text-align:center;background:#192a29;font-weight:680}
+.flow>span{align-self:center;color:var(--orange);font-weight:800}
+.flow small,.compare small,.branch small{display:block;color:var(--muted);font-weight:500}
+.compare code{display:block}
+.branch-root{max-width:300px;margin:0 auto 15px;position:relative}
+.branch-root::after{content:"";height:16px;inset:100% auto auto 50%;position:absolute;border-left:1px solid var(--orange)}
+.branch-children{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;position:relative;padding-top:10px}
+.branch-children.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.branch-children::before{content:"";position:absolute;inset:0 16.66% auto;border-top:1px solid var(--orange)}
+.branch-children.two::before{inset-inline:25%}
+.branch-children>div{position:relative}
+.branch-children>div::before{content:"";position:absolute;height:11px;left:50%;bottom:100%;border-left:1px solid var(--orange)}
+.signature{border:1px solid var(--line);background:#101718;padding:9px 11px;font:700 .95rem/1.6 var(--mono)}
+.signature b:nth-child(1),.legend span:nth-child(1){color:var(--teal)}
+.signature b:nth-child(2),.legend span:nth-child(2){color:var(--orange)}
+.signature b:nth-child(3),.legend span:nth-child(3){color:var(--lav)}
+.signature b:nth-child(4),.legend span:nth-child(4){color:#fbe2a9}
+.signature b:nth-child(5),.legend span:nth-child(5){color:#a7d8f6}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legend span{font-size:.76rem;padding:2px 6px;border:1px solid var(--line)}
+.callflow{padding-left:22px;margin-bottom:0}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:15px}
+.metric strong{display:block;color:var(--teal);font:800 2rem/1.2 var(--mono)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:8px 10px;vertical-align:top}
+th{color:var(--teal)}
+.table-wrap{overflow:auto}
+.search-result{display:block;margin-bottom:7px}
+.search-result strong{color:var(--teal)}
+.search-result:hover{border-color:var(--teal)}
+.search-result p{margin:4px 0!important}
+.print-title{display:none}
+@media(max-width:1180px){
+  .layout{gap:24px;grid-template-columns:197px minmax(0,1fr);padding-inline:22px}
+  .top-inner{padding-inline:22px;grid-template-columns:195px minmax(0,450px) auto}
+  .chapter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:850px){
+  .layout{display:block;padding:12px 16px 36px}
+  .sidebar{position:static;max-height:none;overflow:visible;padding:0 0 12px;border:0}
+  .mobile-nav{display:flex;padding:7px 10px;min-height:36px;font-size:.87rem}
+  .sidebar nav{display:none}
+  .sidebar nav.is-open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;background:var(--panel)}
+  .nav-divider,.side-progress{display:none}
+  .top-inner{height:60px;padding-inline:16px;grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
+  .top-exam{font-size:.77rem}
+  .hero{min-height:300px}
+  .hero-content{padding:22px 18px}
+  .fold{scroll-margin-top:73px}
+}
+@media(max-width:550px){
+  .brand strong,.search-wrap span{display:none}
+  .search-wrap input{padding-right:10px}
+  .top-exam{white-space:normal;text-align:right;max-width:70px;line-height:1.15}
+  .hero h1{font-size:2.08rem;white-space:normal}
+  .hero{min-height:0}
+  .hero-art{max-width:90%;height:auto;opacity:.34;right:-25px;top:38%}
+  .hero-copy{font-size:.94rem}
+  .chapter-grid,.definition-grid,.diagram-grid,.pane-columns{grid-template-columns:minmax(0,1fr)}
+  .chapter{min-height:auto;display:grid;grid-template-columns:35px 1fr;gap:5px 8px;padding:11px}
+  .chapter .chapter-icon{grid-row:span 3;margin:1px 0 0;font-size:1.13rem}
+  .chapter small{margin:0}
+  .section-header{align-items:flex-start;flex-direction:column}
+  .metrics{grid-template-columns:1fr}
+  .flow{gap:4px}
+  .flow>div{padding:6px 3px;font-size:.83rem}
+  .flow small{font-size:.69rem}
+  .toolbar label{flex:1 1 43%;min-width:0}
+}
+@media print{
+  :root{color-scheme:light;--text:#141414;--muted:#343434;--teal:#0d5f55;--orange:#75401b;--line:#b6b6b6;--soft:#d1d1d1;--panel:white}
+  body{background:white;color:#141414;font-size:10pt}
+  body::before,.top,.sidebar,.actions,.toolbar,.hero-art,.hero::after,.pager,.print-hide,.skip,.chapter .go{display:none!important}
+  .layout{display:block;padding:0}
+  .hero,.chapter,.panel,.fold,.qanswer,.fold-body .fold,.def,pre,.note,.output,.signature,.flow>div,.compare>div,.branch-root,.branch-children>div{background:white!important;color:#141414;box-shadow:none}
+  .panel p,.hero-copy,.chapter small{color:#343434!important}
+  .hero{min-height:0}
+  .hero-content{padding:13px}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
+  pre span{color:#131313!important}
+  .kw,.type{font-weight:700}
+  .def,.diagram-grid article,pre,tr,.qanswer,.metric{break-inside:avoid}
+  .view-title h1{font-size:24pt}
+  h2,h3,summary{break-after:avoid}
+  .fold summary::after{display:none}
+  .chapter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chapter{min-height:0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#start" aria-label="DAU TO PRO · Schnellübersicht"><span class="brand-icon" aria-hidden="true">C#</span><strong>DAU TO PRO<span>C# LERNWERKSTATT</span></strong></a>
+    <div class="search-wrap"><label class="sr" for="search">Fachbegriffe suchen</label><input id="search" type="search" placeholder="Fachbegriff suchen …" autocomplete="off"><span aria-hidden="true">/</span></div>
+    <a class="top-exam" href="#pruefung">Zur Abfrage <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <button class="mobile-nav" id="toggle-nav" type="button" aria-expanded="false" aria-controls="navigation">Navigation <span aria-hidden="true">▾</span></button>
+    <nav id="navigation" aria-label="Hauptbereiche">
+      <a href="#start"><span aria-hidden="true">◈</span>Schnellübersicht</a>
+      <a href="#grundlagen"><span aria-hidden="true">[ ]</span>Grundlagen</a>
+      <a href="#methoden"><span aria-hidden="true">( )</span>Funktionen &amp; Methoden</a>
+      <a href="#klassen"><span aria-hidden="true">{ }</span>Klassen &amp; Objekte</a>
+      <a href="#oop"><span aria-hidden="true">↳</span>OOP</a>
+      <a href="#wiederholung"><span aria-hidden="true">↻</span>Wiederholung</a>
+      <div class="nav-divider"></div>
+      <a href="#grafiken"><span aria-hidden="true">◇</span>Grafische Erklärungen</a>
+      <a href="#praxis"><span aria-hidden="true">⌘</span>Praxisbeispiele</a>
+      <a href="#fragen"><span aria-hidden="true">?</span>Dozentenfragen &amp; Antworten</a>
+      <a href="#pruefung"><span aria-hidden="true">▶</span>Prüfungsmodus</a>
+      <a href="#fortschritt"><span aria-hidden="true">▥</span>Mein Lernfortschritt</a>
+      <a href="#spickzettel"><span aria-hidden="true">≡</span>C#-Spickzettel</a>
+    </nav>
+    <div class="side-progress" id="side-progress"></div>
+    <a href="./#werkstatt"><span aria-hidden="true">←</span>Zur Werkstatt</a>
+  </aside>
+  <main id="inhalt" tabindex="-1">
+    <section id="screen-start">
+      <div class="hero">
+        <svg class="hero-art" viewBox="0 0 555 335" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hex-fill" x1="120" y1="0" x2="470" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#1b4440"/><stop offset="1" stop-color="#121719"/></linearGradient>
+            <linearGradient id="hex-line" x1="110" y1="150" x2="460" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#6ce2ca"/><stop offset="1" stop-color="#32504b"/></linearGradient>
+            <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" stroke="#88d3c5" stroke-opacity=".16"/></pattern>
+          </defs>
+          <path fill="url(#grid)" d="M15 0h540v335H15z"/>
+          <path stroke="#48877c" stroke-opacity=".54" d="M4 86h90l36 36h48m-163 126h98l42-42h50M377 92h80l37-36h53m-171 185h68l42 35h53M346 36l25-25h76m-174 294-24 23h-58"/>
+          <g stroke="#87cabb"><rect x="91" y="83" width="6" height="6"/><rect x="484" y="308" width="6" height="6"/><rect x="483" y="273" width="6" height="6"/><rect x="72" y="245" width="6" height="6"/><rect x="490" y="53" width="6" height="6"/></g>
+          <path d="m295 17 141 81v143l-141 81-141-81V98z" stroke="#426660" stroke-dasharray="4 7"/>
+          <path d="m295 37 121 70v125l-121 70-121-70V107z" fill="#060a0c" stroke="#2b514a"/>
+          <path d="m295 47 112 65v115l-112 65-112-65V112z" fill="url(#hex-fill)" stroke="url(#hex-line)" stroke-width="2"/>
+          <path d="m295 57 103 60v105l-103 60-103-60V117z" stroke="#3d655e"/>
+          <path d="M185 112l110-65 112 65M407 227l-112 65" stroke="#83e9d0" stroke-opacity=".65" stroke-width="2"/>
+          <circle cx="295" cy="47" r="3" fill="#8ef0d9"/><circle cx="407" cy="227" r="3" fill="#f3ae74"/>
+          <text x="295" y="195" text-anchor="middle" fill="#f0f3db" font-family="Consolas,monospace" font-size="90" font-weight="800" letter-spacing="-8">C<tspan fill="#7ae1c9">#</tspan></text>
+          <g fill="#89adab" font-family="Consolas,monospace" font-size="12"><text x="31" y="73">static int</text><text x="453" y="44">new()</text><text x="56" y="270">return x;</text><text x="438" y="298">class { }</text></g>
+          <path d="M99 24h18m-9-9v18m369 163h18m-9-9v18" stroke="#597970"/>
+        </svg>
+        <div class="hero-content">
+          <p class="eyebrow">Fachinformatik · Systemintegration</p>
+          <h1>C#-Lernwerkstatt</h1>
+          <p class="hero-sub">Methoden, Klassen <span>&amp; Objekte</span></p>
+          <p class="hero-copy">C# Schritt für Schritt verstehen, Code selbst lesen und Fachbegriffe erklären. Für Unterricht, mündliche Abfragen und schriftliche Prüfungen.</p>
+          <div class="actions"><a class="btn primary" href="#methoden">Methoden lernen <span aria-hidden="true">→</span></a><a class="btn" href="#pruefung">Abfrage starten</a></div>
+          <div class="hero-stats"><span><strong id="topic-count"></strong> Lernkapitel</span><span><strong id="question-count"></strong> Dozentenfragen</span><span>Offline nutzbar</span></div>
+        </div>
+      </div>
+      <div class="section-header"><div><p class="eyebrow">Schnellübersicht</p><h2>Dein Lernpfad</h2></div><a class="sub-link" href="#spickzettel">Zum C#-Spickzettel →</a></div>
+      <div class="chapter-grid" id="chapter-cards"></div>
+      <div class="section-header"><div><p class="eyebrow">Zum Nachschlagen</p><h2>Die wichtigsten Begriffe</h2></div></div>
+      <div id="quick" class="definition-grid"></div>
+    </section>
+    <section id="screen-dynamic" hidden></section>
+  </main>
+</div>
+<template id="diagrams">
+  <div class="diagram-grid">
+    <article class="panel"><h2>Deklaration, Initialisierung und Zuweisung</h2><div class="flow">
+      <div><code class="syn">int port;</code><small>Deklaration<br>Typ und Name</small></div><span aria-hidden="true">→</span>
+      <div><code class="syn">port = 80;</code><small>Erste Zuweisung<br>Startwert 80</small></div><span aria-hidden="true">→</span>
+      <div><code class="syn">port = 443;</code><small>Neue Zuweisung<br>Wert jetzt 443</small></div>
+    </div><p>Mit <code class="syn">int port = 80;</code> stehen Deklaration und Initialisierung in einer Zeile.</p></article>
+    <article class="panel"><h2>Aufbau einer Methode</h2><div class="signature"><b>public</b> <b>static</b> <b>int</b> <b>Addiere</b><b>(int a, int b)</b><br><span>{ return a + b; }</span></div>
+      <div class="legend"><span>public · Zugriff</span><span>static · Typmitglied</span><span>int · Rückgabetyp</span><span>Addiere · Name</span><span>(…) · Parameterliste</span><span>{ … } · Rumpf</span></div><p>Die Parameter sind im Rumpf verfügbar. <code class="syn">return a + b;</code> gibt die Summe zurück.</p></article>
+    <article class="panel"><h2>Vom Argument zum Rückgabewert</h2><div class="flow"><div><code class="syn">Addiere(2, 3)</code><small>Argumente</small></div><span aria-hidden="true">→</span><div><code class="syn">a = 2; b = 3;</code><small>Parameter</small></div><span aria-hidden="true">→</span><div><code class="syn">return a + b;</code><small>Berechnung → 5</small></div></div>
+      <ol class="callflow"><li>Der Aufrufer wertet seine Argumente aus.</li><li>Der Rumpf arbeitet mit den Parametern.</li><li><code class="syn">int summe = Addiere(2, 3);</code> speichert den Rückgabewert. Der Aufrufer fährt danach fort.</li></ol></article>
+    <article class="panel"><h2>Eine Klasse, drei Objekte</h2><div class="branch"><div class="branch-root"><code class="syn">class Gitarre</code><small>Hersteller · Modell · Preis</small></div><div class="branch-children"><div>Pacifica<small>280 €</small></div><div>Classic Vibe<small>400 €</small></div><div>AZ<small>500 €</small></div></div></div><p>Jeder <code class="syn">new</code>-Ausdruck liefert eine Referenz auf eine eigene Instanz mit eigenen Werten.</p></article>
+    <article class="panel"><h2>static oder Instanzmethode?</h2><div class="compare"><div><strong>Typ</strong><code class="syn">Geraet.Art()</code><small>Vereinbarte Kategorie des Typs</small></div><div><strong>Objekt</strong><code class="syn">router.Status()</code><small>Status des konkreten Routers</small></div></div><p>Die Instanzmethode hat mit <code class="syn">this</code> Zugriff auf die aktuelle Instanz. Statischer Code kann Objektzustand über eine explizite Referenz erreichen.</p></article>
+    <article class="panel"><h2>Konstruktor und Objekterstellung</h2><div class="flow"><div><code class="syn">new Geraet("S1")</code><small>Instanz erzeugen</small></div><span aria-hidden="true">→</span><div><code class="syn">Name = name;</code><small>Konstruktor setzt Name</small></div><span aria-hidden="true">→</span><div><code class="syn">switch1.Name</code><small>Referenz verwenden</small></div></div><p>Der <code class="syn">new</code>-Ausdruck liefert die Referenz nach erfolgreicher Konstruktion.</p></article>
+    <article class="panel"><h2>Vererbung und virtueller Aufruf</h2><div class="branch"><div class="branch-root"><code class="syn">Geraet</code><small>virtual Status()</small></div><div class="branch-children two"><div>Router<small>override → „Routing“</small></div><div>Switch<small>override → „Switching“</small></div></div></div><p><code class="syn">Geraet g = new Switch();</code> erlaubt den Aufruf von <code class="syn">g.Status()</code> über den Basistyp. Ausgeführt wird die Switch-Implementierung.</p></article>
+    <article class="panel"><h2>public und private</h2><div class="flow"><div>Aufrufer<small>Code außerhalb der Klasse</small></div><span aria-hidden="true">→</span><div><code class="syn">public Entnehmen()</code><small>Öffentlicher Zugriff</small></div><span aria-hidden="true">→</span><div><code class="syn">private int _bestand;</code><small>Interne Speicherung</small></div></div><p>Die öffentliche Methode kann den Bestand nach Prüfung ändern. Der externe Versuch <code class="syn">lager._bestand = -1;</code> wird vom Compiler abgewiesen.</p></article>
+  </div>
+</template>
+<noscript><p class="panel">Zum Anzeigen der Lernkapitel und zum Üben muss JavaScript im Browser aktiviert sein.</p></noscript>
+<script id="data" type="application/json">{"topics": [{"group": "g", "id": "wert", "title": "Variablen und Datentypen", "body": ["Eine Variable hat einen Typ, einen Namen und nach der Zuweisung einen Wert. int speichert hier eine ganze Zahl, bool einen Wahrheitswert und string Text. decimal ist für viele Geldbeträge geeignet. double bildet viele Dezimalbrüche nur näherungsweise ab.", "Werte wie Bestände, Preise oder Verbindungszustände speichern und passend verarbeiten.", "Wähle den Typ nach Bedeutung, Wertebereich und nötiger Genauigkeit. Eine Artikelnummer mit führenden Nullen ist häufig Text.", "Der Compiler prüft Zuweisungen und verfügbare Operationen. Mit var leitet er bei einer lokalen Deklaration den statischen Typ aus dem Startwert ab.", "Passende Typen verhindern viele Verwechslungen bereits beim Kompilieren.", "int bestand = 12;  bool online = true;  string name = \"Lager\";", "Verwechsle \"12\" (Text) nicht mit 12 (Zahl). Dezimalliterale für decimal bekommen das Suffix m.", "var ist Typableitung beim Kompilieren."], "code": "using System;\nusing System.Collections.Generic;\nint bestand = 12;\nbool online = true;\nstring name = \"Lager\";\ndecimal preis = 19.95m;\nConsole.WriteLine(bestand);\nConsole.WriteLine(online);\nConsole.WriteLine(name);\nConsole.WriteLine(preis.ToString(System.Globalization.CultureInfo.InvariantCulture));", "output": "12\nTrue\nLager\n19.95"}, {"group": "g", "id": "zuweisung", "title": "Deklaration, Initialisierung und Wertzuweisung", "body": ["Deklarieren führt Name und Typ ein. Initialisieren gibt den ersten Wert. Eine Zuweisung schreibt einen Wert in eine Variable.", "Berechnungen in Schritten ausführen und einen Zustand gezielt aktualisieren.", "Initialisiere möglichst nahe an der ersten Verwendung. Trenne Deklaration und erste Zuweisung, wenn alle Zweige eines if unterschiedliche Startwerte liefern.", "Lies a = a + 1 von rechts nach links. C# berechnet zuerst a + 1 und weist das Ergebnis anschließend a zu.", "Ein klarer Startwert macht jede spätere Änderung nachvollziehbar.", "int anzahl;  anzahl = 2;  anzahl = anzahl + 1;", "Eine lokale Variable muss vor dem Lesen auf jedem erreichbaren Pfad sicher zugewiesen sein.", "Deklarieren, zuerst belegen, später ändern."], "code": "using System;\nusing System.Collections.Generic;\nint anzahl;       // Deklaration\nanzahl = 2;       // erste Zuweisung\nanzahl = anzahl + 1;\nConsole.WriteLine(anzahl);", "output": "3"}, {"group": "g", "id": "scope", "title": "Scope, lokale Variablen und Klassenfelder", "body": ["Der Scope ist der Bereich, in dem ein Name im Quellcode verfügbar ist. Eine lokale Variable gehört zu einem Block oder einer Methode. Ein Feld ist ein Mitglied eines Typs und speichert Zustand für die Instanz oder den Typ.", "Zwischenergebnisse lokal halten und länger benötigten Objektzustand im Objekt ablegen.", "Benutze lokale Variablen bei einzelnen Verarbeitungsschritten, Instanzfelder für den Zustand eines Objekts und static-Felder für gemeinsam genutzten Typzustand.", "Im Beispiel startet hinzu bei jedem Aufruf neu. Das Feld _anzahl bleibt innerhalb derselben Instanz erhalten. C#-Top-Level-Variablen sind lokale Variablen des erzeugten Einstiegspunkts.", "Enge Sichtbarkeit reduziert Abhängigkeiten und verhindert versehentliche Änderungen.", "private int _anzahl;  // Feld in einer Klasse", "C# kennt für diesen Zweck keine gewöhnliche globale Variable. Ein Feld mit static unterliegt weiterhin den Zugriffsregeln seines Typs.", "Scope regelt den Namen. Das Feld speichert Zustand."], "code": "using System;\nusing System.Collections.Generic;\nvar zaehler = new Zaehler();\nConsole.WriteLine(zaehler.Erfassen());\nConsole.WriteLine(zaehler.Erfassen());\n\nclass Zaehler\n{\n    private int _anzahl;\n    public int Erfassen()\n    {\n        int hinzu = 2;\n        _anzahl += hinzu;\n        return _anzahl;\n    }\n}", "output": "2\n4"}, {"group": "g", "id": "konstanten", "title": "Konstanten und readonly", "body": ["const bezeichnet einen zur Compilezeit bekannten Wert. Ein readonly-Feld darf bei der Deklaration oder im passenden Konstruktor zugewiesen werden.", "Bewusst unveränderliche Werte kennzeichnen, etwa eine feste Grenze oder den einmal gesetzten Startzeitpunkt eines Objekts.", "Verwende const für bekannte Konstantenausdrücke und readonly für Werte, die beim Erzeugen bereitstehen.", "Die Konstante SekundenProMinute kann direkt in der Rechnung stehen. Ein Feld wie Startzeit kann zur Laufzeit DateTime.UtcNow übernehmen, wenn es readonly ist.", "Aussagekräftige Namen erklären die Bedeutung fester Werte und verhindern versehentliche Neuzuweisung.", "const int SekundenProMinute = 60;  // im Block oder Typ", "Ein const-Feld ist implizit statisch. Ein readonly-Referenzfeld kann weiter auf ein veränderbares Objekt zeigen.", "const steht beim Kompilieren fest."], "code": "using System;\nusing System.Collections.Generic;\nconst int SekundenProMinute = 60;\nConsole.WriteLine(3 * SekundenProMinute);", "output": "180"}, {"group": "g", "id": "operatoren", "title": "Operatoren und Auswertungsreihenfolge", "body": ["Operatoren berechnen Werte, vergleichen Ausdrücke oder verknüpfen Wahrheitswerte. Beispiele sind +, %, ==, && und +=.", "Bedingungen ausdrücken, Mengen berechnen und Variablen aktualisieren.", "Nutze % für den Rest, == für Vergleiche und && oder || für logische Verknüpfungen. Klammern machen die gewünschte Reihenfolge klar.", "Bei 7 / 2 sind beide Operanden int. Das Ergebnis ist 3. Mit 7.0 / 2 wird als double dividiert.", "Passende Operatoren drücken Regeln kompakt aus. && und || können die rechte Seite überspringen, sobald das Ergebnis feststeht.", "int rest = 7 % 2;  bool passend = rest == 1 && rest > 0;", "Der Operator = weist zu, == vergleicht. Eine nachträgliche Zuweisung einer int-Division an double stellt den verlorenen Bruchteil nicht wieder her.", "Die Operanden bestimmen, wie gerechnet wird."], "code": "using System;\nusing System.Collections.Generic;\nint zahl = 7;\nConsole.WriteLine(zahl / 2);\nConsole.WriteLine(zahl % 2);\nConsole.WriteLine(zahl > 0 && zahl % 2 == 1);", "output": "3\n1\nTrue"}, {"group": "g", "id": "parse", "title": "Parse und TryParse", "body": ["Parse liest Text als Zahl und meldet ungültiges Format oder einen zu großen Wert per Ausnahme. TryParse liefert einen booleschen Erfolg und belegt einen out-Parameter.", "Tastatureingaben, Textdateien und Zeichenketten vor Berechnungen in Zahlen umwandeln.", "TryParse eignet sich für erwartbar fehlerhafte Eingaben. Parse passt, wenn Fehler als Ausnahme behandelt werden sollen.", "Verwende die geparste Zahl erst im Erfolgszweig. Bei Dezimalzahlen kann die verwendete Kultur steuern, wie Komma und Punkt gelesen werden.", "TryParse macht einen ungültigen Wert direkt in einer Bedingung behandelbar.", "bool ok = int.TryParse(\"42\", out int wert);", "Der out-Wert kann beim Fehlschlag 0 sein. Auch \"0\" ist gültig. Prüfe deshalb den booleschen Rückgabewert.", "TryParse liefert Erfolg und Ergebnis getrennt."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(int.Parse(\"42\"));\nif (int.TryParse(\"vier\", out int wert))\n{\n    Console.WriteLine(wert);\n}\nelse\n{\n    Console.WriteLine(\"Eingabe ungültig\");\n}", "output": "42\nEingabe ungültig"}, {"group": "g", "id": "convert", "title": "Convert und Casting", "body": ["Casting verwendet eine Typumwandlung der Sprache. Convert ist eine .NET-Klasse mit Umwandlungsmethoden, deren Regeln von Methode und Eingabetyp abhängen.", "Zahlen oder Daten aus APIs in einen passenden Zieltyp bringen.", "Cast ist für bewusst gewünschte Typkonvertierung geeignet. Nutze Convert, wenn dessen Rundungs- und Eingaberegeln der Aufgabe entsprechen.", "Bei den gezeigten double-Werten schneidet (int) den Bruchteil Richtung null ab. Convert.ToInt32(double) rundet zur nächsten Ganzzahl. Genau in der Mitte wird zur geraden Zahl gerundet.", "Die ausdrückliche Auswahl macht Datenverlust oder Rundung erkennbar.", "int a = (int)3.9;  int b = Convert.ToInt32(3.9);", "(int)\"42\" kompiliert nicht. Für Text sind Parse, TryParse oder eine passende Convert-Überladung möglich.", "Cast und Convert haben eigene Regeln."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine((int)3.9);\nConsole.WriteLine(Convert.ToInt32(3.9));\nConsole.WriteLine(Convert.ToInt32(2.5));\nConsole.WriteLine(Convert.ToInt32(3.5));", "output": "3\n4\n2\n4"}, {"group": "m", "id": "begriff", "title": "Funktion und Methode", "body": ["Funktion ist ein allgemeiner Begriff für einen aufrufbaren Codebaustein. Eine Methode ist eine aufrufbare Operation eines Typs. C# kennt außerdem lokale Funktionen innerhalb eines umgebenden Codeblocks.", "Einen benannten Verarbeitungsschritt formulieren, etwa Versandkosten berechnen oder einen Zähler zurücksetzen.", "Nutze eine Methode für Verhalten eines Typs und eine lokale Funktion, wenn ein Hilfsschritt nur im umgebenden Code gebraucht wird.", "Im Beispiel gehört Quadrat zu Rechner. Der Aufruf liefert aus 4 den Wert 16. C#-Methoden können auch void sein oder einen Zustand verändern.", "Eine benannte Operation lenkt den Blick auf Eingabe, Verarbeitung und Ergebnis.", "public static int Quadrat(int n) { return n * n; }", "Die Begriffe werden im Gespräch oft synonym genutzt. Aus dem Wort Funktion darfst du in C# keine Nebenwirkungsfreiheit ableiten.", "Methode ist die C#-Operation am Typ."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(Rechner.Quadrat(4));\n\nclass Rechner\n{\n    public static int Quadrat(int n) => n * n;\n}", "output": "16"}, {"group": "m", "id": "nutzen", "title": "Warum Methoden verwenden?", "body": ["Eine Methode gibt einer zusammenhängenden Operation einen Namen und legt ihre Schnittstelle fest.", "Wiederholte Berechnungen bündeln und längere Abläufe in verständliche Schritte gliedern.", "Extrahiere Code, wenn er eine klar benennbare Aufgabe erfüllt, getestet werden soll oder an mehreren Stellen dieselbe Fachregel braucht.", "RabattPreis kapselt die Rabattregel. Beide Aufrufe verwenden dieselbe Logik und übergeben ihre eigenen Werte.", "Die Logik lässt sich an einer Stelle korrigieren. Reine Berechnungen sind leicht mit verschiedenen Eingaben prüfbar.", "static decimal RabattPreis(decimal preis, decimal satz) => preis * (1m - satz);", "Eine Methode wie AllesMachen verschleiert Aufgaben und Abhängigkeiten. Wähle aussagekräftige Namen und klar definierte Eingaben.", "Eine Aufgabe, ein verständlicher Name."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(RabattPreis(100m, 0.10m).ToString(\"0\"));\nConsole.WriteLine(RabattPreis(200m, 0.10m).ToString(\"0\"));\nstatic decimal RabattPreis(decimal preis, decimal satz) => preis * (1m - satz);", "output": "90\n180"}, {"group": "m", "id": "aufbau", "title": "Methodendeklaration und Methodenaufruf", "body": ["Die Deklaration beschreibt Zugriff, mögliche Modifikatoren, Rückgabetyp, Name, Parameterliste und Implementierung. Beim Aufruf wird die Operation ausgeführt.", "Einen Baustein definieren und an anderen Stellen mit konkreten Argumenten nutzen.", "Deklariere die Methode am passenden Typ. Wähle beim Aufruf je nach Methode den Typ oder eine Referenz auf eine Instanz.", "Der Aufruf Rechnen.Addiere(2, 3) bindet beide Werte an a und b. Die Methode gibt die Summe zurück. Danach wird der Wert in summe gespeichert.", "Die Deklaration zeigt, was der Aufrufer liefern muss und was er zurückerhält.", "public static int Addiere(int a, int b) { return a + b; }", "Beim Aufruf stehen Ausdrücke oder Werte in der Liste, keine neuen Parameterdeklarationen wie int a.", "Deklarieren beschreibt, aufrufen führt aus."], "code": "using System;\nusing System.Collections.Generic;\nint summe = Rechnen.Addiere(2, 3);\nConsole.WriteLine(summe);\n\nclass Rechnen\n{\n    public static int Addiere(int a, int b)\n    {\n        return a + b;\n    }\n}", "output": "5"}, {"group": "m", "id": "parameter", "title": "Parameter, Argumente und mehrere Eingaben", "body": ["Parameter sind benannte Eingabeplätze in der Deklaration. Argumente sind die beim Aufruf übergebenen Ausdrücke oder Werte.", "Eine Methode mit wechselnden Werten aufrufen, etwa Hersteller und Modell.", "Nutze mehrere Parameter für wenige zusammengehörige Angaben. Benannte Argumente können bei gleichartigen Werten die Bedeutung verdeutlichen.", "Positionsargumente werden nach Reihenfolge zugeordnet. Mit modell: \"Pacific\" und hersteller: \"Sora\" lässt sich die Zuordnung am Aufruf lesen.", "Typen und Namen bilden eine verständliche Schnittstelle.", "static string Titel(string hersteller, string modell) => hersteller + \" \" + modell;", "Zwei string-Argumente können vertauscht werden und trotzdem kompilieren. Backe die Bedeutung in passende Namen.", "Parameter steht im Kopf, Argument im Aufruf."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(Titel(modell: \"Pacific\", hersteller: \"Sora\"));\nstatic string Titel(string hersteller, string modell) => hersteller + \" \" + modell;", "output": "Sora Pacific"}, {"group": "m", "id": "return", "title": "Rückgabewert, Rückgabetyp, void und return", "body": ["Der Rückgabetyp legt fest, was eine Methode liefern kann. return beendet den aktuellen Methodenaufruf und kann das Ergebnis zurückgeben. void bezeichnet eine Methode ohne Rückgabewert.", "Berechnungen weiterverwenden oder eine Aktion ausführen, etwa eine Meldung drucken.", "Wähle einen Rückgabetyp, wenn der Aufrufer das Ergebnis speichern oder prüfen soll. Wähle void für eine Aktion ohne Ergebniswert.", "Mit return 0; endet QuadratPositiv bei nichtpositiver Eingabe früh. Die void-Funktion Ausgabe schreibt den erhaltenen Wert in die Konsole.", "Berechnung und Ausgabe lassen sich unabhängig begreifen und testen.", "static int Doppelt(int n) { return n * 2; }  // Rückgabewert int", "Console.WriteLine ersetzt kein return. In einer int-Methode muss jeder normal beendete Pfad einen passenden Wert zurückgeben.", "return geht zum Aufrufer zurück."], "code": "using System;\nusing System.Collections.Generic;\nAusgabe(QuadratPositiv(-3));\nAusgabe(QuadratPositiv(4));\nstatic int QuadratPositiv(int n)\n{\n    if (n \u003c= 0) return 0;\n    return n * n;\n}\nstatic void Ausgabe(int wert) => Console.WriteLine(wert);", "output": "0\n16"}, {"group": "m", "id": "matrix", "title": "Vier Methodenformen mit und ohne Parameter", "body": ["Parameter und Rückgabewert sind voneinander unabhängig. Zwei Ja-Nein-Entscheidungen ergeben vier Grundformen.", "Die einfachste Schnittstelle für die benötigte Operation bestimmen.", "Frage zuerst nach benötigter Eingabe und dann danach, ob der Aufrufer ein Ergebnis weiterverarbeitet.", "Die Beispiele zeigen eine feste Aktion, eine Aktion mit Eingabe, einen festen Ergebniswert und eine Berechnung mit Eingabe.", "Die Methode erhält nur nötige Daten und liefert nur das festgelegte Ergebnis.", "void Start() · void Melde(string text) · int Grenze() · int Doppelt(int n)", "Leere Klammern stehen für null Parameter. Sie sagen nichts über den Rückgabetyp aus.", "Eingabe und Ausgabe getrennt entscheiden."], "code": "using System;\nusing System.Collections.Generic;\nStart();\nMelde(\"Online\");\nConsole.WriteLine(Grenze());\nConsole.WriteLine(Doppelt(4));\nstatic void Start() => Console.WriteLine(\"Start\");\nstatic void Melde(string text) => Console.WriteLine(text);\nstatic int Grenze() => 10;\nstatic int Doppelt(int n) => n * 2;", "output": "Start\nOnline\n10\n8"}, {"group": "m", "id": "static", "title": "Statische Methoden und Instanzmethoden", "body": ["Eine statische Methode ist dem Typ zugeordnet. Eine Instanzmethode wird auf einem Objekt aufgerufen und kann dessen Zustand über this verwenden.", "Allgemeine Berechnungen anbieten oder Verhalten mit einem konkreten Objektzustand verbinden.", "Wähle static, wenn kein Instanzzustand benötigt wird. Verwende eine Instanzmethode, wenn die Operation von den Daten des aktuellen Objekts abhängt.", "Gerät.Art() gibt die gemeinsame Kategorie zurück. router.Status() liest den Namen des konkreten Geräts.", "Die Bindung macht klar, ob ein Objekt als Empfänger erforderlich ist.", "Geraet.Art();  router.Status();", "Aus einem static-Kontext brauchst du eine Instanzreferenz, um Instanzmitglieder aufzurufen.", "Typname für static, Objekt für Instanz."], "code": "using System;\nusing System.Collections.Generic;\nvar router = new Geraet(\"Router\");\nConsole.WriteLine(Geraet.Art());\nConsole.WriteLine(router.Status());\n\nclass Geraet\n{\n    private readonly string _name;\n    public Geraet(string name) { _name = name; }\n    public static string Art() => \"Netzwerkgeraet\";\n    public string Status() => _name + \" bereit\";\n}", "output": "Netzwerkgeraet\nRouter bereit"}, {"group": "m", "id": "overload", "title": "Methodenüberladung", "body": ["Überladungen teilen sich einen Namen und haben unterschiedliche zulässige Parameterlisten. Bei gewöhnlichen Aufrufen entscheidet der Compiler anhand der Argumente.", "Dieselbe fachliche Operation mit unterschiedlichen Eingabefällen anbieten.", "Ergänze Überladungen, wenn sich Anzahl, Typ oder Reihenfolge der Parametertypen für sinnvolle Aufrufformen unterscheiden.", "Summe(2, 3) und Summe(2, 3, 4) wählen hier anhand der Argumentanzahl unterschiedliche Methoden.", "Aufrufer behalten einen passenden gemeinsamen Operationsnamen.", "static int Summe(int a, int b) => a + b;", "Rückgabetyp oder Parameternamen allein reichen nicht für eine weitere Überladung. Auch allein ref gegen out ist keine zulässige Unterscheidung.", "Gleicher Name, unterscheidbare Signatur."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(Rechner.Summe(2, 3));\nConsole.WriteLine(Rechner.Summe(2, 3, 4));\n\nclass Rechner\n{\n    public static int Summe(int a, int b) => a + b;\n    public static int Summe(int a, int b, int c) => a + b + c;\n}", "output": "5\n9"}, {"group": "m", "id": "optional", "title": "Optionale Parameter und Standards", "body": ["Optionale Parameter haben einen Standardwert, den der Aufrufer durch Weglassen des Arguments verwendet.", "Häufige Standardfälle kurz aufrufen und abweichende Werte weiterhin zulassen.", "Setze sinnvolle Standards am Ende der Parameterliste hinter erforderliche Parameter.", "Bei URL(\"server\") greift port = 443. Bei URL(\"server\", port: 8443) wird der explizite Wert verwendet.", "Der Standardfall ist kompakt, und die Schnittstelle bleibt eindeutig dokumentiert.", "static string Url(string host, int port = 443) => $\"https://{host}:{port}\";", "Optionale Standardwerte müssen den C#-Regeln für zulässige Vorgaben entsprechen. Ein beliebiger Laufzeitaufruf wie DateTime.Now ist kein Standardwert.", "Weglassen verwendet den vereinbarten Standard."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(Url(\"server\"));\nConsole.WriteLine(Url(\"server\", port: 8443));\nstatic string Url(string host, int port = 443) => $\"https://{host}:{port}\";", "output": "https://server:443\nhttps://server:8443"}, {"group": "m", "id": "refout", "title": "Übergabe per Wert, ref und out", "body": ["Standardmäßig erhält ein Parameter eine Kopie des Arguments. ref und out geben der Methode Zugriff auf den Speicherplatz der übergebenen Variablen.", "Einen vorhandenen Wert gezielt aktualisieren oder einen zusätzlichen Ergebniswert liefern.", "Bei ref muss der Aufrufer den Wert vorher zuweisen. Bei out muss die Methode den Wert auf jedem normalen Rückkehrpfad zuweisen.", "Erhoehe verändert stufe im Aufrufer. TryParse schreibt port und liefert getrennt den Erfolg. Bei Klassen wird standardmäßig die Referenz als Wert kopiert.", "Der Aufruf kennzeichnet sichtbar, wenn eine Variable durch die Methode neu belegt werden kann.", "Erhoehe(ref stufe);  int.TryParse(\"443\", out int port);", "ref und out müssen bei diesen Aufrufen sowohl an der Deklaration als auch beim Argument stehen. ref nimmt keine Literale an.", "ref hinein und hinaus, out liefert einen Wert."], "code": "using System;\nusing System.Collections.Generic;\nint stufe = 2;\nErhoehe(ref stufe);\nConsole.WriteLine(stufe);\nif (int.TryParse(\"443\", out int port))\n    Console.WriteLine(port);\nstatic void Erhoehe(ref int wert) { wert++; }", "output": "3\n443"}, {"group": "k", "id": "klasse", "title": "Klassen und Datentypen", "body": ["Eine Klasse definiert einen benutzerdefinierten Referenztyp mit Daten und Verhalten. Ein Datentyp beschreibt zulässige Werte und Operationen. Auch int, ein Arraytyp und ein Interface sind Typen.", "Zusammengehörige Daten und Operationen für einen Begriff wie Gerät oder Gitarre modellieren.", "Erstelle eine Klasse, wenn mehrere Objekte dieselbe Struktur besitzen, aber unterschiedliche Werte oder einen eigenen Zustand haben sollen.", "Sensor definiert die Eigenschaft Name. Die Variable s hat den Typ Sensor und hält eine Referenz auf eine erzeugte Instanz.", "Der Typ gibt Zuständigkeiten und erlaubte Operationen vor.", "class Sensor { public string Name { get; set; } = \"Temperatur\"; }", "class Sensor definiert den Typ. Instanzen entstehen bei Erzeugung, etwa mit new Sensor().", "Eine Klasse definiert einen Typ, ein Objekt nutzt ihn."], "code": "using System;\nusing System.Collections.Generic;\nSensor s = new Sensor();\nConsole.WriteLine(s.Name);\n\nclass Sensor\n{\n    public string Name { get; set; } = \"Temperatur\";\n}", "output": "Temperatur"}, {"group": "k", "id": "objekt", "title": "Objekte, Instanzen, Instanziierung und new", "body": ["Ein Objekt ist eine konkrete Instanz eines Typs. Instanziierung ist das Erzeugen einer Instanz. Bei einer Klasse erzeugt new eine Instanz, führt einen passenden Konstruktor aus und liefert eine Referenz.", "Mehrere konkrete Geräte mit eigenen Namen und Zuständen verwalten.", "Benutze new, wenn du ein zusätzliches Objekt mit eigenem Zustand brauchst. Eine weitere Variable kann alternativ dieselbe Instanz referenzieren.", "Die zwei Geräte im Beispiel entstehen über zwei new-Ausdrücke. alias greift über dieselbe Referenz auf a zu.", "Mehrere Objekte teilen den Aufbau der Klasse und können unterschiedliche Daten behalten.", "Geraet a = new Geraet(\"Router\");", "Geraet alias = a; erzeugt kein neues Objekt. Geraet a; deklariert nur einen Variablennamen.", "Jedes new einer Klasse erzeugt eine Instanz."], "code": "using System;\nusing System.Collections.Generic;\nvar a = new Geraet(\"Router\");\nvar b = new Geraet(\"Switch\");\nvar alias = a;\nConsole.WriteLine(a.Name);\nConsole.WriteLine(b.Name);\nConsole.WriteLine(object.ReferenceEquals(a, alias));\n\nclass Geraet\n{\n    public Geraet(string name) { Name = name; }\n    public string Name { get; }\n}", "output": "Router\nSwitch\nTrue"}, {"group": "k", "id": "member", "title": "Attribute, Felder und Properties", "body": ["Felder speichern Daten direkt. Properties bieten get und/oder set als Zugriffsschnittstelle. Attribut kann in der Modellierung ein Merkmal meinen. C#-Attribute in eckigen Klammern sind Metadaten.", "Objektdaten benennen und kontrolliert anbieten, etwa einen Lagerbestand oder Namen.", "Nutze private Felder für die interne Speicherung, Properties für kontrollierten Zugriff und C#-Attribute für Metadaten wie [Obsolete].", "Die Property Bestand liest _bestand. Ein Setzen unter null wird abgelehnt. Eine Auto-Property wie Name lässt das zugehörige Feld vom Compiler erzeugen.", "Das öffentliche Verhalten kann erhalten bleiben, während sich die interne Speicherung ändert.", "private int _bestand;  public string Name { get; set; } = \"Shop\";", "Ein Property-Zugriff kann Logik ausführen. [Obsolete] ist weder Feld noch Property, sondern ein C#-Attribut.", "Feld speichert, Property vermittelt, Attribut annotiert."], "code": "using System;\nusing System.Collections.Generic;\nvar lager = new Lager();\nlager.Bestand = 5;\nConsole.WriteLine(lager.Bestand);\nConsole.WriteLine(lager.Name);\n\nclass Lager\n{\n    private int _bestand;\n    public string Name { get; set; } = \"Shop\";\n    public int Bestand\n    {\n        get { return _bestand; }\n        set\n        {\n            if (value \u003c 0) throw new ArgumentOutOfRangeException(nameof(value));\n            _bestand = value;\n        }\n    }\n    [Obsolete(\"Benutze Bestand.\")]\n    public int Altbestand() => _bestand;\n}", "output": "5\nShop"}, {"group": "k", "id": "getter", "title": "Getter, Setter und value", "body": ["get liefert den Wert einer Property. set empfängt den zugewiesenen Wert über das implizite Schlüsselwort value. Die Zugriffsebene kann für einen Accessor eingeschränkt werden.", "Regeln für Änderungen definieren und Werte berechnen oder anzeigen.", "Verwende get-only für lesbare stabile Daten oder private set, wenn nur die Klasse innerhalb ihrer Zuständigkeit ändern soll.", "Zugriffe auf Bestand von außen lesen den Wert. VerkaufeEins ändert ihn intern über den privaten Setter und hält ihn bei mindestens null.", "Eine einheitliche Schreibweise hält Aufrufer unabhängig von internen Änderungsregeln.", "public int Bestand { get; private set; } = 2;", "Schreibe im eigenen manuellen Setter in das Hintergrundfeld. Eine erneute Zuweisung an dieselbe Property ruft den Setter rekursiv auf.", "get liest, set verarbeitet value."], "code": "using System;\nusing System.Collections.Generic;\nvar lager = new Lager();\nlager.VerkaufeEins();\nConsole.WriteLine(lager.Bestand);\n\nclass Lager\n{\n    public int Bestand { get; private set; } = 2;\n    public void VerkaufeEins()\n    {\n        if (Bestand > 0) Bestand--;\n    }\n}", "output": "1"}, {"group": "k", "id": "konstruktor", "title": "Konstruktoren, Standardkonstruktor und this", "body": ["Ein Instanzkonstruktor initialisiert ein Objekt. Er hat den Klassennamen ohne Rückgabetyp. this meint die aktuelle Instanz oder in this(...) eine Weiterleitung an einen Konstruktor derselben Klasse.", "Pflichtwerte entgegennehmen, prüfen und einem Objekt einen gültigen Startzustand geben.", "Verwende Parameter bei notwendigen Informationen. Biete einen parameterlosen Konstruktor an, wenn ein sinnvoller Standardzustand existiert.", "Der parameterlose Konstruktor ruft per this(\"Unbenannt\") den Konstruktor mit string auf. this.Name markiert dort die Property. Bei gewöhnlichen nichtstatischen Klassen ohne deklarierte Instanzkonstruktoren erzeugt C# einen parameterlosen Standardkonstruktor.", "Initialisierungsregeln bleiben zentral. Aufrufer erkennen erforderliche Daten am new-Ausdruck.", "public Geraet(string name) { this.Name = name; }", "Ein selbst deklarierter Konstruktor mit Parametern verdrängt den impliziten parameterlosen Standardkonstruktor. Einen gewünschten parameterlosen Konstruktor explizit ergänzen.", "new wählt einen Konstruktor. this meint diese Instanz."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(new Geraet().Name);\nConsole.WriteLine(new Geraet(\"Router\").Name);\n\nclass Geraet\n{\n    public string Name { get; }\n    public Geraet() : this(\"Unbenannt\") { }\n    public Geraet(string name) { this.Name = name; }\n}", "output": "Unbenannt\nRouter"}, {"group": "k", "id": "zugriff", "title": "public, private, protected und internal", "body": ["Zugriffsmodifikatoren legen fest, von wo ein Typ oder Mitglied angesprochen werden darf. public ist öffentlich innerhalb der Sichtbarkeit des Typs. private begrenzt auf den enthaltenden Typ. protected erlaubt zusätzlich Zugriff in abgeleiteten Typen. internal gilt normalerweise innerhalb derselben Assembly.", "Eine überschaubare öffentliche Schnittstelle anbieten und interne Details schützen.", "Beginne bei möglichst enger Sichtbarkeit. Öffne ausgewählte Mitglieder für Aufrufer, gemeinsame Assembly oder Vererbung.", "Lies ist öffentlich, _pin privat. Nachfolger kann Kennung als geerbtes protected-Mitglied auf seinem eigenen Objekt verwenden.", "Änderungen bleiben auf weniger Aufrufer beschränkt und die Klasse steuert ihren Zustand.", "private int _pin = 7;  protected int Kennung = 42;  internal class Tresor { }", "Ein public-Mitglied in einem internal-Typ macht den Typ nicht von außen zugänglich. Ein Top-Level-Typ ist ohne Modifikator internal, die meisten Klassenmitglieder standardmäßig private.", "Sichtbarkeit ist Teil der Schnittstelle."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(new Tresor().Lies());\nConsole.WriteLine(new Nachfolger().LiesKennung());\n\ninternal class Tresor\n{\n    private int _pin = 7;\n    protected int Kennung = 42;\n    public int Lies() => _pin;\n}\ninternal class Nachfolger : Tresor\n{\n    public int LiesKennung() => Kennung;\n}", "output": "7\n42"}, {"group": "k", "id": "stmember", "title": "Statische und nicht statische Klassenmitglieder", "body": ["Statische Mitglieder gehören dem Typ. Instanzmitglieder beziehen sich auf ein Objekt. Auch Felder und Properties können statisch sein.", "Gemeinsame Werte wie die Gesamtzahl erstellter Objekte von individuellen Werten wie einer ID unterscheiden.", "Nutze Instanzzustand für Daten pro Objekt. Verwende gemeinsamen veränderbaren static-Zustand bewusst, insbesondere bei parallelem Zugriff.", "Jeder Aufruf von new Ticket erhöht die statische Anzahl. Die Instanzproperty Nummer erhält ihren eigenen Wert.", "Die Zuordnung gibt den Lebens- und Wirkungsbereich an, den Änderungen betreffen.", "public static int Anzahl { get; private set; }  public int Nummer { get; }", "Statischen veränderlichen Zustand teilen alle Instanzen des Typs. Ein einfaches ++ ist bei parallelen Schreibzugriffen nicht atomar.", "Der Typ teilt, die Instanz besitzt ihren Zustand."], "code": "using System;\nusing System.Collections.Generic;\nvar a = new Ticket();\nvar b = new Ticket();\nConsole.WriteLine(a.Nummer);\nConsole.WriteLine(b.Nummer);\nConsole.WriteLine(Ticket.Anzahl);\n\nclass Ticket\n{\n    public static int Anzahl { get; private set; }\n    public int Nummer { get; }\n    public Ticket() { Nummer = ++Anzahl; }\n}", "output": "1\n2\n2"}, {"group": "o", "id": "oop", "title": "OOP und ihre Vorteile", "body": ["Objektorientierte Programmierung modelliert ein Programm mit Objekten, die Zustand und Verhalten verbinden und über Schnittstellen zusammenarbeiten.", "Fachliche Begriffe und Verantwortlichkeiten im Programm erkennbar halten.", "OOP passt gut bei langlebigem Zustand, klaren Zuständigkeiten oder mehreren austauschbaren Ausprägungen eines Verhaltens.", "Konto verwaltet sein Guthaben und bietet Buchen an. Der Aufrufer nutzt die Operation, ohne die konkrete Speicherung zu steuern.", "Typen und Verträge können Änderungen, Tests und Wiederverwendung erleichtern. Die Modellierung sollte zur Größe der Aufgabe passen.", "class Konto { public int Guthaben { get; private set; } }", "Eine Klasse pro beliebigem Teilschritt kann unnötigen Aufwand erzeugen. Gruppiere Verhalten bei der Verantwortung für die Daten.", "Objekte verbinden Zustand und Verhalten."], "code": "using System;\nusing System.Collections.Generic;\nvar konto = new Konto();\nkonto.Buchen(20);\nConsole.WriteLine(konto.Guthaben);\n\nclass Konto\n{\n    public int Guthaben { get; private set; }\n    public void Buchen(int betrag)\n    {\n        if (betrag \u003c= 0) throw new ArgumentOutOfRangeException(nameof(betrag));\n        Guthaben += betrag;\n    }\n}", "output": "20"}, {"group": "o", "id": "kapsel", "title": "Kapselung", "body": ["Kapselung hält Zustand und Umsetzungsdetails hinter einer kontrollierten Schnittstelle. Eine Invariante ist eine Regel, die der Objektzustand erfüllen muss.", "Gültige Objektzustände schützen, zum Beispiel einen Lagerbestand größer oder gleich null.", "Verwende private Speicherung und kontrollierte Operationen, wenn direkte Änderungen eine Regel verletzen könnten.", "TryEntnehmen prüft Menge und Bestand vor der Änderung. Ist der Auftrag zu groß, bleibt der Bestand gleich und die Methode meldet false.", "Alle Aufrufer nutzen dieselbe Regel. Die Darstellung des Bestands kann intern angepasst werden.", "public int Bestand { get; private set; }  public bool TryEntnehmen(int menge)", "Ein privates Feld allein reicht nicht, wenn eine öffentliche Methode beliebige ungültige Werte hineinschreibt.", "Kapselung schützt Regeln durch kontrollierte Zugriffe."], "code": "using System;\nusing System.Collections.Generic;\nvar lager = new Lager();\nConsole.WriteLine(lager.TryEntnehmen(4));\nConsole.WriteLine(lager.TryEntnehmen(2));\nConsole.WriteLine(lager.Bestand);\n\nclass Lager\n{\n    public int Bestand { get; private set; } = 3;\n    public bool TryEntnehmen(int menge)\n    {\n        if (menge \u003c= 0 || menge > Bestand) return false;\n        Bestand -= menge;\n        return true;\n    }\n}", "output": "False\nTrue\n1"}, {"group": "o", "id": "erb", "title": "Vererbung, Basisklassen und abgeleitete Klassen", "body": ["Eine abgeleitete Klasse erweitert eine Basisklasse. Eine Klasse hat höchstens eine direkte Basisklasse und kann mehrere Interfaces implementieren.", "Einen echten Ist-ein-Zusammenhang ausdrücken, etwa Switch ist ein Netzwerkgerät.", "Verwende Ableitung, wenn die abgeleitete Klasse die Rolle der Basisklasse übernehmen kann. Bei einer Hat-ein-Beziehung passt häufig ein Feld oder eine Property.", "Switch übernimmt Name. Der Aufruf base(name) versorgt den Basiskonstruktor mit dem erforderlichen Argument.", "Gemeinsame Funktion liegt an einer zentralen Stelle und Basistyp-Referenzen können passende Nachfolger halten.", "class Switch : Geraet { public Switch(string name) : base(name) { } }", "Konstruktoren werden nicht geerbt. Private Basismitglieder sind für abgeleiteten Code nicht direkt zugänglich.", "Vererbung modelliert Ist-ein."], "code": "using System;\nusing System.Collections.Generic;\nvar switch1 = new Switch(\"S1\");\nGeraet basis = switch1;\nConsole.WriteLine(basis.Name);\nConsole.WriteLine(switch1.Ports);\n\nclass Geraet\n{\n    public string Name { get; }\n    public Geraet(string name) { Name = name; }\n}\nclass Switch : Geraet\n{\n    public int Ports { get; } = 24;\n    public Switch(string name) : base(name) { }\n}", "output": "S1\n24"}, {"group": "o", "id": "poly", "title": "Polymorphie, virtual und override", "body": ["Polymorphie erlaubt Aufrufe über einen gemeinsamen Typ mit unterschiedlichen Implementierungen. virtual erlaubt Überschreiben. override stellt die abgeleitete Implementierung bereit.", "Router und Switch durch dieselbe Schleife verarbeiten und jeweils ihr eigenes Verhalten ausführen.", "Wähle virtuelle Methoden für definierte Erweiterungspunkte mit Basisimplementierung. Interfaces eignen sich ebenfalls für austauschbares Verhalten.", "Die Variable in der Schleife hat statisch den Typ Geraet. Beim virtuellen Status-Aufruf nutzt C# die Implementierung des tatsächlichen Laufzeittyps.", "Der Aufrufer muss keine Fallunterscheidung pro konkretem Typ schreiben.", "public virtual string Status() => \"Basis\";  public override string Status() => \"Switch\";", "Eine gleichnamige neue Methode mit new versteckt ein Mitglied und erzeugt keine virtuelle Überschreibung.", "Der gemeinsame Aufruf nutzt das Verhalten der Instanz."], "code": "using System;\nusing System.Collections.Generic;\nGeraet[] geraete = { new Geraet(), new Switch() };\nforeach (Geraet geraet in geraete)\n    Console.WriteLine(geraet.Status());\n\nclass Geraet\n{\n    public virtual string Status() => \"Basis\";\n}\nclass Switch : Geraet\n{\n    public override string Status() => \"Switch\";\n}", "output": "Basis\nSwitch"}, {"group": "o", "id": "abstrakt", "title": "Abstraktion und abstract", "body": ["Abstraktion zeigt Aufgaben und Eigenschaften, die Aufrufer brauchen. Eine abstrakte Klasse kann gemeinsamen Zustand und Verhalten bereitstellen und Implementierungen verlangen.", "Eine gemeinsame Basis definieren, deren konkretes Verhalten erst beim spezialisierten Typ feststeht.", "Nutze abstract für eine bewusst unvollständige Basisklasse. Eine abstrakte Methode definiert eine Verpflichtung ohne Rumpf.", "Geraet bietet Name und fordert Status. Switch erfüllt diese Verpflichtung per override.", "Der Basistyp bündelt Gemeinsamkeiten, konkrete Klassen liefern die fehlenden Schritte.", "public abstract string Status();  // in einer abstract-Klasse", "new Geraet(...) ist bei einer abstrakten Klasse unzulässig. Referenzen vom abstrakten Basistyp bleiben erlaubt.", "abstract beschreibt gemeinsame Basis mit offenen Schritten."], "code": "using System;\nusing System.Collections.Generic;\nGeraet g = new Switch(\"S1\");\nConsole.WriteLine(g.Name + \" \" + g.Status());\n\nabstract class Geraet\n{\n    public string Name { get; }\n    protected Geraet(string name) { Name = name; }\n    public abstract string Status();\n}\nclass Switch : Geraet\n{\n    public Switch(string name) : base(name) { }\n    public override string Status() => \"verbunden\";\n}", "output": "S1 verbunden"}, {"group": "o", "id": "interface", "title": "Interfaces und Verträge", "body": ["Ein Interface definiert einen implementierbaren Vertrag. Verschiedene Typen können denselben Vertrag erfüllen und über ihn verwendet werden.", "Austauschbare Komponenten einsetzen, etwa unterschiedliche Statusquellen.", "Nutze ein Interface, wenn Aufrufer dieselbe Fähigkeit bei ansonsten unterschiedlichen Typen brauchen.", "IPruefbar beschreibt Status. Die Variable p kann einen Switch halten, später auch ein anderes Objekt, das IPruefbar erfüllt.", "Aufrufer hängen am Vertrag und lassen sich mit einer einfachen Testimplementierung prüfen.", "interface IPruefbar { string Status(); }  class Switch : IPruefbar", "Bei der gezeigten impliziten Implementierung ist Status public. Moderne Interfaces können auch Default-Implementierungen bereitstellen.", "Ein Interface beschreibt eine gemeinsame Fähigkeit."], "code": "using System;\nusing System.Collections.Generic;\nIPruefbar p = new Switch();\nConsole.WriteLine(p.Status());\n\ninterface IPruefbar { string Status(); }\nclass Switch : IPruefbar\n{\n    public string Status() => \"OK\";\n}", "output": "OK"}, {"group": "w", "id": "array", "title": "Arrays", "body": ["Ein Array hält eine feste Anzahl von Elementen eines Typs. Bei gewöhnlichen C#-Arrays beginnt der Index bei 0.", "Eine bekannte oder festgelegte Datenmenge indiziert speichern.", "Nutze ein Array für feste Slots oder von einer API gelieferte Werte. Verwende eine Liste, wenn Einträge unkompliziert hinzukommen sollen.", "ports[1] ist das zweite Element, ports.Length die Anzahl. Die Elemente selbst lassen sich austauschen.", "Ein Array bietet direkten Zugriff über den Index und eine bekannte Größe nach der Erzeugung.", "int[] ports = { 22, 80, 443 };  int zweiter = ports[1];", "Der letzte gültige Index ist Length - 1. Bei einem leeren Array gibt es keinen gültigen Index.", "Der Index beginnt bei null."], "code": "using System;\nusing System.Collections.Generic;\nint[] ports = { 22, 80, 443 };\nConsole.WriteLine(ports[2]);\nConsole.WriteLine(ports.Length);", "output": "443\n3"}, {"group": "w", "id": "list", "title": "Listen mit List\u003cT>", "body": ["List\u003cT> ist eine generische, geordnete Sammlung mit dynamischer Anzahl. T legt den Elementtyp fest.", "Bestände oder andere Sammlungen verwalten, deren Größe sich beim Arbeiten ändert.", "Nutze eine Liste für Add und Remove, indizierten Zugriff und foreach-Durchläufe.", "Das Beispiel legt Ports an, ergänzt einen Port und löscht 80. Count liefert die Anzahl. Capacity beschreibt die intern reservierten Plätze.", "Die Liste verwaltet die interne Kapazität und behält typsicheren Zugriff.", "var ports = new List\u003cint> { 22, 80 };  ports.Add(443);", "Bei Listen heißt die Anzahl Count, bei Arrays Length. Die Liste während foreach strukturell zu ändern kann die Iteration ungültig machen.", "Count zählt Einträge, Capacity reserviert Platz."], "code": "using System;\nusing System.Collections.Generic;\nvar ports = new List\u003cint> { 22, 80 };\nports.Add(443);\nports.Remove(80);\nConsole.WriteLine(ports.Count);\nConsole.WriteLine(ports[1]);", "output": "2\n443"}, {"group": "w", "id": "loop", "title": "Schleifen", "body": ["Schleifen wiederholen Code. for eignet sich für gesteuerten Indexlauf, foreach für einen Durchlauf über Elemente, while für eine Wiederholung mit vorgeschalteter Bedingung.", "Mehrere Werte prüfen, berechnen oder ausgeben.", "Wähle foreach, wenn du nur Elemente brauchst. Nimm for, wenn du die Position brauchst, und while bei unbekannter Wiederholungszahl mit klarer Abbruchbedingung.", "Im Beispiel liefert foreach einen Port je Durchlauf. Der for-Teil nutzt i, um eine Position neben den Wert zu schreiben.", "Die Schleife formuliert den wiederholten Ablauf einmal und vermeidet Wiederholung im Quellcode.", "for (int i = 0; i \u003c ports.Length; i++) { Console.WriteLine(ports[i]); }", "i \u003c= ports.Length geht einen Schritt zu weit. Eine while-Schleife braucht eine erreichbare Beendigung, wenn sie nicht absichtlich endlos laufen soll.", "foreach für Elemente, for für den Index."], "code": "using System;\nusing System.Collections.Generic;\nint[] ports = { 22, 443 };\nforeach (int port in ports)\n    Console.WriteLine(port);\nfor (int i = 0; i \u003c ports.Length; i++)\n    Console.WriteLine($\"{i}: {ports[i]}\");", "output": "22\n443\n0: 22\n1: 443"}, {"group": "w", "id": "bed", "title": "Bedingungen", "body": ["if prüft einen booleschen Ausdruck. else if bietet einen weiteren Test, else behandelt den verbleibenden Fall.", "Je nach Eingabe oder Zustand unterschiedliche Operationen ausführen.", "Verwende Bedingungen für Validierung, Grenzwerte und Auswahl zwischen exklusiven Fällen.", "Der Preis von 300 erfüllt >= 300. Der entsprechende Zweig wird ausgeführt. else wird in dieser Auswertung übersprungen.", "Die Bedingungen machen Fachregeln und Grenzfälle sichtbar.", "if (preis >= 300m) { Console.WriteLine(\"Rabatt\"); } else { Console.WriteLine(\"Basis\"); }", "Verwechsle > und >= bei Grenzwerten nicht. Bei einer if-Kette entscheidet der erste erfüllte Zweig.", "Prüfe auch den genauen Grenzwert."], "code": "using System;\nusing System.Collections.Generic;\ndecimal preis = 300m;\nif (preis >= 300m)\n{\n    Console.WriteLine(\"Rabatt\");\n}\nelse\n{\n    Console.WriteLine(\"Basis\");\n}", "output": "Rabatt"}, {"group": "w", "id": "kombiar", "title": "Methoden mit Arrays und Schleifen", "body": ["Eine Methode kann ein Array entgegennehmen, seine Elemente durchlaufen und ein zusammengefasstes Ergebnis zurückgeben.", "Wiederverwendbare Auswertungen erstellen, etwa die Zahl gültiger Ports.", "Nutze eine Schleife für die schrittweise Verarbeitung und lokale Variablen für Zwischenstände.", "GueltigePorts erhält ein int-Array, prüft jeden Port, erhöht einen Zähler und liefert ihn am Ende. Beim leeren Array bleibt der Zähler null.", "Der Aufrufer liefert beliebige Testdaten und kann das Ergebnis ohne Konsolenausgabe verwenden.", "static int AnzahlPorts(int[] ports) => ports.Length;", "Ein return in der Schleife würde beim ersten erreichten Rücksprung abbrechen. Bei einem Arrayparameter ist die Kopie des Parameters weiterhin eine Referenz auf das Originalarray.", "Durchlaufen, sammeln, danach zurückgeben."], "code": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(GueltigePorts(new[] { 22, 0, 443, 70000 }));\nstatic int GueltigePorts(int[] ports)\n{\n    int summe = 0;\n    foreach (int port in ports)\n        if (port >= 1 && port \u003c= 65535) summe++;\n    return summe;\n}", "output": "2"}, {"group": "w", "id": "kombikl", "title": "Klassen mit Listen und Methoden", "body": ["Eine typisierte Liste kann Referenzen auf Instanzen speichern. Methoden werten die Sammlung aus, während Instanzen ihr eigenes Verhalten und ihre Werte beitragen.", "Ein Sortiment verarbeiten und Fachlogik auf Artikel und Sammlung verteilen.", "Lege Berechnungen für einen Artikel in dessen Klasse. Lege eine Auswertung über alle Artikel in eine zuständige Methode.", "Gitarre hält Preis. Summe empfängt eine Liste und addiert jeden Preis. Der Aufrufer entscheidet, wie das Ergebnis ausgegeben wird.", "Die Struktur wächst von einem Objekt zu einer Sammlung, ohne die Objektlogik zu wiederholen.", "var sortiment = new List\u003cGitarre>();  sortiment.Add(new Gitarre(100m));", "Eine List\u003cGitarre> erzeugt beim Anlegen noch keine Gitarren. Jedes new im Beispiel erzeugt eine eigene Instanz.", "Objekte liefern Daten, die Schleife bündelt sie."], "code": "using System;\nusing System.Collections.Generic;\nvar sortiment = new List\u003cGitarre> { new Gitarre(100m), new Gitarre(150m) };\nConsole.WriteLine(Summe(sortiment).ToString(\"0\"));\nstatic decimal Summe(List\u003cGitarre> gitarren)\n{\n    decimal gesamt = 0m;\n    foreach (Gitarre gitarre in gitarren) gesamt += gitarre.Preis;\n    return gesamt;\n}\n\nclass Gitarre\n{\n    public decimal Preis { get; }\n    public Gitarre(decimal preis) { Preis = preis; }\n}", "output": "250"}, {"group": "w", "id": "main", "title": "Main-Methode und Top-Level Statements", "body": ["Main ist ein expliziter Einstiegspunkt eines ausführbaren C#-Programms. Bei Top-Level Statements erzeugt der Compiler einen Einstiegspunkt aus Anweisungen auf Dateiebene.", "Konsolenprogramme starten und von dort andere Bausteine aufrufen.", "Verwende Top-Level Statements für kurze Übungen ab C# 9. Explizites Main macht den Einstieg im Typ sichtbar und passt oft zu Schulaufgaben.", "Das vollständige Beispiel zeigt static void Main(string[] args). Das zweite Format steht beispielhaft in der Syntaxzeile und ist als eigenes Programm nutzbar.", "Beide Schreibweisen lassen den Hauptablauf beginnen, Methoden aufrufen und mit Typdefinitionen zusammenarbeiten.", "System.Console.WriteLine(\"Start\"); // Top-Level, eigene Program.cs", "Nur eine Datei eines Projekts darf Top-Level Statements enthalten. Typdeklarationen stehen in derselben Datei nach solchen Anweisungen.", "Ein Programm beginnt an seinem Einstiegspunkt."], "code": "using System;\n\nclass Programm\n{\n    static void Main(string[] args)\n    {\n        Console.WriteLine(\"Start\");\n    }\n}", "output": "Start"}], "questions": [{"id": "wert-o1", "topic": "wert", "level": 1, "kind": "open", "q": "Welcher Typ eignet sich für einen Preis in Euro?", "a": "decimal eignet sich für viele Preisberechnungen.", "e": "Werte wie 19,95 lassen sich als 19.95m exakt darstellen. Eine fachliche Rundungsregel bleibt bei Rabatten und Steuern nötig.", "m": "Geldbetrag und Rundungsregel gehören zusammen."}, {"id": "wert-o2", "topic": "wert", "level": 2, "kind": "open", "q": "Was bedeutet var in C#?", "a": "Der Compiler leitet den statischen Typ aus dem Initialisierer ab.", "e": "Nach var x = 12; ist x vom Typ int. x = \"12\"; scheitert beim Kompilieren.", "m": "var spart die Typangabe."}, {"id": "wert-o3", "topic": "wert", "level": 2, "kind": "open", "q": "Wie unterscheidet sich ein Werttyp von einem Referenztyp bei einer Zuweisung?", "a": "Bei int wird der Wert kopiert, bei einer Klasseninstanz die Referenz.", "e": "Nach int b = a; ändert b++ den Wert von a nicht. Zwei Referenzen auf dieselbe veränderliche Instanz können dagegen denselben Objektzustand sehen.", "m": "Wertkopie und Referenzkopie unterscheiden."}, {"id": "zuweisung-o1", "topic": "zuweisung", "level": 1, "kind": "open", "q": "Was unterscheidet Deklaration und Initialisierung?", "a": "Deklaration gibt Name und Typ an. Initialisierung legt den Anfangswert fest.", "e": "int port; deklariert port ohne Initialisierer. int port = 443; verbindet beide Schritte.", "m": "Name plus Typ, dann der Startwert."}, {"id": "zuweisung-o2", "topic": "zuweisung", "level": 2, "kind": "open", "q": "Warum scheitert Console.WriteLine(x) direkt nach int x;?", "a": "Die lokale Variable ist vor dem Lesen nicht sicher zugewiesen.", "e": "C# verlangt, dass jeder erreichbare Pfad bis zur Leseoperation einen Wert liefert.", "m": "Vor dem ersten Lesen zuweisen."}, {"id": "zuweisung-o3", "topic": "zuweisung", "level": 2, "kind": "open", "q": "Wie wirkt x = x + 1 bei x gleich 7?", "a": "x erhält den neuen Wert 8.", "e": "Die rechte Seite verwendet den alten Wert 7. Erst nach der Addition schreibt die Zuweisung den neuen Wert in x.", "m": "Rechts rechnen, links speichern."}, {"id": "scope-o1", "topic": "scope", "level": 1, "kind": "open", "q": "Ist eine im if-Block deklarierte Variable danach sichtbar?", "a": "Der lokale Name ist auf den Block beschränkt.", "e": "Soll der Wert außerhalb verfügbar sein, gehört die Deklaration in einen gemeinsamen umgebenden Scope. Die Zuweisung muss vor dem Lesen gesichert sein.", "m": "Der Block begrenzt den Namen."}, {"id": "scope-o2", "topic": "scope", "level": 2, "kind": "open", "q": "Wieso beginnt ein Feld im Beispiel bei 0?", "a": "Instanzfelder erhalten automatisch den Standardwert ihres Typs.", "e": "Für int ist default(int) gleich 0. Es wird hier kein eigener Feldinitialisierer gesetzt.", "m": "Felder erhalten Standardwerte."}, {"id": "scope-o3", "topic": "scope", "level": 2, "kind": "open", "q": "Welche Alternative zu einer globalen Variable hat man in C#?", "a": "Man kann einen Wert bewusst als static-Mitglied eines Typs modellieren.", "e": "Das Mitglied hängt am Typ. Oft ist die Übergabe per Parameter oder über ein Objekt besser nachvollziehbar, weil sie Abhängigkeiten sichtbar macht.", "m": "Gemeinsamer Zustand hat einen Besitzer."}, {"id": "konstanten-o1", "topic": "konstanten", "level": 1, "kind": "open", "q": "Wann ist const sinnvoll?", "a": "Bei einem während des Kompilierens bekannten, dauerhaft festen Wert.", "e": "Ein Literal wie 60 oder eine Rechnung mit anderen Konstanten ist geeignet. DateTime.Now erfordert die Laufzeit.", "m": "Konstante = zur Compilezeit bekannt."}, {"id": "konstanten-o2", "topic": "konstanten", "level": 2, "kind": "open", "q": "Warum ist DateTime.Now keine const-Initialisierung?", "a": "Der Zeitpunkt wird erst zur Laufzeit bestimmt.", "e": "Ein readonly-Feld kann ihn beim Initialisieren oder im Konstruktor übernehmen und danach auf denselben Wert festgelegt bleiben.", "m": "Laufzeitwert passt zu readonly."}, {"id": "konstanten-o3", "topic": "konstanten", "level": 2, "kind": "open", "q": "Macht readonly eine List\u003cT> unveränderlich?", "a": "Nein, es verhindert spätere Zuweisungen an das Feld.", "e": "Die Liste ist ein Objekt. Der Aufruf Add ändert ihren Inhalt über dieselbe Referenz.", "m": "Feste Referenz kann auf veränderlichen Inhalt zeigen."}, {"id": "operatoren-o1", "topic": "operatoren", "level": 1, "kind": "open", "q": "Warum ergibt 7 / 2 den Wert 3?", "a": "C# führt eine Ganzzahldivision aus.", "e": "int geteilt durch int ergibt int. Der Nachkommaanteil wird in Richtung null abgeschnitten.", "m": "Wandle mindestens einen Operanden vorher um."}, {"id": "operatoren-o2", "topic": "operatoren", "level": 2, "kind": "open", "q": "Wozu dient %?", "a": "% liefert den Rest der Division.", "e": "Bei positiven Zahlen testet n % 2 == 0, ob n gerade ist. Bei negativen Zahlen prüfst du ungerade robust mit n % 2 != 0.", "m": "Modulo zeigt den Divisionsrest."}, {"id": "operatoren-o3", "topic": "operatoren", "level": 2, "kind": "open", "q": "Was bewirkt die Kurzschlussauswertung von &&?", "a": "Bei false auf der linken Seite wird rechts übersprungen.", "e": "text != null && text.Length > 0 wertet Length nur aus, wenn eine Referenz vorhanden ist.", "m": "Links sichert den rechten Zugriff."}, {"id": "parse-o1", "topic": "parse", "level": 1, "kind": "open", "q": "Was passiert bei int.Parse(\"vier\")?", "a": "Es wird eine FormatException ausgelöst.", "e": "Der Text hat kein gültiges Ganzzahlformat. Eine korrekt geschriebene Zahl oberhalb von int.MaxValue löst eine OverflowException aus.", "m": "Parse meldet ungültigen Text per Ausnahme."}, {"id": "parse-o2", "topic": "parse", "level": 2, "kind": "open", "q": "Wie unterscheidet man die Eingabe \"0\" von einem Fehlschlag?", "a": "Über den booleschen Rückgabewert von TryParse.", "e": "Er ist bei \"0\" true, auch wenn der ausgegebene Wert 0 ist. Ein Fehlschlag liefert false.", "m": "Der Erfolgswert entscheidet."}, {"id": "parse-o3", "topic": "parse", "level": 2, "kind": "open", "q": "Warum sollte man bei Dezimaltext auf die Kultur achten?", "a": "Zahlenformate nutzen unterschiedliche Dezimal- und Gruppentrennzeichen.", "e": "Verwende für feste Dateiformate eine explizite CultureInfo. Für Benutzereingaben kann die aktuelle Kultur sinnvoll sein.", "m": "Textformat und Lesekultur müssen zusammenpassen."}, {"id": "convert-o1", "topic": "convert", "level": 1, "kind": "open", "q": "Was liefert (int)(-3.9)?", "a": "-3.", "e": "Ein Cast von double auf int schneidet den Bruchteil bei darstellbaren Werten in Richtung null ab. Er rundet nicht zur kleineren ganzen Zahl.", "m": "Abschneiden geht Richtung null."}, {"id": "convert-o2", "topic": "convert", "level": 2, "kind": "open", "q": "Warum ergeben Convert.ToInt32(2.5) und Convert.ToInt32(3.5) unterschiedliche Richtungen?", "a": "Genau in der Mitte wird zur geraden Zahl gerundet.", "e": "2.5 liegt zwischen 2 und 3 und ergibt 2. 3.5 liegt zwischen 3 und 4 und ergibt 4.", "m": "Bei halben Werten entscheidet gerade."}, {"id": "convert-o3", "topic": "convert", "level": 2, "kind": "open", "q": "Wann funktioniert eine implizite numerische Konvertierung?", "a": "Wenn C# für das Typ-Paar eine implizite Konvertierung definiert, etwa int nach long.", "e": "Der Compiler kennt erlaubte Paare. long nach int braucht einen Cast, weil der Zielbereich kleiner ist.", "m": "Die Sprache legt implizite Umwandlungen fest."}, {"id": "begriff-o1", "topic": "begriff", "level": 1, "kind": "open", "q": "Was ist eine Funktion in der Programmierung?", "a": "Ein aufrufbarer Codebaustein, der eine Aufgabe ausführt und einen Wert liefern kann.", "e": "Der Begriff ist allgemein. Eine Funktion kann Eingaben verarbeiten und in vielen Sprachen auch Nebenwirkungen haben.", "m": "Aufrufbarer Baustein mit Aufgabe."}, {"id": "begriff-o2", "topic": "begriff", "level": 2, "kind": "open", "q": "Was ist eine Methode?", "a": "Eine aufrufbare Operation, die als Mitglied eines Typs definiert ist.", "e": "Eine statische Methode wird über den Typ aufgerufen. Eine Instanzmethode arbeitet auf einem bestimmten Objekt.", "m": "Methoden gehören zu Typen."}, {"id": "begriff-o3", "topic": "begriff", "level": 3, "kind": "open", "q": "Wie unterscheidet sich eine lokale Funktion von einer Methode als Klassenmitglied?", "a": "Die lokale Funktion ist im umgebenden Code deklariert und dort sichtbar.", "e": "In C# kann sie zum Beispiel innerhalb einer Methode als benannter Hilfsschritt definiert werden. Von einem anderen Typ aus lässt sie sich nicht über den Klassennamen aufrufen.", "m": "Lokale Funktion, lokaler Zugriff."}, {"id": "nutzen-o1", "topic": "nutzen", "level": 1, "kind": "open", "q": "Warum wiederholten Rabattcode in eine Methode ziehen?", "a": "Die Rabattregel existiert dann an einer zentralen Stelle.", "e": "Wenn sich die Formel ändert, müssen Aufrufer nur dann angepasst werden, wenn sich die Schnittstelle ändert.", "m": "Eine Fachregel zentral halten."}, {"id": "nutzen-o2", "topic": "nutzen", "level": 2, "kind": "open", "q": "Was sagt ein guter Methodenname aus?", "a": "Er benennt eine konkrete Aktion oder Berechnung.", "e": "BerechneEndpreis sagt, welches Ergebnis zu erwarten ist. HilfsMethode liefert kaum Orientierung.", "m": "Der Name beschreibt die Absicht."}, {"id": "nutzen-o3", "topic": "nutzen", "level": 3, "kind": "open", "q": "Was erleichtert das Testen einer Berechnungsmethode?", "a": "Klare Eingaben und ein direkt beobachtbarer Rückgabewert.", "e": "Preis und Satz lassen sich gezielt variieren. Ohne Abhängigkeit von Konsoleneingaben kann jeder Fall separat getestet werden.", "m": "Eingabe und Ergebnis klar definieren."}, {"id": "aufbau-o1", "topic": "aufbau", "level": 1, "kind": "open", "q": "Wo liest man bei public static int Addiere(int a, int b) den Rückgabetyp ab?", "a": "Das int vor Addiere ist der Rückgabetyp.", "e": "Die int-Angaben in den Klammern gehören dagegen je zu einem Parameter. public regelt Zugriff und static die Zuordnung zum Typ.", "m": "Der Rückgabetyp steht vor dem Namen."}, {"id": "aufbau-o2", "topic": "aufbau", "level": 2, "kind": "open", "q": "Wann wird der Rumpf ausgeführt?", "a": "Wenn die Methode aufgerufen wird.", "e": "Der Compiler verarbeitet die Deklaration beim Kompilieren. Der Rumpf wird zur Laufzeit beim Aufruf betreten.", "m": "Aufrufen startet den Rumpf."}, {"id": "aufbau-o3", "topic": "aufbau", "level": 3, "kind": "open", "q": "Was passiert bei falschem Argumenttyp ohne passende Überladung?", "a": "Der Compiler meldet einen Fehler.", "e": "Er sucht eine zugängliche passende Signatur mit zulässigen Konvertierungen. Ein string wie \"2\" wird für einen int-Parameter nicht automatisch geparst.", "m": "Der Aufruf muss zum Vertrag passen."}, {"id": "parameter-o1", "topic": "parameter", "level": 1, "kind": "open", "q": "Welcher Teil ist der Parameter in int Verdoppeln(int wert)?", "a": "int wert deklariert den Parameter, wert ist sein Name.", "e": "In Verdoppeln(7) ist 7 das Argument. Innerhalb des Rumpfs enthält wert den übergebenen Wert.", "m": "Platzhalter drinnen, konkreter Wert beim Aufruf."}, {"id": "parameter-o2", "topic": "parameter", "level": 2, "kind": "open", "q": "Wozu dienen benannte Argumente?", "a": "Sie ordnen Argumente direkt über Parameternamen zu.", "e": "Bei zwei strings wird aus Titel(\"Sora\", \"Pacific\") etwa Titel(hersteller: \"Sora\", modell: \"Pacific\"). Die Rolle beider Zeichenketten ist sichtbar.", "m": "Der Name erklärt die Bedeutung."}, {"id": "parameter-o3", "topic": "parameter", "level": 3, "kind": "open", "q": "Kann eine Methode mehrere Parameter besitzen?", "a": "Ja, Parameter werden durch Kommas getrennt.", "e": "Jeder Eingabeplatz hat einen eigenen Typ und Namen. Beim Aufruf müssen erforderliche Parameter mit passenden Argumenten belegt werden.", "m": "Jede Eingabe hat einen Platz."}, {"id": "return-o1", "topic": "return", "level": 1, "kind": "open", "q": "Was bedeutet void?", "a": "Die Methode liefert keinen Rückgabewert.", "e": "Sie kann etwas ausgeben, speichern oder ändern. Den Aufruf kannst du nicht einer int-Variablen zuweisen.", "m": "Aktion ohne Ergebniswert."}, {"id": "return-o2", "topic": "return", "level": 2, "kind": "open", "q": "Kann eine void-Methode return benutzen?", "a": "Ja, mit return; ohne Ausdruck.", "e": "Das beendet den Aufruf früh, etwa wenn eine Eingabe ungültig ist. Sie darf auch regulär am Ende des Rumpfs ankommen.", "m": "Leeres return beendet void."}, {"id": "return-o3", "topic": "return", "level": 3, "kind": "open", "q": "Was passiert nach return 16;?", "a": "Die Methode liefert 16 und der Aufrufer setzt seine Auswertung fort.", "e": "Der normale Methodenablauf wird danach im Rumpf nicht fortgesetzt. Ein zugehöriger finally-Block läuft noch vor der endgültigen Rückkehr.", "m": "return beendet den Aufruf."}, {"id": "matrix-o1", "topic": "matrix", "level": 1, "kind": "open", "q": "Kann eine parameterlose Methode etwas zurückgeben?", "a": "Ja, zum Beispiel int Grenze() mit dem Ergebnis 10.", "e": "Das Ergebnis kann auch aus einem Instanzzustand stammen. Die Parameterliste steuert nur, welche Argumente der Aufruf übergibt.", "m": "Leere Klammern erlauben ein Ergebnis."}, {"id": "matrix-o2", "topic": "matrix", "level": 2, "kind": "open", "q": "Welche Form passt zu einer Ausgabe eines übergebenen Gerätenamens?", "a": "void Melde(string name) ist eine passende Form.", "e": "Die Methode benötigt einen Gerätenamen, aber der Aufrufer muss keinen berechneten Wert speichern.", "m": "Ein Parameter, kein Rückgabewert."}, {"id": "matrix-o3", "topic": "matrix", "level": 3, "kind": "open", "q": "Welche Form passt zu einer Längenberechnung aus einem Text?", "a": "Eine Methode mit string-Parameter und int-Rückgabetyp.", "e": "Der Text ist Eingabe, seine Länge ist ein weiterverwendbares Ergebnis. Die Ausgabe in der Konsole kann der Aufrufer übernehmen.", "m": "Aus Eingabe entsteht ein Ergebnis."}, {"id": "static-o1", "topic": "static", "level": 1, "kind": "open", "q": "Wo ist this verfügbar?", "a": "In einem Instanzkontext wie einer Instanzmethode oder einem Instanzkonstruktor.", "e": "Bei einem static-Aufruf gibt es kein automatisch zugeordnetes aktuelles Objekt.", "m": "this setzt eine aktuelle Instanz voraus."}, {"id": "static-o2", "topic": "static", "level": 2, "kind": "open", "q": "Kann static auf ein Instanzfeld zugreifen?", "a": "Ja, wenn eine konkrete Instanzreferenz vorliegt und die Zugriffsebene es erlaubt.", "e": "Innerhalb desselben Typs kann eine statische Methode etwa ein empfangenes objekt._feld lesen. Ein unqualifizierter Zugriff auf _feld scheitert.", "m": "Instanzzustand braucht eine Referenz."}, {"id": "static-o3", "topic": "static", "level": 3, "kind": "open", "q": "Ist eine objektunabhängige Berechnung ein Kandidat für static?", "a": "Ja, wenn sie allein anhand ihrer Eingaben arbeitet.", "e": "Eine Portprüfung, die nur einen übergebenen int bewertet, braucht kein Geräteobjekt. Der statische Aufruf macht das erkennbar.", "m": "Ohne Empfängerzustand ist static möglich."}, {"id": "overload-o1", "topic": "overload", "level": 1, "kind": "open", "q": "Kann man allein nach Rückgabetyp überladen?", "a": "Nein, der Rückgabetyp allein unterscheidet Methodensignaturen nicht.", "e": "int Lesen() und string Lesen() können im selben Typ nicht als zwei reguläre Überladungen koexistieren.", "m": "Überladung über Parameter unterscheiden."}, {"id": "overload-o2", "topic": "overload", "level": 2, "kind": "open", "q": "Wie findet der Compiler die passende Überladung?", "a": "Er bewertet anwendbare Kandidaten und wählt den besten passenden aus.", "e": "Typen, Zahl der Argumente und zulässige Konvertierungen spielen mit. Ohne eindeutigen besten Kandidaten scheitert der Aufruf.", "m": "Der Aufruf muss eindeutig sein."}, {"id": "overload-o3", "topic": "overload", "level": 3, "kind": "open", "q": "Was unterscheidet Überladung und Überschreiben?", "a": "Überladung bietet mehrere Signaturen. Überschreiben ersetzt eine vererbbare virtuelle Implementierung.", "e": "override hat eine passende Signatur zur Basismethode. Bei einem virtuellen Aufruf entscheidet der Laufzeittyp über die Implementierung.", "m": "Overload wählt Signatur, override Verhalten."}, {"id": "optional-o1", "topic": "optional", "level": 1, "kind": "open", "q": "Was heißt int port = 443 in einer Parameterliste?", "a": "port ist optional und nutzt beim Weglassen den Standardwert 443.", "e": "Ein explizites Argument hat Vorrang. Der Aufruf besteht trotzdem aus einer zugeordneten Eingabe für den Port.", "m": "Optional bedeutet mit Vorgabe."}, {"id": "optional-o2", "topic": "optional", "level": 2, "kind": "open", "q": "Wo stehen optionale Parameter in einer gewöhnlichen Parameterliste?", "a": "Hinter den erforderlichen Parametern.", "e": "So bleibt ein Aufruf mit weniger Positionsargumenten verständlich und zulässig.", "m": "Pflichtwerte zuerst."}, {"id": "optional-o3", "topic": "optional", "level": 3, "kind": "open", "q": "Warum kann bei einer Bibliothek ein alter Aufrufer noch den früheren Standard nutzen?", "a": "Der Standardwert wird bei üblichen C#-Aufrufen in den kompilierten Aufrufer übernommen.", "e": "Wird die Bibliothek allein ausgetauscht, kann der bereits gebaute Aufrufer weiterhin den alten Wert übergeben. Erneutes Kompilieren übernimmt die neue Vorgabe.", "m": "Der Aufrufer übernimmt die Vorgabe beim Build."}, {"id": "refout-o1", "topic": "refout", "level": 1, "kind": "open", "q": "Warum muss eine ref-Variable vorher initialisiert sein?", "a": "Die Methode darf den bisherigen Wert lesen.", "e": "Bei Erhoehe(ref stufe) wird stufe gelesen und erhöht. Der Aufrufer muss vorher für einen gültigen Wert sorgen.", "m": "ref darf den alten Wert lesen."}, {"id": "refout-o2", "topic": "refout", "level": 2, "kind": "open", "q": "Wer muss einen out-Parameter belegen?", "a": "Die aufgerufene Methode.", "e": "Jeder normale Rückkehrpfad muss einen Wert gesetzt haben. Deshalb kann der Aufrufer etwa out int port direkt deklarieren.", "m": "out weist während des Aufrufs zu."}, {"id": "refout-o3", "topic": "refout", "level": 3, "kind": "open", "q": "Kann eine Methode ohne ref den Zustand eines übergebenen Listenobjekts ändern?", "a": "Ja, sie erhält eine Kopie der Referenz auf dieselbe Liste.", "e": "liste.Add(...) verändert das Objekt. liste = new List\u003cint>() würde nur den lokalen Parameter neu belegen.", "m": "Referenzkopie kann dasselbe Objekt erreichen."}, {"id": "klasse-o1", "topic": "klasse", "level": 1, "kind": "open", "q": "Was ist eine Klasse?", "a": "Eine Deklaration eines benutzerdefinierten Referenztyps.", "e": "Sie kann Eigenschaften, Felder, Methoden und Konstruktoren bündeln. Instanzen können eigenen Zustand besitzen.", "m": "Klasse definiert Struktur und Verhalten."}, {"id": "klasse-o2", "topic": "klasse", "level": 2, "kind": "open", "q": "Ist jeder C#-Datentyp eine Klasse?", "a": "Nein, C# hat unter anderem Klassen, Structs, Interfaces und Arrays als eigene Typkategorien.", "e": "int ist ein Alias für System.Int32, einen Werttyp. string ist der Alias für die Klasse System.String.", "m": "Klasse ist eine Art von Typ."}, {"id": "klasse-o3", "topic": "klasse", "level": 3, "kind": "open", "q": "Wie unterscheidet sich Gitarre von Gitarre[]?", "a": "Gitarre ist ein Typ für ein einzelnes Objekt. Gitarre[] ist der Typ eines Arrays mit Gitarrenreferenzen.", "e": "Das Array hat eine beim Erzeugen festgelegte Länge und indizierte Speicherplätze. Die Gitarreninstanzen haben Hersteller, Modell und Preis.", "m": "Der Elementtyp beschreibt, was im Array steht."}, {"id": "objekt-o1", "topic": "objekt", "level": 1, "kind": "open", "q": "Was ist der Unterschied zwischen Objekt und Instanz?", "a": "Objekt bezeichnet das konkrete Gebilde. Instanz hebt seine Zugehörigkeit zu einem Typ hervor.", "e": "Bei Geraet verwendet man beide Begriffe für dasselbe konkrete Geräteobjekt. Die Variable hält eine Referenz darauf.", "m": "Instanz bedeutet Exemplar eines Typs."}, {"id": "objekt-o2", "topic": "objekt", "level": 2, "kind": "open", "q": "Was passiert bei new Geraet(\"Router\")?", "a": "Eine Klasse wird instanziiert, der passende Konstruktor initialisiert das Objekt und der Ausdruck liefert eine Referenz.", "e": "Der Compiler bestimmt anhand des Arguments den passenden zugänglichen Konstruktor. Er nimmt hier einen string entgegen.", "m": "new erzeugt, der Konstruktor initialisiert."}, {"id": "objekt-o3", "topic": "objekt", "level": 3, "kind": "open", "q": "Zeigen a und b nach Geraet b = a; auf verschiedene Objekte?", "a": "Nein, die Referenz wird kopiert.", "e": "Änderungen an einem veränderbaren Objekt sind über beide Referenzen sichtbar. Eine spätere Neuzuweisung an b ändert a nicht.", "m": "Zwei Variablen können dasselbe Objekt meinen."}, {"id": "member-o1", "topic": "member", "level": 1, "kind": "open", "q": "Wodurch unterscheidet sich ein Feld von einer Property?", "a": "Ein Feld speichert direkt. Eine Property stellt Accessoren für den Zugriff bereit.", "e": "Eine Property kann ein Feld lesen, einen berechneten Wert liefern oder beim Schreiben validieren. Eine Auto-Property bekommt ein Compilerfeld.", "m": "Property-Zugriff kann Verhalten auslösen."}, {"id": "member-o2", "topic": "member", "level": 2, "kind": "open", "q": "Was bedeutet Attribut im C#-Code [Obsolete]?", "a": "Es ist ein Metadatenattribut.", "e": "Compiler und andere Werkzeuge können so zusätzliche Informationen über ein Mitglied lesen. [Obsolete] kann bei einem Aufruf eine Warnung erzeugen.", "m": "Eckige Klammern können Metadaten markieren."}, {"id": "member-o3", "topic": "member", "level": 3, "kind": "open", "q": "Warum macht man Felder häufig private?", "a": "Die Klasse kontrolliert, wie ihr Zustand gelesen und geändert wird.", "e": "Ein öffentliches Feld lässt externen Code direkt schreiben. Eine Property bietet dieselbe Zugriffsschreibweise mit zusätzlichen Regeln.", "m": "Schutz und Validierung an der Typgrenze."}, {"id": "getter-o1", "topic": "getter", "level": 1, "kind": "open", "q": "Wofür steht value im Setter?", "a": "Für den von außen oder innen an die Property zugewiesenen Wert.", "e": "Bei lager.Bestand = 5; steht im Setter value für 5, sofern der Aufruf Zugriff hat.", "m": "value ist der neue Vorschlag."}, {"id": "getter-o2", "topic": "getter", "level": 2, "kind": "open", "q": "Darf man bei public int Bestand { get; private set; } von außen schreiben?", "a": "Nein, öffentlich ist hier das Lesen.", "e": "Die Klasse darf über ihren privaten Setter selbst zuweisen. Ein eigener Methodenaufruf kann eine kontrollierte Änderung auslösen.", "m": "Öffentlich lesbar, intern steuerbar."}, {"id": "getter-o3", "topic": "getter", "level": 3, "kind": "open", "q": "Was ist der Fehler an set { Bestand = value; } innerhalb von Bestand?", "a": "Der Setter ruft sich selbst immer wieder auf.", "e": "Eine Zuweisung an die Property führt erneut in denselben Setter. Bei manuellem Zugriff schreibt man typischerweise _bestand = value.", "m": "Der Setter schreibt ins Feld."}, {"id": "konstruktor-o1", "topic": "konstruktor", "level": 1, "kind": "open", "q": "Warum hat ein Konstruktor keinen Rückgabetyp?", "a": "Ein Konstruktor initialisiert die Instanz. Der new-Ausdruck liefert die Referenz.", "e": "Mit void vor dem Klassennamen hätte die Deklaration Methodenform und wäre in der gleichnamigen Klasse unzulässig.", "m": "Der Konstruktor initialisiert."}, {"id": "konstruktor-o2", "topic": "konstruktor", "level": 2, "kind": "open", "q": "Erzeugt C# noch einen parameterlosen Konstruktor, wenn ich Geraet(string name) hinzufüge?", "a": "Nein, bei dieser Klasse gibt es dann nur die deklarierten Instanzkonstruktoren.", "e": "new Geraet() braucht eine anwendbare Deklaration ohne erforderliche Argumente, etwa einen expliziten parameterlosen Konstruktor.", "m": "Wer Konstruktoren vorgibt, bestimmt die Aufrufe."}, {"id": "konstruktor-o3", "topic": "konstruktor", "level": 3, "kind": "open", "q": "Wie unterscheidet sich this.Name von this(\"Unbenannt\")?", "a": "this.Name greift auf ein Mitglied der Instanz zu. this(...) leitet an einen Konstruktor derselben Klasse weiter.", "e": "Die Weiterleitung steht nach dem Doppelpunkt der Konstruktordeklaration und läuft vor ihrem Rumpf.", "m": "Punkt greift zu, Klammer leitet weiter."}, {"id": "zugriff-o1", "topic": "zugriff", "level": 1, "kind": "open", "q": "Was ist der Unterschied zwischen public und private?", "a": "public erlaubt Zugriff, soweit der Typ zugänglich ist. private beschränkt ihn auf den enthaltenden Typ.", "e": "Eine Klasse kann beispielsweise private Daten nur über eine geprüfte öffentliche Operation zugänglich machen.", "m": "Öffentliche Schnittstelle, private Details."}, {"id": "zugriff-o2", "topic": "zugriff", "level": 2, "kind": "open", "q": "Wo gilt internal?", "a": "In der Regel innerhalb derselben Assembly.", "e": "Eine Assembly ist die kompilierte Einheit, etwa eine DLL. Eine Freund-Assembly kann explizit per InternalsVisibleTo zugelassen werden.", "m": "internal meint Assembly-Grenze."}, {"id": "zugriff-o3", "topic": "zugriff", "level": 3, "kind": "open", "q": "Was bringt protected bei Vererbung?", "a": "Abgeleitete Typen dürfen auf das geschützte Mitglied nach den C#-Zugriffsregeln zugreifen.", "e": "Die Basisklasse kann einen Erweiterungspunkt anbieten. Ein beliebiger externer Aufrufer erhält dadurch keinen Zugriff.", "m": "protected öffnet für Nachfolger."}, {"id": "stmember-o1", "topic": "stmember", "level": 1, "kind": "open", "q": "Haben zwei Objekte zwei einzelne static-Felder derselben normalen Klasse?", "a": "Nein, sie teilen das Feld ihres Typs.", "e": "Ein Instanzfeld existiert pro Objekt. Ein statisches Feld liegt am Typ und wird über dessen Namen angesprochen.", "m": "static ist gemeinsamer Typzustand."}, {"id": "stmember-o2", "topic": "stmember", "level": 2, "kind": "open", "q": "Wozu dient eine static-Klasse?", "a": "Sie gruppiert statische Mitglieder und lässt sich nicht instanziieren.", "e": "Eine Hilfsklasse für objektunabhängige Berechnungen kann static sein. Sie kann keine Instanzmethoden anbieten.", "m": "static-Klasse wird über den Typ genutzt."}, {"id": "stmember-o3", "topic": "stmember", "level": 3, "kind": "open", "q": "Welche Gefahr besteht bei einem statischen Zähler mit ++ in mehreren Threads?", "a": "Zwei Aufrufe können sich überholen und ein Update verlieren.", "e": "++ umfasst Lesen, Erhöhen und Schreiben. Je nach Anwendung braucht es Synchronisation, etwa Interlocked.Increment für ein int-Feld.", "m": "Gemeinsame Schreibzugriffe koordinieren."}, {"id": "oop-o1", "topic": "oop", "level": 1, "kind": "open", "q": "Was bedeutet OOP?", "a": "Objektorientierte Programmierung organisiert Programme mithilfe zusammenarbeitender Objekte.", "e": "Ein Konto bündelt Zustand wie Guthaben und Verhalten wie Buchen. Aufrufer nutzen die angebotene Schnittstelle.", "m": "Zustand und Verhalten bekommen einen Besitzer."}, {"id": "oop-o2", "topic": "oop", "level": 2, "kind": "open", "q": "Welche vier Grundideen werden häufig zusammen genannt?", "a": "Kapselung, Vererbung, Polymorphie und Abstraktion.", "e": "Sie beschreiben verschiedene Aspekte wie den Schutz innerer Regeln, Ableitung von Typen, austauschbares Verhalten und Konzentration auf wesentliche Eigenschaften.", "m": "Vier Begriffe, vier Blickwinkel."}, {"id": "oop-o3", "topic": "oop", "level": 3, "kind": "open", "q": "Welchen Vorteil bringt eine klare Verantwortung pro Objekt?", "a": "Änderungen und Regeln lassen sich an einer zuständigen Stelle behandeln.", "e": "Buchungsregeln gehören zum Konto. Aufrufer müssen sie nicht einzeln nachbauen und arbeiten mit derselben Schnittstelle.", "m": "Fachregeln bei der Zuständigkeit bündeln."}, {"id": "kapsel-o1", "topic": "kapsel", "level": 1, "kind": "open", "q": "Was ist Kapselung?", "a": "Die Klasse kontrolliert den Zugriff auf Zustand und interne Umsetzung.", "e": "Eine öffentliche Operation kann Bedingungen prüfen, bevor sie private Daten ändert. Aufrufer verlassen sich auf das zugesagte Verhalten.", "m": "Offene Schnittstelle mit geschütztem Zustand."}, {"id": "kapsel-o2", "topic": "kapsel", "level": 2, "kind": "open", "q": "Was ist eine Invariante beim Bestand?", "a": "Der Bestand soll zum Beispiel immer mindestens null sein.", "e": "Der Konstruktor muss einen gültigen Start erzeugen. Jede Änderungsoperation muss die Regel danach weiter einhalten.", "m": "Invarianten gelten vor und nach erlaubten Änderungen."}, {"id": "kapsel-o3", "topic": "kapsel", "level": 3, "kind": "open", "q": "Wann ist ein privater Setter praktisch?", "a": "Wenn andere Typen lesen dürfen, die Klasse aber jede Änderung selbst steuert.", "e": "TryEntnehmen kann die Menge prüfen und erst dann Bestand setzen. Andere Typen können den Setter nicht direkt aufrufen.", "m": "Lesen freigeben, Schreiben regeln."}, {"id": "erb-o1", "topic": "erb", "level": 1, "kind": "open", "q": "Was sagen Basis- und abgeleitete Klasse aus?", "a": "Die Basisklasse liefert einen allgemeinen Typ, die abgeleitete Klasse spezialisiert ihn.", "e": "Switch kann als Gerät verwendet werden und ergänzt Ports. Eine Gerätevariable gibt nur die für ihren statischen Typ zugesicherten Mitglieder frei.", "m": "Spezialisierte Objekte erfüllen die Basisrolle."}, {"id": "erb-o2", "topic": "erb", "level": 2, "kind": "open", "q": "Was bewirkt base(name) im Konstruktor?", "a": "Es ruft den passenden Konstruktor der Basisklasse auf.", "e": "Die Basis initialisiert ihren eigenen Teil des neuen Objekts mit name, bevor der Rumpf des abgeleiteten Konstruktors läuft.", "m": "base initialisiert den Basisteil."}, {"id": "erb-o3", "topic": "erb", "level": 3, "kind": "open", "q": "Sollte ein Shop von Liste erben, weil er Gitarren enthält?", "a": "Eine Property oder ein Feld für die Liste bildet die Beziehung passend ab.", "e": "Der Shop verwendet eine Liste als Teil seines Zustands und hat eigene Geschäftsregeln. Sein Vertrag muss keine allgemeine Liste sein.", "m": "Enthält bedeutet oft Komposition."}, {"id": "poly-o1", "topic": "poly", "level": 1, "kind": "open", "q": "Was sagt virtual aus?", "a": "Die Basisklasse erlaubt abgeleiteten Typen, die Implementierung zu überschreiben.", "e": "Ohne override kann der Nachfolger das Basisverhalten verwenden. Bei einem regulären virtuellen Aufruf bestimmt der Laufzeittyp die Implementierung.", "m": "virtual eröffnet Erweiterung."}, {"id": "poly-o2", "topic": "poly", "level": 2, "kind": "open", "q": "Was macht override?", "a": "Es überschreibt ein dafür vorgesehenes geerbtes Mitglied mit passender Signatur.", "e": "Die Basismethode ist etwa virtual oder abstract. Aufrufe über eine Basisreferenz können die abgeleitete Implementierung erreichen.", "m": "override wirkt beim virtuellen Aufruf."}, {"id": "poly-o3", "topic": "poly", "level": 3, "kind": "open", "q": "Welche Ausgabe liefert Geraet g = new Switch(); Console.WriteLine(g.Status()); im Beispiel?", "a": "Switch.", "e": "Der statische Typ Geraet erlaubt den Zugriff auf Status. Der Laufzeittyp Switch liefert die überschriebene Implementierung.", "m": "Typprüfung und Methodenauswahl trennen."}, {"id": "abstrakt-o1", "topic": "abstrakt", "level": 1, "kind": "open", "q": "Was bedeutet Abstraktion bei einer Geräteprüfung?", "a": "Der Aufrufer arbeitet mit der Aufgabe, etwa Status abfragen, und lässt Details beim Gerätetyp.", "e": "Ein Switch kann andere interne Daten als ein Router benötigen. Ein gemeinsamer Vertrag deckt den Aufrufer ab.", "m": "Wesentliche Schnittstelle sichtbar machen."}, {"id": "abstrakt-o2", "topic": "abstrakt", "level": 2, "kind": "open", "q": "Kann eine abstrakte Klasse einen Konstruktor haben?", "a": "Ja, er wird bei der Erzeugung konkreter abgeleiteter Klassen für den Basisteil aufgerufen.", "e": "Ein protected-Konstruktor kann zum Beispiel Name validieren und setzen. Die abstrakte Klasse selbst lässt sich nicht direkt instanziieren.", "m": "Auch der abstrakte Basisteil braucht Initialisierung."}, {"id": "abstrakt-o3", "topic": "abstrakt", "level": 3, "kind": "open", "q": "Was unterscheidet abstract von virtual bei Methoden?", "a": "abstract verlangt eine Implementierung in einer konkreten Ableitung. virtual bietet bereits eine Basisimplementierung.", "e": "Eine abstrakte Methode hat keinen Rumpf. Bei virtual kann die vorhandene Methode ohne Überschreibung genutzt werden.", "m": "abstract fordert, virtual erlaubt."}, {"id": "interface-o1", "topic": "interface", "level": 1, "kind": "open", "q": "Was ist ein Interface?", "a": "Ein Typ, der einen Vertrag für implementierende Typen definiert.", "e": "Der Aufrufer kann die im Vertrag zugesagten Mitglieder verwenden, sobald er ein Objekt erhält, das den Vertrag erfüllt.", "m": "Vertrag zuerst, konkrete Umsetzung später."}, {"id": "interface-o2", "topic": "interface", "level": 2, "kind": "open", "q": "Kann eine Klasse mehrere Interfaces implementieren?", "a": "Ja, eine Klasse kann mehrere Interfaces implementieren.", "e": "Ein Gerät kann IPruefbar und IProtokollierbar erfüllen, obwohl es höchstens eine direkte Basisklasse hat.", "m": "Viele Fähigkeiten, eine direkte Basisklasse."}, {"id": "interface-o3", "topic": "interface", "level": 3, "kind": "open", "q": "Wann ist eine abstrakte Klasse gegenüber einem Interface naheliegend?", "a": "Wenn verwandte Typen gemeinsame Implementierung und Instanzzustand teilen sollen.", "e": "Ein Interface verbindet vor allem über Fähigkeiten. Eine Basisklasse kann zusätzlich gemeinsame Felder und Konstruktorlogik anbieten.", "m": "Abstrakte Basis teilt auch Zustand."}, {"id": "array-o1", "topic": "array", "level": 1, "kind": "open", "q": "Welchen Index hat das dritte Element?", "a": "Index 2.", "e": "Weil der erste Platz Index 0 hat, erhältst du den Index aus der Position minus eins.", "m": "Position drei ist Index zwei."}, {"id": "array-o2", "topic": "array", "level": 2, "kind": "open", "q": "Kann man die Länge eines existierenden Arrays ändern?", "a": "Die Länge derselben Array-Instanz ist fest.", "e": "Array.Resize kann ein neues Array erzeugen und die Referenz ersetzen. Vorhandene andere Referenzen ändern sich dadurch nicht.", "m": "Größenwechsel erzeugt gegebenenfalls ein anderes Array."}, {"id": "array-o3", "topic": "array", "level": 2, "kind": "open", "q": "Was passiert bei ports[ports.Length]?", "a": "Ein Laufzeitzugriff außerhalb der Grenzen führt zu IndexOutOfRangeException.", "e": "Ein Array mit Länge 3 hat die Indizes 0, 1 und 2. Der Index 3 liegt schon hinter dem letzten Platz.", "m": "Index kleiner als Length."}, {"id": "list-o1", "topic": "list", "level": 1, "kind": "open", "q": "Wofür steht T in List\u003cT>?", "a": "Es ist der Platzhalter für den Elementtyp.", "e": "List\u003cint> akzeptiert Ganzzahlen und List\u003cGitarre> Gitarrenreferenzen. So kann der Compiler falsche Elementtypen erkennen.", "m": "T legt den Inhaltstyp fest."}, {"id": "list-o2", "topic": "list", "level": 2, "kind": "open", "q": "Was unterscheidet Count und Capacity?", "a": "Count ist die aktuelle Zahl der Einträge. Capacity ist die Zahl der intern reservierten Speicherplätze.", "e": "Add kann die Kapazität bei Bedarf vergrößern. Dadurch ändert sich Count nur entsprechend der tatsächlich hinzugefügten Elemente.", "m": "Zahl der Elemente und Reservierung unterscheiden."}, {"id": "list-o3", "topic": "list", "level": 2, "kind": "open", "q": "Wie lösche ich passende Elemente während der Verarbeitung sicher?", "a": "Nutze zum Beispiel RemoveAll mit einem Prädikat oder iteriere rückwärts per Index.", "e": "Das strukturelle Entfernen innerhalb eines foreach-Durchlaufs kann den Enumerator ungültig machen. Beim Rückwärtslauf stören verschobene spätere Indizes nicht.", "m": "Beim Löschen die Iteration beachten."}, {"id": "loop-o1", "topic": "loop", "level": 1, "kind": "open", "q": "Wann bietet sich foreach gegenüber for an?", "a": "Wenn alle Elemente durchlaufen werden und kein Index nötig ist.", "e": "foreach lässt Initialisierung, Vergleich und Erhöhung eines Indexes entfallen. So sinkt die Gefahr eines falschen Grenzwerts.", "m": "Element direkt, wenn Position egal."}, {"id": "loop-o2", "topic": "loop", "level": 2, "kind": "open", "q": "Was passiert bei while, wenn die Bedingung anfangs false ist?", "a": "Der Schleifenrumpf wird gar nicht ausgeführt.", "e": "while prüft die Bedingung vor jedem Durchlauf. do-while prüft am Ende und läuft daher mindestens einmal.", "m": "while prüft zuerst."}, {"id": "loop-o3", "topic": "loop", "level": 2, "kind": "open", "q": "Was unterscheiden continue und break in einer Schleife?", "a": "continue geht zur nächsten Iteration. break beendet die Schleife.", "e": "Bei for führt continue zunächst zum Iterationsausdruck. break springt hinter die Schleife. Ein return würde die ganze Methode verlassen.", "m": "continue überspringt, break beendet."}, {"id": "bed-o1", "topic": "bed", "level": 1, "kind": "open", "q": "Wann wird else ausgeführt?", "a": "Wenn die vorausgehenden Bedingungen derselben Kette alle false ergeben.", "e": "Ein else besitzt keinen eigenen Test. Bei if und else wird genau einer der beiden Zweige erreicht, sofern die Auswertung normal läuft.", "m": "else übernimmt den verbleibenden Fall."}, {"id": "bed-o2", "topic": "bed", "level": 2, "kind": "open", "q": "Warum kann bei if (wert >= 10) vor else if (wert >= 20) der zweite Zweig nie ausgeführt werden?", "a": "Jeder Wert ab 20 erfüllt bereits die erste Bedingung.", "e": "Für gestaffelte Untergrenzen müssen die engeren Bereiche zuerst kommen oder die Tests getrennt werden.", "m": "Spezifische Schwellen zuerst prüfen."}, {"id": "bed-o3", "topic": "bed", "level": 2, "kind": "open", "q": "Welche Werte sind bei einer Grenze von 300 besonders interessant?", "a": "Werte knapp darunter, genau darauf und knapp darüber.", "e": "So prüfst du, ob >= fachlich gewollt ist und die Rundung nahe der Grenze korrekt behandelt wird.", "m": "Unterhalb, genau, oberhalb testen."}, {"id": "kombiar-o1", "topic": "kombiar", "level": 1, "kind": "open", "q": "Warum steht return summe nach der Schleife?", "a": "Damit jedes Element geprüft und berücksichtigt werden kann.", "e": "Ein return innerhalb des Rumpfs beendet die Methode sofort, sobald diese Zeile erreicht wird.", "m": "Die Gesamtauswertung kehrt am Ende zurück."}, {"id": "kombiar-o2", "topic": "kombiar", "level": 2, "kind": "open", "q": "Was sollte eine Zählmethode für ein leeres Array zurückgeben?", "a": "0, sofern sie gefundene Elemente zählt.", "e": "Der Akkumulator startet bei 0. Ohne Elemente wird der Rumpf nie ausgeführt und der Startwert ist bereits das richtige Ergebnis.", "m": "Leere Sammlung enthält null Treffer."}, {"id": "kombiar-o3", "topic": "kombiar", "level": 2, "kind": "open", "q": "Kopiert ein int[]-Parameter alle Arrayelemente?", "a": "Nein, standardmäßig wird die Referenz als Wert kopiert.", "e": "Eine Änderung an ports[0] betrifft dieselbe Arrayinstanz. Zum Erstellen unabhängiger int-Elementplätze braucht es ein zweites Array oder einen Clone.", "m": "Parameterübergabe kopiert die Referenz."}, {"id": "kombikl-o1", "topic": "kombikl", "level": 1, "kind": "open", "q": "Was speichert List\u003cGitarre> bei einer Gitarre als Klasse?", "a": "Die Plätze der Liste enthalten Gitarrenreferenzen.", "e": "Das Referenzobjekt hält die Properties. Wird dieselbe Referenz zweimal hinzugefügt, entstehen zwei Plätze für dasselbe Objekt.", "m": "Listenplatz und Objekt getrennt betrachten."}, {"id": "kombikl-o2", "topic": "kombikl", "level": 2, "kind": "open", "q": "Wo gehört die Preisberechnung für eine einzelne Gitarre hin?", "a": "Sie kann als Methode der Gitarre modelliert werden, wenn sie deren Preis und eine klar definierte Rabattregel verwendet.", "e": "Die Summenmethode arbeitet über alle Einträge und kombiniert die Einzelwerte. Eine größere Anwendung kann Rabattregeln zusätzlich auslagern.", "m": "Einzelwert beim Objekt, Summe bei der Sammlung."}, {"id": "kombikl-o3", "topic": "kombikl", "level": 2, "kind": "open", "q": "Warum gibt Summe im Beispiel decimal zurück?", "a": "Die Liste enthält Preise vom Typ decimal und das Ergebnis ist ein Geldwert.", "e": "Die Summe bleibt so im passenden Typ und kann an anderen Stellen weitergerechnet werden. Das Ausgabeformat bestimmt der Aufrufer.", "m": "Geldtyp bis zur Ausgabe erhalten."}, {"id": "main-o1", "topic": "main", "level": 1, "kind": "open", "q": "Warum ist explizites Main statisch?", "a": "Die Laufzeit braucht zum Programmeinstieg kein vorher erzeugtes Programmobjekt.", "e": "Main liegt am Typ. Der Einstieg darf anschließend beliebige Objekte mit new erstellen.", "m": "Zuerst Einstieg, dann eigene Instanzen."}, {"id": "main-o2", "topic": "main", "level": 2, "kind": "open", "q": "Was ist args in Main(string[] args)?", "a": "Ein Array mit Kommandozeilenargumenten des Programms.", "e": "Bei einem Aufruf mit zwei Anwendungsargumenten hat das Array zwei Einträge. Ohne Argumente ist es gewöhnlich leer.", "m": "args liefert Eingaben vom Startaufruf."}, {"id": "main-o3", "topic": "main", "level": 2, "kind": "open", "q": "Was erzeugt der Compiler für Top-Level Statements?", "a": "Er erzeugt einen Einstiegspunkt für die Anweisungen.", "e": "Ab C# 9 kannst du z. B. Console.WriteLine direkt auf Dateiebene schreiben. Die Projektdatei bleibt ein ausführbares Konsolenprogramm.", "m": "Top-Level spart die explizite Main-Hülle."}, {"id": "zuweisung-output", "topic": "zuweisung", "level": 1, "kind": "output", "q": "Welche zwei Zeilen werden ausgegeben?", "a": "7 und 4, jeweils in einer eigenen Zeile.", "e": "y erhält eine Kopie des int-Werts 4. Das anschließende += verändert nur x.", "m": "int-Zuweisung kopiert den Wert.", "code": "int x = 4;\nint y = x;\nx += 3;\nConsole.WriteLine(x);\nConsole.WriteLine(y);", "output": "7\n4"}, {"id": "scope-error", "topic": "scope", "level": 2, "kind": "error", "q": "Warum kompiliert dieser Code nicht? Wie korrigierst du ihn, wenn status nach dem Block gebraucht wird?", "a": "status liegt im Scope des if-Blocks. Deklariere und initialisiere es außerhalb oder verschiebe die Ausgabe in den Block.", "e": "Eine Deklaration im äußeren Block hat einen größeren Scope. Bei einer variablen Bedingung muss status vor dem Lesen auf jedem Pfad belegt sein.", "m": "Scope und sichere Zuweisung getrennt prüfen.", "code": "if (true)\n{\n    string status = \"bereit\";\n}\nConsole.WriteLine(status);", "output": "bereit", "solution": "using System;\nusing System.Collections.Generic;\nstring status = \"bereit\";\nConsole.WriteLine(status);"}, {"id": "parse-fill", "topic": "parse", "level": 2, "kind": "fill", "q": "Ersetze ___ durch die Deklaration für wert und erkläre, warum der if-Zweig nötig ist.", "a": "out int wert", "e": "TryParse schreibt in den out-Parameter. Der if-Zweig verwendet wert nur beim Rückgabewert true.", "m": "out übernimmt den geparsten Wert.", "code": "if (int.TryParse(\"80\", ___))\n    Console.WriteLine(wert);", "output": "80", "solution": "using System;\nusing System.Collections.Generic;\nif (int.TryParse(\"80\", out int wert))\n    Console.WriteLine(wert);"}, {"id": "operatoren-choice", "topic": "operatoren", "level": 2, "kind": "choice", "q": "Welcher Ausdruck liefert bei int n = 7; das Ergebnis 3.5?", "a": "(double)n / 2", "e": "Durch den double-Operanden erfolgt die Division als Gleitkommadivision. (double)(n / 2) wandelt erst die bereits berechnete Ganzzahl 3 um.", "m": "Vor der Division umwandeln.", "code": "", "options": ["n / 2", "(double)(n / 2)", "(double)n / 2", "n % 2"]}, {"id": "convert-output", "topic": "convert", "level": 3, "kind": "output", "q": "Welche beiden Zeilen erscheinen, und warum unterscheiden sich die Werte?", "a": "-2 und -3.", "e": "Der Cast schneidet Richtung null ab. Convert rundet hier zur nächstgelegenen ganzen Zahl -3.", "m": "Abschneiden folgt einer anderen Regel als Runden.", "code": "double wert = -2.9;\nConsole.WriteLine((int)wert);\nConsole.WriteLine(Convert.ToInt32(wert));", "output": "-2\n-3"}, {"id": "parameter-choice", "topic": "parameter", "level": 2, "kind": "choice", "q": "Welche Bezeichnung passt zu 443 in Verbinden(443)?", "a": "Argument", "e": "443 ist der beim Aufruf übergebene Ausdruck. In einer Deklaration wie void Verbinden(int port) heißt port Parameter.", "m": "Argument im Aufruf, Parameter in der Deklaration.", "code": "", "options": ["Parameter", "Argument", "Rückgabetyp", "Attribut"]}, {"id": "return-error", "topic": "return", "level": 2, "kind": "error", "q": "Was fehlt, damit der Compiler die Funktion mit beiden möglichen Eingaben akzeptiert?", "a": "Ein Rückgabepfad für menge \u003c= 0, zum Beispiel return 0; am Ende.", "e": "Eine normale Rückkehr aus einer int-Funktion muss einen int liefern. Der if-Zweig allein deckt den anderen erreichbaren Pfad nicht ab.", "m": "Jeder normale Rückweg liefert einen Wert.", "code": "Console.WriteLine(Preis(1));\nstatic int Preis(int menge)\n{\n    if (menge > 0) return 100;\n}", "output": "100", "solution": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(Preis(1));\nstatic int Preis(int menge)\n{\n    if (menge > 0) return 100;\n    return 0;\n}"}, {"id": "aufbau-fill", "topic": "aufbau", "level": 1, "kind": "fill", "q": "Setze ___ so ein, dass Addiere die berechnete Summe zurückgibt.", "a": "return", "e": "return wertet a + b aus und liefert 9 an den Aufrufer. Console.WriteLine gibt anschließend 9 aus.", "m": "return gibt das Ergebnis an den Aufrufer.", "code": "Console.WriteLine(Addiere(4, 5));\nstatic int Addiere(int a, int b)\n{\n    ___ a + b;\n}", "output": "9", "solution": "using System;\nusing System.Collections.Generic;\nConsole.WriteLine(Addiere(4, 5));\nstatic int Addiere(int a, int b)\n{\n    return a + b;\n}"}, {"id": "refout-output", "topic": "refout", "level": 3, "kind": "output", "q": "Welche zwei Zeilen erscheinen? Erkläre den Unterschied der Aufrufe.", "a": "5 und 7.", "e": "A erhält eine int-Kopie. B bearbeitet dank ref den Speicherplatz, der auch über x angesprochen wird.", "m": "ref verbindet beide Zugriffe auf denselben Speicherplatz.", "code": "int x = 5;\nA(x);\nConsole.WriteLine(x);\nB(ref x);\nConsole.WriteLine(x);\nstatic void A(int n) { n += 2; }\nstatic void B(ref int n) { n += 2; }", "output": "5\n7"}, {"id": "overload-output", "topic": "overload", "level": 3, "kind": "output", "q": "Welche Überladung wird zuerst aufgerufen und was erscheint insgesamt?", "a": "int zuerst, dann Text.", "e": "Das erste Literal hat den Typ int. Das zweite steht in Anführungszeichen und hat den Typ string. Jede Überladung passt exakt zu ihrem Argument.", "m": "Anführungszeichen ändern den Argumenttyp.", "code": "Console.WriteLine(R.Lies(5));\nConsole.WriteLine(R.Lies(\"5\"));\nclass R\n{\n    public static string Lies(int n) => \"int\";\n    public static string Lies(string n) => \"Text\";\n}", "output": "int\nText"}, {"id": "konstruktor-error", "topic": "konstruktor", "level": 2, "kind": "error", "q": "Warum fehlt hier ein gültiger Konstruktoraufruf? Zeige die kleinste Änderung am Aufruf.", "a": "Rufe new Gitarre(299m) auf.", "e": "Der deklarierte Konstruktor erwartet einen decimal-Wert. Ein zusätzlicher parameterloser Konstruktor wird nicht automatisch ergänzt.", "m": "Vorgegebene Konstruktoren bestimmen die erlaubten Aufrufe.", "code": "var g = new Gitarre();\nclass Gitarre\n{\n    public Gitarre(decimal preis) { }\n}", "output": null, "solution": "using System;\nusing System.Collections.Generic;\nvar g = new Gitarre(299m);\nclass Gitarre\n{\n    public Gitarre(decimal preis) { }\n}"}, {"id": "objekt-output", "topic": "objekt", "level": 2, "kind": "output", "q": "Was erscheint bei der zweiten Ausgabe? Begründe beide Werte.", "a": "S2 und S2.", "e": "a und b referenzieren dieselbe Instanz. b.Name verändert das eine Objekt, das beide Variablen erreichen.", "m": "Zwei Referenzen, ein Objekt.", "code": "var a = new Geraet();\nvar b = a;\nb.Name = \"S2\";\nConsole.WriteLine(a.Name);\nConsole.WriteLine(b.Name);\nclass Geraet { public string Name { get; set; } = \"S1\"; }", "output": "S2\nS2"}, {"id": "stmember-choice", "topic": "stmember", "level": 1, "kind": "choice", "q": "Wo rufst du eine öffentliche statische Methode Art der Klasse Geraet idiomatisch auf?", "a": "Geraet.Art()", "e": "Statische Methoden sind über den Typ erreichbar. Bei Instanzmethoden wäre eine Empfängerreferenz nötig.", "m": "static über den Typ.", "code": "", "options": ["new Geraet().Art()", "Geraet.Art()", "this.Art()", "Art[\"Geraet\"]"]}, {"id": "poly-fill", "topic": "poly", "level": 3, "kind": "fill", "q": "Welcher Modifikator muss anstelle von ___ in Switch stehen, damit die Ausgabe Switch ist?", "a": "override", "e": "override verbindet den Laufzeitaufruf mit der Implementierung von Switch. Mit new würde Status versteckt und der Aufruf über Geraet ergäbe Basis.", "m": "override ersetzt virtuelles Verhalten.", "code": "Geraet g = new Switch();\nConsole.WriteLine(g.Status());\nclass Geraet\n{\n    public virtual string Status() => \"Basis\";\n}\nclass Switch : Geraet\n{\n    public ___ string Status() => \"Switch\";\n}", "output": "Switch", "solution": "using System;\nusing System.Collections.Generic;\nGeraet g = new Switch();\nConsole.WriteLine(g.Status());\nclass Geraet\n{\n    public virtual string Status() => \"Basis\";\n}\nclass Switch : Geraet\n{\n    public override string Status() => \"Switch\";\n}"}, {"id": "interface-error", "topic": "interface", "level": 2, "kind": "error", "q": "Wieso erfüllt Switch den Vertrag hier nicht, obwohl Status vorhanden ist?", "a": "Für die gezeigte implizite Implementierung fehlt public vor string Status().", "e": "Methoden in einer Klasse sind hier ohne Zugriffsmodifikator private. Alternativ ist eine explizite Implementierung als string IPruefbar.Status() möglich.", "m": "Implizite Implementierung stellt das Mitglied öffentlich bereit.", "code": "IPruefbar p = new Switch();\nConsole.WriteLine(p.Status());\ninterface IPruefbar { string Status(); }\nclass Switch : IPruefbar\n{\n    string Status() => \"OK\";\n}", "output": "OK", "solution": "using System;\nusing System.Collections.Generic;\nIPruefbar p = new Switch();\nConsole.WriteLine(p.Status());\ninterface IPruefbar { string Status(); }\nclass Switch : IPruefbar\n{\n    public string Status() => \"OK\";\n}"}, {"id": "loop-error", "topic": "loop", "level": 2, "kind": "error", "q": "Welche Zeile muss geändert werden, damit die Schleife jede Zahl genau einmal ausgibt?", "a": "Ersetze i \u003c= werte.Length durch i \u003c werte.Length.", "e": "Die vorhandenen Indizes sind 0 bis 2. Beim vierten Durchlauf versucht der Code Index 3 zu lesen und löst IndexOutOfRangeException aus.", "m": "Die Länge ist die exklusive obere Indexgrenze.", "code": "int[] werte = { 2, 4, 6 };\nfor (int i = 0; i \u003c= werte.Length; i++)\n    Console.WriteLine(werte[i]);", "output": "2\n4\n6", "solution": "using System;\nusing System.Collections.Generic;\nint[] werte = { 2, 4, 6 };\nfor (int i = 0; i \u003c werte.Length; i++)\n    Console.WriteLine(werte[i]);"}, {"id": "kombiar-output", "topic": "kombiar", "level": 3, "kind": "output", "q": "Welche Zeile wird ausgegeben? Erkläre, wann continue greift.", "a": "6.", "e": "Bei -1 und -3 überspringt continue das Addieren. 2 und 4 gehen in die Summe ein.", "m": "continue überspringt den Rest eines Durchlaufs.", "code": "int[] werte = { -1, 2, 4, -3 };\nint summe = 0;\nforeach (int n in werte)\n{\n    if (n \u003c 0) continue;\n    summe += n;\n}\nConsole.WriteLine(summe);", "output": "6"}, {"id": "list-fill", "topic": "list", "level": 2, "kind": "fill", "q": "Ergänze ___ mit dem Mitglied, das nach Remove die Anzahl ausgibt.", "a": "Count", "e": "Die zwei verbleibenden Elemente sind 22 und 443. Capacity würde nur die interne Reservierung beschreiben.", "m": "Count zählt aktuelle Listeneinträge.", "code": "var ports = new List\u003cint> { 22, 80, 443 };\nports.Remove(80);\nConsole.WriteLine(ports.___);", "output": "2", "solution": "using System;\nusing System.Collections.Generic;\nvar ports = new List\u003cint> { 22, 80, 443 };\nports.Remove(80);\nConsole.WriteLine(ports.Count);"}], "practice": [{"title": "Ein Objekt erstellen", "intro": "Lies den Ablauf von oben nach unten. Der Typ Gitarre steht nach den Top-Level Statements.", "code": "using System;\nusing System.Collections.Generic;\nvar gitarre = new Gitarre(\"Yamaha\", \"Pacifica\", 280m);\nConsole.WriteLine($\"{gitarre.Hersteller} {gitarre.Modell}\");\n\nclass Gitarre\n{\n    public string Hersteller { get; }\n    public string Modell { get; }\n    public decimal Preis { get; }\n\n    public Gitarre(string hersteller, string modell, decimal preis)\n    {\n        Hersteller = hersteller;\n        Modell = modell;\n        Preis = preis;\n    }\n}", "output": "Yamaha Pacifica", "steps": [["var gitarre", "Der Compiler leitet Gitarre aus new Gitarre(...) ab. Die lokale Variable speichert die Referenz auf das neue Objekt."], ["\"Yamaha\", \"Pacifica\", 280m", "Die drei Argumente werden an hersteller, modell und preis gebunden. m macht das Literal zu decimal."], ["Console.WriteLine(...)", "Die Interpolation liest zwei Properties desselben Objekts und fügt ein Leerzeichen dazwischen."], ["class Gitarre", "Die Klasse definiert den Referenztyp. Ihre Deklaration kann hier unter den ausführbaren Anweisungen stehen."], ["public string Hersteller { get; }", "Hersteller und Modell sind öffentlich lesbare Texte. { get; } bietet Aufrufern keinen Setter. Diese Auto-Properties dürfen im Konstruktor gesetzt werden."], ["public decimal Preis { get; }", "Preis speichert einen dezimalen Geldbetrag. Die Ausgabe in dieser Stufe nutzt nur die beiden Textwerte."], ["public Gitarre(...)", "Der Konstruktor hat denselben Namen wie die Klasse, hat keinen Rückgabetyp und empfängt die Startwerte."], ["Hersteller = hersteller;", "Jede der drei Zuweisungen übernimmt den passenden Parameterwert in die Property. Der Großbuchstabe kennzeichnet hier deren Namen."]]}, {"title": "Einen Endpreis berechnen", "intro": "Die Methode liest den eigenen Preis und gibt das Ergebnis zur weiteren Verwendung zurück.", "code": "using System;\nusing System.Collections.Generic;\nvar gitarre = new Gitarre(300m);\ndecimal endpreis = gitarre.BerechnePreis(0.10m);\nConsole.WriteLine(endpreis.ToString(\"0.00\", System.Globalization.CultureInfo.InvariantCulture) + \" €\");\n\nclass Gitarre\n{\n    public decimal Preis { get; }\n    public Gitarre(decimal preis) { Preis = preis; }\n\n    public decimal BerechnePreis(decimal rabattSatz)\n    {\n        if (rabattSatz \u003c 0m || rabattSatz > 1m)\n            throw new ArgumentOutOfRangeException(nameof(rabattSatz));\n\n        decimal ergebnis = Preis * (1m - rabattSatz);\n        return decimal.Round(ergebnis, 2, MidpointRounding.AwayFromZero);\n    }\n}", "output": "270.00 €", "steps": [["new Gitarre(300m)", "Dieses Zwischenprogramm konzentriert sich auf den Preis. 300m ist der Startwert der Instanz."], ["BerechnePreis(0.10m)", "0.10m bedeutet zehn Prozent. Das Argument füllt rabattSatz. Der decimal-Rückgabewert landet in endpreis."], ["ToString(\"0.00\", ...)", "Die Ausgabe zeigt für den Vergleich zwei Nachkommastellen und einen kulturunabhängigen Dezimalpunkt."], ["public decimal BerechnePreis(decimal rabattSatz)", "Der Methodenkopf verspricht einen decimal-Rückgabewert. Die Instanzmethode kann Preis der aktuellen Gitarre lesen."], ["if (... ", "", " ...)", "Beide Grenzverletzungen genügen für einen Fehler. throw beendet diesen Aufruf mit einer Ausnahme und nennt den betroffenen Parameter."], ["Preis * (1m - rabattSatz)", "Zehn Prozent Rabatt lassen 90 Prozent des Preises übrig. 300 mal 0.90 ergibt 270."], ["return decimal.Round(...)", "Das Beispiel rundet jeden Artikel separat auf zwei Stellen. Exakte Mittelpunkte werden von null weg gerundet. Der Originalpreis bleibt erhalten."]]}, {"title": "Das vollständige Sortiment", "intro": "Ab 300 Euro erhält eine Gitarre zehn Prozent Rabatt. Addiert werden die bereits gerundeten Artikelpreise.", "code": "using System;\nusing System.Collections.Generic;\nusing System.Globalization;\n\nvar sortiment = new List\u003cGitarre>\n{\n    new Gitarre(\"Yamaha\", \"Pacifica\", 280m),\n    new Gitarre(\"Squier\", \"Classic Vibe\", 400m),\n    new Gitarre(\"Ibanez\", \"AZ\", 500m)\n};\n\ndecimal gesamt = ZeigeSortiment(sortiment);\nConsole.WriteLine($\"Gesamt: {Euro(gesamt)}\");\n\nstatic decimal ZeigeSortiment(List\u003cGitarre> gitarren)\n{\n    decimal summe = 0m;\n    foreach (Gitarre gitarre in gitarren)\n    {\n        decimal rabatt = 0m;\n        if (gitarre.Preis >= 300m)\n        {\n            rabatt = 0.10m;\n        }\n\n        decimal preis = gitarre.BerechnePreis(rabatt);\n        Console.WriteLine($\"{gitarre.Hersteller} {gitarre.Modell}: {Euro(preis)}\");\n        summe += preis;\n    }\n    return summe;\n}\n\nstatic string Euro(decimal betrag)\n{\n    return betrag.ToString(\"0.00\", CultureInfo.InvariantCulture) + \" €\";\n}\n\nclass Gitarre\n{\n    public string Hersteller { get; }\n    public string Modell { get; }\n    public decimal Preis { get; }\n\n    public Gitarre(string hersteller, string modell, decimal preis)\n    {\n        if (preis \u003c 0m)\n            throw new ArgumentOutOfRangeException(nameof(preis));\n\n        Hersteller = hersteller;\n        Modell = modell;\n        Preis = preis;\n    }\n\n    public decimal BerechnePreis(decimal rabattSatz)\n    {\n        if (rabattSatz \u003c 0m || rabattSatz > 1m)\n            throw new ArgumentOutOfRangeException(nameof(rabattSatz));\n\n        decimal ergebnis = Preis * (1m - rabattSatz);\n        return decimal.Round(ergebnis, 2, MidpointRounding.AwayFromZero);\n    }\n}", "output": "Yamaha Pacifica: 280.00 €\nSquier Classic Vibe: 360.00 €\nIbanez AZ: 450.00 €\nGesamt: 1090.00 €", "steps": [["using System.Globalization;", "Die using-Direktive erlaubt den kurzen Namen CultureInfo. Die Ausgabe nutzt bewusst einen stabilen Punkt für genau vergleichbare Ausgaben."], ["new List\u003cGitarre> { ... }", "Der Initialisierer fügt drei unabhängig erstellte Instanzen in dieser Reihenfolge hinzu. List\u003cGitarre> erzwingt den passenden Elementtyp."], ["decimal gesamt = ZeigeSortiment(sortiment);", "Die lokale Funktion erhält die Liste, verarbeitet sie und liefert ihre Summe zurück. Diese kann außerhalb weiterverwendet werden."], ["Console.WriteLine($\"Gesamt: {Euro(gesamt)}\");", "Nach dem Funktionsaufruf formatieren wir den Gesamtwert und schreiben die letzte Ausgabezeile."], ["static decimal ZeigeSortiment(List\u003cGitarre> gitarren)", "Der Parameter bekommt eine Kopie der Listenreferenz. Die lokale Funktion greift über ihre Parameter auf benötigte Daten zu und kann keine Top-Level-Variablen einfangen."], ["decimal summe = 0m;", "Der Akkumulator startet bei null. Eine leere Liste würde genau diesen Wert zurückgeben."], ["foreach (Gitarre gitarre in gitarren)", "Pro Schleifendurchlauf liefert die Liste eine Gitarrenreferenz. Jede Iteration liest die Daten ihres Objekts."], ["decimal rabatt = 0m;", "Der Standardwert wird in jedem Durchlauf frisch gesetzt. Ein Rabatt eines vorigen Artikels kann dadurch nicht weiterwirken."], ["if (gitarre.Preis >= 300m)", "Die Schwelle schließt 300 Euro ein. Nur dann erhält rabatt den Satz 0.10m."], ["decimal preis = gitarre.BerechnePreis(rabatt);", "Der Aufruf verbindet den Preis dieser Instanz mit dem zuvor berechneten Rabatt. Der Rückgabewert ist der gerundete Artikelpreis."], ["Console.WriteLine(... Euro(preis))", "Die Ausgabe verwendet Hersteller und Modell der aktuellen Instanz. Euro formatiert den Endpreis als Text."], ["summe += preis;", "Die Methode addiert den Rückgabewert zur laufenden Summe. Die drei Beiträge sind 280, 360 und 450."], ["return summe;", "Die Rückgabe steht nach foreach. Damit ist das Ergebnis vollständig, bevor der Aufrufer die letzte Zeile ausgibt."], ["static string Euro(decimal betrag)", "Formatierung hat einen eigenen benannten Baustein. Beide Ausgabeorte erhalten exakt dieselbe Darstellung."], ["Hersteller, Modell und Preis", "Die get-only Auto-Properties bilden den lesbaren Zustand einer Gitarre. Sie werden bei der Erzeugung gesetzt."], ["if (preis \u003c 0m)", "Der Konstruktor verhindert einen negativen Startpreis. Die Prüfung liegt vor dem Setzen der Properties."], ["Die drei Zuweisungen im Konstruktor", "Jede Gitarre übernimmt ihre eigenen Startwerte. Die Liste hält anschließend Referenzen auf diese Objekte."], ["if (rabattSatz \u003c 0m ", "", " rabattSatz > 1m)", "Die Methode akzeptiert auch 0 und 1. Negative Sätze und Sätze über 100 Prozent weisen auf einen fehlerhaften Aufruf hin."], ["decimal ergebnis und return decimal.Round(...)", "Zuerst berechnet die Methode den Einzelpreis. Danach rundet sie für die hier festgelegte Regel und gibt den Wert zurück."]]}]}</script>
+<script>"use strict";
+
+const {topics, questions, practice} = JSON.parse(document.getElementById("data").textContent);
+const chapters = [
+  {group:"g", route:"grundlagen", name:"Grundlagen", icon:"[ ]", description:"Typen, Scope, Operatoren und Umwandlungen"},
+  {group:"m", route:"methoden", name:"Funktionen & Methoden", icon:"( )", description:"Parameter, Rückgaben, static und ref/out"},
+  {group:"k", route:"klassen", name:"Klassen & Objekte", icon:"{ }", description:"Konstruktoren, Properties und Zugriff"},
+  {group:"o", route:"oop", name:"OOP", icon:"↳", description:"Kapselung, Vererbung und Interfaces"},
+  {group:"w", route:"wiederholung", name:"Wiederholung", icon:"↻", description:"Arrays, Listen, Schleifen und Main"}
+];
+const labels = {
+  open:"Offene Frage", output:"Ausgabe vorhersagen", error:"Fehler finden", fill:"Code ergänzen", choice:"Multiple Choice"
+};
+const levels = {1:"Grundwissen",2:"Anwendung",3:"Vertiefung"};
+const byTopic = new Map(topics.map(topic => [topic.id, topic]));
+const byChapter = new Map(chapters.map(chapter => [chapter.group, chapter]));
+const byRoute = new Map(chapters.map(chapter => [chapter.route, chapter]));
+const byQuestion = new Map(questions.map(question => [question.id, question]));
+const start = document.getElementById("screen-start");
+const screen = document.getElementById("screen-dynamic");
+const search = document.getElementById("search");
+const navigation = document.getElementById("navigation");
+const toggleNav = document.getElementById("toggle-nav");
+const titles = {
+  grafiken:["Grafische Erklärungen","Lies die Schaubilder entlang der Pfeile. Die Farben unterscheiden Codebestandteile und ihre Aufgaben."],
+  praxis:["Praxisbeispiel · Gitarrenshop","Jede Stufe ist ein eigenes, vollständiges Konsolenprogramm. Kopiere jeweils eine Stufe als Program.cs in ein Konsolenprojekt."],
+  fragen:["Dozentenfragen & Antworten","Suche oder filtere gezielt. Öffne eine Frage und vergleiche deine Erklärung mit der Musterantwort."],
+  pruefung:["Prüfungsmodus","Beantworte die Frage laut oder im Notizfeld. Zeige dann die Lösung und bewerte deine eigene Antwort."],
+  fortschritt:["Mein Lernfortschritt","Die letzte Bewertung zeigt deinen aktuellen Stand pro Frage. Bewertungen und Versuche werden lokal für diese Datei im Browser gespeichert."],
+  spickzettel:["C#-Spickzettel","Kernbegriffe, Syntax und Prüffallen für einen schnellen Durchlauf. Über „Drucken“ kannst du die aktuelle Ansicht als PDF speichern."]
+};
+const filterState = {fragen:{topic:"",level:"",kind:"",query:"",page:1},pruefung:{topic:"",level:"",kind:""}};
+const exam = {question:null, revealed:false, draft:"", selected:"", feedback:"", recent:[]};
+const storageKey = "gering-csharp-lernwerkstatt-v1";
+let records = {};
+let storageAvailable = true;
+let currentRoute = "start";
+let focusRestoration = null;
+
+function loadRecords() {
+  let saved;
+  try {
+    saved = localStorage.getItem(storageKey);
+  } catch {
+    storageAvailable = false;
+    return;
+  }
+  if (!saved) return;
+  try {
+    const data = JSON.parse(saved);
+    for (const [id, record] of Object.entries(data)) {
+      if (byQuestion.has(id) && record && ["good","part","bad"].includes(record.last)
+        && Number.isSafeInteger(record.attempts) && record.attempts > 0) records[id] = record;
+    }
+  } catch {
+    records = {};
+  }
+}
+
+function persist(reset = false) {
+  try {
+    if (reset) localStorage.removeItem(storageKey);
+    else localStorage.setItem(storageKey, JSON.stringify(records));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+}
+
+const escapeMap = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const esc = value => String(value).replace(/[&<>"']/g, char => escapeMap[char]);
+const normalize = value => value.toLocaleLowerCase("de").normalize("NFD").replace(/\p{Diacritic}/gu,"").replace(/ß/g,"ss").trim();
+const matches = (query, value) => normalize(query).split(/\s+/).every(word => normalize(value).includes(word));
+const keywords = new Set("abstract as base break case catch checked class const continue default delegate do else enum event explicit false finally for foreach if implicit in init interface internal is lock namespace new null operator out override params private protected public readonly ref return sealed set get static struct switch this throw true try unchecked using value var virtual void while".split(" "));
+const primitiveTypes = new Set("bool byte char decimal double float int long object sbyte short string uint ulong ushort".split(" "));
+const tokens = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|((?:\$@|@\$|\$|@)?(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))|(\b\d+(?:\.\d+)?[mMdDfFuUlL]*\b)|(\b[A-Za-z_]\w*\b)|([=+*%/!?:<>|&-])/g;
+
+function highlight(code) {
+  let pos = 0;
+  let result = "";
+  for (const match of code.matchAll(tokens)) {
+    const [token, comment, string, number, word, operator] = match;
+    result += esc(code.slice(pos, match.index));
+    let cls = "";
+    if (comment) cls = "com";
+    else if (string) cls = "str";
+    else if (number) cls = "num";
+    else if (word && keywords.has(word)) cls = "kw";
+    else if (word && primitiveTypes.has(word)) cls = "type";
+    else if (word && /^\s*\(/.test(code.slice(match.index+token.length))) cls = "fn";
+    else if (word && /^[A-Z]/.test(word)) cls = "type";
+    else if (operator) cls = "op";
+    result += cls ? `<span class="${cls}">${esc(token)}</span>` : esc(token);
+    pos = match.index + token.length;
+  }
+  return result + esc(code.slice(pos));
+}
+
+const inlineCode = code => `<code>${highlight(code)}</code>`;
+const codeBlock = (code, label = "C# · Program.cs") => `<span class="code-label">${esc(label)}</span><pre tabindex="0" aria-label="${esc(label)}"><code>${highlight(code)}</code></pre>`;
+const outputBlock = output => `<span class="code-label">Erwartete Konsolenausgabe</span><pre class="output" tabindex="0" aria-label="Erwartete Konsolenausgabe"><samp>${esc(output)}</samp></pre>`;
+const chapterFor = topicId => byChapter.get(byTopic.get(topicId).group);
+const topicLink = topicId => `#${chapterFor(topicId).route}/${topicId}`;
+const printButton = '<button type="button" class="print-hide" data-action="print">Drucken</button>';
+const heading = (title, text, label = "C#-Lernwerkstatt") => `<div class="view-title"><p class="eyebrow">${esc(label)}</p><h1>${esc(title)}</h1>${text ? `<p>${esc(text)}</p>` : ""}</div>`;
+const questionMeta = question => `${esc(byTopic.get(question.topic).title)} · ${levels[question.level]} · ${labels[question.kind]}`;
+const relatedExample = question => {
+  const topic = byTopic.get(question.topic);
+  return `<a class="sub-link" href="${topicLink(topic.id)}">Zum Kapitel mit C#-Beispiel →</a>`;
+};
+
+function setMain(html) {
+  screen.innerHTML = html;
+}
+
+function renderStart() {
+  document.getElementById("topic-count").textContent = topics.length;
+  document.getElementById("question-count").textContent = questions.length;
+  document.getElementById("chapter-cards").innerHTML = chapters.map(chapter => `
+    <a class="chapter" href="#${chapter.route}">
+      <span class="chapter-icon" aria-hidden="true">${esc(chapter.icon)}</span>
+      <strong>${esc(chapter.name)}</strong><small>${esc(chapter.description)}</small>
+      <span class="go">${topics.filter(t => t.group === chapter.group).length} Kapitel <span aria-hidden="true">→</span></span>
+    </a>`).join("");
+  const quick = [
+    ["begriff","Methode","Aufrufbare Operation eines Typs. Der Methodenkopf legt Eingaben und Rückgabe fest."],
+    ["parameter","Parameter und Argument","Parameter stehen in der Deklaration. Argumente sind die konkreten Werte oder Ausdrücke im Aufruf."],
+    ["return","return und void","return beendet den Aufruf und liefert bei Bedarf einen Wert. void kennzeichnet eine Methode ohne Ergebniswert."],
+    ["static","static","Die Methode gehört zum Typ. Eine Instanzmethode kann mit dem Zustand ihres jeweiligen Objekts arbeiten."],
+    ["klasse","Klasse und Objekt","Die Klasse definiert einen Typ. Das Objekt ist eine konkrete Instanz mit eigenen Werten."],
+    ["konstruktor","Konstruktor","Initialisiert das neue Objekt. Seine Parameter bestimmen, welche Startwerte der Aufrufer übergibt."]
+  ];
+  document.getElementById("quick").innerHTML = quick.map(([id,title,body]) => `<article class="def"><a href="${topicLink(id)}">${title} →</a><p>${body}</p></article>`).join("");
+}
+
+function learningCard(topic) {
+  const prompt = ["Was ist das?","Wofür braucht man das?","Wann verwendet man das?","Wie verwendet man das?","Welche Vorteile hat das?"];
+  const facts = prompt.map((label,i)=>`<dt>${label}</dt><dd>${esc(topic.body[i])}</dd>`).join("");
+  const topicQs = questions.filter(question => question.topic === topic.id && question.kind === "open");
+  return `<details class="fold" id="topic-${topic.id}"><summary>${esc(topic.title)}</summary><div class="fold-body">
+    <div class="pane-columns"><div><dl class="facts">${facts}</dl>
+    <div class="note"><strong>Typische Anfängerfehler</strong><br>${esc(topic.body[6])}</div>
+    <div class="note memory"><strong>Merksatz</strong><br>${esc(topic.body[7])}</div></div>
+    <div>${codeBlock(topic.body[5],"Syntax · Ausschnitt")}${codeBlock(topic.code)}${outputBlock(topic.output)}</div></div>
+    <h3>Mögliche Dozentenfragen mit Musterantworten</h3>
+    ${topicQs.map(q=>`<details class="fold"><summary>${esc(q.q)}</summary><div class="fold-body">${answer(q, false)}</div></details>`).join("")}
+  </div></details>`;
+}
+
+function renderChapter(chapter) {
+  const entries = topics.filter(topic=>topic.group === chapter.group);
+  setMain(heading(chapter.name,chapter.description) +
+    `<div class="toolbar"><button type="button" data-action="expand">Alle Kapitel öffnen</button><button type="button" data-action="collapse">Alle Kapitel schließen</button>${printButton}</div>` +
+    entries.map(learningCard).join(""));
+}
+
+function renderPractice() {
+  setMain(heading(...titles.praxis) + `<div class="toolbar">${printButton}</div>` +
+    practice.map((stage, index)=>`<details class="fold" id="praxis-${index}" ${index === 0 ? "open" : ""}><summary>Stufe ${index + 1} · ${esc(stage.title)}</summary>
+      <div class="fold-body"><p>${esc(stage.intro)}</p><div class="pane-columns"><div>${codeBlock(stage.code)}${outputBlock(stage.output)}</div>
+      <section><h3>Code im Ablauf erklärt</h3><ol class="steps">${stage.steps.map(([line, explanation])=>`<li>${inlineCode(line)}${esc(explanation)}</li>`).join("")}</ol></section></div></div></details>`).join("") +
+    `<details class="fold"><summary>Transferaufgaben mit Lösungsideen</summary><div class="fold-body">
+      <dl class="facts"><dt>Was ändert sich bei einem Artikel für genau 300 €?</dt><dd>Er erfüllt die Bedingung >= 300. Mit 10 % Rabatt kostet er 270,00 €. Prüfe zusätzlich einen Wert knapp unter 300.</dd>
+      <dt>Welche Ausgabe bleibt bei einer leeren Liste?</dt><dd>foreach führt keinen Durchlauf aus. Es erscheint nur „Gesamt: 0.00 €“.</dd>
+      <dt>Wie könntest du Berechnung und Ausgabe trennen?</dt><dd>Eine Methode kann die gerundeten Artikelwerte summieren und zurückgeben. Eine zweite Methode kann die formatierten Zeilen ausgeben. Beide können dieselbe BerechnePreis-Methode nutzen.</dd></dl></div></details>`);
+}
+
+function answer(q, includeExample = true) {
+  return `<div class="qanswer"><p><strong>Musterantwort</strong><br>${esc(q.a)}</p>
+    <p><strong>Erklärung</strong><br>${esc(q.e)}</p>
+    ${q.output ? outputBlock(q.output) : ""}
+    <p><strong>Merksatz</strong><br>${esc(q.m)}</p>
+    ${q.solution ? `<details class="fold"><summary>Vollständigen Lösungscode anzeigen</summary><div class="fold-body">${codeBlock(q.solution)}</div></details>` : ""}
+    ${includeExample ? relatedExample(q) : ""}</div>`;
+}
+
+function selectOption(value,label,current) {
+  return `<option value="${esc(value)}"${String(current) === String(value) ? " selected" : ""}>${esc(label)}</option>`;
+}
+
+function filters(view) {
+  const f = filterState[view];
+  return `<div class="toolbar" id="filters">
+    <label>Themengebiet<select data-filter="topic">${selectOption("","Alle Themen",f.topic)}
+      ${chapters.map(chapter=>`<optgroup label="${esc(chapter.name)}">${selectOption(chapter.group,"Ganzes Themengebiet",f.topic)}
+      ${topics.filter(t=>t.group===chapter.group).map(t=>selectOption(t.id,t.title,f.topic)).join("")}</optgroup>`).join("")}
+    </select></label>
+    <label>Schwierigkeit<select data-filter="level">${selectOption("","Alle Stufen",f.level)}${Object.entries(levels).map(([v,l])=>selectOption(v,l,f.level)).join("")}</select></label>
+    <label>Fragetyp<select data-filter="kind">${selectOption("","Alle Formate",f.kind)}${Object.entries(labels).map(([v,l])=>selectOption(v,l,f.kind)).join("")}</select></label>
+    ${view === "fragen" ? `<label>Fragen filtern<input type="search" data-filter="query" value="${esc(f.query)}" placeholder="z. B. Konstruktor"></label>${printButton}` : ""}</div>`;
+}
+
+function pool(view) {
+  const f = filterState[view];
+  return questions.filter(q => {
+    const topic = byTopic.get(q.topic);
+    return (!f.topic || f.topic === topic.group || f.topic === q.topic)
+      && (!f.level || Number(f.level) === q.level)
+      && (!f.kind || f.kind === q.kind)
+      && (!f.query || questionMatches(q, f.query));
+  });
+}
+
+function renderQuestions() {
+  setMain(heading(...titles.fragen) + filters("fragen") + '<div id="question-list"></div>');
+  renderQuestionList();
+}
+
+function renderQuestionList() {
+  const pageSize = 12;
+  const found = pool("fragen");
+  const pages = Math.max(1, Math.ceil(found.length / pageSize));
+  const f = filterState.fragen;
+  f.page = Math.min(f.page, pages);
+  const items = found.slice((f.page-1)*pageSize,f.page*pageSize);
+  document.getElementById("question-list").innerHTML = `<p class="mini" aria-live="polite">${found.length} ${found.length === 1 ? "Frage" : "Fragen"} gefunden${found.length ? ` · Seite ${f.page} von ${pages}` : ""}</p>` +
+    (items.length ? items.map(q=>`<details class="fold" id="question-${q.id}"><summary><span class="qhead"><span class="qmeta">${questionMeta(q)}</span>${esc(q.q)}</span></summary>
+      <div class="fold-body">${promptCode(q)}${q.options ? `<ul>${q.options.map(option=>`<li>${inlineCode(option)}</li>`).join("")}</ul>` : ""}${answer(q)}</div></details>`).join("") : '<p class="panel">Keine passenden Fragen. Ändere einen Filter oder den Suchbegriff.</p>') +
+    (pages > 1 ? `<div class="pager"><button type="button" data-action="previous" ${f.page===1?"disabled":""}>← Zurück</button><span class="mini">Seite ${f.page} / ${pages}</span>
+      <button type="button" data-action="next-page" ${f.page===pages?"disabled":""}>Weiter →</button></div>` : "");
+}
+
+function promptCode(q) {
+  if (!q.code) return "";
+  const label = q.kind === "error" ? "C# · Absichtlich fehlerhafter Code" : q.kind === "fill" ? "C# · Code mit Lücke" : "C# · Aufgabencode";
+  return codeBlock(q.code,label);
+}
+
+function nextQuestion() {
+  const available = pool("pruefung");
+  // Avoid immediate repeats whenever the filters leave room for a different question.
+  const recent = exam.recent.slice(0, Math.min(2, Math.max(0, available.length-1)));
+  const candidates = available.filter(question => !recent.includes(question.id));
+  const weights = candidates.map(({id}) => ({bad:8,part:5,good:1}[records[id]?.last] ?? 4));
+  let selection = Math.random() * weights.reduce((sum, weight)=>sum+weight,0);
+  const index = weights.findIndex(weight => (selection -= weight) < 0);
+  exam.question = candidates[index] ?? candidates[0] ?? null;
+  if (exam.question) exam.recent = [exam.question.id,...exam.recent.filter(id=>id!==exam.question.id)].slice(0,2);
+  exam.revealed = false;
+  exam.draft = "";
+  exam.selected = "";
+}
+
+function storageNotice() {
+  return storageAvailable ? "" : '<p class="note">Lokaler Speicher ist für diese Browseransicht nicht verfügbar. Bewertungen gelten bis zum Schließen oder Neuladen.</p>';
+}
+
+function renderExam() {
+  if (!exam.question || !pool("pruefung").includes(exam.question)) nextQuestion();
+  setMain(heading(...titles.pruefung) + filters("pruefung") + '<div id="exam-content"></div>');
+  renderExamQuestion();
+}
+
+function renderExamQuestion(focusId = null) {
+  const q = exam.question;
+  const count = pool("pruefung").length;
+  const node = document.getElementById("exam-content");
+  if (!q) {
+    node.innerHTML = '<p class="panel">Für diese Kombination gibt es keine Fragen. Erweitere einen der Filter.</p>';
+    return;
+  }
+  const input = q.kind === "choice"
+    ? `<fieldset class="choices"><legend>Deine Auswahl</legend>${q.options.map((option,i)=>`<label><input type="radio" name="choice" value="${i}" ${exam.selected === String(i) ? "checked" : ""}${exam.revealed?" disabled":""}> ${inlineCode(option)}</label>`).join("")}</fieldset>`
+    : `<div class="print-hide"><label for="draft">Deine Antwort <span class="mini">(optional)</span></label><textarea id="draft" ${exam.revealed?"readonly":""} placeholder="Antwort notieren oder laut erklären …">${esc(exam.draft)}</textarea></div>`;
+  let autoFeedback = "";
+  if (q.kind === "choice" && exam.selected !== "") autoFeedback = q.options[Number(exam.selected)] === q.a
+    ? "Deine Auswahl ist richtig." : "Deine Auswahl ist falsch. Vergleiche die Begründung.";
+  node.innerHTML = `<p class="mini">${count} ${count === 1 ? "verfügbare Frage" : "verfügbare Fragen"} · Unsichere Fragen werden häufiger gezogen.</p>
+    ${storageNotice()}<p class="feedback" aria-live="polite">${esc(exam.feedback)}</p>
+    <article class="panel exam">
+      <span class="qmeta">${questionMeta(q)}</span><h2 tabindex="-1" id="exam-question">${esc(q.q)}</h2>
+      ${promptCode(q)}${input}
+      <div class="actions"><button type="button" class="primary" data-action="reveal" ${exam.revealed?"hidden":""}>Antwort anzeigen</button>
+      <button type="button" data-action="skip">Frage überspringen</button></div>
+      ${exam.revealed ? `<div id="exam-answer" tabindex="-1">${autoFeedback ? `<p class="note">${esc(autoFeedback)}</p>` : ""}${answer(q)}</div>
+      <div class="rating print-hide"><p>Wie sicher war deine Antwort?</p><div class="actions">
+      <button type="button" data-score="good">Gewusst</button><button type="button" data-score="part">Teilweise gewusst</button><button type="button" data-score="bad">Nicht gewusst</button></div></div>` : ""}
+    </article>`;
+  if (focusId) document.getElementById(focusId)?.focus({preventScroll:focusId === "exam-question"});
+}
+
+function totalStats(source = questions) {
+  return source.reduce((stats, q) => {
+    const record = records[q.id];
+    if (record) {
+      stats.checked++;
+      stats.attempts += record.attempts;
+      stats[record.last]++;
+    }
+    return stats;
+  },{checked:0,attempts:0,good:0,part:0,bad:0});
+}
+
+function updateSide() {
+  const total = totalStats();
+  document.getElementById("side-progress").innerHTML = `<b>${total.good} / ${questions.length} gewusst</b>
+    <progress max="${questions.length}" value="${total.good}" aria-label="Fragen zuletzt gewusst"></progress>`;
+}
+
+function renderProgress() {
+  const stats = totalStats();
+  const chapterRows = chapters.map(chapter => {
+    const chapterQuestions = questions.filter(q=>chapterFor(q.topic) === chapter);
+    const s = totalStats(chapterQuestions);
+    return `<tr><th scope="row">${esc(chapter.name)}</th><td>${s.checked} / ${chapterQuestions.length}</td><td>${s.good}</td><td>${s.part}</td><td>${s.bad}</td></tr>`;
+  }).join("");
+  const difficult = questions.filter(q=>["part","bad"].includes(records[q.id]?.last));
+  const retryLinks = difficult.slice(0,12).map(q=>`<li><a class="sub-link" href="#fragen/${q.id}">${esc(q.q)}</a></li>`).join("");
+  setMain(heading(...titles.fortschritt) + `
+    ${storageNotice()}
+    <div class="metrics">
+      <div class="panel metric"><strong>${stats.checked} / ${questions.length}</strong>Fragen bewertet</div>
+      <div class="panel metric"><strong>${stats.good}</strong>Zuletzt gewusst</div>
+      <div class="panel metric"><strong>${stats.attempts}</strong>Gesamtversuche</div>
+    </div>
+    <section class="panel"><h2>Stand je Themengebiet</h2><div class="table-wrap"><table>
+    <thead><tr><th>Themengebiet</th><th>Bearbeitet</th><th>Gewusst</th><th>Teilweise</th><th>Nicht gewusst</th></tr></thead><tbody>${chapterRows}</tbody></table></div></section>
+    <div class="section-header"><h2>Zum Wiederholen</h2></div>
+    <div class="panel">${retryLinks ? `<p>${difficult.length} unsichere ${difficult.length===1?"Frage":"Fragen"}${difficult.length>12?" · Die ersten 12 als Direktlinks":""}</p><ul>${retryLinks}</ul>` : "<p>Hier erscheinen Fragen, die du als teilweise oder nicht gewusst bewertest.</p>"}
+    <div class="actions"><a class="btn primary" href="#pruefung">Zur Abfrage</a><button type="button" class="danger" data-action="reset" ${stats.checked ? "" : "disabled"}>Fortschritt zurücksetzen</button></div></div>`);
+}
+
+function renderCheat() {
+  const selections = ["wert","zuweisung","scope","konstanten","operatoren","parse","convert","aufbau","parameter","return","static","overload","optional","refout","klasse","objekt","getter","konstruktor","zugriff","poly","interface","abstrakt","array","list","loop","bed","main"];
+  setMain(heading(...titles.spickzettel) + `<div class="toolbar">${printButton}</div><div class="definition-grid">${selections.map(id=>{
+    const t=byTopic.get(id);
+    return `<article class="def"><a href="${topicLink(id)}">${esc(t.title)} →</a><p>${esc(t.body[7])}</p>${codeBlock(t.body[5],"Syntax · Ausschnitt")}</article>`;
+  }).join("")}</div>`);
+}
+
+function renderDiagrams() {
+  setMain(heading(...titles.grafiken) + `<div class="toolbar">${printButton}</div>`);
+  screen.append(document.getElementById("diagrams").content.cloneNode(true));
+  screen.querySelectorAll("code.syn").forEach(node => { node.innerHTML = highlight(node.textContent); });
+}
+
+function questionMatches(q, query) {
+  return matches(query,[q.q,q.a,q.e,q.code ?? "",byTopic.get(q.topic).title].join(" "));
+}
+
+function renderSearch() {
+  const query = search.value.trim();
+  const relatedTopics = topics.filter(t=>matches(query,[t.title,byChapter.get(t.group).name,...t.body,t.code].join(" ")));
+  const relatedQs = questions.filter(q=>questionMatches(q,query));
+  start.hidden = true;
+  screen.hidden = false;
+  setMain(heading("Suchergebnisse", `„${query}“ · ${relatedTopics.length} Lernkapitel und ${relatedQs.length} Fragen`) +
+    '<p class="mini" aria-live="polite">Öffne einen Treffer, um direkt zum passenden Inhalt zu springen.</p>' +
+    (relatedTopics.length ? `<h2>Lernkapitel</h2>${relatedTopics.map(t=>`<a class="panel search-result" href="${topicLink(t.id)}"><strong>${esc(t.title)} →</strong><p>${esc(t.body[0])}</p></a>`).join("")}` : "") +
+    (relatedQs.length ? `<h2>Dozentenfragen ${relatedQs.length>18 ? '(erste 18)' : ''}</h2>${relatedQs.slice(0,18).map(q=>`<a class="panel search-result" href="#fragen/${q.id}"><strong>${esc(q.q)} →</strong><p class="mini">${questionMeta(q)}</p></a>`).join("")}${relatedQs.length>18 ? '<button type="button" data-action="search-all">Alle passenden Fragen öffnen</button>' : ""}` : "") +
+    (!relatedTopics.length&&!relatedQs.length?'<p class="panel">Keine Treffer. Versuche einen anderen Fachbegriff.</p>':""));
+}
+
+function renderRoute({move = false} = {}) {
+  const [route, sub] = location.hash.slice(1).split("/");
+  currentRoute = byRoute.has(route) || Object.hasOwn(titles,route) ? route : "start";
+  const active = currentRoute;
+  search.value = "";
+  start.hidden = active !== "start";
+  screen.hidden = active === "start";
+  navigation.querySelectorAll("a").forEach(link=>{
+    if (link.hash === `#${active}`) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  });
+  const chapter = byRoute.get(active);
+  if (chapter) renderChapter(chapter);
+  if (active === "grafiken") renderDiagrams();
+  if (active === "praxis") renderPractice();
+  if (active === "pruefung") renderExam();
+  if (active === "fortschritt") renderProgress();
+  if (active === "spickzettel") renderCheat();
+  if (active === "fragen") {
+    const question = byQuestion.get(sub);
+    if (question) {
+      Object.assign(filterState.fragen,{topic:"",level:"",kind:"",query:"",page:Math.floor(questions.indexOf(question)/12)+1});
+    }
+    renderQuestions();
+  }
+  const target = chapter ? document.getElementById("topic-"+sub) : active === "fragen" ? document.getElementById("question-"+sub) : null;
+  if (target) target.open = true;
+  if (move && target) {
+    target.scrollIntoView({block:"start"});
+    target.querySelector("summary").focus({preventScroll:true});
+  } else if (move) {
+    window.scrollTo(0,0);
+    if (route) document.getElementById("inhalt").focus({preventScroll:true});
+  }
+}
+
+function runAction(action) {
+  if (action === "expand" || action === "collapse") {
+    screen.querySelectorAll('details[id^="topic-"]').forEach(d=>{d.open = action === "expand";});
+  }
+  if (action === "print") window.print();
+  if (action === "reveal") {
+    exam.revealed = true;
+    renderExamQuestion("exam-answer");
+  }
+  if (action === "skip") {
+    exam.feedback = "Frage übersprungen.";
+    nextQuestion();
+    renderExamQuestion("exam-question");
+  }
+  if (action === "previous" || action === "next-page") {
+    filterState.fragen.page += action === "previous" ? -1 : 1;
+    renderQuestionList();
+    const relative = document.querySelector('#question-list summary');
+    relative?.focus();
+  }
+  if (action === "reset" && window.confirm("Alle gespeicherten Bewertungen und Versuche für diese Lernseite löschen?")) {
+    records = {};
+    persist(true);
+    exam.feedback = "";
+    exam.recent = [];
+    exam.question = null;
+    updateSide();
+    renderProgress();
+    document.getElementById("inhalt").focus();
+  }
+  if (action === "search-all") {
+    Object.assign(filterState.fragen,{topic:"",level:"",kind:"",query:search.value.trim(),page:1});
+    if (location.hash === "#fragen") renderRoute({move:true});
+    else location.hash = "fragen";
+  }
+}
+
+screen.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.action) runAction(button.dataset.action);
+  if (button.dataset.score && exam.question && exam.revealed) {
+    const previous = records[exam.question.id];
+    records[exam.question.id] = {last:button.dataset.score,attempts:(previous?.attempts ?? 0)+1};
+    persist();
+    updateSide();
+    exam.feedback = "Bewertung erfasst. Nächste Frage.";
+    nextQuestion();
+    renderExamQuestion("exam-question");
+  }
+});
+
+screen.addEventListener("change", event => {
+  const field = event.target;
+  const key = field.dataset.filter;
+  if (key && key !== "query") {
+    filterState[currentRoute][key] = field.value;
+    if (currentRoute === "fragen") {
+      filterState.fragen.page = 1;
+      renderQuestionList();
+    }
+    if (currentRoute === "pruefung") {
+      exam.feedback = "";
+      nextQuestion();
+      renderExamQuestion();
+    }
+  }
+  if (field.name === "choice") exam.selected = field.value;
+});
+
+screen.addEventListener("input", event => {
+  if (event.target.id === "draft") exam.draft = event.target.value;
+  if (event.target.dataset.filter === "query") {
+    filterState.fragen.query = event.target.value;
+    filterState.fragen.page = 1;
+    renderQuestionList();
+  }
+});
+
+search.addEventListener("input", () => {
+  if (search.value.trim()) renderSearch();
+  else renderRoute();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.matches("input,textarea,select") && !event.target.isContentEditable) {
+    event.preventDefault();
+    focusRestoration = document.activeElement;
+    search.focus();
+  }
+  if (event.key === "Escape" && document.activeElement === search) {
+    if (search.value) renderRoute();
+    search.blur();
+    if (focusRestoration?.isConnected) focusRestoration.focus();
+    focusRestoration = null;
+  }
+});
+toggleNav.addEventListener("click", () => {
+  toggleNav.setAttribute("aria-expanded",String(navigation.classList.toggle("is-open")));
+});
+document.addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  if (link.classList.contains("skip")) {
+    event.preventDefault();
+    document.getElementById("inhalt").focus();
+    return;
+  }
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    renderRoute({move:true});
+  }
+  if (navigation.contains(link)) {
+    navigation.classList.remove("is-open");
+    toggleNav.setAttribute("aria-expanded","false");
+  }
+});
+window.addEventListener("hashchange", () => renderRoute({move:true}));
+
+let openedForPrint = [];
+window.addEventListener("beforeprint", () => {
+  const active = start.hidden ? screen : start;
+  openedForPrint = Array.from(active.querySelectorAll("details:not([open])"));
+  for (const detail of openedForPrint) detail.open = true;
+});
+window.addEventListener("afterprint", () => {
+  for (const detail of openedForPrint) detail.open = false;
+  openedForPrint = [];
+});
+
+loadRecords();
+renderStart();
+updateSide();
+renderRoute({move:Boolean(location.hash)});
+</script>
+</body>
+</html>
