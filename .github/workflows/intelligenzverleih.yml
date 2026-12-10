@@ -1,0 +1,47 @@
+name: Intelligenzverleih prüfen und auf STRATO deployen
+
+on:
+  pull_request:
+    paths:
+      - 'ai/**'
+      - 'tools/intelligenzverleih/**'
+      - 'tests/intelligenzverleih_browser.cjs'
+      - '.github/workflows/intelligenzverleih.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ai/**'
+      - 'tools/intelligenzverleih/**'
+      - 'tests/intelligenzverleih_browser.cjs'
+      - '.github/workflows/intelligenzverleih.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Seite neu bauen und mit dem eingecheckten Stand vergleichen
+        run: |
+          python3 tools/intelligenzverleih/build.py
+          git diff --exit-code -- ai
+          node --check ai/app.js
+      - name: Browsertests
+        env:
+          NODE_PATH: ${{ runner.temp }}/iv-browser/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/iv-browser" --no-package-lock playwright@1.62.1
+          node tests/support/install-chromium.cjs
+          node tests/intelligenzverleih_browser.cjs
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    uses: ./.github/workflows/deploy-strato.yml
+    secrets: inherit
