@@ -106,16 +106,19 @@ def build():
     total = sum(len(c[3]) for c in CATS)
     free = sum(1 for c in CATS for t in c[3] if t[1] < 2)
 
-    def face(w, s):
-        b = base64.b64encode((HERE / f"cormorant-garamond-latin-{w}-{s}.woff2").read_bytes()).decode()
-        return f"@font-face{{font-family:'Cormorant';font-weight:{w};font-style:{s};font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2')}}\n"
-    (OUT / "fonts.css").write_text(face(400,"normal") + face(600,"normal") + face(400,"italic"), encoding="utf-8")
+    def face(name, file, extra):
+        b = base64.b64encode((HERE / file).read_bytes()).decode()
+        return f"@font-face{{font-family:'{name}';{extra}font-style:normal;font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2')}}\n"
+    (OUT / "fonts.css").write_text(
+        face("Archivo", "archivo-latin-standard-normal.woff2", "font-weight:100 900;font-stretch:62% 125%;")
+        + face("Manrope", "manrope-latin-wght-normal.woff2", "font-weight:200 800;"), encoding="utf-8")
 
     page = (HERE / "template.tmpl").read_text(encoding="utf-8")
     ver = lambda f: hashlib.sha256((OUT / f).read_bytes()).hexdigest()[:10]
     for k, v in {"DRAWERS": "".join(drawers), "SECTIONS": "".join(sections), "INSP": insp,
                  "TOTAL": str(total), "FREE": str(free), "CATS": str(len(CATS)),
-                 "VCSS": ver("style.css"), "VJS": ver("app.js")}.items():
+                 "VCSS": ver("style.css"), "VJS": ver("app.js"), "VFONT": ver("fonts.css"),
+                 "VQUER": ver("labor.webp"), "VHOCH": ver("labor-hoch.webp")}.items():
         page = page.replace("{{" + k + "}}", v)
     assert "{{" not in page
     (OUT / "index.html").write_text(page, encoding="utf-8")

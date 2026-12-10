@@ -246,6 +246,7 @@ cards.forEach(c => c.addEventListener('pointermove', e => {
 
 /* ---------- Scrollen: Parallax, Restintelligenz ---------- */
 const STATES = [[100, 'Eigenständiges Denken möglich'], [75, 'Erste Anzeichen von Bequemlichkeit'], [50, 'Promptabhängigkeit festgestellt'], [25, 'Kompetenz erfolgreich ausgelagert'], [0, 'Vollständig digitalisiert']];
+const hero = $('.hero'), scene = $('.scene'), herotext = $('.herotext');
 const orbs = $$('.orb'), dock = $('.dock'), top_ = $('.totop');
 const meter = $('.meter'), meterNum = $('.meterhead b'), meterFill = $('.meterbar i'), meterText = $('.meter small');
 const cv = $('.sky canvas'), cx = cv.getContext('2d');
@@ -262,7 +263,8 @@ function draw() {
   meterNum.textContent = rest + ' %'; meterFill.style.width = rest + '%'; meter.setAttribute('aria-valuenow', rest);
   meterText.textContent = STATES.find(s => rest >= s[0])[1];
   bar.classList.toggle('stuck', bar.getBoundingClientRect().top < 1);
-  dock.classList.toggle('show', y > 160); top_.classList.toggle('show', y > 300);
+  dock.classList.toggle('show', y > H * .6); top_.classList.toggle('show', y > 300);
+  if (!calm && y < hero.offsetHeight) { scene.style.transform = `translate3d(0,${y * .3}px,0)`; herotext.style.opacity = Math.max(0, 1 - y / (hero.offsetHeight * .75)); }
   if (!ended && max > 200 && y > max - 60 && $('#theend').getBoundingClientRect().bottom < H + 40 && filter === 'all' && !query) {
     ended = true; unlock('ende'); toast(pick(END), 'Ende erreicht');
   }
@@ -296,6 +298,58 @@ runner.addEventListener('click', () => {
   toast('Download fehlgeschlagen: Auf diesem Gerät wurde kein Platz für Kompetenz gefunden.', 'Fehler 418');
   runner.style.transform = ''; runner.textContent = 'Nochmal versuchen (zwecklos)'; flights = 0;
 });
+
+/* ---------- Dampf: wird laufend berechnet, kein Videoloop, kein Neustart ---------- */
+(() => {
+  const el = $('.steamfx'), gl = el.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+  if (!gl) return;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v; uniform float t;
+float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+float strand(float x,float y,float k,float f,float w,float ph){
+  vec2 q=vec2(x*4.+k*7.,y*3.2-t*.42-k);
+  float c=.5+y*(k*.13+.06)+y*(.12*sin(y*f-t*w+ph)+.055*sin(y*f*2.3-t*w*1.7+ph*2.))+(fbm(q)-.47)*.3*y;
+  float d=(x-c)/(.022+.085*y);
+  return exp(-d*d)*smoothstep(.22,.72,fbm(vec2(x*5.+k*3.,y*3.8-t*.58+k*5.)));
+}
+void main(){
+  float y=v.y, x=v.x;
+  float a=strand(x,y,0.,7.5,1.15,0.)+.8*strand(x,y,-1.,9.5,1.47,2.4)+.65*strand(x,y,1.,6.,.9,4.4);
+  float hz=(x-.5-.1*y)/(.1+.22*y);
+  a+=.28*exp(-hz*hz)*smoothstep(.35,.75,fbm(vec2(x*4.,y*3.-t*.5)));
+  a*=smoothstep(0.,.12,y)*(1.-smoothstep(.4,.97,y));
+  a*=smoothstep(0.,.1,x)*(1.-smoothstep(.9,1.,x));
+  a=clamp(a*.5,0.,.42);
+  gl_FragColor=vec4(vec3(.92,.87,.8)*a,a);
+}`));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const p = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+  const t = gl.getUniformLocation(pr, 't');
+  let on = true, last = 0;
+  const frame = ms => {
+    const d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(el.clientWidth * d), h = Math.round(el.clientHeight * d);
+    if (el.width !== w || el.height !== h) { el.width = w; el.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform1f(t, ms / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  if (calm) { frame(7000); addEventListener('resize', () => frame(7000)); return; }
+  const loop = ms => { if (!on) return; if (ms - last > 30) { frame(ms); last = ms; } requestAnimationFrame(loop); };
+  new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(loop); }).observe(el);
+  requestAnimationFrame(loop);
+})();
 
 /* ---------- Kleinigkeiten ---------- */
 let pokes = 0;
@@ -332,5 +386,9 @@ if (!seen && !calm) {
 }
 
 renderFavs(); renderAch(); lent(); apply(); size();
-if (new Date().getHours() < 5) setTimeout(() => unlock('nacht'), 2500);
+// Nachtschicht erst melden, wenn niemand mehr das Titelbild ansieht
+if (new Date().getHours() < 5) addEventListener('scroll', function night() {
+  if (scrollY < innerHeight * .6) return;
+  removeEventListener('scroll', night); unlock('nacht');
+}, { passive: true });
 })();
