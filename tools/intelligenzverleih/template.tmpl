@@ -15,21 +15,15 @@
 <header class="hero" id="top">
   <div class="stage">
   <div class="scene">
-    <svg viewBox="34 0 1638 941" role="img" aria-label="Willi Gering lehnt im Ledersessel eines Zukunftslabors und hält einen Becher. Eine Roboterfrau schenkt ihm Kaffee ein, davor schwebt ein leuchtendes Gehirn.">
-      <image class="layer" data-depth="0.08" data-mouse="-10" href="raum.webp" x="-22" y="-14" width="1716" height="966"/>
-      <image href="roboter.webp" x="645" y="-17" width="450" height="450"/>
-      <image href="willi.webp" x="0" y="0" width="1672" height="941"/>
-      <g class="pour">
-        <path class="coffee" d="M930 255Q957 268 958 375"/>
-        <path class="gleam" d="M930 255Q957 268 958 375"/>
-        <ellipse class="splash" cx="958" cy="374" rx="9" ry="2.5"/>
-        <path class="steam s1" d="M978 362c-16-22 14-34 0-58s6-34 2-48"/>
-        <path class="steam s2" d="M1000 364c14-20-12-36 2-56s-8-30 0-44"/>
-        <path class="steam s3" d="M940 366c-14-16 6-30-6-46"/>
-      </g>
-      <image href="tisch.webp" x="0" y="800" width="1672" height="141"/>
-      <image class="layer brain" data-depth="0" data-mouse="6" href="gehirn.webp" x="397" y="273" width="738" height="738"/>
-    </svg>
+    <div class="shot">
+      <img src="labor.webp" width="1672" height="941" fetchpriority="high" alt="Willi Gering lehnt im Ledersessel eines Zukunftslabors, ein Roboter gießt ihm Kaffee in den Becher, davor schwebt ein leuchtendes Gehirn.">
+      <i class="glow" aria-hidden="true"></i>
+      <svg viewBox="0 0 1672 941" aria-hidden="true">
+        <path class="gleam" d="M913 349C934 362 943 393 946 431"/>
+        <path class="steam s1" d="M966 424c-14-20 16-34 4-58s8-32 4-48"/>
+        <path class="steam s2" d="M988 424c16-18-10-34 4-54s-6-28 2-42"/>
+      </svg>
+    </div>
   </div>
   <div class="herotext">
     <button class="eyebrow" id="eyebrow" type="button"><img src="gd.webp" alt="" width="372" height="207"><span>Gering Digital</span></button>
@@ -45,42 +39,26 @@
     <p class="lent" title="Gezählt hat niemand. Jedes Werkzeug, das du öffnest, zählt aber wirklich dazu."><b id="lent">8.742</b> verliehene Intelligenzen <small>frei erfunden</small></p>
   </div>
   </div>
-  <p class="saying" id="saying">Leih dir, was du gerade brauchst: Ideen, Analysen, Lösungen, Perspektiven – künstlich, schnell und überraschend nützlich.</p>
-  <div class="herosearch">
-    <div class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" class="q" placeholder="Was kannst du heute nicht?" aria-label="Werkzeuge durchsuchen" autocomplete="off">
-      <button type="button" class="chip gold" data-f="0" aria-pressed="false" title="Nur kostenlose Werkzeuge">Für Lau</button>
-      <button type="button" class="chip" data-f="2" aria-pressed="false" title="Nur Werkzeuge mit Gratis-Stufe (Freemium)">Der erste Fehler ist kostenlos</button>
-    </div>
-  </div>
-  <nav class="drawers" aria-label="Schubladen">{{DRAWERS}}</nav>
-  <div class="heroline">
-    <span>Mit künstlicher Intelligenz und natürlicher Ahnungslosigkeit erstellt.</span>
-    <i aria-hidden="true">✦</i>
-    <button type="button" class="think">Selbst denken <small>(optional)</small></button>
-  </div>
 </header>
 
-<div class="bar" inert>
+<main id="werkzeuge" tabindex="-1">
+<div class="bar">
   <div class="tools">
     <input type="search" class="q" placeholder="Was kannst du heute nicht?" aria-label="Werkzeuge durchsuchen" autocomplete="off">
-    <button type="button" data-f="all" aria-pressed="true">Alles<small>jede Preisstufe</small></button>
-    <button type="button" data-f="0" aria-pressed="false">Für Lau<small>kostenlos</small></button>
-    <button type="button" data-f="1" aria-pressed="false">Für Lau, Hirn extra<small>KI-Zugang nötig</small></button>
-    <button type="button" data-f="2" aria-pressed="false">Erster Fehler gratis<small>Freemium</small></button>
-    <button type="button" data-f="3" aria-pressed="false">Kompetenz kostet<small>kostenpflichtig</small></button>
-    <button type="button" data-f="fav" aria-pressed="false">Irgendwann ★ <b class="favcount">0</b><small>Merkliste</small></button>
+    <button type="button" data-f="all" aria-pressed="true" title="jede Preisstufe">Alles</button>
+    <button type="button" data-f="0" aria-pressed="false" title="kostenlos">Für Lau</button>
+    <button type="button" data-f="1" aria-pressed="false" title="Kostenlos, aber KI-Zugang nötig">Für Lau, Hirn extra</button>
+    <button type="button" data-f="2" aria-pressed="false" title="Freemium">Erster Fehler gratis</button>
+    <button type="button" data-f="3" aria-pressed="false" title="kostenpflichtig">Kompetenz kostet</button>
+    <button type="button" data-f="fav" aria-pressed="false" title="Merkliste">★ <b class="favcount">0</b></button>
   </div>
-  <nav aria-label="Kategorien">{{NAV}}</nav>
-  <div class="progress"></div>
+  <nav class="drawers" aria-label="Schubladen">{{DRAWERS}}<a class="chipx" href="#inspiration" title="Inspiration &amp; Techniken">Abschreiben für Fortgeschrittene</a><a class="chipx" href="#alle">Alle Schubladen</a></nav>
 </div>
-
-<main id="werkzeuge" tabindex="-1">
 <div class="overview">
-  <h2 class="viewtitle">Das gesamte Ausmaß der Ahnungslosigkeit</h2>
+  <h2 class="viewtitle" hidden></h2>
   <p class="count" role="status" aria-live="polite"></p>
-  <button type="button" class="reset" hidden>Noch mal von vorne. War ja klar. <small>Filter zurücksetzen</small></button>
+  <button type="button" class="reset" hidden>Noch mal von vorne. War ja klar.</button>
+  <p class="saying" id="saying">Leih dir, was du gerade brauchst: Ideen, Analysen, Lösungen, Perspektiven – künstlich, schnell und überraschend nützlich.</p>
 </div>
 {{SECTIONS}}
 <div class="empty" hidden><p class="emptytext">Selbst die KI weiß nicht, was du willst.</p><button type="button" class="reset">Noch mal von vorne. War ja klar. <small>Filter zurücksetzen</small></button></div>
@@ -118,6 +96,11 @@
 <button type="button" class="totop" aria-label="Zurück auf Anfang. Hat ja gut funktioniert. (Nach oben)"><span>Zurück auf Anfang. Hat ja gut funktioniert.</span>↑</button>
 <div class="toasts" aria-live="polite"></div>
 
+<dialog class="box" id="toolbox" aria-labelledby="tooltitle">
+  <h2 id="tooltitle"></h2>
+  <div class="toolbody"></div>
+  <div class="boxactions"><button type="button" class="close">Schließen</button></div>
+</dialog>
 <dialog class="box" id="thinkbox" aria-labelledby="thinktitle">
   <h2 id="thinktitle">Warnung: Ungewohnte Tätigkeit erkannt.</h2>
   <p class="thinktext">Eigenständiges Denken kann zu Erkenntnissen, Anstrengung und unerwarteter Verantwortung führen.</p>

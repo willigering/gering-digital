@@ -126,66 +126,92 @@ $$('[data-think]', thinkbox).forEach(b => b.addEventListener('click', () => {
   } else {
     unlock('delegiert'); thinkbox.close();
     toast('Vernünftig. Hier sind die zuständigen Ersatzgehirne.');
-    reset(); $('#modelle').scrollIntoView();
+    filter = 'all'; show('modelle'); jump();
   }
 }));
 thinkbox.addEventListener('click', e => { if (e.target === thinkbox) thinkbox.close(); });
 
-/* ---------- Suche, Filter, Merkliste ---------- */
-const cards = $$('.card'), inputs = $$('.q');
+/* ---------- Schubladen, Suche, Filter ---------- */
+const cards = $$('.card'), q = $('.q'), sections = $$('main .cat'), chips = $$('.drawers a'), bar = $('.bar');
 const TITLES = {
- all: 'Das gesamte Ausmaß der Ahnungslosigkeit', 0: 'Für Lau. Genau dein Budget.', 1: 'Für Lau. Die KI zahlst du selbst.',
+ all: 'Quer durch alle Schubladen', 0: 'Für Lau. Genau dein Budget.', 1: 'Für Lau. Die KI zahlst du selbst.',
  2: 'Der erste Fehler ist kostenlos.', 3: 'Kompetenz hat ihren Preis.', fav: 'Werkzeuge, die du irgendwann ganz bestimmt benutzen wirst.'
 };
-let filter = 'all', query = '', emptyTimer;
+const FIRST = sections[0].id;
+const valid = id => id === 'alle' || sections.some(s => s.id === id);
+let filter = 'all', query = '', cat = valid(location.hash.slice(1)) ? location.hash.slice(1) : FIRST, emptyTimer, stay;
 const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ');
 function apply() {
   const words = norm(query).split(' ').filter(Boolean);
+  const global = words.length > 0 || filter === 'fav';   // Suche und Merkliste gehen über alle Schubladen
+  const matches = c => (filter === 'all' || (filter === 'fav' ? store.favs.includes(c.dataset.id) : c.dataset.tier === filter))
+    && words.every(w => c.dataset.q.includes(w));
   let n = 0;
-  for (const c of cards) {
-    const ok = (filter === 'all' || (filter === 'fav' ? store.favs.includes(c.dataset.id) : c.dataset.tier === filter))
-      && words.every(w => c.dataset.q.includes(w));
-    c.hidden = !ok;
-    if (ok) { n++; if (filter !== 'all' || words.length) c.classList.add('in'); }
+  for (const s of sections) {
+    if (s.id === 'inspiration') { s.hidden = global || filter !== 'all' || !(cat === 'inspiration' || cat === 'alle'); continue; }
+    const here = global || cat === 'alle' || cat === s.id;
+    let found = 0;
+    for (const c of $$('.card', s)) {
+      const ok = matches(c);
+      if (ok) found++;
+      c.hidden = !(ok && here);
+    }
+    s.hidden = !here || !found;
+    if (here) n += found;
+    const chip = $(`.drawers a[href="#${s.id}"]`);
+    $('b', chip).textContent = found; chip.classList.toggle('leer', !found);
   }
-  $$('.group').forEach(g => g.hidden = !$('.card:not([hidden])', g));
-  $$('main .cat:not(#inspiration)').forEach(s => s.hidden = !$('.card:not([hidden])', s));
-  const active = filter !== 'all' || words.length > 0;
-  $('#inspiration').hidden = active;
-  $('.empty').hidden = n > 0;
-  $('.emptytext').textContent = filter === 'fav' && !store.favs.length
-    ? 'Noch nichts gemerkt. Nicht mal Vorsätze.' : 'Selbst die KI weiß nicht, was du willst.';
-  $('.viewtitle').textContent = TITLES[filter];
+  chips.forEach(a => a.toggleAttribute('aria-current', !global && a.hash === '#' + cat));
+  $('.empty').hidden = n > 0 || (!global && cat === 'inspiration' && filter === 'all');
+  $('.emptytext').textContent = filter === 'fav' && !store.favs.length ? 'Noch nichts gemerkt. Nicht mal Vorsätze.'
+    : global ? 'Selbst die KI weiß nicht, was du willst.' : 'In dieser Schublade ist dafür nichts. Probier „Alle Schubladen“.';
+  const title = $('.viewtitle');
+  title.hidden = !global && cat !== 'alle'; title.textContent = TITLES[filter];
   $('.count').textContent = `${n} von ${cards.length} Werkzeugen`;
-  $('.overview .reset').hidden = !active || !n;
+  $('.overview .reset').hidden = filter === 'all' && !words.length;
   $$('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter));
   clearTimeout(emptyTimer);
   if (!n && words.length) emptyTimer = setTimeout(() => unlock('leer'), 900);
   tick();
 }
 const jump = () => $('#werkzeuge').scrollIntoView();
+const jumpUp = () => { if ($('#werkzeuge').getBoundingClientRect().top < 0) jump(); };
 function setFilter(f) { filter = f; if (f === '0') unlock('sparfuchs'); apply(); }
-function reset() { filter = 'all'; query = ''; inputs.forEach(i => i.value = ''); apply(); }
-$$('[data-f]').forEach(b => b.addEventListener('click', () => {
-  setFilter(b.classList.contains('chip') && filter === b.dataset.f ? 'all' : b.dataset.f); jump();
-}));
-inputs.forEach(i => {
-  i.addEventListener('input', () => {
-    query = i.value; inputs.forEach(o => { if (o !== i) o.value = i.value; });
-    apply();
-    if (query.trim() === '42') { unlock('antwort'); toast('Die Antwort. Nur die Frage fehlt noch.'); }
-    if (i.closest('.bar') && $('#werkzeuge').getBoundingClientRect().top < 0) jump();
-  });
-  i.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); jump(); inputs[1].focus({ preventScroll: true }); }
-    if (e.key === 'Escape') { query = ''; inputs.forEach(o => o.value = ''); apply(); }
-  });
+function reset() { filter = 'all'; query = ''; q.value = ''; apply(); }
+function show(id) {
+  cat = id; query = ''; q.value = ''; apply();
+  history.replaceState(null, '', '#' + id);
+  const a = chips.find(x => x.hash === '#' + id), nav = a.parentElement;
+  nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' });
+  clearTimeout(stay);
+  if (id !== 'alle' && id !== 'inspiration') stay = setTimeout(() => {
+    if (!store.cats.includes(id)) { store.cats.push(id); save(); }
+    if (store.cats.length >= 5) unlock('faecher');
+  }, 800);
+}
+$$('[data-f]').forEach(b => b.addEventListener('click', () => { setFilter(b.dataset.f); jumpUp(); }));
+chips.forEach(a => a.addEventListener('click', e => { e.preventDefault(); show(a.hash.slice(1)); jumpUp(); }));
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (valid(id)) { show(id); jump(); } });
+q.addEventListener('input', () => {
+  query = q.value; apply(); jumpUp();
+  if (query.trim() === '42') { unlock('antwort'); toast('Die Antwort. Nur die Frage fehlt noch.'); }
 });
-$$('.reset').forEach(b => b.addEventListener('click', () => { reset(); jump(); }));
-// Sprunglinks zu Schubladen: erst Filter lösen, sonst ist das Ziel unsichtbar.
-$$('.drawer, .bar nav a').forEach(a => a.addEventListener('click', () => {
-  const t = $(a.hash); if (t && t.hidden) reset();
+q.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); jump(); }
+  if (e.key === 'Escape') { query = ''; q.value = ''; apply(); }
+});
+$$('.reset').forEach(b => b.addEventListener('click', () => { reset(); jumpUp(); }));
+
+/* ---------- Details zu einem Werkzeug ---------- */
+const toolbox = $('#toolbox');
+cards.forEach(c => $('.info', c).addEventListener('click', () => {
+  $('#tooltitle').textContent = $('h3', c).textContent;
+  $('.toolbody').replaceChildren($('template', c).content.cloneNode(true));
+  hint($('.toolbody'));
+  toolbox.showModal();
 }));
+$('.close', toolbox).addEventListener('click', () => toolbox.close());
+toolbox.addEventListener('click', e => { if (e.target === toolbox) toolbox.close(); });
 
 function renderFavs() {
   $$('.fav').forEach(b => b.setAttribute('aria-pressed', store.favs.includes(b.dataset.fav)));
@@ -212,37 +238,15 @@ function opened(e) {
 document.addEventListener('click', opened);
 document.addEventListener('auxclick', opened);
 
-/* ---------- Einblenden, Lichtschein, Kategorien ---------- */
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px' });
-  cards.forEach(c => io.observe(c));
-} else cards.forEach(c => c.classList.add('in'));
+/* ---------- Lichtschein ---------- */
 cards.forEach(c => c.addEventListener('pointermove', e => {
   const r = c.getBoundingClientRect();
   c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
 }));
 
-const links = $$('.bar nav a'), cats = $$('main .cat');
-let current = null, stay;
-function spy() {
-  const mid = innerHeight * .4;
-  const now = cats.find(s => { if (s.hidden) return false; const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }) || null;
-  if (now === current) return;
-  current = now; clearTimeout(stay);
-  links.forEach(a => {
-    const on = !!now && a.hash === '#' + now.id; a.classList.toggle('on', on);
-    if (on) a.parentElement.scrollTo({ left: a.offsetLeft - a.parentElement.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' });
-  });
-  // "besucht" heißt: nicht nur vorbeigerauscht
-  if (now && now.id !== 'inspiration') stay = setTimeout(() => {
-    if (!store.cats.includes(now.id)) { store.cats.push(now.id); save(); }
-    if (store.cats.length >= 5) unlock('faecher');
-  }, 1200);
-}
-
 /* ---------- Scrollen: Parallax, Restintelligenz ---------- */
 const STATES = [[100, 'Eigenständiges Denken möglich'], [75, 'Erste Anzeichen von Bequemlichkeit'], [50, 'Promptabhängigkeit festgestellt'], [25, 'Kompetenz erfolgreich ausgelagert'], [0, 'Vollständig digitalisiert']];
-const layers = $$('.layer'), orbs = $$('.orb'), prog = $('.progress'), bar = $('.bar'), dock = $('.dock'), top_ = $('.totop');
+const orbs = $$('.orb'), dock = $('.dock'), top_ = $('.totop');
 const meter = $('.meter'), meterNum = $('.meterhead b'), meterFill = $('.meterbar i'), meterText = $('.meter small');
 const cv = $('.sky canvas'), cx = cv.getContext('2d');
 let W, H, dust = [], mx = 0, my = 0, queued = false, ended = false;
@@ -254,22 +258,15 @@ function draw() {
     cx.fillStyle = `rgba(240,220,174,${.12 + p.z * .45})`; cx.beginPath(); cx.arc(p.x + mx * p.z * 14, py + my * p.z * 14, p.z * 1.4, 0, 7); cx.fill();
   }
   const max = Math.max(1, document.documentElement.scrollHeight - H), done = Math.min(1, Math.max(0, y / max));
-  prog.style.width = done * 100 + '%';
   const rest = Math.round((1 - done) * 100);
   meterNum.textContent = rest + ' %'; meterFill.style.width = rest + '%'; meter.setAttribute('aria-valuenow', rest);
   meterText.textContent = STATES.find(s => rest >= s[0])[1];
-  const past = $('#werkzeuge').getBoundingClientRect().top < 160;
-  bar.classList.toggle('show', past); bar.inert = !past;
-  dock.classList.toggle('show', y > 160); top_.classList.toggle('show', y > H * .8);
-  if (!ended && y > H && $('#theend').getBoundingClientRect().bottom < H + 40 && filter === 'all' && !query) {
+  bar.classList.toggle('stuck', bar.getBoundingClientRect().top < 1);
+  dock.classList.toggle('show', y > 160); top_.classList.toggle('show', y > 300);
+  if (!ended && max > 200 && y > max - 60 && $('#theend').getBoundingClientRect().bottom < H + 40 && filter === 'all' && !query) {
     ended = true; unlock('ende'); toast(pick(END), 'Ende erreicht');
   }
-  spy();
   if (calm) return;
-  const h = $('.hero').offsetHeight;
-  if (y < h) {
-    layers.forEach(l => { const m = +l.dataset.mouse; l.style.transform = `translate3d(${mx * m}px,${y * l.dataset.depth + my * m}px,0)`; });
-  }
   orbs.forEach(o => o.style.transform = `translate3d(0,${y * o.dataset.speed * .5}px,0)`);
 }
 function tick() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
@@ -306,13 +303,15 @@ $('#eyebrow').addEventListener('click', () => { if (++pokes === 5) unlock('neugi
 const hints = { '.badge.t0': 'Wirklich kostenlos. Verdächtig, aber wahr.', '.badge.t1': 'Das Werkzeug ist gratis. Das Gehirn dahinter nicht.',
   '.badge.t2': 'Die ersten Schritte sind frei. Dann kommt die Rechnung.', '.badge.t3': 'Hier endet die Großzügigkeit.',
   '.art.off': 'Funktioniert sogar, wenn das Internet streikt. Du vermutlich nicht.', '.art.web': 'Läuft auf fremden Rechnern. Wie dein Plan.' };
-for (const [sel, text] of Object.entries(hints)) $$(sel).forEach(el => el.title = text);
+function hint(root) { for (const [sel, text] of Object.entries(hints)) $$(sel, root).forEach(el => el.title = el.dataset.long ? `${el.dataset.long}. ${text}` : text); }
+hint(document);
 
 addEventListener('error', e => {
   if (e.target && e.target.classList && e.target.classList.contains('logo')) {
     const tile = e.target.parentElement; tile.classList.add('ohne'); tile.title = 'Das hätte eine KI besser hinbekommen.'; e.target.remove();
   } else if (e.message) toast('Das hätte eine KI besser hinbekommen.', 'Fehler beim Laden');
 }, true);
+$$('.card p').forEach(p => p.title = p.textContent);
 $$('img.logo').forEach(i => { if (i.complete && i.src && !i.naturalWidth && i.loading !== 'lazy') { i.parentElement.classList.add('ohne'); i.remove(); } });
 
 // gelegentliche Systemmeldung: höchstens drei pro Besuch, nie über einem Dialog

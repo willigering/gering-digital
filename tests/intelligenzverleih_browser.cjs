@@ -29,13 +29,14 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     const { context, page } = await open({ viewport: { width: w, height: h } });
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(await overflow() <= 0, name + ': horizontaler Überlauf');
-    assert.equal(await visible(page), 113);
+    assert.equal(await visible(page), 10, 'Start zeigt nur eine Schublade');
     assert.equal(await page.locator('.drawer').count(), 14);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight) < (w > 1100 ? 2.4 : 4.5) * h, name + ': Seite zu lang');
     assert.deepEqual(await page.locator('.stats b').allTextContents(), ['113', '14', '88']);
     if (shots) await page.screenshot({ path: `${shots}/${name}-start.png` });
 
     // Suche: sachliche und humorvolle Kategorienamen
-    const q = page.locator('.hero .q');
+    const q = page.locator('.bar .q');
     for (const term of ['Betreutes Coden', 'Agenten & Coding', 'programmierung', 'Hollywood', 'videogenerierung', 'blender']) {
       await q.fill(term);
       if (term !== 'blender') assert.ok(await visible(page) > 0, 'keine Treffer für ' + term);
@@ -43,14 +44,20 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     await q.fill('xyzzy-gibt-es-nicht');
     assert.equal(await visible(page), 0);
     assert.equal(await page.locator('.empty').isVisible(), true);
-    await page.locator('.empty .reset').click();
+    await page.locator('.overview .reset').click();
+    assert.equal(await visible(page), 10);
+    await page.locator('.drawers a[href="#alle"]').click();
     assert.equal(await visible(page), 113);
 
+    // Details-Dialog
+    await page.locator('.card:not([hidden]) .info').first().click();
+    assert.equal(await page.locator('#toolbox').isVisible(), true);
+    assert.ok(await page.locator('#toolbox .go').getAttribute('href'));
+    await page.locator('#toolbox .close').click();
+
     // Preisfilter
-    await page.locator('.chip[data-f="0"]').click();
+    await page.locator('.bar [data-f="0"]').click();
     assert.equal(await page.locator('.card:not([hidden]):not([data-tier="0"])').count(), 0);
-    await page.waitForTimeout(1500);
-    await page.waitForTimeout(600);
     const counts = [];
     for (const f of ['0', '1', '2', '3']) {
       await page.locator(`.bar [data-f="${f}"]`).click();
@@ -68,9 +75,10 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
     assert.equal(await page.locator('.fav[aria-pressed="true"]').count(), 1);
     await page.evaluate(() => document.getElementById('werkzeuge').scrollIntoView());
-    await page.locator('.bar.show [data-f="fav"]').click();
+    await page.locator('.bar [data-f="fav"]').click();
     assert.equal(await visible(page), 1);
     await page.locator('.bar [data-f="all"]').click();
+    await page.locator('.drawers a[href="#alle"]').click();
 
     // Werkzeuge öffnen -> Erfolge
     for (let i = 0; i < 25; i++) {
@@ -82,9 +90,9 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     }
     await page.evaluate(() => { const a = document.querySelector('[data-ki="1"]'); a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click(); });
     assert.equal(await page.locator('#lent').textContent(), '8.767');
-    assert.equal(await page.evaluate(() => Promise.all([...document.querySelectorAll('.scene image')].map(i => new Promise(done => {
-      const img = new Image(); img.onload = () => done(true); img.onerror = () => done(false); img.src = new URL(i.getAttribute('href'), location.href);
-    }))).then(all => all.length === 5 && all.every(Boolean))), true, 'Bildebene fehlt');
+    assert.equal(await page.evaluate(() => Promise.all([...document.querySelectorAll('.shot img')].map(i => new Promise(done => {
+      const img = new Image(); img.onload = () => done(true); img.onerror = () => done(false); img.src = i.src;
+    }))).then(all => all.length === 1 && all.every(Boolean))), true, 'Bildebene fehlt');
     for (const id of ['zehn', 'darsteller', 'betreut', 'merken']) assert.ok((await unlocked(page)).includes(id), id);
 
     // Selbst denken
@@ -99,8 +107,8 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
 
     // 5 Kategorien besuchen
     for (const id of ['animation', 'video', 'audio', 'engine', 'art']) {
-      await page.evaluate(id => document.getElementById(id).scrollIntoView({ behavior: 'instant' }), id);
-      await page.waitForTimeout(1500);
+      await page.locator(`.drawers a[href="#${id}"]`).click();
+      await page.waitForTimeout(1000);
     }
     assert.ok((await unlocked(page)).includes('faecher'), 'faecher');
     assert.ok(await overflow() <= 0);
@@ -127,7 +135,7 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
 
   // Reduzierte Bewegung: kein Ladebildschirm, Karten sofort sichtbar, Button bleibt stehen
   const { context, page } = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
-  assert.equal(await page.locator('.card').first().evaluate(e => getComputedStyle(e).opacity), '1');
+  assert.equal(await page.locator('.card').first().isVisible(), true);
   await page.locator('.runner').hover();
   assert.equal(await page.locator('.runner').evaluate(e => e.style.transform), '');
   await context.close();
