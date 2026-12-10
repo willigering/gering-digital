@@ -69,7 +69,9 @@ def card(t, cid, search_cat):
     cls = "web" if name in WEB else "off" if name in OFFLINE else "dl"
     s = slug(name)
     ki = int(tier == 1 or cid in KI_KATEGORIEN or name in WEB)
-    mark = f'<span class="mark">{E(name)}</span>'
+    words = re.findall(r"[A-Za-z0-9]+", name)
+    mark = f'<span class="mark">{E((words[0][0] + words[1][0]) if len(words) > 1 else name[:2])}</span>'
+    short = ("Gratis", "Gratis + KI", "Freemium", "Kostet")[tier]
     if (OUT / "logos" / f"{s}.webp").exists():
         tile, ohne = f'<img class="logo" loading="lazy" decoding="async" alt="" width="480" height="480" src="logos/{s}.webp">' + mark, ""
     else:
@@ -80,31 +82,26 @@ def card(t, cid, search_cat):
     return f'''<article class="card" data-id="{s}" data-tier="{tier}" data-q="{E(q)}">
 <a class="tile{ohne}" {out} tabindex="-1" aria-hidden="true">{tile}</a>
 <button class="fav" type="button" data-fav="{s}" aria-pressed="false" aria-label="{E(name)} merken" title="Merken. Benutzen kannst du es später.">★</button>
-<div class="body"><div class="badges"><span class="badge t{tier}">{TIERS[tier]}</span><span class="art {cls}">{art}</span></div>
-<h3><a {out}>{E(name)}</a></h3>
+<button class="info" type="button" aria-label="Details zu {E(name)}" title="Details">i</button>
+<div class="body"><h3><a {out}>{E(name)}</a></h3>
+<p>{E(desc)}</p><span class="badge t{tier}" data-long="{E(TIERS[tier])}">{short}</span></div>
+<template><div class="badges"><span class="badge t{tier}">{TIERS[tier]}</span><span class="art {cls}">{art}</span></div>
 <p>{E(desc)}</p><p class="price">{E(price)}</p>
-<div class="foot"><a class="go" {out} title="Woanders weitermachen: {E(label)}">Öffnen <i>↗</i></a><span class="src">{srcs}</span></div></div></article>'''
+<p class="src">{srcs}</p>
+<a class="go" {out} title="Woanders weitermachen: {E(label)}">Öffnen <i>↗</i></a></template></article>'''
 
 def build():
-    sections, nav, drawers = [], [], []
+    sections, drawers = [], []
     for cid, title, sub, tools in CATS:
         fun, alias, paths = META[cid]
         search_cat = f"{title} {fun} {alias}"
         tools = sorted(tools, key=lambda t: t[1])  # stabil
-        groups = ""
-        for tier in range(4):
-            g = [t for t in tools if t[1] == tier]
-            if g:
-                groups += (f'<div class="group"><div class="rule"><span>{QUIPS[tier]}<small>{TIERS[tier]}</small></span><b>{len(g)}</b></div>'
-                           f'<div class="grid">{"".join(card(t, cid, search_cat) for t in g)}</div></div>')
-        nav.append(f'<a href="#{cid}" title="{E(title)}">{E(fun)}</a>')
-        drawers.append(f'<a class="drawer" href="#{cid}">{icon(paths)}<strong>{E(fun)}</strong><span>{E(title)}</span></a>')
-        sections.append(f'''<section class="cat" id="{cid}"><header class="cathead">
-<span class="numeral" aria-hidden="true">{icon(paths)}</span>
-<h2>{E(fun)}</h2><p class="factual">{E(title)}</p><p class="sub">{E(sub)}</p><p class="quip" data-quip></p></header>{groups}</section>''')
+        grid = "".join(card(x, cid, search_cat) for x in tools)
+        drawers.append(f'<a class="drawer" href="#{cid}" title="{E(title)}">{icon(paths)}<strong>{E(fun)}</strong><b>{len(tools)}</b></a>')
+        sections.append(f'''<section class="cat" id="{cid}"><header class="cathead"><h2>{E(fun)}</h2><p class="factual">{E(title)}</p><p class="sub">{E(sub)}</p><p class="quip" data-quip></p></header>
+<div class="grid">{grid}</div></section>''')
 
     insp = "".join(f'<a class="note" href="{ig(k)}" target="_blank" rel="noopener"><h3>{E(t)}</h3><p>{E(d)}</p><span>@{E(SOURCES[k][0])} ↗</span></a>' for t, d, k in INSPIRATION)
-    nav.append('<a href="#inspiration" title="Inspiration &amp; Techniken">Abschreiben für Fortgeschrittene</a>')
 
     total = sum(len(c[3]) for c in CATS)
     free = sum(1 for c in CATS for t in c[3] if t[1] < 2)
@@ -116,7 +113,7 @@ def build():
 
     page = (HERE / "template.tmpl").read_text(encoding="utf-8")
     ver = lambda f: hashlib.sha256((OUT / f).read_bytes()).hexdigest()[:10]
-    for k, v in {"NAV": "".join(nav), "DRAWERS": "".join(drawers), "SECTIONS": "".join(sections), "INSP": insp,
+    for k, v in {"DRAWERS": "".join(drawers), "SECTIONS": "".join(sections), "INSP": insp,
                  "TOTAL": str(total), "FREE": str(free), "CATS": str(len(CATS)),
                  "VCSS": ver("style.css"), "VJS": ver("app.js")}.items():
         page = page.replace("{{" + k + "}}", v)
