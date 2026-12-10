@@ -36,6 +36,11 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     if (shots) await page.screenshot({ path: `${shots}/${name}-start.png` });
 
     // Suche: sachliche und humorvolle Kategorienamen
+    // Titelbild: Hochformat bekommt das eigene Motiv, Querformat das breite
+    assert.match(await page.locator('.shot img').evaluate(i => i.currentSrc), w < h ? /labor-hoch\.webp/ : /labor\.webp/);
+    const cta = await page.locator('.hero .enter').boundingBox();
+    assert.ok(cta.y + cta.height <= h, name + ': Hauptknopf nicht im ersten Bildschirm');
+
     const q = page.locator('.bar .q');
     for (const term of ['Betreutes Coden', 'Agenten & Coding', 'programmierung', 'Hollywood', 'videogenerierung', 'blender']) {
       await q.fill(term);
@@ -92,10 +97,11 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     assert.equal(await page.locator('#lent').textContent(), '8.767');
     assert.equal(await page.evaluate(() => Promise.all([...document.querySelectorAll('.shot img')].map(i => new Promise(done => {
       const img = new Image(); img.onload = () => done(true); img.onerror = () => done(false); img.src = i.src;
-    }))).then(all => all.length === 1 && all.every(Boolean))), true, 'Bildebene fehlt');
+    }))).then(all => all.length === 1 && all.every(Boolean))), true, 'Titelbild fehlt');
     for (const id of ['zehn', 'darsteller', 'betreut', 'merken']) assert.ok((await unlocked(page)).includes(id), id);
 
-    // Selbst denken
+    // Selbst denken (die Leiste unten erscheint, sobald das Titelbild aus dem Blick ist)
+    await page.evaluate(() => document.getElementById('werkzeuge').scrollIntoView());
     await page.locator('.dock .think').click();
     assert.equal(await page.locator('#thinkbox').isVisible(), true);
     assert.match(await page.locator('#thinktitle').textContent(), /Ungewohnte Tätigkeit/);
