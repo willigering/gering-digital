@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intelligenzverleih – Eigenes Denken optional · Gering Digital</title>
+<meta name="description" content="Eine kuratierte Sammlung digitaler Werkzeuge für Menschen mit großen Ideen, begrenzter Geduld und gelegentlichem Kompetenzmangel.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css?v={{VCSS}}">
+</head>
+<body>
+<a class="skip" href="#werkzeuge">Zu den Werkzeugen</a>
+<div class="sky" aria-hidden="true"><div class="orb o1" data-speed="0.12"></div><div class="orb o2" data-speed="-0.08"></div><div class="orb o3" data-speed="-0.16"></div><canvas></canvas></div>
+
+<header class="hero" id="top">
+  <div class="layer" data-depth="0.35" data-mouse="12" aria-hidden="true"><div class="ring r3"></div></div>
+  <div class="layer" data-depth="0.22" data-mouse="22" aria-hidden="true"><div class="ring r1"></div></div>
+  <div class="layer" data-depth="0.12" data-mouse="34" aria-hidden="true"><div class="ring r2"></div></div>
+  <div class="herotext">
+    <button class="eyebrow" id="eyebrow" type="button">Gering Digital</button>
+    <div class="title">
+      <span class="ghost" aria-hidden="true">INTELLIGENZVERLEIH</span>
+      <h1>Intelligenz&shy;verleih<em>Eigenes Denken optional.</em></h1>
+    </div>
+    <p class="lead">Eine kuratierte Sammlung digitaler Werkzeuge für Menschen mit großen Ideen, begrenzter Geduld und gelegentlichem Kompetenzmangel.<br>Für alles, was du theoretisch auch selbst könntest.</p>
+    <p class="saying" id="saying" data-quip></p>
+    <div class="stats">
+      <div title="Jede davon sehr überzeugend."><b>{{TOTAL}}</b><span>Ausreden</span><small>Werkzeuge</small></div>
+      <div title="In der dritten liegt noch ein Ladekabel."><b>{{CATS}}</b><span>Schubladen</span><small>Kategorien</small></div>
+      <div title="Inklusive derer, für die du ein KI-Abo brauchst. Kleingedrucktes eben."><b>{{FREE}}</b><span>Für Lau</span><small>frei nutzbar</small></div>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+      <input type="search" class="q" placeholder="Was kannst du heute nicht?" aria-label="Werkzeuge durchsuchen" autocomplete="off">
+      <button type="button" class="chip gold" data-f="0" aria-pressed="false" title="Nur kostenlose Werkzeuge">Für Lau</button>
+      <button type="button" class="chip" data-f="2" aria-pressed="false" title="Nur Werkzeuge mit Gratis-Stufe (Freemium)">Der erste Fehler ist kostenlos</button>
+    </div>
+    <a class="enter" href="#werkzeuge">So tun, als könnte ich was.</a>
+  </div>
+  <nav class="drawers" aria-label="Schubladen">{{DRAWERS}}</nav>
+  <div class="heroline">
+    <span>Mit künstlicher Intelligenz und natürlicher Ahnungslosigkeit erstellt.</span>
+    <i aria-hidden="true">✦</i>
+    <button type="button" class="think">Selbst denken <small>(optional)</small></button>
+  </div>
+</header>
+
+<div class="bar" inert>
+  <div class="tools">
+    <input type="search" class="q" placeholder="Was kannst du heute nicht?" aria-label="Werkzeuge durchsuchen" autocomplete="off">
+    <button type="button" data-f="all" aria-pressed="true">Alles<small>jede Preisstufe</small></button>
+    <button type="button" data-f="0" aria-pressed="false">Für Lau<small>kostenlos</small></button>
+    <button type="button" data-f="1" aria-pressed="false">Für Lau, Hirn extra<small>KI-Zugang nötig</small></button>
+    <button type="button" data-f="2" aria-pressed="false">Erster Fehler gratis<small>Freemium</small></button>
+    <button type="button" data-f="3" aria-pressed="false">Kompetenz kostet<small>kostenpflichtig</small></button>
+    <button type="button" data-f="fav" aria-pressed="false">Irgendwann ★ <b class="favcount">0</b><small>Merkliste</small></button>
+  </div>
+  <nav aria-label="Kategorien">{{NAV}}</nav>
+  <div class="progress"></div>
+</div>
+
+<main id="werkzeuge" tabindex="-1">
+<div class="overview">
+  <h2 class="viewtitle">Das gesamte Ausmaß der Ahnungslosigkeit</h2>
+  <p class="count" role="status" aria-live="polite"></p>
+  <button type="button" class="reset" hidden>Noch mal von vorne. War ja klar. <small>Filter zurücksetzen</small></button>
+</div>
+{{SECTIONS}}
+<div class="empty" hidden><p class="emptytext">Selbst die KI weiß nicht, was du willst.</p><button type="button" class="reset">Noch mal von vorne. War ja klar. <small>Filter zurücksetzen</small></button></div>
+<section class="cat" id="inspiration"><header class="cathead"><h2>Abschreiben für Fortgeschrittene</h2><p class="factual">Inspiration &amp; Techniken</p><p class="sub">Beiträge, die eine Idee zeigen statt ein Werkzeug.</p></header><div class="notes">{{INSP}}</div></section>
+<div class="theend" id="theend">
+  <p class="endline">Das war alles. Gelernt hast du nichts, aber gründlich.</p>
+  <div class="runway"><button type="button" class="runner">Kompetenz herunterladen</button></div>
+</div>
+</main>
+
+<footer>
+  <strong>GERING DIGITAL – Intelligenzverleih</strong>
+  <p>Mit künstlicher Intelligenz und natürlicher Ahnungslosigkeit erstellt.</p>
+  <p class="footquip"></p>
+  <p class="links">
+    <a href="mailto:info@geringdigital.de?subject=Intelligenzverleih">Meckern kann jeder. Was würdest du anders machen?</a>
+    <button type="button" class="trophies">Erfolge ansehen</button>
+    <a href="../">Zur Hauptseite</a>
+    <a href="../impressum.php">Impressum</a>
+    <a href="../datenschutz.php">Datenschutz</a>
+  </p>
+  <p class="fine">Stand: 10. Dezember 2026. „Kostenlos · KI-Zugang nötig“ heißt: Das Werkzeug selbst ist frei, läuft aber nur mit einem KI-Abo oder API-Guthaben. Preise und Gratis-Kontingente ändern sich oft; vor dem Abschluss beim Anbieter prüfen. „Offline-Tool“ läuft nach der Installation ohne Internet, „Download · braucht Internet“ wird installiert, nutzt aber Online-Dienste oder eine KI aus dem Netz, „Web-Service“ läuft im Browser beim Anbieter. Merkliste und Erfolge bleiben nur in deinem Browser gespeichert.</p>
+  <noscript><p>Ohne JavaScript gibt es keine Witze zum Anklicken. Die Werkzeuge funktionieren trotzdem.</p></noscript>
+</footer>
+
+<div class="dock">
+  <div class="meter" role="meter" aria-label="Restintelligenz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+    <div class="meterhead"><span>Restintelligenz</span><b>100 %</b></div>
+    <div class="meterbar"><i></i></div>
+    <small>Eigenständiges Denken möglich</small>
+  </div>
+  <button type="button" class="think">Selbst denken</button>
+  <button type="button" class="trophies">Erfolge <b class="achcount">0</b></button>
+</div>
+<button type="button" class="totop" aria-label="Zurück auf Anfang. Hat ja gut funktioniert. (Nach oben)"><span>Zurück auf Anfang. Hat ja gut funktioniert.</span>↑</button>
+<div class="toasts" aria-live="polite"></div>
+
+<dialog class="box" id="thinkbox" aria-labelledby="thinktitle">
+  <h2 id="thinktitle">Warnung: Ungewohnte Tätigkeit erkannt.</h2>
+  <p class="thinktext">Eigenständiges Denken kann zu Erkenntnissen, Anstrengung und unerwarteter Verantwortung führen.</p>
+  <div class="boxactions"><button type="button" data-think="risk">Trotzdem riskieren</button><button type="button" data-think="ai" class="gold">Lieber eine KI fragen</button></div>
+</dialog>
+<dialog class="box wide" id="achbox" aria-labelledby="achtitle">
+  <h2 id="achtitle">Zweifelhafte Verdienste</h2>
+  <p class="achsum"></p>
+  <ul class="achlist"></ul>
+  <div class="boxactions"><button type="button" class="wipe">Alles vergessen (Merkliste und Erfolge)</button><button type="button" class="gold close">Schließen</button></div>
+</dialog>
+
+<script src="app.js?v={{VJS}}"></script>
+</body>
+</html>

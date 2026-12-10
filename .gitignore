@@ -27,3 +27,4 @@ contra/data/
 
 # Online-Bestenliste Last Flight (zur Laufzeit erzeugt)
 lastflight/data/
+tools/intelligenzverleih/__pycache__/

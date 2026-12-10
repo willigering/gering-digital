@@ -1,0 +1,336 @@
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.add('js');
+
+/* ---------- Sprüche ---------- */
+const SAYINGS = [
+ 'Talent ist jetzt auch im Abo erhältlich.', 'Denken war gestern.', 'Fachwissen wird separat verkauft.',
+ 'Früher musste man dafür noch was können.', 'Endlich professionell überfordert.', 'Kompetenz erfolgreich ausgelagert.',
+ 'Du bist nicht faul. Du bist automatisiert.', 'Mit Halbwissen und Glasfaser zum Erfolg.', 'Die Idee war von mir. Der Rest ist kompliziert.',
+ 'Kreativität durch Fremdeinwirkung.', 'Keine Ahnung, aber hochauflösend.', 'Das Internet hat dich nicht gebraucht. Jetzt bist du trotzdem hier.',
+ 'Fehler machen jetzt andere für dich.', '100 % künstlich. 0 % Verantwortung.', 'Wer braucht Erfahrung, wenn er einen Prompt hat?',
+ 'Die Zukunft ist da. Sie kostet 19,99 € im Monat.', 'Früher hieß das Abschreiben.', 'Du bist nur einen weiteren Account vom Erfolg entfernt.',
+ 'Du musst es nicht verstehen. Es muss nur kompilieren.', 'Installiert ist schon halb benutzt.', 'Dein Projektordner hat Hoffnung. Noch.',
+ 'Ein weiteres Tool löst das bestimmt.', 'Die Anleitung ist da. Niemand wird sie lesen.', 'Heute ein neues Werkzeug, morgen dasselbe Problem.',
+ 'Version 1.0 deiner Ausrede.', 'Es liegt nicht an dir. Doch, ein bisschen.', 'Open Source: Andere haben gearbeitet, du darfst klicken.',
+ 'Schneller scheitern, schöner dokumentiert.', 'Der Algorithmus glaubt an dich. Er muss.', 'Lesezeichen sind auch eine Form von Fortschritt.',
+ 'Jetzt mit noch weniger eigener Leistung.', 'Dein Rechner war so jung und unschuldig.', 'Das hätte eine E-Mail sein können. Jetzt ist es ein Agent.',
+ 'Qualität, die man dir nicht zugetraut hätte.', 'Gestern Anfänger, heute Anfänger mit Software.', 'Auch Nichtkönnen verdient gutes Werkzeug.',
+ 'Der Ordner „später ansehen“ lässt grüßen.', 'Wir verleihen. Zurückbringen musst du nichts.', 'Mehr Tabs, weniger Zweifel.',
+ 'Bitte nicht nach dem Plan fragen.', 'Alles automatisch. Nur die Ausrede nicht.', 'Dein Zukunfts-Ich räumt das auf.',
+ 'Handgemacht, im Sinne von: von dir angeklickt.', 'Ein Meilenstein. Wohin, ist unklar.'
+];
+const FOOT = [
+ 'Für die Richtigkeit deiner Gedanken übernehmen wir keine Haftung.', 'Eigenleistung kann Spuren von Kompetenz enthalten.',
+ 'Diese Website wurde unter weitgehendem Ausschluss menschlicher Intelligenz entwickelt.', 'Geistiges Eigentum. Geist separat erhältlich.',
+ 'Keine Gehirnzellen wurden überlastet.', 'Rückgabe der Intelligenz bis Freitag, 18 Uhr.'
+];
+const SYSTEM = [
+ 'Dein Selbstvertrauen wurde erfolgreich aktualisiert.', 'Suche nach Motivation läuft. Bisher 0 Treffer.',
+ 'Ein Gedanke wurde blockiert. Er war eh von jemand anderem.', 'Kaffeestand kritisch. Bitte manuell prüfen.',
+ 'Backup deiner guten Ideen abgeschlossen: 3 KB.', 'Prozess „bald fange ich an“ läuft seit 41 Tagen.',
+ 'Kompetenz.exe reagiert nicht.', 'Hinweis: Zugucken zählt nicht als Lernen.'
+];
+const END = [
+ 'Das war alles. Gelernt hast du nichts, aber gründlich.', 'Ende der Seite. Ab hier musst du selbst weitermachen.',
+ 'Du hast bis ganz unten gescrollt. Das ist mehr Ausdauer als erwartet.', 'Hier kommt nichts mehr. Wie nach den meisten Tutorials.'
+];
+let bag = [];
+const draw1 = () => { if (!bag.length) bag = [...SAYINGS].sort(() => Math.random() - .5); return bag.pop(); };
+const pick = a => a[Math.random() * a.length | 0];
+$$('[data-quip]').forEach(el => {
+  el.textContent = draw1(); el.title = 'Klick für den nächsten. Besser wird er nicht.';
+  el.addEventListener('click', () => { el.textContent = draw1(); });
+});
+$('.footquip').textContent = pick(FOOT);
+$('.endline').textContent = pick(END);
+
+/* ---------- Speicher (nur lokal) ---------- */
+const KEY = 'intelligenzverleih-v1';
+const fresh = () => ({ open: [], favs: [], cats: [], ach: {} });
+let store = fresh();
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s && typeof s === 'object') for (const k of ['open', 'favs', 'cats']) if (Array.isArray(s[k])) store[k] = s[k];
+  if (s && s.ach && typeof s.ach === 'object') store.ach = s.ach;
+} catch (e) { /* privater Modus: dann eben vergesslich */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+/* ---------- Meldungen ---------- */
+const toasts = $('.toasts');
+function toast(text, head, ms = 5000) {
+  const t = document.createElement('div'); t.className = 'toast';
+  if (head) { const b = document.createElement('b'); b.textContent = head; t.append(b); }
+  t.append(text); toasts.append(t);
+  while (toasts.children.length > 3) toasts.firstChild.remove();
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, ms);
+}
+
+/* ---------- Erfolge ---------- */
+const ACH = {
+ zehn: ['Alles ausprobiert. Nichts fertig.', '10 verschiedene Werkzeuge geöffnet.'],
+ sparfuchs: ['Sparfuchs mit Größenwahn', 'Ausschließlich kostenlose Werkzeuge angezeigt.'],
+ betreut: ['Betreutes Denken', 'Ein KI-Werkzeug geöffnet.'],
+ faecher: ['Fachkräftemangel behoben', '5 verschiedene Kategorien besucht.'],
+ messie: ['Digitaler Messie', '20 Favoriten gespeichert.'],
+ ende: ['Restintelligenz aufgebraucht', 'Bis zum Seitenende gescrollt.'],
+ selbst: ['Ich kann das auch selbst', 'Den Button „Selbst denken“ betätigt.'],
+ darsteller: ['Produktivitätsdarsteller', '25 Werkzeuge geöffnet.'],
+ mutig: ['Wagemut ohne Grundlage', 'Trotz Warnung selbst gedacht.'],
+ delegiert: ['Führungskraft', 'Das Denken sofort weitergegeben.'],
+ leer: ['Visionär', 'Etwas gesucht, das es nicht gibt.'],
+ merken: ['Gute Vorsätze', 'Das erste Werkzeug gemerkt.'],
+ nacht: ['Nachtschicht ohne Zulage', 'Zwischen 0 und 5 Uhr hier gewesen.'],
+ faenger: ['Reflexe wenigstens', 'Den flüchtenden Button erwischt.'],
+ antwort: ['Die Antwort', 'Nach 42 gesucht.'],
+ neugier: ['Liest auch Waschzettel', 'Fünfmal auf „Gering Digital“ geklickt. Warum?']
+};
+function unlock(id) {
+  if (store.ach[id]) return;
+  store.ach[id] = Date.now(); save(); renderAch();
+  toast(ACH[id][1], ACH[id][0], 6500);
+}
+function renderAch() {
+  const n = Object.keys(ACH).filter(k => store.ach[k]).length;
+  $('.achcount').textContent = n;
+  $('.achsum').textContent = `${n} von ${Object.keys(ACH).length}. Auf dem Lebenslauf bitte weglassen.`;
+  const list = $('.achlist'); list.textContent = '';
+  for (const [id, [name, how]] of Object.entries(ACH)) {
+    const li = document.createElement('li'), b = document.createElement('b'), got = !!store.ach[id];
+    const secret = id === 'neugier' && !got;
+    b.textContent = secret ? '???' : name; li.append(b, secret ? 'Für besonders neugierige Menschen.' : how);
+    if (got) li.className = 'got';
+    list.append(li);
+  }
+}
+const achbox = $('#achbox');
+$$('.trophies').forEach(b => b.addEventListener('click', () => { renderAch(); achbox.showModal(); }));
+$('.close', achbox).addEventListener('click', () => achbox.close());
+$('.wipe', achbox).addEventListener('click', () => { store = fresh(); save(); renderAch(); renderFavs(); apply(); });
+
+/* ---------- Selbst denken ---------- */
+const thinkbox = $('#thinkbox'), thinktext = $('.thinktext'), thinkDefault = thinktext.textContent;
+$$('.think').forEach(b => b.addEventListener('click', () => {
+  thinktext.textContent = thinkDefault; $('.boxactions', thinkbox).hidden = false;
+  thinkbox.showModal(); unlock('selbst');
+}));
+$$('[data-think]', thinkbox).forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.think === 'risk') {
+    unlock('mutig');
+    thinktext.textContent = 'Gedacht. 0,4 Sekunden. Persönliche Bestleistung. Bitte jetzt ausruhen.';
+    $('.boxactions', thinkbox).hidden = true;
+    setTimeout(() => thinkbox.close(), 2600);
+  } else {
+    unlock('delegiert'); thinkbox.close();
+    toast('Vernünftig. Hier sind die zuständigen Ersatzgehirne.');
+    reset(); $('#modelle').scrollIntoView();
+  }
+}));
+thinkbox.addEventListener('click', e => { if (e.target === thinkbox) thinkbox.close(); });
+
+/* ---------- Suche, Filter, Merkliste ---------- */
+const cards = $$('.card'), inputs = $$('.q');
+const TITLES = {
+ all: 'Das gesamte Ausmaß der Ahnungslosigkeit', 0: 'Für Lau. Genau dein Budget.', 1: 'Für Lau. Die KI zahlst du selbst.',
+ 2: 'Der erste Fehler ist kostenlos.', 3: 'Kompetenz hat ihren Preis.', fav: 'Werkzeuge, die du irgendwann ganz bestimmt benutzen wirst.'
+};
+let filter = 'all', query = '', emptyTimer;
+const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ');
+function apply() {
+  const words = norm(query).split(' ').filter(Boolean);
+  let n = 0;
+  for (const c of cards) {
+    const ok = (filter === 'all' || (filter === 'fav' ? store.favs.includes(c.dataset.id) : c.dataset.tier === filter))
+      && words.every(w => c.dataset.q.includes(w));
+    c.hidden = !ok;
+    if (ok) { n++; if (filter !== 'all' || words.length) c.classList.add('in'); }
+  }
+  $$('.group').forEach(g => g.hidden = !$('.card:not([hidden])', g));
+  $$('main .cat:not(#inspiration)').forEach(s => s.hidden = !$('.card:not([hidden])', s));
+  const active = filter !== 'all' || words.length > 0;
+  $('#inspiration').hidden = active;
+  $('.empty').hidden = n > 0;
+  $('.emptytext').textContent = filter === 'fav' && !store.favs.length
+    ? 'Noch nichts gemerkt. Nicht mal Vorsätze.' : 'Selbst die KI weiß nicht, was du willst.';
+  $('.viewtitle').textContent = TITLES[filter];
+  $('.count').textContent = `${n} von ${cards.length} Werkzeugen`;
+  $('.overview .reset').hidden = !active || !n;
+  $$('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter));
+  clearTimeout(emptyTimer);
+  if (!n && words.length) emptyTimer = setTimeout(() => unlock('leer'), 900);
+  tick();
+}
+const jump = () => $('#werkzeuge').scrollIntoView();
+function setFilter(f) { filter = f; if (f === '0') unlock('sparfuchs'); apply(); }
+function reset() { filter = 'all'; query = ''; inputs.forEach(i => i.value = ''); apply(); }
+$$('[data-f]').forEach(b => b.addEventListener('click', () => {
+  setFilter(b.classList.contains('chip') && filter === b.dataset.f ? 'all' : b.dataset.f); jump();
+}));
+inputs.forEach(i => {
+  i.addEventListener('input', () => {
+    query = i.value; inputs.forEach(o => { if (o !== i) o.value = i.value; });
+    apply();
+    if (query.trim() === '42') { unlock('antwort'); toast('Die Antwort. Nur die Frage fehlt noch.'); }
+    if (i.closest('.bar') && $('#werkzeuge').getBoundingClientRect().top < 0) jump();
+  });
+  i.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); jump(); inputs[1].focus({ preventScroll: true }); }
+    if (e.key === 'Escape') { query = ''; inputs.forEach(o => o.value = ''); apply(); }
+  });
+});
+$$('.reset').forEach(b => b.addEventListener('click', () => { reset(); jump(); }));
+// Sprunglinks zu Schubladen: erst Filter lösen, sonst ist das Ziel unsichtbar.
+$$('.drawer, .bar nav a').forEach(a => a.addEventListener('click', () => {
+  const t = $(a.hash); if (t && t.hidden) reset();
+}));
+
+function renderFavs() {
+  $$('.fav').forEach(b => b.setAttribute('aria-pressed', store.favs.includes(b.dataset.fav)));
+  $('.favcount').textContent = store.favs.length;
+}
+$$('.fav').forEach(b => b.addEventListener('click', () => {
+  const id = b.dataset.fav, i = store.favs.indexOf(id);
+  if (i < 0) { store.favs.push(id); unlock('merken'); } else store.favs.splice(i, 1);
+  save(); renderFavs();
+  if (store.favs.length >= 20) unlock('messie');
+  if (filter === 'fav') apply();
+}));
+
+/* ---------- Geöffnete Werkzeuge ---------- */
+function opened(e) {
+  const a = e.target.closest('[data-tool]'); if (!a || (e.type === 'auxclick' && e.button !== 1)) return;
+  const id = a.dataset.tool;
+  if (!store.open.includes(id)) { store.open.push(id); save(); }
+  if (a.dataset.ki === '1') unlock('betreut');
+  if (store.open.length >= 10) unlock('zehn');
+  if (store.open.length >= 25) unlock('darsteller');
+}
+document.addEventListener('click', opened);
+document.addEventListener('auxclick', opened);
+
+/* ---------- Einblenden, Lichtschein, Kategorien ---------- */
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px' });
+  cards.forEach(c => io.observe(c));
+} else cards.forEach(c => c.classList.add('in'));
+cards.forEach(c => c.addEventListener('pointermove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
+}));
+
+const links = $$('.bar nav a'), cats = $$('main .cat');
+let current = null, stay;
+function spy() {
+  const mid = innerHeight * .4;
+  const now = cats.find(s => { if (s.hidden) return false; const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }) || null;
+  if (now === current) return;
+  current = now; clearTimeout(stay);
+  links.forEach(a => {
+    const on = !!now && a.hash === '#' + now.id; a.classList.toggle('on', on);
+    if (on) a.parentElement.scrollTo({ left: a.offsetLeft - a.parentElement.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' });
+  });
+  // "besucht" heißt: nicht nur vorbeigerauscht
+  if (now && now.id !== 'inspiration') stay = setTimeout(() => {
+    if (!store.cats.includes(now.id)) { store.cats.push(now.id); save(); }
+    if (store.cats.length >= 5) unlock('faecher');
+  }, 1200);
+}
+
+/* ---------- Scrollen: Parallax, Restintelligenz ---------- */
+const STATES = [[100, 'Eigenständiges Denken möglich'], [75, 'Erste Anzeichen von Bequemlichkeit'], [50, 'Promptabhängigkeit festgestellt'], [25, 'Kompetenz erfolgreich ausgelagert'], [0, 'Vollständig digitalisiert']];
+const layers = $$('.layer'), orbs = $$('.orb'), heroText = $('.herotext'), prog = $('.progress'), bar = $('.bar'), dock = $('.dock'), top_ = $('.totop');
+const meter = $('.meter'), meterNum = $('.meterhead b'), meterFill = $('.meterbar i'), meterText = $('.meter small');
+const cv = $('.sky canvas'), cx = cv.getContext('2d');
+let W, H, dust = [], mx = 0, my = 0, queued = false, ended = false;
+function draw() {
+  queued = false; const y = scrollY;
+  cx.clearRect(0, 0, W, H);
+  for (const p of dust) {
+    const py = ((p.y - (calm ? 0 : y * p.z * .35)) % H + H) % H;
+    cx.fillStyle = `rgba(240,220,174,${.12 + p.z * .45})`; cx.beginPath(); cx.arc(p.x + mx * p.z * 14, py + my * p.z * 14, p.z * 1.4, 0, 7); cx.fill();
+  }
+  const max = Math.max(1, document.documentElement.scrollHeight - H), done = Math.min(1, Math.max(0, y / max));
+  prog.style.width = done * 100 + '%';
+  const rest = Math.round((1 - done) * 100);
+  meterNum.textContent = rest + ' %'; meterFill.style.width = rest + '%'; meter.setAttribute('aria-valuenow', rest);
+  meterText.textContent = STATES.find(s => rest >= s[0])[1];
+  const past = $('#werkzeuge').getBoundingClientRect().top < 160;
+  bar.classList.toggle('show', past); bar.inert = !past;
+  dock.classList.toggle('show', y > 160); top_.classList.toggle('show', y > H * .8);
+  if (!ended && y > H && $('#theend').getBoundingClientRect().bottom < H + 40 && filter === 'all' && !query) {
+    ended = true; unlock('ende'); toast(pick(END), 'Ende erreicht');
+  }
+  spy();
+  if (calm) return;
+  const h = $('.hero').offsetHeight;
+  if (y < h) {
+    layers.forEach(l => { const m = +l.dataset.mouse; l.style.transform = `translate3d(${mx * m}px,${y * l.dataset.depth + my * m}px,0)`; });
+  }
+  orbs.forEach(o => o.style.transform = `translate3d(0,${y * o.dataset.speed * .5}px,0)`);
+}
+function tick() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  dust = Array.from({ length: Math.min(150, W / 9 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .9 + .1 }));
+  tick();
+}
+addEventListener('scroll', tick, { passive: true });
+addEventListener('resize', size);
+if (!calm) addEventListener('pointermove', e => { mx = e.clientX / W - .5; my = e.clientY / H - .5; tick(); }, { passive: true });
+top_.addEventListener('click', () => scrollTo({ top: 0 }));
+
+/* ---------- Der Button, der nicht will ---------- */
+const runner = $('.runner');
+let flights = 0;
+runner.addEventListener('pointerenter', e => {
+  if (calm || e.pointerType !== 'mouse' || flights >= 4) { return; }
+  flights++;
+  const room = Math.max(0, (runner.parentElement.clientWidth - runner.offsetWidth) / 2 - 10);
+  const x = (flights % 2 ? 1 : -1) * Math.min(room, 120 + Math.random() * 180);
+  runner.style.transform = `translate(${x}px,${(Math.random() - .5) * 60}px)`;
+  runner.textContent = ['Nein.', 'Netter Versuch.', 'Du meinst das ernst?', 'Na gut. Komm.'][flights - 1];
+});
+runner.addEventListener('click', () => {
+  if (flights) unlock('faenger');
+  toast('Download fehlgeschlagen: Auf diesem Gerät wurde kein Platz für Kompetenz gefunden.', 'Fehler 418');
+  runner.style.transform = ''; runner.textContent = 'Nochmal versuchen (zwecklos)'; flights = 0;
+});
+
+/* ---------- Kleinigkeiten ---------- */
+let pokes = 0;
+$('#eyebrow').addEventListener('click', () => { if (++pokes === 5) unlock('neugier'); });
+const hints = { '.badge.t0': 'Wirklich kostenlos. Verdächtig, aber wahr.', '.badge.t1': 'Das Werkzeug ist gratis. Das Gehirn dahinter nicht.',
+  '.badge.t2': 'Die ersten Schritte sind frei. Dann kommt die Rechnung.', '.badge.t3': 'Hier endet die Großzügigkeit.',
+  '.art.off': 'Funktioniert sogar, wenn das Internet streikt. Du vermutlich nicht.', '.art.web': 'Läuft auf fremden Rechnern. Wie dein Plan.' };
+for (const [sel, text] of Object.entries(hints)) $$(sel).forEach(el => el.title = text);
+
+addEventListener('error', e => {
+  if (e.target && e.target.classList && e.target.classList.contains('logo')) {
+    const tile = e.target.parentElement; tile.classList.add('ohne'); tile.title = 'Das hätte eine KI besser hinbekommen.'; e.target.remove();
+  } else if (e.message) toast('Das hätte eine KI besser hinbekommen.', 'Fehler beim Laden');
+}, true);
+$$('img.logo').forEach(i => { if (i.complete && i.src && !i.naturalWidth && i.loading !== 'lazy') { i.parentElement.classList.add('ohne'); i.remove(); } });
+
+// gelegentliche Systemmeldung: höchstens drei pro Besuch, nie über einem Dialog
+let sys = 0;
+const sysTimer = setInterval(() => {
+  if (document.hidden || thinkbox.open || achbox.open || scrollY < 300) return;
+  toast(pick(SYSTEM), 'Systemmeldung', 5500);
+  if (++sys >= 3) clearInterval(sysTimer);
+}, 75000);
+
+// Ladebildschirm: einmal pro Sitzung, blockiert keine Klicks
+let seen = false;
+try { seen = sessionStorage.getItem(KEY) === '1'; sessionStorage.setItem(KEY, '1'); } catch (e) {}
+if (!seen && !calm) {
+  const l = document.createElement('div'); l.className = 'loader'; l.setAttribute('aria-hidden', 'true');
+  l.textContent = 'Menschliches Denken wird umgangen …'; document.body.append(l);
+  setTimeout(() => { l.classList.add('out'); setTimeout(() => l.remove(), 500); }, 750);
+}
+
+renderFavs(); renderAch(); apply(); size();
+if (new Date().getHours() < 5) setTimeout(() => unlock('nacht'), 2500);
+})();
