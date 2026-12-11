@@ -1557,10 +1557,9 @@ cv.onpointerdown=e=>{hideMenus();if(e.button===1)e.preventDefault();cv.setPointe
     else navModus=(e.button===1||e.button===2||e.shiftKey)?"pan":"orbit";
   }
   finger.set(e.pointerId,[e.clientX,e.clientY])};
-function umlauf(dx,dy){
-  if(ANSICHT.raum){mYaw+=dx*.008;mPitch=Math.max(-1.3,Math.min(1.3,mPitch+dy*.008));return}
-  const alt=sicht.clone();sicht.premultiply(achse(0,1,0,-dx*.008)).multiply(achse(1,0,0,-dy*.008)).normalize();
-  if(Math.abs(V(0,0,-1).applyQuaternion(sicht).y)>.985)sicht.copy(alt);
+function umlauf(dx,dy){ // freies Drehen rundherum (auch über Pole und von unten)
+  if(ANSICHT.raum){mYaw+=dx*.008;mPitch+=dy*.008;return}
+  sicht.multiply(achse(0,1,0,-dx*.008)).multiply(achse(1,0,0,-dy*.008)).normalize();
 }
 cv.onpointermove=e=>{
   const a=finger.get(e.pointerId);if(!a)return;
