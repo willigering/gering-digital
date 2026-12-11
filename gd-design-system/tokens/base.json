@@ -1,0 +1,36 @@
+{
+  "version": "0.1.0",
+  "colors": {
+    "background": "#0b1119",
+    "surface": "#121e29",
+    "raised": "#192a38",
+    "border": "#344b5e",
+    "text": "#edf5fc",
+    "muted": "#a0b4c6",
+    "brand": "#e7ad55",
+    "accent": "#36c7ce",
+    "danger": "#ff8189",
+    "success": "#65c58b"
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "radius": {
+    "small": 6,
+    "medium": 8,
+    "large": 12
+  },
+  "typography": {
+    "body": 14,
+    "heading": 26,
+    "caption": 12
+  },
+  "control": {
+    "minHeight": 36
+  }
+}

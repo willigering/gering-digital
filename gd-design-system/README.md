@@ -1,0 +1,2 @@
+# GD Design System
+Initiale Grundlage, noch nicht in die Desktop-Anwendungen integriert. DESIGN.md ist der verbindliche Abnahmestandard. tokens/base.json enthält die Basistokens. components/gd.css ist ein erster Web-Adapter; native Desktop-Frameworks benötigen eigene Ressourcen/Styles aus denselben Tokens. Bestehende Modulfarben und Original-Logo aus dem jeweiligen Projekt übernehmen. Keine Veröffentlichung ohne funktionale und visuelle Prüfung. CSS und JSON bei Änderungen synchron halten; künftig automatisiert generieren.

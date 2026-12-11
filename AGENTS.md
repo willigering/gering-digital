@@ -37,3 +37,6 @@ Für alle neuen und bestehenden Module gilt der gemeinsame Aufgabenfokus aus der
 - Bestehende Benutzerkonten, Lernstände, XP, Achievements und Serverdaten dürfen nicht überschrieben oder gelöscht werden. Änderungen müssen rückverfolgbar bleiben.
 - Bei sicherheitsrelevanten, destruktiven oder unklaren Eingriffen keine unbeaufsichtigte Veröffentlichung.
 - Eine Änderung gilt erst nach erfolgreichem Deployment und einer soweit technisch möglichen Liveprüfung als „live“; andernfalls den tatsächlichen Status melden.
+
+## GD Design System – DEV Suite, Labs und Installer
+Vor UI-Arbeiten `gd-design-system/DESIGN.md` und `gd-design-system/tokens/base.json` lesen. Gemeinsame Komponenten verwenden bzw. native Adapter ergänzen. Keine individuellen Designsysteme erfinden. Bestehende Modulfarben, Logo, Funktionen und Nutzerdaten erhalten. Visuelle Abnahme nach DESIGN.md zusätzlich zu Funktionstests dokumentieren. Ungetestete UI nicht als fertig oder live melden. Diese Regeln ändern keine bestehende Deploy-Autorisierung.
