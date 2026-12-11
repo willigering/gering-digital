@@ -1,14 +1,12 @@
-name: Deploy Zombies to STRATO
+name: Deploy Zombies to STRATO (manual full recovery)
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'zombies/**'
-      - '.github/workflows/zombies-production-deploy.yml'
+  # Pushes are handled by html-projects.yml. A second automatic workflow here
+  # would otherwise race the scoped upload with an unscoped full deployment.
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy-strato.yml
     secrets: inherit

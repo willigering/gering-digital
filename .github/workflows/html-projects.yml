@@ -3,10 +3,26 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  detect-scope:
+    runs-on: ubuntu-latest
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Determine safe test and deployment scope
+        id: scope
+        env:
+          CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+        run: python3 automation/ci-scope.py
   php:
+    needs: detect-scope
+    if: needs.detect-scope.outputs.scope == 'full'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -65,6 +81,8 @@ jobs:
       - name: Test B4 IPv6 domain and platform integration
         run: node tests/b4_ipv6_unit.js && php tests/b4_ipv6_integration.php
   landing-browser:
+    needs: detect-scope
+    if: needs.detect-scope.outputs.scope == 'full'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -176,6 +194,8 @@ jobs:
 
 
   module-design:
+    needs: detect-scope
+    if: needs.detect-scope.outputs.scope == 'full'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -202,15 +222,71 @@ jobs:
           retention-days: 7
 
   xp-regression:
+    needs: detect-scope
+    if: needs.detect-scope.outputs.scope == 'full'
     uses: ./.github/workflows/xp2.yml
 
+  lastflight-check:
+    runs-on: ubuntu-latest
+    needs: detect-scope
+    if: needs.detect-scope.outputs.scope != 'zombies'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Last Flight scripts and entry point
+        run: |
+          node tests/lastflight_smoke.cjs
+          python3 tests/ci_scope_test.py && python3 tests/scoped_deploy_test.py
+          python3 tests/guard_private_deploy.py
+
+  zombies-check:
+    runs-on: ubuntu-latest
+    needs: detect-scope
+    if: needs.detect-scope.outputs.scope == 'zombies'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test Zombies game logic
+        run: node tests/zombies_menu_test.cjs
+      - name: Install targeted browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/zombies-browser" --no-package-lock playwright@1.62.1
+      - name: Install Chromium
+        env:
+          NODE_PATH: ${{ runner.temp }}/zombies-browser/node_modules
+        run: node tests/support/install-chromium.cjs
+      - name: Test Zombies lobby, WebRTC and pause menu
+        env:
+          NODE_PATH: ${{ runner.temp }}/zombies-browser/node_modules
+        run: node tests/zombies_lobby_browser.cjs
+      - name: Verify deployment isolation
+        run: python3 tests/ci_scope_test.py && python3 tests/scoped_deploy_test.py && python3 tests/guard_private_deploy.py
+
+  deploy-zombies:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-scope.outputs.scope == 'zombies'
+    needs: [detect-scope, zombies-check]
+    uses: ./.github/workflows/deploy-strato.yml
+    with:
+      scope: zombies
+    secrets: inherit
+
+  deploy-lastflight:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-scope.outputs.scope == 'lastflight'
+    needs: [detect-scope, lastflight-check]
+    uses: ./.github/workflows/deploy-strato.yml
+    with:
+      scope: lastflight
+    secrets: inherit
+
   deploy-production:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [php, landing-browser, module-design, xp-regression]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-scope.outputs.scope == 'full'
+    needs: [detect-scope, php, landing-browser, module-design, xp-regression, lastflight-check, er-project-storage]
     uses: ./.github/workflows/deploy-strato.yml
     secrets: inherit
 
   er-project-storage:
+    needs: detect-scope
+    if: needs.detect-scope.outputs.scope == 'full'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
