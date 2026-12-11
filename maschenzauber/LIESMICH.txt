@@ -1,0 +1,12 @@
+Maschenzauber – Installation auf Strato (geringdigital.de)
+
+1. Den kompletten Inhalt dieses Ordners in einen Unterordner deines Repos legen,
+   z. B.  gering-digital/maschen/   -> erreichbar unter geringdigital.de/maschen/
+2. Committen und pushen, Strato-Deployment wie gewohnt.
+3. Seite einmal öffnen und ein Konto anlegen. Das ERSTE Konto wird automatisch
+   Admin (darf unter "Projekte" das Feedback lesen).
+4. Der Ordner daten/ wird automatisch angelegt (Konten, Projekte, Feedback).
+   Er ist per .htaccess gesperrt und steht in .gitignore.
+   Wichtig: Beim Deployment darf daten/ nicht überschrieben/gelöscht werden.
+
+Voraussetzung: PHP 8.1 oder neuer, Schreibrechte im Ordner.

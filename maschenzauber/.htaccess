@@ -1,0 +1,6 @@
+Options -Indexes
+<FilesMatch "\.(json\.php|tmp|bin)$">
+<IfModule mod_authz_core.c>
+Require all denied
+</IfModule>
+</FilesMatch>
