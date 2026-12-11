@@ -202,6 +202,24 @@ body.tausch #gizmo,body.tausch #zoomleiste{right:14px}
 .edtools{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;align-items:center}.edtools .knopf{padding:4px 8px}.edtools .vsep{height:18px}
 .edstatus{margin-top:7px;font-size:11.5px;color:var(--mut)}.edstatus.bad{color:#e58d86}
 
+/* Zusammenbau-Ansicht */
+.modusS{display:flex;gap:0}.modusS .knopf{border-radius:0;padding:6px 12px}.modusS .knopf:first-child{border-radius:3px 0 0 3px}.modusS .knopf:last-child{border-radius:0 3px 3px 0;margin-left:-1px}
+.modusS .knopf svg{width:15px;height:15px;vertical-align:-3px}
+.modusS .knopf[aria-pressed=true]{background:var(--sage);border-color:var(--sageh);color:#fff}
+#szTools{display:none}
+body.szene #szTools{display:block}
+body.szene #rail,body.szene #start,body.szene #werkbank,body.szene #links>.gruppe-t:not(#szTools .gruppe-t){}
+body.szene #rail,body.szene #start,body.szene #werkbank{display:none}
+body.szene #links>h3.gruppe-t{display:none}
+body.szene #szTools h3.gruppe-t,body.szene #links>.aktionen+h3.gruppe-t{display:block}
+body.szene #opt>:not(.modusS){display:none}
+body.szene #zeit,body.szene #bruPop,body.szene #garnPop{display:none!important}
+#szTools .akt[aria-pressed=true]{background:#3e4d34;border-color:#55704a}
+.akt.reset{border-color:#8a4a3e;color:#e9a79c}.akt.reset:hover:not(:disabled){background:#4a2a26;border-color:#c4673f}
+.trg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}.trf{display:grid;gap:2px}.trf small{font-size:10.5px;color:var(--mut)}.trf input{width:100%;min-width:0;padding:4px 5px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:2px;font:inherit;font-size:12.5px}
+.karte.sel{box-shadow:inset 3px 0 0 var(--sageh);background:#2f3a29}
+body.szene #hinweis,body.szene #status{display:none}
+
 </style>
 </head>
 <body>
@@ -231,6 +249,13 @@ body.tausch #gizmo,body.tausch #zoomleiste{right:14px}
 <i class="trenn"></i>
 <button id="gRail" class="rt garnT" title="Faden wechseln (G)" ><svg class="ic"><use href="#i-wechsel"/></svg><span>Faden wechseln</span><kbd>G</kbd></button><button id="klappe" class="rt " title="Zuklappen (K)" ><svg class="ic"><use href="#i-klapp"/></svg><span>Zuklappen</span><kbd>K</kbd></button><button id="ende" class="rt " title="Abschließen (E)" ><svg class="ic"><use href="#i-ende"/></svg><span>Abschließen</span><kbd>E</kbd></button>
 </nav>
+<div id="szTools"><h3 class="gruppe-t">Zusammenbau</h3><div class="aktionen">
+<button id="szMove" class="akt" aria-pressed="true" title="Teil anklicken und ziehen (V)"><svg class="ic"><use href="#i-pfeil"/></svg><span>Verschieben</span><kbd>V</kbd></button>
+<button id="szRot" class="akt" aria-pressed="false" title="Teil anklicken und ziehen, um zu drehen (D oder Strg beim Ziehen)"><svg class="ic"><use href="#i-wechsel"/></svg><span>Drehen</span><kbd>D</kbd></button>
+<button id="szAuto" class="akt"><svg class="ic"><use href="#i-puzzle"/></svg><span>Automatisch anordnen</span></button>
+<button id="szReset1" class="akt"><svg class="ic"><use href="#i-reset"/></svg><span>Teil zurück an Platz</span></button>
+<button id="szFit" class="akt"><svg class="ic"><use href="#i-fit"/></svg><span>Alles zeigen</span></button>
+</div><p class="mut klein-text" style="margin:8px 16px 0">Teil anklicken und ziehen. Leere Fläche ziehen = Ansicht drehen. Das Auge in der Teile-Liste blendet Teile aus.</p></div>
 <h3 class="gruppe-t">Aktionen</h3>
 <div id="start" class="aktionen"><button id="ring2" class="akt"><svg class="ic"><use href="#i-ring"/></svg><span>Magic Ring legen</span></button><button id="lm2" class="akt"><svg class="ic"><use href="#i-lm"/></svg><span>Luftmaschen-Ring</span></button><button id="kett2" class="akt"><svg class="ic"><use href="#i-reihe"/></svg><span>Anschlagkette (Reihen)</span></button></div>
 <div id="werkbank" class="aktionen" hidden>
@@ -240,10 +265,12 @@ body.tausch #gizmo,body.tausch #zoomleiste{right:14px}
 <button id="wdh" class="akt"><svg class="ic"><use href="#i-wdh"/></svg><span>Runde wiederholen</span></button>
 <div class="zwei"><button id="plus6" class="akt mitte"><b>+6</b><small>Maschen</small></button><button id="minus6" class="akt mitte"><b>−6</b><small>Maschen</small></button></div>
 </div>
+<h3 class="gruppe-t">Projekt</h3><div class="aktionen"><button id="resetBtn" class="akt reset" title="Alles löschen und ein leeres Projekt beginnen"><svg class="ic"><use href="#i-trash"/></svg><span>Alles zurücksetzen</span></button></div>
 </aside>
 <div class="split" id="splitL" role="separator" aria-orientation="vertical" title="Breite ziehen"></div>
 <main id="mitte">
 <div id="opt">
+<div class="modusS" role="group" aria-label="Ansicht"><button id="mHaekeln" class="knopf" aria-pressed="true"><svg class="ic s"><use href="#i-haekeln"/></svg> Häkeln</button><button id="mSzene" class="knopf" aria-pressed="false" title="Alle Teile zusammengesetzt in 3D ansehen und bewegen"><svg class="ic s"><use href="#i-puzzle"/></svg> Zusammenbau</button></div>
 <div class="optTool"><b id="optName">Feste Masche</b><span id="optHint"></span></div>
 <div id="lmBox" hidden><button id="lmMinus" class="klein2" aria-label="Weniger Luftmaschen">−</button><label><input id="lmAnz" type="number" min="4" max="60" value="12" aria-label="Anzahl Luftmaschen"><small>Luftmaschen</small></label><button id="lmPlus" class="klein2" aria-label="Mehr Luftmaschen">+</button><button id="lmGo" class="knopf prim">Anschlagen</button></div>
 <div class="optGarn"><button id="garnBtn" class="spule" aria-haspopup="true" aria-expanded="false" title="Faden wechseln (G)"><span id="garnPunkt"></span><span class="gt"><small>Garn</small><b id="garnName"></b></span><svg class="ic s"><use href="#i-chev"/></svg></button><div id="zuletzt" aria-label="Zuletzt benutzte Garne"></div></div>
@@ -352,6 +379,12 @@ body.tausch #gizmo,body.tausch #zoomleiste{right:14px}
 <div class="reihe"><button id="bFbListe" class="knopf klein" hidden>Feedback lesen</button><button id="bLogout" class="knopf klein" style="margin-left:auto" hidden>Abmelden</button><button class="knopf klein" data-zu>Schließen</button></div>
 </dialog>
 
+<dialog id="resetDlg"><form method="dialog">
+<h2>Alles zurücksetzen?</h2>
+<p id="resetText" style="line-height:1.5"></p>
+<p class="mut klein-text" style="margin-top:8px">Tipp: Sichere dein Projekt vorher als Datei, dann kannst du es später wieder laden.</p>
+<div class="reihe"><button type="button" class="knopf gefahr" id="resetOk">Ja, alles zurücksetzen</button><button type="button" class="knopf" id="resetSichern">Erst als Datei sichern</button><button type="button" class="knopf prim" data-zu>Abbrechen</button></div>
+</form></dialog>
 <dialog id="fbDlg"><form id="fbForm">
 <h2>Dein Feedback</h2>
 <label for="fbKat">Worum geht es?</label>
@@ -781,7 +814,7 @@ function bild(zeit){
   if(cv.width!==Math.floor(w*d)||cv.height!==Math.floor(h*d)){renderer.setSize(w,h,false);kamera.aspect=w/h;kamera.updateProjectionMatrix()}
   // flache Scheibe: schöne Seite oben; sobald eine Wand entsteht, liegt es als Schälchen da
   const hoehe=maschen.reduce((m,a)=>Math.max(m,a.p[1]),0),wende=(S.reihen?(gewendet===true):(gewendet??hoehe<1.7))?Math.PI:0;
-  werk.rotation.x+=(wende-werk.rotation.x)*.1;foldF+=((S.fold?1:0)-foldF)*.07;
+  werk.rotation.x+=(wende-werk.rotation.x)*.1;foldF+=((S.fold?1:0)-foldF)*.07;werk.visible=!szenenModus;szGr.visible=szenenModus;
   dreher.quaternion.identity();dreher.position.set(0,0,0);dreher.updateMatrixWorld(true);
   const c0=szenenModus?szenenMitte.clone():werk.localToWorld(W3(mitte)),by0=szenenModus?szenenBoden:werkBodenY();
   if(ANSICHT.raum){const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(mPitch,mYaw,0,"YXZ"));dreher.quaternion.copy(q);dreher.position.copy(c0).sub(c0.clone().applyQuaternion(q));dreher.updateMatrixWorld(true);sicht=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.3,0,0,"YXZ"));ANSICHT.panX=ANSICHT.panY=0}
@@ -854,7 +887,7 @@ function bild(zeit){
     schlaufe.scale.set(r,.8,r);schwanz.position.x=r-1;schwanz.visible=!S.zu;
     ringGruppe.visible=!S.zu;
   }else ringGruppe.visible=false;
-  nadel.visible=punkt.visible=!!ziel;punkt.scale.setScalar(1);zielXY=null;
+  nadel.visible=punkt.visible=!!ziel&&!szenenModus;punkt.scale.setScalar(1);zielXY=null;
   if(ziel){
     schlinge.visible=S.zu||S.akt.st.length>0;
     const p=werk.localToWorld(W3(ziel)),puls=Math.sin(zeit/260);
@@ -868,6 +901,182 @@ function bild(zeit){
   requestAnimationFrame(bild);
 }
 
+
+/* ============ Zusammenbau-Szene: alle Teile in einer 3D-Szene ============ */
+const szGr=new THREE.Group();szGr.visible=false;dreher.add(szGr);
+const szDeko=new THREE.Group();
+let szTeile=[],szSel=null,szWerkzeug="move";
+const SZ_SALBEI=0x86a96d;
+
+// Endform eines Teils (gefaltet/zugeklappt wie beim Häkeln), ohne den aktiven Häkelstand zu verändern
+function szSnap(log2){
+  const sv={S,maschen,bruecken,ziel,mitte,groesse,foldModus,foldY};
+  let r;
+  try{S=berechne(log2);form();r={ms:maschen.slice(),fold:!!S.fold,reihen:!!S.reihen,modus:foldModus,foldY}}
+  finally{S=sv.S;maschen=sv.maschen;bruecken=sv.bruecken;ziel=sv.ziel;mitte=sv.mitte;groesse=sv.groesse;foldModus=sv.foldModus;foldY=sv.foldY}
+  return r;
+}
+// Lage einer Masche im Teil (gleiche Rechnung wie beim Häkeln, nur ohne Animation)
+function szMasche(m,sn,f,out){
+  const flach=sn.modus==="druecken"&&f>.002&&m.id[0]!=="z";
+  const ph=flach?plattPhi(m.phi,f):m.phi,th=flach?m.th*(1-f):m.th,c=Math.cos(ph),s=Math.sin(ph);
+  let hoch=W3([c*Math.sin(th),Math.cos(th),s*Math.sin(th)]),raus=W3([c*Math.cos(th),-Math.sin(th),s*Math.cos(th)]);
+  let pp=W3(flach?plattPos(m.p,m.phi,f):m.p);
+  if(sn.modus==="falten"&&f>.002&&m.klapp){
+    const t2=-f*Math.PI,cs=Math.cos(t2),sn2=Math.sin(t2),rv=v=>V(v.x,v.y*cs-v.z*sn2,v.y*sn2+v.z*cs);
+    hoch=rv(hoch);raus=rv(raus);const dy=pp.y-sn.foldY;
+    pp=sn.reihen?V(pp.x,sn.foldY+dy*cs-pp.z*sn2,dy*sn2+pp.z*cs-TDICK*f):V(pp.x,sn.foldY+dy*cs-pp.z*sn2-.9*f,dy*sn2+pp.z*cs);
+  }else if(sn.reihen&&f>.002&&m.id[0]!=="z")pp=V(pp.x,pp.y,pp.z+TDICK*f);
+  mx.makeBasis(V().crossVectors(hoch,raus),hoch,raus);out.quaternion.setFromRotationMatrix(mx);
+  out.position.copy(pp);
+  out.scale.set(Math.max(.8,Math.min(1.4,m.breite))*1.04,H*1.08*(m.km?.55:1),(m.km?.8:1));
+  out.updateMatrix();
+}
+const szRolle=n=>{n=n.toLowerCase();
+  if(/kopf/.test(n))return"kopf";if(/körper|koerper|rumpf|bauch/.test(n))return"koerper";
+  if(/ohr/.test(n))return"ohr";if(/arm/.test(n))return"arm";if(/bein|fuß|fuss/.test(n))return"bein";
+  if(/schwanz|schwänz|bommel/.test(n))return"schwanz";return null};
+const szSeite=(n,k)=>/links/i.test(n)?1:/rechts/i.test(n)?-1:(k%2?-1:1); // „links“ = von vorn gesehen rechts im Bild
+
+function szeneBauen(){
+  szTeile.forEach(p=>{p.mesh.dispose&&p.mesh.dispose()});
+  while(szGr.children.length)szGr.remove(szGr.children[0]);
+  szTeile=[];const du=new THREE.Object3D(),co=new THREE.Color();
+  projekt.teile.forEach((t,ti)=>{
+    const sn=szSnap(logVon(t));if(!sn.ms.length)return;
+    const f=sn.fold?1:0,n=Math.min(sn.ms.length,MAX),mesh=new THREE.InstancedMesh(formen[stil],wolle,n);
+    mesh.frustumCulled=false;const pts=[],lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+    for(let i=0;i<n;i++){
+      const m=sn.ms[i];szMasche(m,sn,f,du);mesh.setMatrixAt(i,du.matrix);
+      mesh.setColorAt(i,co.set(farbHex(m.c)).multiplyScalar(.93+.14*rausch(ti+"|"+m.id)));
+      const p=du.position;pts.push(p.x,p.y,p.z);
+      for(let a=0;a<3;a++){const v=a?a===1?p.y:p.z:p.x;if(v<lo[a])lo[a]=v;if(v>hi[a])hi[a]=v}
+    }
+    const piv=lo.map((v,a)=>(v+hi[a])/2),grp=new THREE.Group();
+    mesh.position.set(-piv[0],-piv[1],-piv[2]);
+    for(let i=0;i<pts.length;i+=3){pts[i]-=piv[0];pts[i+1]-=piv[1];pts[i+2]-=piv[2]}
+    const size=lo.map((v,a)=>hi[a]-v+1.1); // + Maschendicke
+    const box=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(size[0]+.5,size[1]+.5,size[2]+.5)),new THREE.LineBasicMaterial({color:SZ_SALBEI,transparent:true,opacity:.95}));
+    box.visible=false;grp.add(mesh,box);szGr.add(grp);
+    szTeile.push({id:t.id,ti,grp,mesh,box,pts,size,fertig:true});
+  });
+  szeneAnordnen(false);szePlatzieren();szeneDeko();szeneRahmen();
+}
+const szPl=id=>{const t=projekt.teile.find(x=>x.id===id);return t&&t.pl};
+
+// Automatische Anordnung: Hase = sitzende Figur, sonst nebeneinander
+function szeneAnordnen(alle){
+  const P=szTeile,rad=p=>Math.max(p.size[0],p.size[2])/2,L={};
+  const rolle=p=>szRolle(projekt.teile[p.ti].name),nm=p=>projekt.teile[p.ti].name;
+  const body=P.find(p=>rolle(p)==="koerper"),head=P.find(p=>rolle(p)==="kopf");
+  const frei=[];
+  if(body){
+    const Hb=body.size[1],Rb=rad(body);L[body.id]={x:0,y:Hb/2,z:0,rx:0,ry:0,rz:0};
+    const bR=y=>Rb*Math.sqrt(Math.max(.08,1-Math.pow((y-Hb/2)/(Hb/2),2)));
+    let hc=null;
+    if(head){const Hh=head.size[1],a=rad(head),cy=Hb+Hh/2-Hh*.16;hc={a,b:Hh/2,cy};L[head.id]={x:0,y:cy,z:0,rx:0,ry:0,rz:0}}
+    const zaehl={ohr:0,arm:0,bein:0};
+    P.forEach(p=>{
+      const r=rolle(p);if(p===body||p===head)return;
+      if(r==="ohr"&&hc){const k=zaehl.ohr++,sx=szSeite(nm(p),k),Hh=p.size[1],ex=sx*hc.a*.5,top=hc.cy+hc.b*Math.sqrt(1-.25);
+        L[p.id]={x:ex+sx*Hh*.5*Math.sin(.22),y:top-Hh*.1+Hh*.5*Math.cos(.22),z:0,rx:0,ry:0,rz:Math.PI-.22*sx}}
+      else if(r==="arm"){const k=zaehl.arm++,sx=szSeite(nm(p),k),Ha=p.size[1],ra=rad(p),sy=Hb*.8,cy=Math.max(sy-Ha/2,Ha/2+.4);
+        L[p.id]={x:sx*(bR(cy)+ra*.35),y:cy,z:0,rx:0,ry:0,rz:.12*sx}}
+      else if(r==="bein"){const k=zaehl.bein++,sx=szSeite(nm(p),k),Hl=p.size[1],rl=rad(p);
+        L[p.id]={x:sx*Rb*.5,y:rl,z:Rb*.45+Hl/2,rx:-Math.PI/2,ry:0,rz:0}}
+      else if(r==="schwanz"){const rt=rad(p);L[p.id]={x:0,y:rt+Hb*.06,z:-(Rb*.72+rt*.35),rx:0,ry:0,rz:0}}
+      else frei.push(p);
+    });
+    P.forEach(p=>{if(!L[p.id]&&!frei.includes(p))frei.push(p)});
+    let x=Rb*2.4+2;frei.forEach(p=>{const r=rad(p);x+=r;L[p.id]={x,y:p.size[1]/2,z:0,rx:0,ry:0,rz:0};x+=r+1.5});
+  }else{
+    let tot=0;P.forEach(p=>tot+=p.size[0]+2);let x=-tot/2;
+    P.forEach(p=>{x+=p.size[0]/2;L[p.id]={x,y:p.size[1]/2,z:0,rx:0,ry:0,rz:0};x+=p.size[0]/2+2});
+  }
+  P.forEach(p=>{const t=projekt.teile[p.ti];if(alle||!t.pl||!Object.values(t.pl).every(Number.isFinite))t.pl=L[p.id]||{x:0,y:0,z:0,rx:0,ry:0,rz:0}});
+}
+function szePlatzieren(){
+  szTeile.forEach(p=>{const t=projekt.teile[p.ti],pl=t.pl;if(!pl)return;
+    p.grp.position.set(pl.x,pl.y,pl.z);p.grp.rotation.set(pl.rx,pl.ry,pl.rz,"XYZ");p.grp.visible=!t.aus;
+    p.box.visible=szSel===p.id&&!t.aus;
+  });
+  szDeko.visible=true;
+}
+// Sichtfeld und Boden an die sichtbaren Teile anpassen
+function szeneRahmen(){
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];let any=false;const v=V(0,0,0);
+  szGr.updateMatrixWorld(true);
+  szTeile.forEach(p=>{if(!p.grp.visible)return;const st=Math.max(3,Math.floor(p.pts.length/3/120))*3;
+    for(let i=0;i<p.pts.length;i+=st){v.set(p.pts[i],p.pts[i+1],p.pts[i+2]).applyMatrix4(p.grp.matrix);any=true;
+      lo[0]=Math.min(lo[0],v.x);lo[1]=Math.min(lo[1],v.y);lo[2]=Math.min(lo[2],v.z);hi[0]=Math.max(hi[0],v.x);hi[1]=Math.max(hi[1],v.y);hi[2]=Math.max(hi[2],v.z)}});
+  if(!any){szenenMitte.set(0,3,0);szenenGroesse=4;szenenBoden=0;return}
+  szenenMitte.set((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2);
+  szenenGroesse=Math.max(4,Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2+.5);
+  szenenBoden=lo[1]-.6;
+}
+// Gesicht, Latzhosen-Knöpfe: nur Zierde, gehört zu Kopf bzw. Körper
+const szGlanz=new THREE.MeshPhysicalMaterial({color:0x0d0d10,roughness:.12,clearcoat:1,clearcoatRoughness:.05});
+const szNase=new THREE.MeshStandardMaterial({color:0xd9758f,roughness:.5});
+const szWange=new THREE.MeshStandardMaterial({color:0xf0a9b8,roughness:.85});
+const szKnopf=new THREE.MeshPhysicalMaterial({color:0x6a4529,roughness:.35,clearcoat:.6});
+const szTraeger=new THREE.MeshStandardMaterial({color:0x8d4a2d,roughness:.95});
+function szeneDeko(){
+  szTeile.forEach(p=>{for(let i=p.grp.children.length-1;i>=0;i--)if(p.grp.children[i].userData.deko)p.grp.remove(p.grp.children[i])});
+  const add=(p,o)=>{o.userData.deko=true;p.grp.add(o);return o};
+  szTeile.forEach(p=>{
+    const r=szRolle(projekt.teile[p.ti].name),a=p.size[0]/2,b=p.size[1]/2,c=p.size[2]/2;
+    const flaeche=(x,y)=>c*Math.sqrt(Math.max(.02,1-(x/a)*(x/a)-(y/b)*(y/b)));
+    if(r==="kopf"){
+      for(const s of[-1,1]){
+        const x=s*a*.38,y=b*.1,e=a*.085,m=add(p,new THREE.Mesh(new THREE.SphereGeometry(e,20,14),szGlanz));m.position.set(x,y,flaeche(x,y)-e*.25);m.scale.z=.7;
+        const w=add(p,new THREE.Mesh(new THREE.SphereGeometry(a*.13,20,14),szWange));w.position.set(s*a*.64,-b*.2,flaeche(s*a*.64,-b*.2)-a*.03);w.scale.set(1,.7,.35);
+      }
+      const n=add(p,new THREE.Mesh(new THREE.SphereGeometry(a*.07,18,12),szNase));n.position.set(0,-b*.1,flaeche(0,-b*.1)-a*.015);n.scale.set(1.15,.8,.8);
+    }
+    if(r==="koerper"){
+      const kz=(x,y)=>flaeche(x,y);
+      for(const s of[-1,1]){
+        const x=s*a*.3,y=b*.28;
+        const k=add(p,new THREE.Mesh(new THREE.CylinderGeometry(a*.075,a*.075,.22,20),szKnopf));k.rotation.x=Math.PI/2;k.position.set(x,y,kz(x,y)+.05);
+        // Träger: schmale Streifen, die der Körperwölbung folgen
+        const n=7;for(let i=0;i<n;i++){const y0=b*.9-(b*.9-y)*i/(n-1),x0=s*a*(.52-.22*i/(n-1));
+          const q=add(p,new THREE.Mesh(new THREE.BoxGeometry(a*.13,(b*.9-y)/(n-1)*1.5,.14),szTraeger));
+          const z0=kz(x0,y0),z1=kz(x0,y0-.4);q.position.set(x0,y0,z0+.02);q.rotation.x=Math.atan2(z0-z1,.4)*-1;q.rotation.z=s*.2}
+      }
+    }
+  });
+}
+
+/* ---- Auswahl, Verschieben, Drehen ---- */
+function szeneWaehle(id){
+  szSel=id;szePlatzieren();
+  if(typeof szeneUI==="function")szeneUI();
+}
+// Welches Teil liegt unter dem Mauszeiger? (nächste Masche am Sehstrahl)
+const szRay=new THREE.Raycaster(),szV=V(0,0,0);
+function szeneTreffer(cx,cy){
+  const r=cv.getBoundingClientRect(),nd=new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);
+  const k=ANSICHT.ortho?orthoK:kamera;k.updateMatrixWorld(true);szRay.setFromCamera(nd,k);
+  szGr.updateMatrixWorld(true);let best=null,bd=1e9;
+  szTeile.forEach(p=>{if(!p.grp.visible)return;const M=p.grp.matrixWorld,st=3*Math.max(1,Math.floor(p.pts.length/3/900));
+    for(let i=0;i<p.pts.length;i+=st){szV.set(p.pts[i],p.pts[i+1],p.pts[i+2]).applyMatrix4(M);
+      const d=szRay.ray.distanceSqToPoint(szV);if(d<.9){const t=szV.distanceToSquared(szRay.ray.origin);if(t<bd){bd=t;best=p}}}});
+  return best;
+}
+function szeneSchieben(p,dx,dy,drehen){
+  const t=projekt.teile[p.ti];if(!t.pl)return;
+  const inv=new THREE.Matrix4().copy(dreher.matrixWorld).invert(),kq=kamera.quaternion;
+  const rechts=V(1,0,0).applyQuaternion(kq).transformDirection(inv),oben=V(0,1,0).applyQuaternion(kq).transformDirection(inv);
+  if(drehen){
+    const q=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),dx*.012);q.premultiply(new THREE.Quaternion().setFromAxisAngle(rechts,dy*.012));
+    p.grp.quaternion.premultiply(q);p.grp.rotation.setFromQuaternion(p.grp.quaternion,"XYZ");
+    t.pl.rx=p.grp.rotation.x;t.pl.ry=p.grp.rotation.y;t.pl.rz=p.grp.rotation.z;
+  }else{
+    const dist=p.grp.getWorldPosition(V(0,0,0)).distanceTo(kamera.position),k=2*dist*Math.tan(15*Math.PI/180)/Math.max(1,cv.clientHeight);
+    p.grp.position.addScaledVector(rechts,dx*k).addScaledVector(oben,-dy*k);
+    t.pl.x=+p.grp.position.x.toFixed(2);t.pl.y=+p.grp.position.y.toFixed(2);t.pl.z=+p.grp.position.z.toFixed(2);
+  }
+}
 
 /* ============ Anleitung ============ */
 const NAME={fm:"fM",zun:"Zun",abn:"Abn",km:"Km"};
@@ -954,12 +1163,15 @@ function bereinigeProjekt(p){
   const seen=new Set();
   const teile=p.teile.slice(0,30).filter(t=>t&&typeof t==="object").map((t,i)=>{
     let id=String(t.id||"").replace(/[^a-z0-9]/gi,"").slice(0,12);if(!id||seen.has(id))id=rnd();seen.add(id);
-    return{id,name:String(t.name||"Teil "+(i+1)).slice(0,40),log:bereinigeLog(t.log)};
+    const o={id,name:String(t.name||"Teil "+(i+1)).slice(0,40),log:bereinigeLog(t.log)};
+    if(t.pl&&typeof t.pl==="object"){const pl={};let ok=true;for(const k of["x","y","z","rx","ry","rz"]){const v=+t.pl[k];if(!Number.isFinite(v)){ok=false;break}pl[k]=Math.max(-200,Math.min(200,v))}if(ok)o.pl=pl}
+    if(t.aus===true)o.aus=true;
+    return o;
   });
   if(!teile.length)return null;
   const ids=new Set(teile.map(t=>t.id));
   const joins=(Array.isArray(p.joins)?p.joins:[]).slice(0,60).filter(j=>j&&ids.has(j.a)&&ids.has(j.b)&&j.a!==j.b)
-    .map(j=>({a:j.a,b:j.b,typ:j.typ==="haekeln"?"haekeln":"naehen",hinweis:String(j.hinweis||"").slice(0,120)}));
+    .map(j=>({a:j.a,b:j.b,typ:j.typ==="haekeln"?"haekeln":"naehen",hinweis:String(j.hinweis||"").slice(0,120),...(j.ok===true?{ok:true}:{})}));
   return{v:2,id:null,name:String(p.name||"Mein Projekt").slice(0,80),teile,joins,aktiv:ids.has(p.aktiv)?p.aktiv:teile[0].id,stil:p.stil==="v"?"v":"x"};
 }
 const inhalt=p=>p.teile.some(t=>t.log.length)||p.teile.length>1;
@@ -967,6 +1179,7 @@ function setzeProjekt(p,id=null){edit=null;
   projekt=p;projekt.id=id;log=teil().log.slice();zurueck=[];vor=[];alt.clear();
   stil=p.stil;netz.geometry=formen[stil];stilText();gewendet=null;werkzeug="fm";plop=1;sicht=startSicht();zoom=1;
   $("pName").value=projekt.name;renderTeile();neuZeichnen(false);
+  if(szenenModus){if(projekt.teile.every(t=>!t.log.length))szeneAn(false);else{szSel=projekt.aktiv;szeneBauen();szeneUI()}}
 }
 function wechsleTeil(id){edit=null;
   sichern();projekt.aktiv=id;log=teil().log.slice();zurueck=[];vor=[];alt.clear();gewendet=null;plop=1;
@@ -1255,15 +1468,26 @@ function renderKarten(){
   const sek=$("sekTeile");if(ziehen)return;
   const k=$("teilKarten");k.textContent="";
   projekt.teile.forEach(t=>{
-    const p=profil(logVon(t)),d=document.createElement("div");d.className="karte"+(t.id===projekt.aktiv?" aktiv":"");d.dataset.id=t.id;d.tabIndex=0;d.title="Greifen und auf ein anderes Teil ziehen";
+    const p=profil(logVon(t)),d=document.createElement("div");d.className="karte"+(t.id===projekt.aktiv?" aktiv":"")+(szenenModus&&t.id===szSel?" sel":"")+(t.aus?" versteckt":"");d.dataset.id=t.id;d.tabIndex=0;d.title="Greifen und auf ein anderes Teil ziehen";
     const nm=document.createElement("b");nm.textContent=t.name;const info=document.createElement("small");
     info.textContent=p?p.runden+" Rd · "+p.maschen+" M"+(p.zu?" · zugehäkelt":p.fertig?" · fertig":""):"noch leer";
-    const tx=document.createElement("span");tx.append(nm,info);d.append(miniSvg(p),tx);
+    const tx=document.createElement("span");tx.className="t";tx.append(nm,info);d.append(miniSvg(p),tx);
+    const au=document.createElement("button");au.className="aug";au.title=t.aus?"Im Zusammenbau einblenden":"Im Zusammenbau ausblenden";au.setAttribute("aria-label",au.title);
+    au.innerHTML='<svg class="ic s"><use href="#'+(t.aus?"i-eyeoff":"i-eye")+'"/></svg>';au.onpointerdown=ev=>ev.stopPropagation();
+    au.onclick=ev=>{ev.stopPropagation();if(t.aus)delete t.aus;else t.aus=true;geaendert();if(szenenModus){szePlatzieren();szeneRahmen();szeneUI()}renderKarten()};
+    d.ondblclick=()=>{if(szenenModus){szeneAn(false);if(t.id!==projekt.aktiv)wechsleTeil(t.id)}};
     const v=projekt.joins.filter(j=>j.a===t.id||j.b===t.id).length;if(v){const bd=document.createElement("em");bd.textContent="⛓ "+v;bd.title=v+" Verbindung(en)";d.append(bd)}
-    d.onpointerdown=e=>karteGreifen(e,t,d);
+    d.append(au);d.onpointerdown=e=>karteGreifen(e,t,d);
     d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(t.id!==projekt.aktiv)wechsleTeil(t.id);else if(projekt.teile.length>1)joinFrage(t.id,null)}};
     k.append(d);
   });
+  const zc=$("zusCheck");zc.textContent="";
+  projekt.joins.forEach(j=>{const a=projekt.teile.find(t=>t.id===j.a),b=projekt.teile.find(t=>t.id===j.b);if(!a||!b)return;
+    const li=document.createElement("li"),lb=document.createElement("label");lb.style.cssText="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:3px 0";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!j.ok;cb.style.cssText="width:auto;margin-top:2px";
+    cb.onchange=()=>{if(cb.checked)j.ok=true;else delete j.ok;geaendert()};
+    const sp=document.createElement("span");sp.textContent=(j.typ==="haekeln"?"zuhäkeln: ":"annähen: ")+a.name+" → "+b.name+(j.hinweis?" ("+j.hinweis+")":"");
+    lb.append(cb,sp);li.append(lb);zc.append(li)});
   const zi=$("zusInhalt");zi.textContent="";
   projekt.joins.forEach((j,i)=>{
     const a=projekt.teile.find(t=>t.id===j.a),b=projekt.teile.find(t=>t.id===j.b);if(!a||!b)return;
@@ -1291,7 +1515,7 @@ function karteGreifen(e,t,d){
   };
   const ende=ev=>{
     removeEventListener("pointermove",mv);removeEventListener("pointerup",ende);removeEventListener("pointercancel",ende);
-    if(!ghost){if(t.id!==projekt.aktiv)wechsleTeil(t.id);return}
+    if(!ghost){if(szenenModus){szeneWaehle(t.id);renderKarten();return}if(t.id!==projekt.aktiv)wechsleTeil(t.id);return}
     ghost.remove();document.body.classList.remove("zieht");d.classList.remove("gegriffen");over&&over.classList.remove("ziel");
     const o=ev.type==="pointerup"?finde(ev.clientX,ev.clientY):null;ziehen=null;
     if(o)joinFrage(t.id,o.dataset&&o.dataset.id?o.dataset.id:null);
@@ -1371,7 +1595,7 @@ function neuZeichnen(speichern=true){
     if(S.zu&&!S.fertig&&!S.fold)chips.push("noch "+(S.akt.eltern-S.pos)+" Einstiche");
   }
   $("status").textContent="";chips.forEach(c=>{const s=document.createElement("span");s.textContent=c;$("status").append(s)});
-  $("hinweis").textContent=!S.ring?"Lege zuerst deinen Magic Ring ✨":S.geschlossen?"Zugehäkelt! Fadenende vernähen 🎀":S.fertig?"Fertig! Dein Stück ist abgeschlossen 🎀":S.fold?"Zuklappen: fM durch beide Lagen – gelber Punkt":!S.zu?(S.akt.st.length<6?"Häkle 6 feste Maschen in den Ring":"Jetzt „Ring zuziehen“"):"Links ziehen: frei drehen · Rechts ziehen: nur waagerecht/senkrecht drehen · Mitte ziehen: Verschieben · Mausrad: Zoom";
+  $("hinweis").textContent=!S.ring?"Lege zuerst deinen Magic Ring ✨":S.geschlossen?"Zugehäkelt! Fadenende vernähen 🎀":S.fertig?"Fertig! Dein Stück ist abgeschlossen 🎀":S.fold?"Zuklappen: fM durch beide Lagen – gelber Punkt":!S.zu?(S.akt.st.length<6?"Häkle 6 feste Maschen in den Ring":"Jetzt „Ring zuziehen“"):"Rechts ziehen: drehen (waagerecht/senkrecht) · Mitte ziehen: Verschieben · Mausrad: Zoom";
   const zl=zeilen(S),refs=zeilen.refs;
   const li=[];
   zl.forEach((t,i)=>{
@@ -1549,13 +1773,15 @@ addEventListener("keydown",e=>{
 // Dreh-Steuerung
 const finger=new Map();let weit=0;
 let navModus="orbit",achseSperre=null,achseSumme=[0,0];
-cv.oncontextmenu=e=>{e.preventDefault();if(weit<6)kontextMenue(e)};
-cv.onpointerdown=e=>{hideMenus();if(e.button===1)e.preventDefault();cv.setPointerCapture(e.pointerId);
+let letzterZeiger="mouse";
+cv.oncontextmenu=e=>{e.preventDefault();if(letzterZeiger!=="mouse"&&weit<6)kontextMenue(e)}; // Maus: Menü erst beim Loslassen ohne Ziehen (siehe pointerup)
+cv.onpointerdown=e=>{letzterZeiger=e.pointerType;hideMenus();if(e.button===1)e.preventDefault();cv.setPointerCapture(e.pointerId);
   if(!finger.size){weit=0;
-    // Links = Drehen, Mitte/Rechts/Shift = Verschieben, Strg+Mitte = Zoomen (Klick auf den gelben Punkt häkelt weiter)
+    // Links = Gestalten (Klick auf den gelben Punkt häkelt weiter), Rechts = Drehen (nur waagerecht/senkrecht), Mitte = Verschieben, Strg+Mitte = Zoomen
     if(e.button===1&&e.ctrlKey)navModus="zoom";
     else if(e.button===2&&!e.shiftKey){navModus="achse";achseSperre=null;achseSumme=[0,0]}
-    else navModus=(e.button===1||e.shiftKey)?"pan":"orbit";
+    else if(e.button===1)navModus="pan";
+    else navModus=e.pointerType==="mouse"?"werkzeug":"orbit"; // linke Maustaste ist zum Gestalten da (nichts drehen/schieben); Finger/Stift drehen
   }
   finger.set(e.pointerId,[e.clientX,e.clientY])};
 function achseDreh(d){ // waagerecht = um die senkrechte Weltachse (Drehteller), senkrecht = nach oben/unten kippen
@@ -1582,7 +1808,8 @@ cv.onpointermove=e=>{
   else umlauf(dx,dy);
 };
 cv.onpointerup=e=>{
-  finger.delete(e.pointerId);
+  const rk=e.button===2&&e.pointerType==="mouse"&&weit<6&&finger.size===1;
+  finger.delete(e.pointerId);if(rk)kontextMenue(e);
   const r=cv.getBoundingClientRect();
   if(weit<8&&zielXY&&Math.hypot(e.clientX-r.left-zielXY[0],e.clientY-r.top-zielXY[1])<36)tu([werkzeug]);
 };
@@ -1689,11 +1916,11 @@ addEventListener("keydown",e=>{
 function statusAktualisieren(){
   if(statusAktualisieren.t&&performance.now()-statusAktualisieren.t<120)return;statusAktualisieren.t=performance.now();
   const rn=S.ring?(S.fold?"Zuhäkeln":(S.fertig?S.runden.length:S.runden.length+1)):"–";
-  $("sbRunde").textContent="Aktuelle Runde: "+rn;
+  $("sbRunde").textContent=szenenModus?"Teile: "+szTeile.length:"Aktuelle Runde: "+rn;
   const anz=S.ring?S.runden.reduce((a,r)=>a+(r.n||r.st&&r.st.length||0),0)+(S.akt?S.akt.st.length:0):0;
-  $("sbMaschen").textContent="Maschen: "+maschen.filter(m=>m.id[0]!=="z"||true).length;
-  $("sbWerkz").textContent="Werkzeug: "+({fm:"Feste Masche",zun:"Zunahme",abn:"Abnahme"}[werkzeug]||"–");
-  $("sbTeil").textContent="Teil: "+(teil()?teil().name:"–");
+  $("sbMaschen").textContent="Maschen: "+(szenenModus?szTeile.reduce((s,p)=>s+p.mesh.count,0):maschen.length);
+  $("sbWerkz").textContent="Werkzeug: "+(szenenModus?(szWerkzeug==="rot"?"Drehen":"Verschieben"):({fm:"Feste Masche",zun:"Zunahme",abn:"Abnahme"}[werkzeug]||"–"));
+  $("sbTeil").textContent="Teil: "+(szenenModus?(szSel&&projekt.teile.find(t=>t.id===szSel)?projekt.teile.find(t=>t.id===szSel).name:"–"):(teil()?teil().name:"–"));
   $("sbZoom").textContent="Zoom: "+Math.round(zoom*100)+" %";
   $("sbPerspT").textContent="Ansicht: "+(ANSICHT.ortho?"Orthografisch":"Perspektive");
   $("rLabel").textContent=S.ring?"Runde "+rn:"–";$("rMaschen").textContent=(S.ring&&S.akt?S.akt.st.length:0)+" Maschen";
@@ -1708,6 +1935,95 @@ $("matRelief").oninput=e=>{const v=+e.target.value;wolle.normalScale.set(v,v)};
 $("matFlaum").hidden=true;$("matFlaum").parentNode.hidden=true;
 layoutAnwenden();raumSetzen(!!layout.raum);ANSICHT.boden=layout.boden;ANSICHT.achsen=layout.achsen;ANSICHT.ortho=layout.ortho;$("gizmo").hidden=!layout.achsen;
 qualiSetzen(layout.quali);
+
+/* ============ Zusammenbau-Ansicht: Bedienung ============ */
+function szeneAn(an){
+  if(an===szenenModus)return;
+  if(an){
+    sichern();
+    if(projekt.teile.every(t=>!logVon(t).length))return meldung("Häkle zuerst ein Teil – oder lade das Beispiel „Hase Luna“");
+    szenenModus=true;document.body.classList.add("szene");szeneBauen();
+    if(!szSel||!projekt.teile.some(t=>t.id===szSel))szSel=projekt.aktiv;
+    szePlatzieren();szeneUI();zoom=1;ANSICHT.panX=ANSICHT.panY=0;zentrum.copy(szenenMitte);abstand=(szenenGroesse+.6)/Math.sin(15*Math.PI/180)/Math.min(1,kamera.aspect);
+    meldung("Zusammenbau: Teil anklicken und ziehen – Verschieben oder Drehen links in der Leiste");
+  }else{
+    szenenModus=false;document.body.classList.remove("szene");szGr.visible=false;
+  }
+  $("mHaekeln").setAttribute("aria-pressed",!an);$("mSzene").setAttribute("aria-pressed",!!an);
+  renderKarten();
+}
+$("mHaekeln").onclick=()=>szeneAn(false);$("mSzene").onclick=()=>szeneAn(true);
+function szWz(w){szWerkzeug=w;$("szMove").setAttribute("aria-pressed",w==="move");$("szRot").setAttribute("aria-pressed",w==="rot")}
+$("szMove").onclick=()=>szWz("move");$("szRot").onclick=()=>szWz("rot");
+$("szAuto").onclick=()=>{szeneAnordnen(true);szePlatzieren();szeneRahmen();szeneUI();geaendert();meldung("Teile neu angeordnet")};
+$("szFit").onclick=()=>{szeneRahmen();zoom=1;ANSICHT.panX=ANSICHT.panY=0};
+$("szReset1").onclick=()=>{const p=szTeile.find(x=>x.id===szSel);if(!p)return;const t=projekt.teile[p.ti];
+  const keep=Object.assign({},t.pl);t.pl=null;const alt0=projekt.teile.map(x=>x.pl);szeneAnordnen(true);const neu=t.pl;
+  projekt.teile.forEach((x,i)=>{if(x!==t)x.pl=alt0[i]});t.pl=neu||keep;szePlatzieren();szeneRahmen();szeneUI();geaendert()};
+// Zahlenfelder für das ausgewählte Teil
+function szeneUI(){
+  const box=$("eigTrans");box.textContent="";
+  const p=szTeile.find(x=>x.id===szSel),t=p&&projekt.teile[p.ti];
+  if(!szenenModus||!p||!t||!t.pl){return}
+  $("sekEig").open=true;
+  $("eigInfo").textContent=t.name+(t.aus?" (ausgeblendet)":"");
+  const feld=(lab,key,grad)=>{
+    const l=document.createElement("label");l.className="trf";const s=document.createElement("small");s.textContent=lab;
+    const i=document.createElement("input");i.type="number";i.step=grad?5:.5;i.value=grad?Math.round(t.pl[key]*180/Math.PI):(+t.pl[key]).toFixed(1);
+    i.setAttribute("aria-label",lab);
+    i.onchange=()=>{const v=parseFloat(i.value);if(!Number.isFinite(v))return;t.pl[key]=grad?v*Math.PI/180:Math.max(-200,Math.min(200,v));szePlatzieren();szeneRahmen();geaendert()};
+    l.append(s,i);return l;
+  };
+  const g1=document.createElement("div");g1.className="trg";g1.append(feld("X","x"),feld("Y","y"),feld("Z","z"));
+  const g2=document.createElement("div");g2.className="trg";g2.append(feld("Dreh X °","rx",1),feld("Dreh Y °","ry",1),feld("Dreh Z °","rz",1));
+  const h1=document.createElement("small");h1.className="mut";h1.textContent="Position";const h2=document.createElement("small");h2.className="mut";h2.textContent="Drehung";
+  box.append(h1,g1,h2,g2);
+}
+// Maus in der Szene: Teil greifen = verschieben/drehen (Strg = drehen), sonst Ansicht drehen
+let szZiehen=null;
+const _pd=cv.onpointerdown,_pm=cv.onpointermove,_pu=cv.onpointerup;
+cv.onpointerdown=e=>{
+  if(szenenModus&&e.button===0&&!e.shiftKey&&!finger.size){
+    const p=szeneTreffer(e.clientX,e.clientY);
+    if(p){hideMenus();cv.setPointerCapture(e.pointerId);finger.set(e.pointerId,[e.clientX,e.clientY]);weit=0;navModus="teil";szZiehen=p;
+      if(szSel!==p.id){szSel=p.id;szePlatzieren();szeneUI();renderKarten()}return}
+  }
+  _pd(e);
+};
+cv.onpointermove=e=>{
+  if(szZiehen&&navModus==="teil"){
+    const a=finger.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];
+    finger.set(e.pointerId,[e.clientX,e.clientY]);weit+=Math.abs(dx)+Math.abs(dy);
+    szeneSchieben(szZiehen,dx,dy,szWerkzeug==="rot"||e.ctrlKey);return;
+  }
+  _pm(e);
+};
+cv.onpointerup=e=>{
+  if(szZiehen&&navModus==="teil"){
+    finger.delete(e.pointerId);szZiehen=null;navModus="orbit";szeneRahmen();szeneUI();geaendert();return;
+  }
+  const klick=szenenModus&&finger.size===1&&weit<8&&navModus==="orbit";
+  _pu(e);
+  if(klick&&!szeneTreffer(e.clientX,e.clientY)){szSel=null;szePlatzieren();szeneUI();renderKarten()}
+};
+// Tastatur
+addEventListener("keydown",e=>{
+  if(!szenenModus||e.target.tagName==="INPUT"||document.querySelector("dialog[open]"))return;
+  if(e.key==="Delete"||e.key==="Backspace")return;
+  if(e.key.toLowerCase()==="v"){szWz("move");e.preventDefault()}else if(e.key.toLowerCase()==="d"){szWz("rot");e.preventDefault()}
+});
+/* ---- Zurücksetzen mit Warnung ---- */
+$("resetBtn").onclick=()=>{
+  sichern();
+  const n=projekt.teile.length,m=projekt.teile.reduce((s,t)=>s+logVon(t).filter(e=>MASCHE.includes(e.t)).length,0);
+  $("resetText").textContent="„"+projekt.name+"“ ("+n+" Teil"+(n===1?"":"e")+", "+m+" Maschen) wird komplett geleert. Das lässt sich nicht rückgängig machen. Gespeicherte Projekte auf dem Server bleiben unverändert.";
+  $("resetDlg").showModal();
+};
+$("resetSichern").onclick=()=>dateiSichern();
+$("resetOk").onclick=()=>{
+  $("resetDlg").close();szeneAn(false);
+  const p=neuesProjekt(projekt.name);setzeProjekt(p,null);geaendert();meldung("Alles zurückgesetzt – ein leeres Projekt beginnt");
+};
 
 /* ============ Start ============ */
 (function start(){
