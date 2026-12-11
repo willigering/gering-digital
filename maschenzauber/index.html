@@ -4,324 +4,319 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maschenzauber – virtuell häkeln in 3D</title>
-<meta name="claude:search" content="Virtuelles Häkeln in 3D: Magic Ring legen, feste Maschen, Zu- und Abnahmen setzen, Teile zuklappen und zusammenbauen, dazu eine mitschreibende Häkelanleitung. Heller Flieder-Look mit Parallax-Hintergrund, viele Garnfarben, Projekte mit mehreren Teilen.">
+<meta name="claude:search" content="Virtuelles Häkeln in 3D: Magic Ring legen, feste Maschen, Zu- und Abnahmen setzen, Teile zuklappen und zusammenbauen, dazu eine mitschreibende Häkelanleitung. Dunkle Studio-Oberfläche, viele Garnfarben, Projekte mit mehreren Teilen.">
 <meta name="description" content="Maschenzauber: Häkelfiguren virtuell in 3D häkeln und die Häkelanleitung automatisch erzeugen.">
 <style>
-:root{--bg:#f7f3fd;--ink:#2b2140;--mut:#6d6283;--lilac:#8e6fd0;--deep:#4f3a85;--rose:#e87aa3;--mint:#79cdb0;--gold:#f0c35a;--line:#e5dcf4;--card:#ffffff;--r:18px;
---serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;--sans:ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif}
+:root{--bg:#1f1e1c;--panel:#2a2927;--panel2:#33312e;--panel3:#3b3935;--line:#47443f;--ink:#f1e6d2;--cream:#f1e6d2;--mut:#a79e8d;--sage:#6f8f5a;--sageh:#86a96d;--terra:#c4673f;--gold:#e6c36a;--rot:#d8574f;
+--serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--lw:250px;--rw:330px}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.45;overflow-x:hidden}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--bg);line-height:1.4;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}button:disabled{opacity:.42;cursor:default}
-:focus-visible{outline:3px solid #b79ae6;outline-offset:2px}
+button{cursor:pointer;background:none;border:0}button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:2px solid var(--sageh);outline-offset:1px}
+.ic{width:20px;height:20px;flex:0 0 auto;display:block}.ic.s{width:13px;height:13px}.ic.h{width:18px;height:18px;color:var(--cream)}
+kbd{font:600 10px/1 var(--sans);color:var(--mut);border:1px solid var(--line);border-radius:3px;padding:3px 5px;min-width:20px;text-align:center}
+.mut{color:var(--mut)}.klein-text{font-size:12px;color:var(--mut);margin-top:6px}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#4a4742;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
 
-/* Navigation */
-.nav{position:fixed;inset:0 0 auto 0;height:58px;z-index:50;display:flex;align-items:center;gap:18px;padding:0 clamp(12px,3vw,32px);background:#fffc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.marke{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:20px;font-style:italic;color:var(--deep);text-decoration:none;font-weight:700}
-.marke svg{width:30px;height:30px}
-.nav nav{display:flex;gap:4px;margin-left:8px}
-.lnk{background:none;border:0;padding:8px 12px;border-radius:99px;color:var(--mut);font-weight:600;font-size:14px;text-decoration:none}
-.lnk:hover{background:#efe7fb;color:var(--deep)}
-#konto{margin-left:auto;display:flex;gap:8px}
-.knopf{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:650;font-size:14px;color:var(--deep);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,box-shadow .2s,background .2s}
-.knopf:hover:not(:disabled){box-shadow:0 6px 18px #7a5cc01f;transform:translateY(-1px)}
-.knopf.prim{background:linear-gradient(135deg,#9b7bdc,#7a58c4);border-color:transparent;color:#fff;box-shadow:0 8px 22px #7a58c444}
-.knopf.klein{padding:6px 10px;font-size:13px;border-radius:10px}
-.knopf.gross{padding:14px 18px;font-size:17px;width:100%}
-.knopf.gefahr{color:#b3344f}
-@media(max-width:640px){.nav nav{display:none}.marke span{display:none}}
+#app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) 30px;height:100vh;height:100dvh}
+/* Menüleiste */
+#menue{display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:60}
+.logo{display:flex;align-items:center;gap:9px;color:var(--cream);text-decoration:none;font-family:var(--serif);letter-spacing:.06em;white-space:nowrap}
+.logo svg{width:30px;height:30px}.logo b{font-size:17px;font-weight:600}.logo i{font-style:normal;font-size:17px;color:var(--mut)}
+.menues{display:flex;gap:2px}
+.menue{position:relative}
+.mbtn,.tb,.sb{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;color:var(--ink);border-radius:3px;font-size:14px}
+.mbtn:hover,.tb:hover:not(:disabled),.sb:hover,.menue.offen>button{background:var(--panel3)}
+.tb{border:1px solid var(--line);font-size:13px}.tb.prim{background:var(--sage);border-color:var(--sage);color:#fff}.tb.prim:hover{background:var(--sageh)}
+.ib{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;color:var(--ink)}.ib:hover:not(:disabled){background:var(--panel3)}
+.vsep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.mdrop{position:absolute;top:calc(100% + 4px);left:0;min-width:250px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;box-shadow:0 14px 34px #0009;padding:4px;display:none;z-index:90}
+.mdrop.rechts{left:auto;right:0}.menue.up .mdrop{top:auto;bottom:calc(100% + 4px)}
+.menue.offen>.mdrop,.mdrop.kontext{display:block}
+.mi{display:flex;width:100%;align-items:center;justify-content:space-between;gap:20px;text-align:left;padding:7px 10px;border-radius:2px;font-size:13px;color:var(--ink)}
+.mi:hover:not(:disabled){background:var(--sage)}.mdrop hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.mi.an::before{content:"✓";margin-right:-12px}
+.projwahl{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel2);border-radius:3px;padding:0 4px 0 10px;height:34px;min-width:200px;max-width:340px;flex:0 1 300px}
+.projwahl input{background:none;border:0;outline:0;flex:1;min-width:0;font-size:14px;font-family:var(--serif)}
+.projwahl button{width:28px;height:28px;display:grid;place-items:center;border-radius:3px}.projwahl button:hover{background:var(--panel3)}
+#speicherStatus{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.rechtsleiste{margin-left:auto;display:flex;align-items:center;gap:6px}
 
-/* Hero mit Parallax */
-.hero{position:relative;min-height:84vh;padding-top:58px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,#e9defa 0,#f3ecfd 55%,var(--bg) 100%)}
-.px{position:absolute;inset:0;pointer-events:none;will-change:transform}
-.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.75}
-.blob.b1{width:46vw;height:46vw;left:-10vw;top:-8vw;background:radial-gradient(#f6c1dc,#f6c1dc00 70%)}
-.blob.b2{width:52vw;height:52vw;right:-14vw;top:6vw;background:radial-gradient(#bda4ee,#bda4ee00 70%)}
-.blob.b3{width:34vw;height:34vw;left:30vw;bottom:-10vw;background:radial-gradient(#b8e8d6,#b8e8d600 70%)}
-.faden{width:100%;height:100%}
-.ball{position:absolute;filter:drop-shadow(0 14px 18px #5a3f8f33)}
-.ball.k1{width:clamp(90px,14vw,190px);left:7%;top:24%}
-.ball.k2{width:clamp(60px,9vw,120px);right:9%;top:18%}
-.ball.k3{width:clamp(70px,10vw,140px);right:16%;bottom:12%}
-.ball.k4{width:clamp(44px,6vw,80px);left:20%;bottom:10%}
-.nadel{position:absolute;width:clamp(160px,24vw,330px);left:6%;bottom:6%;transform:rotate(-24deg);filter:drop-shadow(0 12px 14px #4f3a8533)}
-.heroText{position:relative;z-index:2;text-align:center;padding:40px 20px;max-width:760px}
-.kicker{letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:700;color:var(--lilac);margin-bottom:14px}
-.heroText h1{font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(46px,9vw,98px);line-height:1;color:var(--deep);text-shadow:0 4px 30px #fff}
-.heroText p.sub{margin:18px auto 26px;max-width:520px;color:var(--mut);font-size:clamp(16px,2.2vw,19px)}
-.heroText .reihe{justify-content:center}
-.reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.reihe>.knopf{flex:1 1 120px}
-.heroText .reihe>.knopf{flex:0 0 auto;padding:14px 22px;font-size:16px}
-.mehr{position:absolute;bottom:18px;left:50%;translate:-50% 0;z-index:2;color:var(--lilac);font-size:13px;font-weight:600;text-decoration:none;animation:hupf 2.4s ease-in-out infinite}
-@keyframes hupf{50%{transform:translateY(7px)}}
+/* Arbeitsraum */
+#raum{display:grid;grid-template-columns:var(--lw) 5px minmax(0,1fr) 5px var(--rw);min-height:0;background:var(--bg)}
+#links,#rechts{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0}
+#links{border-right:1px solid var(--line);display:flex;flex-direction:column;padding-bottom:12px}
+#rechts{border-left:1px solid var(--line)}
+.split{cursor:col-resize;background:transparent;transition:background .15s;z-index:5}.split:hover,.split.zieht{background:var(--sage)}
+#links .kopf{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 8px 16px}
+#links h2,.gruppe-t{font-family:var(--serif);font-weight:500;font-size:19px;color:var(--cream)}
+.gruppe-t{font-size:17px;margin:14px 16px 8px;padding-top:12px;border-top:1px solid var(--line)}
+#rail{display:flex;flex-direction:column;padding:0 10px;gap:3px}
+.rt{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:3px;color:var(--ink);text-align:left;font-family:var(--serif);font-size:15px;transition:background .12s,border-color .12s}
+.rt span{line-height:1.15}.rt .ic{width:24px;height:24px;justify-self:center}
+.rt:hover:not(:disabled){background:var(--panel3)}
+.rt[aria-pressed=true]{background:#3e4d34;border-color:var(--sage);box-shadow:inset 3px 0 0 var(--sageh)}
+.rt.puls:not(:disabled){animation:pulsen 1.6s ease-in-out infinite}
+@keyframes pulsen{50%{border-color:var(--gold);background:#3c3628}}
+.rt kbd{font-family:var(--sans)}
+.trenn{height:1px;background:var(--line);margin:5px 4px}
+.aktionen{display:grid;gap:7px;padding:0 10px}
+.akt{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);background:var(--panel2);border-radius:3px;text-align:left;font-family:var(--serif);font-size:15px}
+.akt:hover:not(:disabled){background:var(--panel3);border-color:#5a564f}
+.akt.prim{background:var(--sage);border-color:var(--sageh);color:#fff}.akt.prim:hover:not(:disabled){background:var(--sageh)}.akt.prim kbd{color:#e6f0dc;border-color:#ffffff55}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.akt.mitte{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 4px;gap:0}.akt.mitte b{font-size:19px;font-weight:500}.akt.mitte small{font-family:var(--sans);font-size:12px;color:var(--mut)}
+#links.zu{--x:1}
+body.links-zu #links .rt span,body.links-zu #links .rt kbd,body.links-zu #links h2,body.links-zu #links .gruppe-t,body.links-zu .akt span,body.links-zu .akt kbd,body.links-zu .akt small{display:none}
+body.links-zu .rt,body.links-zu .akt{grid-template-columns:1fr;justify-items:center;padding:9px 0}
+body.links-zu #links .kopf{justify-content:center;padding:10px 0}
+body.links-zu #linksZu .ic{transform:rotate(180deg)}
+body.links-zu .akt.mitte b{font-size:14px}
 
-/* Studio */
-.studio{position:relative;padding:40px clamp(10px,3vw,32px) 60px;background-color:var(--bg);
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='52' fill='none' stroke='%238e6fd0' stroke-width='2' stroke-linecap='round' opacity='.09'%3E%3Cpath d='M4 8l9 14 9-14M26 8l9 14 9-14M4 34l9 14 9-14M26 34l9 14 9-14'/%3E%3C/svg%3E")}
-.wrap{max-width:1640px;margin:0 auto}
-.kopf{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
-.pname{font-family:var(--serif);font-style:italic;font-size:clamp(22px,4vw,32px);font-weight:700;color:var(--deep);border:0;background:transparent;border-bottom:2px dashed transparent;padding:2px 0;width:min(100%,460px)}
-.pname:hover,.pname:focus{border-bottom-color:var(--line);outline:none}
-.mut{color:var(--mut);font-size:13px}
-.teile{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--mut)}
-.chip.an{background:var(--deep);border-color:var(--deep);color:#fff}
-.chip.plus{border-style:dashed;color:var(--lilac)}
-.raster{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.raster{grid-template-columns:minmax(0,2.5fr) minmax(300px,1fr);align-items:start}}
-.buehne-spalte{position:sticky;top:66px;z-index:6}
-@media(min-width:900px){.buehne-spalte{top:76px}}
-#buehne{position:relative;height:min(52vh,640px);min-height:310px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#d6c6f3,#a58bd6 85%);box-shadow:0 20px 50px #5a3f8f33,inset 0 0 0 1px #ffffff55}
-@media(min-width:900px){#buehne{height:calc(100vh - 176px);min-height:470px;max-height:940px}}
-.arbeit.voll{position:fixed;inset:0;z-index:80;background:#eee6fa;padding:10px;height:100vh}
-.arbeit.voll #buehne{height:auto!important;max-height:none;min-height:0}
-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-canvas:active{cursor:grabbing}
-#status{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;font-size:12px;font-weight:700}
-#status span{background:#ffffffee;border-radius:99px;padding:4px 11px;box-shadow:0 2px 8px #0001;color:var(--deep)}
-#hinweis{position:absolute;top:44px;left:10px;right:10px;text-align:center;font-size:13px;color:var(--deep);background:#ffffffcc;border-radius:12px;padding:6px 10px;pointer-events:none}
-#zeit{position:absolute;left:8px;right:8px;bottom:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-#zeit button{border:0;background:#ffffffee;border-radius:99px;padding:7px 11px;font-size:12px;font-weight:700;color:var(--deep);box-shadow:0 3px 10px #0002}
+/* Mitte / 3D */
+#mitte{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+#opt{display:flex;align-items:center;gap:16px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:46px}
+.optTool{display:grid;min-width:150px}.optTool b{font-family:var(--serif);font-weight:500;font-size:15px;color:var(--cream);line-height:1.1}.optTool span{font-size:11.5px;color:var(--mut)}
+.optGarn{display:flex;align-items:center;gap:10px;min-width:0;margin-left:auto}
+.spule{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel2);border-radius:3px;padding:4px 8px 4px 5px;text-align:left}
+.spule:hover,.spule[aria-expanded=true]{border-color:var(--sageh)}
+.spule .gt{display:grid;line-height:1.1}.spule small{font-size:10px;color:var(--mut)}.spule b{font-size:12.5px;font-weight:600}
+#garnPunkt,.kn{width:24px;height:24px;border-radius:50%;border:2px solid #0006;box-shadow:inset 0 0 0 1px #fff3,inset -3px -4px 6px #0003;flex:0 0 auto;background:var(--cream)}
+#zuletzt,#garnReihe,.gruppe{display:flex;flex-wrap:wrap;gap:6px}
+#zuletzt{flex-wrap:nowrap;overflow:hidden}
+.garn{width:26px;height:26px;border-radius:50%;border:2px solid #0008;box-shadow:inset 0 0 0 1px #fff3,inset -3px -4px 6px #0003;padding:0;transition:transform .1s;flex:0 0 auto}
+#garnReihe .garn{width:34px;height:34px}
+.garn:hover{transform:scale(1.12)}.garn[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--sageh)}
+#lmBox{display:flex;align-items:center;gap:6px}#lmBox label{display:grid;justify-items:center}#lmBox small{font-size:10px;color:var(--mut)}
+#lmAnz{width:60px;text-align:center;font-size:15px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:5px 2px}
+.klein2{width:28px;height:28px;border:1px solid var(--line);background:var(--panel2);border-radius:3px;font-size:16px}
+#buehne{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#4b4944 0%,#35332f 55%,#242321 100%)}
+canvas#c{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas#c:active{cursor:grabbing}
+#status{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#status span{background:#1f1e1cd9;border:1px solid var(--line);border-radius:3px;padding:3px 9px;font-size:12px;font-weight:600}
+#hinweis{position:absolute;left:50%;transform:translateX(-50%);top:10px;max-width:min(70%,560px);text-align:center;font-size:12.5px;background:#1f1e1cd9;border:1px solid var(--line);border-radius:3px;padding:5px 12px;pointer-events:none;color:var(--cream)}
+#status:not(:empty)~#hinweis{top:44px}
+#gizmo{position:absolute;right:14px;top:12px;width:110px;height:110px;cursor:pointer}
+#zoomleiste{position:absolute;right:14px;top:136px;display:flex;flex-direction:column;gap:6px}
+#zoomleiste .ib{background:#1f1e1ccc;border:1px solid var(--line);width:34px;height:34px}
+#zeit{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:4px;background:#1f1e1ce0;border:1px solid var(--line);border-radius:3px;padding:3px}
+#zeit button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:2px;font-size:12px;color:var(--ink)}#zeit button:hover:not(:disabled){background:var(--panel3)}#zeit .ic{width:15px;height:15px}
+.pop{position:absolute;z-index:40;left:12px;top:10px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 40px);overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:3px;box-shadow:0 18px 44px #000a;padding:12px}
+.popkopf{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.popkopf b{font-family:var(--serif);font-weight:500;font-size:16px}
+.popkopf .x{width:26px;height:26px;border-radius:3px}.popkopf .x:hover{background:var(--panel3)}
+#palette h4,.sekin h4{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px;font-weight:600}
+.pop label{display:block;margin:8px 0 2px;font-size:12.5px;color:var(--mut)}
+.eigene{display:flex!important;align-items:center;gap:10px}.eigene input{width:44px;height:28px;border:0;background:none;padding:0}
+.pop input[type=number],.sekin input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:4px 6px}
 
 /* Seitenleiste */
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 14px 40px #5a3f8f14;overflow:hidden}
-.tab{padding:2px 16px 18px}
-.tab h3{font-family:var(--serif);font-size:18px;color:var(--deep);margin:6px 0 8px}
-.tab h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
-.mint{background:#eaf8f2}.rosa{background:#fdeef4}
-#garnPunkt{width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
-#zuletzt,.gruppe{display:flex;flex-wrap:wrap;gap:7px}
-.garn{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0002;padding:0;transition:transform .12s}
-.garn:hover{transform:scale(1.14)}
-.garn[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--deep)}
-.eigene{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:650}
-.eigene input{width:48px;height:34px;border:0;background:none;padding:0}
-#anleitung{list-style:none;font-size:14px;max-height:48vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
-#anleitung li{padding:8px 10px;border-bottom:1px dotted var(--line)}
-#anleitung li:last-child{border-bottom:0}
-#anleitung li.aktiv{background:#fff6d6}
-textarea,input[type=text],input[type=password],select{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;width:100%}
-textarea{height:140px;margin-top:8px;font:12px monospace}
-.liste{list-style:none;display:grid;gap:8px}
-.liste li{display:flex;gap:8px;align-items:center}
-.liste li input{flex:1;min-width:0}
-.liste li span{flex:1;font-size:13px}
-.joinform{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:10px}
-.joinform .voll{grid-column:1/-1}
-
-/* Einblenden */
-.erscheint{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
-.erscheint.sichtbar{opacity:1;transform:none}
-
-/* Fuß */
-footer{padding:26px 16px 40px;text-align:center;color:var(--mut);font-size:13px;background:linear-gradient(var(--bg),#ece2fa)}
-footer a{color:var(--deep)}
-
-/* Dialoge */
-dialog{border:0;border-radius:22px;padding:24px;width:min(92vw,480px);max-height:90vh;color:var(--ink);box-shadow:0 30px 80px #2b214055;margin:auto}
-dialog::backdrop{background:#2b214066;backdrop-filter:blur(4px)}
-dialog h2{font-family:var(--serif);font-style:italic;color:var(--deep);font-size:24px;margin-bottom:10px}
-dialog label{display:block;font-size:13px;font-weight:650;margin:10px 0 4px;color:var(--mut)}
-dialog .reihe{margin-top:14px}
-.fehler{color:#b3344f;font-size:13px;min-height:18px;margin-top:8px}
-.klein-text{font-size:12px;color:var(--mut);margin-top:8px}
-.dlist{list-style:none;display:grid;gap:8px;margin:10px 0;max-height:34vh;overflow:auto}
-.dlist li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.dlist li.aktivP{background:#f3ecfc;border-color:#c9b3ea}
-.dlist .pn{flex:1;min-width:0;display:grid}
-.dlist small{color:var(--mut)}
-#fbListe li{display:block}
-#fbListe img{max-width:100%;border-radius:8px;margin-top:6px}
-#fbListe p{margin:4px 0;white-space:pre-wrap}
-.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
-#toast{position:fixed;left:50%;bottom:24px;translate:-50% 30px;background:var(--deep);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:0 10px 30px #2b214055}
-#toast.an{opacity:1;translate:-50% 0}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.erscheint{opacity:1;transform:none}}
-
-/* ===== Arbeitsbereich wie eine Profi-App ===== */
-.arbeit{position:relative;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-areas:"opt" "rail" "buehne"}
-@media(min-width:900px){.arbeit{grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"rail opt" "rail buehne"}}
-.arbeit.voll{grid-template-rows:auto minmax(0,1fr)}
-#opt{grid-area:opt;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 8px 24px #5a3f8f12}
-#buehne{grid-area:buehne}
-.optTool{display:grid;min-width:150px;flex:1 1 170px}
-.optTool b{font-family:var(--serif);font-size:18px;color:var(--deep);line-height:1.1}
-.optTool span{font-size:12px;color:var(--mut)}
-.optGarn{display:flex;align-items:center;gap:10px;flex:2 1 260px;min-width:0}
-.spule{display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:5px 10px 5px 6px;text-align:left;flex:0 0 auto}
-.spule:hover,.spule[aria-expanded=true]{border-color:var(--lilac);box-shadow:0 0 0 3px #b79ae633}
-.spule .gt{display:grid;line-height:1.15}.spule small{font-size:10px;color:var(--mut);letter-spacing:.04em}.spule b{font-size:13px;color:var(--deep)}
-.spule #garnPunkt{width:30px;height:30px}
-.spule .pf{color:var(--mut);font-size:12px}
-#zuletzt{flex-wrap:nowrap;overflow:hidden;gap:5px}
-#zuletzt .garn{width:24px;height:24px;border-width:2px;flex:0 0 auto}
-#opt kbd,#rail kbd,#zeit kbd{font:600 10px/1 var(--sans,system-ui);background:#0001;border-radius:5px;padding:2px 4px;margin-left:5px;opacity:.75}
-#opt .knopf.prim{flex:0 0 auto;padding:13px 22px;font-size:16px}
-#rail{grid-area:rail;display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #5a3f8f12}
-@media(min-width:900px){#rail{flex-direction:column;overflow:auto;padding:8px 6px;align-items:stretch}}
-.rt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:0 0 auto;min-width:64px;padding:9px 4px 7px;border:1.5px solid transparent;background:#f6f0fd;border-radius:13px;color:var(--deep);font-size:10.5px;font-weight:700;line-height:1.1;text-align:center;transition:background .15s,transform .1s}
-.rt:hover:not(:disabled){background:#ece0fb}.rt:active:not(:disabled){transform:scale(.95)}
-.rt:disabled{opacity:.38;cursor:not-allowed}
-.rt kbd{position:absolute;top:3px;right:3px;margin:0}
-.rt[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--gold);box-shadow:0 0 0 3px #f0c35a55}
-.rt.puls:not(:disabled){animation:pulsen 1.4s ease-in-out infinite}
-@keyframes pulsen{50%{box-shadow:0 0 0 6px #f0c35a77;background:#fff6d6}}
-.trenn{flex:0 0 1px;align-self:stretch;background:var(--line);margin:2px 3px}
-@media(min-width:900px){.trenn{flex:0 0 1px;height:1px;width:auto;margin:3px 4px}}
-#garnPop{position:absolute;z-index:30;left:0;right:0;top:64px;max-width:460px;margin-left:auto;margin-right:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px #2b214055;padding:14px;max-height:min(70vh,560px);overflow:auto}
-@media(min-width:900px){#garnPop{left:92px;right:auto;margin:0;width:440px}}
-.popkopf{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.popkopf b{font-family:var(--serif);font-size:17px;color:var(--deep)}
-.popkopf .x{border:0;background:#f3ecfc;border-radius:50%;width:30px;height:30px}
-#garnPunkt{width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);flex:0 0 auto}
-.garn{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0002;padding:0;transition:transform .12s}
-.gruppe{display:flex;flex-wrap:wrap;gap:7px}
-#palette h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
-/* Seitenleiste als Paneele (wie Lightroom) */
-.panel{padding:0}
-.sek{border-bottom:1px solid var(--line)}.sek:last-child{border-bottom:0}
-.sek summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:13px 16px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--deep);background:#f6f0fd;user-select:none}
-.sek summary::-webkit-details-marker{display:none}
-.sek summary::after{content:"▸";transition:transform .2s;color:var(--mut)}
-.sek[open] summary::after{transform:rotate(90deg)}
-.sek summary:hover{background:#efe5fb}
-.sekin{padding:4px 16px 16px}
-.sekin h3{font-family:var(--serif);font-size:17px;color:var(--deep);margin:10px 0 8px}
-@media(max-width:899px){.optTool{display:none}.optGarn{flex:1 1 0}#zuletzt{display:none}#opt{flex-wrap:nowrap}#opt kbd,#rail kbd,#zeit kbd{display:none}#opt .knopf.prim{padding:12px 16px}.sticky-fix{}}
-
-/* Lm-Auswahl, Teile-Übersicht */
-#lmBox{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-#lmBox label{display:grid;justify-items:center}#lmBox small{font-size:10px;color:var(--mut)}
-#lmAnz{width:64px;text-align:center;font-size:18px;font-weight:800;color:var(--deep);border:1.5px solid var(--line);border-radius:10px;padding:6px 2px;background:#fff}
-.klein2{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px;font-weight:800;color:var(--deep)}
-#lmBox .knopf.prim{padding:10px 16px;font-size:15px}
-#teilKarten{display:grid;gap:8px}
-.karte{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:grab;touch-action:none;user-select:none;position:relative;transition:box-shadow .15s,border-color .15s}
-.karte:hover{border-color:var(--lilac)}
-.karte.aktiv{border-color:var(--deep);box-shadow:0 0 0 3px #5a3f8f22}
-.karte svg{width:48px;height:48px;flex:0 0 48px;background:#f6f0fd;border-radius:10px}
-.karte span{display:grid;min-width:0}.karte b{font-size:14px;color:var(--deep);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.karte small{font-size:11.5px;color:var(--mut)}
-.karte em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--lilac)}
-.karte.gegriffen{opacity:.35}
-.karte.ziel,#zusFlaeche.ziel{border-color:var(--gold);background:#fff8e4;box-shadow:0 0 0 4px #f0c35a55}
-.karte.geist{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 18px 40px #2b214055;cursor:grabbing;opacity:.95}
+.sek{border-bottom:1px solid var(--line)}
+.sek summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:11px 12px;font-family:var(--serif);font-size:16px;color:var(--cream);user-select:none;background:var(--panel)}
+.sek summary::-webkit-details-marker{display:none}.sek summary span{flex:1}.sek summary b{font-weight:500;color:var(--mut)}
+.sek summary:hover{background:var(--panel2)}.sek .pf{transition:transform .18s;color:var(--mut)}.sek[open] .pf{transform:rotate(180deg)}
+.sekin{padding:4px 12px 14px}
+.reihe{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.knopf{border:1px solid var(--line);background:var(--panel2);border-radius:3px;padding:8px 12px;font-weight:600;font-size:13px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.knopf:hover:not(:disabled){background:var(--panel3);border-color:#5a564f}.knopf.prim{background:var(--sage);border-color:var(--sageh);color:#fff}.knopf.prim:hover:not(:disabled){background:var(--sageh)}
+.knopf[aria-pressed=true]{background:#3e4d34;border-color:var(--sageh)}
+.knopf.klein{padding:5px 9px;font-size:12px}.knopf.gefahr{color:#e58d86}.knopf.voll{width:100%}
+.garnkarte{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:3px;padding:8px 10px;text-align:left}.garnkarte:hover{border-color:var(--sageh)}
+.garnkarte .gt{display:grid;flex:1}.garnkarte b{font-family:var(--serif);font-weight:500;font-size:15px}.garnkarte small{color:var(--mut)}.garnkarte .kn{width:38px;height:38px}
+#garnReihe{margin-top:10px}
+.rundenzeile{display:flex;gap:8px;align-items:center}.badge{border:1px solid var(--line);background:var(--panel2);border-radius:3px;padding:5px 12px;font-weight:600}.badge.gruen{background:#3e4d34;border-color:var(--sage);margin-left:auto}
+#anleitung{list-style:none;font-size:12.5px;max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:3px}
+#anleitung li{padding:6px 9px;border-bottom:1px solid #3a3834;display:flex;gap:10px}#anleitung li:last-child{border-bottom:0}
+#anleitung li.aktiv{background:#3e4d34;box-shadow:inset 3px 0 0 var(--sageh)}
+textarea,input[type=text],input[type=password],select{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:7px 9px;width:100%}
+textarea{height:130px;margin-top:8px;font:12px monospace}
+.liste{list-style:none;display:grid;gap:6px}.liste li{display:flex;gap:6px;align-items:center}.liste li input{flex:1;min-width:0}.liste li span{flex:1;font-size:12.5px}
+.joinform{display:grid;gap:6px;grid-template-columns:1fr 1fr;margin-top:10px}.joinform .voll{grid-column:1/-1}
+#zusCheck{list-style:none;display:grid;gap:2px;margin-bottom:8px}
+#zusCheck label{display:flex;gap:10px;align-items:center;padding:5px 4px;font-size:13px;cursor:pointer;border-radius:3px}#zusCheck label:hover{background:var(--panel2)}
+#zusCheck input{appearance:none;width:17px;height:17px;border:1px solid #7b766b;border-radius:2px;background:var(--panel);flex:0 0 auto;display:grid;place-items:center;cursor:pointer}
+#zusCheck input:checked{background:var(--sage);border-color:var(--sageh)}#zusCheck input:checked::after{content:"✓";color:#fff;font-size:12px;line-height:1}
+#zusCheck input:checked+span{color:var(--mut);text-decoration:line-through}
+#teilKarten{display:grid;gap:1px}
+.karte{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 4px;border-radius:2px;cursor:grab;touch-action:none;user-select:none;position:relative;border:1px solid transparent}
+.karte:hover{background:var(--panel2)}.karte.aktiv{background:#3e4d34;border-color:#55704a}.karte.gewaehlt{box-shadow:inset 3px 0 0 var(--sageh)}
+.karte>svg{width:26px;height:26px;flex:0 0 26px;background:var(--panel);border-radius:3px}
+.karte span.t{display:grid;min-width:0;flex:1}.karte b{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.karte small{font-size:11px;color:var(--mut)}
+.karte em{font-style:normal;font-size:11px;color:var(--gold)}
+.karte .aug{width:26px;height:26px;display:grid;place-items:center;border-radius:3px;color:var(--ink)}.karte .aug:hover{background:var(--panel3)}.karte.versteckt b,.karte.versteckt small{opacity:.45}
+.karte.gruppe{cursor:default}.karte.kind{margin-left:20px}
+.karte.gegriffen{opacity:.35}.karte.ziel,#zusFlaeche.ziel{border-color:var(--gold);background:#3c3628;box-shadow:0 0 0 2px #e6c36a55}
+.karte.geist{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%);background:var(--panel3);border:1px solid var(--sageh);box-shadow:0 14px 34px #000a;opacity:.95;cursor:grabbing}
 body.zieht{cursor:grabbing;user-select:none}
-#zusFlaeche{margin-top:12px;border:2px dashed #cdbbee;border-radius:16px;padding:10px 12px;background:#faf6fe;transition:background .15s,border-color .15s}
-#zusFlaeche>b{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}
-.zusReihe{display:flex;align-items:center;gap:6px;margin-top:8px;background:#fff;border-radius:12px;padding:6px}
-.zusReihe .zn{display:grid;justify-items:center;width:62px}.zusReihe svg{width:44px;height:44px;background:#f6f0fd;border-radius:8px}
-.zusReihe small{font-size:10.5px;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zusReihe .zl{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--deep)}
-#zusLeer{margin-top:6px}
+#zusFlaeche{margin-top:8px;border:1px dashed #6a665d;border-radius:3px;padding:8px 10px;background:var(--panel)}
+#zusFlaeche>b{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.zusReihe{display:flex;align-items:center;gap:6px;margin-top:7px;background:var(--panel2);border-radius:3px;padding:5px}
+.zusReihe .zn{display:grid;justify-items:center;width:56px}.zusReihe svg{width:36px;height:36px;background:var(--panel);border-radius:3px}.zusReihe small{font-size:10.5px;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.zusReihe .zl{flex:1;text-align:center;font-size:12px;font-weight:600}
+label.schieb{display:grid;gap:4px;margin-top:10px;font-size:12px;color:var(--mut)}input[type=range]{accent-color:var(--sage)}
+.transz{display:grid;grid-template-columns:auto 1fr 50px;gap:4px 8px;align-items:center;margin-top:8px;font-size:12px;color:var(--mut)}.transz input[type=number]{width:100%}
+/* Statusleiste */
+#statusleiste{display:flex;align-items:center;gap:6px;background:var(--panel);border-top:1px solid var(--line);padding:0 8px;font-size:12px;color:var(--ink);position:relative;z-index:60}
+.sb{padding:4px 9px;font-size:12px}.sbs{flex:1}.sbi{padding:0 12px;border-left:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.sbi:first-of-type{border-left:0}
+/* Fokusmodus */
+body.fokus #menue,body.fokus #statusleiste{display:none}body.fokus #app{grid-template-rows:0 minmax(0,1fr) 0}
+body.fokus #links,body.fokus #rechts,body.fokus .split,body.fokus #opt{display:none}body.fokus #raum{grid-template-columns:0 0 1fr 0 0}
+body.rechts-zu #rechts,body.rechts-zu #splitR{display:none}body.rechts-zu #raum{grid-template-columns:var(--lw) 5px minmax(0,1fr) 0 0}
+body.links-zu{--lw:62px}body.links-zu #splitL{pointer-events:none}
+/* Dialoge */
+dialog{border:1px solid var(--line);border-radius:4px;padding:20px;width:min(92vw,480px);max-height:90vh;color:var(--ink);background:var(--panel);box-shadow:0 30px 80px #000c;margin:auto}
+dialog::backdrop{background:#000a}
+dialog h2{font-family:var(--serif);font-weight:500;color:var(--cream);font-size:22px;margin-bottom:10px}
+dialog label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 4px;color:var(--mut)}
+dialog .reihe{margin-top:14px}.fehler{color:#e58d86;font-size:12.5px;min-height:18px;margin-top:8px}
+.dlist{list-style:none;display:grid;gap:6px;margin:10px 0;max-height:34vh;overflow:auto}.dlist li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:3px;padding:7px 9px}
+.dlist li.aktivP{background:#3e4d34;border-color:var(--sage)}.dlist .pn{flex:1;min-width:0;display:grid}.dlist small{color:var(--mut)}
+.sep{border:0;border-top:1px solid var(--line);margin:14px 0}.lnk{background:none;color:var(--sageh);text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:44px;translate:-50% 20px;background:var(--sage);color:#fff;padding:9px 16px;border-radius:3px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:300;box-shadow:0 10px 26px #0008}
+#toast.an{opacity:1;translate:-50% 0}
+@media(max-width:820px){:root{--lw:62px;--rw:260px}body{font-size:12px}.logo i,.menues,#speicherStatus,.tb span{display:none}.projwahl{min-width:120px}
+ body:not(.links-zu) #links .rt span,body:not(.links-zu) #links .rt kbd{display:none}#links h2,.gruppe-t,.akt span,.akt kbd,.akt small{display:none}.rt,.akt{grid-template-columns:1fr;justify-items:center;padding:9px 0}#zeit span{display:none}#linksZu{display:none}.sbi:nth-of-type(n+3){display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:1560px){#speicherStatus{display:none}.projwahl{flex-basis:220px;min-width:140px}}
+@media(max-width:1250px){.tb span,.logo i{display:none}}
+#statusleiste{overflow:hidden}
+/* Leisten tauschen (Standard: Werkzeuge rechts, Teile/Garn links) */
+body.tausch #raum{grid-template-columns:var(--rw) 5px minmax(0,1fr) 5px var(--lw)}
+body.tausch #rechts{grid-column:1;grid-row:1;border-left:0;border-right:1px solid var(--line)}
+body.tausch #splitR{grid-column:2;grid-row:1}body.tausch #mitte{grid-column:3;grid-row:1}body.tausch #splitL{grid-column:4;grid-row:1}
+body.tausch #links{grid-column:5;grid-row:1;border-right:0;border-left:1px solid var(--line)}
+body.tausch.rechts-zu #raum{grid-template-columns:0 0 minmax(0,1fr) 5px var(--lw)}
+body.tausch.fokus #raum{grid-template-columns:0 0 1fr 0 0}
+body.tausch #gizmo,body.tausch #zoomleiste{right:14px}
+
+#anleitung li{align-items:flex-start}#anleitung li .zt{flex:1}
+.edbtn{width:24px;height:24px;display:grid;place-items:center;border-radius:3px;color:var(--mut);flex:0 0 auto}.edbtn:hover{background:var(--panel3);color:var(--ink)}
+#anleitung li.bearb{background:#3b392f}
+#anleitung li.editor{display:block;background:var(--panel);border-left:3px solid var(--gold)}
+.chips2{display:flex;flex-wrap:wrap;gap:3px}.chip2{min-width:34px;padding:4px 5px;border-radius:3px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--panel2)}
+.chip2.t-zun{background:#4b3a2b;border-color:#8a6a45;color:#f0d9b8}.chip2.t-abn{background:#2e3d4c;border-color:#53708c}.chip2.t-km{background:#3b3340;border-color:#6d5a77}
+.chip2.sel{outline:2px solid var(--gold);outline-offset:1px}
+.edtools{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;align-items:center}.edtools .knopf{padding:4px 8px}.edtools .vsep{height:18px}
+.edstatus{margin-top:7px;font-size:11.5px;color:var(--mut)}.edstatus.bad{color:#e58d86}
 
 </style>
 </head>
 <body>
-<header class="nav">
-<a class="marke" href="#top"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round"><circle cx="28" cy="36" r="22" fill="#cdb7ee"/><path d="M10 27q22 2 36 24M8 39q18-2 30 17M20 17q22 8 29 28M30 14q14 6 19 17" stroke="#8b6cc0" stroke-width="2.5"/><path d="M26 52L56 10q3-5 6-2t-3 6" stroke="#e6b93f" stroke-width="5"/></svg><span>Maschenzauber</span></a>
-<nav><a class="lnk" href="#studio">Studio</a><button class="lnk" id="bProjekte">Projekte</button><button class="lnk" id="bFeedback" hidden>Feedback</button></nav>
-<div id="konto"><button class="knopf klein" id="bLogin" hidden>Anmelden</button><button class="knopf klein" id="bKonto" hidden></button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 4V1.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5L5 19"/></symbol><symbol id="i-zun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7M12 14L5 4M12 14l7-10M12 14V4"/></symbol><symbol id="i-abn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7M12 10L4 21M12 10l8 11M12 10v11"/></symbol><symbol id="i-wechsel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="3.6"/><circle cx="18.5" cy="12" r="3.6"/><path d="M10 12h4M12.5 10l2 2-2 2"/></symbol><symbol id="i-klapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19c0-9 18-9 18 0"/><path d="M5 21h14" stroke-dasharray="2 2.4"/><path d="M12 5v6M9.5 8.5L12 11l2.5-2.5"/></symbol><symbol id="i-ende" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/><path d="M8.5 15.3L18 4M15.5 15.3L6 4"/></symbol><symbol id="i-reihe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4"/><rect x="3" y="10" width="18" height="4"/><rect x="3" y="16" width="18" height="4"/></symbol><symbol id="i-km" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8" ry="4.5"/><path d="M5 12h14"/></symbol><symbol id="i-lm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="8.5" width="9" height="7" rx="3.5"/><rect x="7.5" y="8.5" width="9" height="7" rx="3.5"/><rect x="13.5" y="8.5" width="9" height="7" rx="3.5"/></symbol><symbol id="i-bruecke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="18" r="2.2"/><circle cx="19.5" cy="18" r="2.2"/><path d="M5.5 15C8 4 16 4 18.5 15" stroke-dasharray="1.2 3"/></symbol><symbol id="i-haekeln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L16 8M13 5l6 6"/><path d="M16 8l3-3a2 2 0 013 3l-3 3"/><path d="M4 20c-1-1 0-3 2-3"/></symbol><symbol id="i-fuellen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.2 3"/></symbol><symbol id="i-wdh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0114-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 01-14 5.3L4 15"/><path d="M4 20v-5h5"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.5 5.2A9 9 0 0112 5c6 0 10 7 10 7a17 17 0 01-3 3.6M6.2 6.6A17 17 0 002 12s4 7 10 7a9 9 0 004-1"/></symbol><symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 014.5 5H9l2 2.5h8.5A1.5 1.5 0 0121 9v8.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-11z"/></symbol><symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-chevr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 010 12"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l5 5-5 5"/><path d="M20 11H10a6 6 0 000 12"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v13a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol><symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M4 14v5a1 1 0 001 1h14a1 1 0 001-1v-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol><symbol id="i-fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 011-1h4M20 9V5a1 1 0 00-1-1h-4M4 15v4a1 1 0 001 1h4M20 15v4a1 1 0 01-1 1h-4"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8H8"/><path d="M11 1L8 4l3 3"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol><symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4a2 2 0 114 0v2h4v4h-2a2 2 0 100 4h2v6h-6v-2a2 2 0 10-4 0v2H4v-6h2a2 2 0 100-4H4V6h6z"/></symbol><symbol id="i-garn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M4 9c5 4 11 4 16-1M4 15c5-3 11-3 16 1M9 3.5c5 6 3 11-1 17"/></symbol><symbol id="i-runde" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></symbol><symbol id="i-buch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></symbol><symbol id="i-regler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V5a1 1 0 011-1h11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-raster" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/></symbol><symbol id="i-rechts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M15 4v16"/></symbol><symbol id="i-fokus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 8h4M7 8v4M17 16h-4M17 16v-4"/></symbol></svg>
+<div id="app">
+<header id="menue">
+<a class="logo" href="./" title="Maschenzauber Studio"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="30" cy="34" r="22"/><path d="M12 26q22 2 36 24M10 38q18-2 30 17M22 15q22 8 29 28M32 12q14 6 19 17"/><path d="M28 52L56 12" stroke-width="3.4"/></svg><b>MASCHENZAUBER</b><i>/ STUDIO</i></a>
+<nav class="menues"><div class="menue"><button class="mbtn" aria-haspopup="true">Projekt<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="projekte" ><span>Projekte öffnen …</span><kbd></kbd></button><button class="mi" data-act="teilneu" ><span>Neues Teil anlegen</span><kbd></kbd></button><button class="mi" data-act="hase" ><span>Beispielprojekt: Hase Luna</span><kbd></kbd></button><hr><button class="mi" data-act="sichern" ><span>Projekt als Datei sichern</span><kbd></kbd></button><button class="mi" data-act="laden" ><span>Datei laden …</span><kbd></kbd></button><hr><button class="mi" data-act="kopieren" ><span>Anleitung kopieren</span><kbd></kbd></button><button class="mi" data-act="textdatei" ><span>Anleitung als Textdatei</span><kbd></kbd></button></div></div><div class="menue"><button class="mbtn" aria-haspopup="true">Bearbeiten<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="undo" ><span>Rückgängig</span><kbd>Strg Z</kbd></button><button class="mi" data-act="redo" ><span>Wiederholen</span><kbd>Strg Y</kbd></button><hr><button class="mi" data-act="rundeauf" ><span>Runde auftrennen</span><kbd></kbd></button><button class="mi" data-act="teildup" ><span>Teil duplizieren</span><kbd></kbd></button><button class="mi" data-act="neu" ><span>Teil neu anfangen</span><kbd></kbd></button></div></div><div class="menue"><button class="mbtn" aria-haspopup="true">Ansicht<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="m-haekeln" ><span>Häkelansicht (aktives Teil)</span><kbd>1</kbd></button><button class="mi" data-act="m-szene" ><span>Zusammenbau-Ansicht (alle Teile)</span><kbd>2</kbd></button><hr><button class="mi" data-act="persp" ><span>Perspektivisch / Orthografisch</span><kbd>5</kbd></button><button class="mi" data-act="v-vorn" ><span>Vorderansicht</span><kbd>Num 1</kbd></button><button class="mi" data-act="v-seite" ><span>Seitenansicht</span><kbd>Num 3</kbd></button><button class="mi" data-act="v-oben" ><span>Draufsicht</span><kbd>Num 7</kbd></button><button class="mi" data-act="fokus-teil" ><span>Auf Auswahl fokussieren</span><kbd>.</kbd></button><button class="mi" data-act="reset" ><span>Ansicht zurücksetzen</span><kbd>Pos1</kbd></button><hr><button class="mi" data-act="raum"><span>Studio-Raum / Raster umschalten</span><kbd>6</kbd></button><button class="mi" data-act="tausch"><span>Leisten links/rechts tauschen</span><kbd></kbd></button><button class="mi" data-act="raster" ><span>Boden und Raster ein/aus</span><kbd>G+Umschalt</kbd></button><button class="mi" data-act="achsen" ><span>Achsen-Anzeige ein/aus</span><kbd></kbd></button><hr><button class="mi" data-act="p-links" ><span>Werkzeugleiste ein/aus</span><kbd></kbd></button><button class="mi" data-act="p-rechts" ><span>Seitenleiste ein/aus</span><kbd></kbd></button><button class="mi" data-act="p-fokus" ><span>Fokusmodus</span><kbd>Tab</kbd></button><button class="mi" data-act="vollbild" ><span>Vollbild</span><kbd>F11</kbd></button><hr><button class="mi" data-act="q-perf" ><span>Qualität: Performance</span><kbd></kbd></button><button class="mi" data-act="q-std" ><span>Qualität: Standard</span><kbd></kbd></button><button class="mi" data-act="q-studio" ><span>Qualität: Studioqualität</span><kbd></kbd></button></div></div></nav>
+<div class="projwahl"><svg class="ic"><use href="#i-folder"/></svg><input id="pName" maxlength="80" aria-label="Projektname"><button id="bProjekte" title="Projekte öffnen" aria-label="Projekte öffnen"><svg class="ic s"><use href="#i-chev"/></svg></button></div>
+<span id="speicherStatus" class="mut"></span>
+<div class="rechtsleiste">
+<button class="ib" id="mUndo" title="Rückgängig (Strg Z)"><svg class="ic"><use href="#i-undo"/></svg></button><button class="ib" id="mRedo" title="Wiederholen (Strg Y)"><svg class="ic"><use href="#i-redo"/></svg></button><i class="vsep"></i>
+<button class="tb" id="bSpeichern" title="Speichern (Strg S)"><svg class="ic"><use href="#i-save"/></svg><span>Speichern</span></button>
+<button class="ib" id="bVoll" title="Vollbild"><svg class="ic"><use href="#i-full"/></svg></button><i class="vsep"></i>
+<div class="menue"><button class="tb prim" id="bExport" aria-haspopup="true"><svg class="ic"><use href="#i-export"/></svg><span>Exportieren</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop rechts"><button class="mi" data-act="sichern" ><span>Projekt als Datei (.json)</span><kbd></kbd></button><button class="mi" data-act="textdatei" ><span>Anleitung als Textdatei</span><kbd></kbd></button><button class="mi" data-act="kopieren" ><span>Anleitung kopieren</span><kbd></kbd></button><button class="mi" data-act="png" ><span>Bild der 3D-Ansicht (.png)</span><kbd></kbd></button></div></div>
+<button class="ib" id="bFeedback" title="Feedback senden" hidden><svg class="ic"><use href="#i-msg"/></svg></button>
+<button class="tb" id="bLogin" hidden><svg class="ic"><use href="#i-user"/></svg><span>Anmelden</span></button><button class="tb" id="bKonto" hidden></button>
+</div>
 </header>
-
-<section class="hero" id="top">
-<div class="px" data-s=".12"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
-<svg class="px faden" data-s=".24" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" aria-hidden="true">
-<defs><linearGradient id="fg1" x1="0" x2="1"><stop offset="0" stop-color="#e87aa3"/><stop offset="1" stop-color="#8e6fd0"/></linearGradient><linearGradient id="fg2" x1="0" x2="1"><stop offset="0" stop-color="#79cdb0"/><stop offset="1" stop-color="#8e6fd0"/></linearGradient></defs>
-<path d="M-20 560C180 430 300 640 520 520S860 380 1060 470 1180 560 1230 520" stroke="url(#fg1)" stroke-width="5" opacity=".55"/>
-<path d="M-20 600C220 500 380 690 600 590S900 450 1230 560" stroke="url(#fg2)" stroke-width="3" opacity=".5"/>
-<path d="M80 80C240 150 360 20 520 90" stroke="url(#fg1)" stroke-width="3" opacity=".35"/>
-<path d="M760 120C900 40 1040 170 1200 80" stroke="url(#fg2)" stroke-width="4" opacity=".4"/>
-</svg>
-<div class="px" data-s=".42" aria-hidden="true">
-<svg class="ball k1" viewBox="0 0 120 120"><defs><radialGradient id="gb1" cx=".35" cy=".3"><stop offset="0" stop-color="#f9c9de"/><stop offset="1" stop-color="#dc6f9d"/></radialGradient></defs><circle cx="60" cy="60" r="54" fill="url(#gb1)"/><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"><path d="M10 52q50 28 100-6"/><path d="M8 72q54 30 104-4"/><path d="M24 26q44 34 76 6"/><path d="M42 10q38 44 36 100"/><path d="M72 8q-22 54 4 104"/></g></svg>
-<svg class="ball k2" viewBox="0 0 120 120"><defs><radialGradient id="gb2" cx=".35" cy=".3"><stop offset="0" stop-color="#d8c6f6"/><stop offset="1" stop-color="#8a67cf"/></radialGradient></defs><circle cx="60" cy="60" r="54" fill="url(#gb2)"/><g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"><path d="M10 52q50 28 100-6"/><path d="M8 72q54 30 104-4"/><path d="M24 26q44 34 76 6"/><path d="M42 10q38 44 36 100"/></g></svg>
-<svg class="ball k3" viewBox="0 0 120 120"><defs><radialGradient id="gb3" cx=".35" cy=".3"><stop offset="0" stop-color="#cdf1e2"/><stop offset="1" stop-color="#5fb897"/></radialGradient></defs><circle cx="60" cy="60" r="54" fill="url(#gb3)"/><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"><path d="M10 52q50 28 100-6"/><path d="M24 26q44 34 76 6"/><path d="M72 8q-22 54 4 104"/></g></svg>
-<svg class="ball k4" viewBox="0 0 120 120"><defs><radialGradient id="gb4" cx=".35" cy=".3"><stop offset="0" stop-color="#fdf0bd"/><stop offset="1" stop-color="#e8b64a"/></radialGradient></defs><circle cx="60" cy="60" r="54" fill="url(#gb4)"/><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"><path d="M10 52q50 28 100-6"/><path d="M42 10q38 44 36 100"/></g></svg>
-<svg class="nadel" viewBox="0 0 340 40"><defs><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f7"/><stop offset=".5" stop-color="#b9bcc7"/><stop offset="1" stop-color="#8d909c"/></linearGradient></defs><path d="M6 14q-4 4 4 8l6-3" fill="none" stroke="#9a9dab" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="150" height="9" rx="4.5" fill="url(#ng)"/><rect x="150" y="9" width="180" height="19" rx="9.5" fill="#a89a96"/><rect x="150" y="9" width="180" height="7" rx="3.5" fill="#fff" opacity=".25"/></svg>
+<div id="raum">
+<aside id="links" aria-label="Häkelwerkzeuge">
+<div class="kopf"><h2>Häkelwerkzeuge</h2><button class="ib" id="linksZu" title="Werkzeugleiste einklappen"><svg class="ic s"><use href="#i-chevr"/></svg></button></div>
+<nav id="rail" aria-label="Werkzeuge">
+<button id="ring" class="rt " title="Magic Ring (R)" ><svg class="ic"><use href="#i-ring"/></svg><span>Magic Ring</span><kbd>R</kbd></button><button id="lmT" class="rt " title="Luftmaschen-Ring (L)" ><svg class="ic"><use href="#i-lm"/></svg><span>Luftmaschen-Ring</span><kbd>L</kbd></button><button id="kettT" class="rt " title="Anschlagkette – Reihen (H)" ><svg class="ic"><use href="#i-reihe"/></svg><span>Anschlagkette (Reihen)</span><kbd>H</kbd></button>
+<i class="trenn"></i>
+<button class="rt werkzeug" title="Feste Masche (F)" data-t="fm"><svg class="ic"><use href="#i-x"/></svg><span>Feste Masche</span><kbd>F</kbd></button><button class="rt werkzeug" title="Zunahme (Z)" data-t="zun"><svg class="ic"><use href="#i-zun"/></svg><span>Zunahme</span><kbd>Z</kbd></button><button class="rt werkzeug" title="Abnahme (A)" data-t="abn"><svg class="ic"><use href="#i-abn"/></svg><span>Abnahme</span><kbd>A</kbd></button><button class="rt werkzeug" title="Kettmasche (M)" data-t="km"><svg class="ic"><use href="#i-km"/></svg><span>Kettmasche</span><kbd>M</kbd></button><button id="bruT" class="rt " title="Luftmaschen (B)" ><svg class="ic"><use href="#i-bruecke"/></svg><span>Luftmaschen</span><kbd>B</kbd></button>
+<i class="trenn"></i>
+<button id="gRail" class="rt garnT" title="Faden wechseln (G)" ><svg class="ic"><use href="#i-wechsel"/></svg><span>Faden wechseln</span><kbd>G</kbd></button><button id="klappe" class="rt " title="Zuklappen (K)" ><svg class="ic"><use href="#i-klapp"/></svg><span>Zuklappen</span><kbd>K</kbd></button><button id="ende" class="rt " title="Abschließen (E)" ><svg class="ic"><use href="#i-ende"/></svg><span>Abschließen</span><kbd>E</kbd></button>
+</nav>
+<h3 class="gruppe-t">Aktionen</h3>
+<div id="start" class="aktionen"><button id="ring2" class="akt"><svg class="ic"><use href="#i-ring"/></svg><span>Magic Ring legen</span></button><button id="lm2" class="akt"><svg class="ic"><use href="#i-lm"/></svg><span>Luftmaschen-Ring</span></button><button id="kett2" class="akt"><svg class="ic"><use href="#i-reihe"/></svg><span>Anschlagkette (Reihen)</span></button></div>
+<div id="werkbank" class="aktionen" hidden>
+<button id="los" class="akt prim"><svg class="ic"><use href="#i-haekeln"/></svg><span>Häkeln</span><kbd>⏎</kbd></button>
+<button id="zu" class="akt"><svg class="ic"><use href="#i-ring"/></svg><span>Ring zuziehen</span></button>
+<button id="rest" class="akt"><svg class="ic"><use href="#i-fuellen"/></svg><span>Runde füllen</span></button>
+<button id="wdh" class="akt"><svg class="ic"><use href="#i-wdh"/></svg><span>Runde wiederholen</span></button>
+<div class="zwei"><button id="plus6" class="akt mitte"><b>+6</b><small>Maschen</small></button><button id="minus6" class="akt mitte"><b>−6</b><small>Maschen</small></button></div>
 </div>
-<div class="heroText" data-s=".16">
-<p class="kicker">Virtuelles Häkelatelier</p>
-<h1>Maschenzauber</h1>
-<p class="sub">Häkle Figuren Masche für Masche in 3D – mit Magic Ring, Zu- und Abnahmen, Zuklappen und einer Anleitung, die sich von selbst schreibt.</p>
-<div class="reihe"><a class="knopf prim" href="#studio">Jetzt häkeln</a><button class="knopf" id="bProjekte2">Projekt öffnen</button><button class="knopf" id="haseHero">🐰 Beispiel: Hase</button></div>
-</div>
-<a class="mehr" href="#studio">↓ zum Studio</a>
-</section>
-
-<section class="studio" id="studio"><div class="wrap">
-<div class="kopf erscheint">
-<div><input id="pName" class="pname" maxlength="80" aria-label="Projektname"><div class="mut" id="speicherStatus"></div></div>
-<div class="teile" id="teileLeiste"></div>
-</div>
-<div class="raster">
-<div class="buehne-spalte">
-<div class="arbeit">
+</aside>
+<div class="split" id="splitL" role="separator" aria-orientation="vertical" title="Breite ziehen"></div>
+<main id="mitte">
 <div id="opt">
 <div class="optTool"><b id="optName">Feste Masche</b><span id="optHint"></span></div>
-<div class="optGarn"><button id="garnBtn" class="spule" aria-haspopup="true" aria-expanded="false" title="Faden wechseln (G)"><span id="garnPunkt"></span><span class="gt"><small>Garn · Faden wechseln</small><b id="garnName"></b></span><span class="pf">▾</span></button><div id="zuletzt" aria-label="Zuletzt benutzte Garne"></div></div>
-<div id="lmBox" hidden><button id="lmMinus" class="klein2" aria-label="Weniger Luftmaschen">−</button><label><input id="lmAnz" type="number" min="4" max="60" value="12" aria-label="Anzahl Luftmaschen"><small>Luftmaschen</small></label><button id="lmPlus" class="klein2" aria-label="Mehr Luftmaschen">＋</button><button id="lmGo" class="knopf prim">Anschlagen</button></div>
-<button id="los" class="knopf prim">🧶 Häkeln <kbd>⏎</kbd></button>
+<div id="lmBox" hidden><button id="lmMinus" class="klein2" aria-label="Weniger Luftmaschen">−</button><label><input id="lmAnz" type="number" min="4" max="60" value="12" aria-label="Anzahl Luftmaschen"><small>Luftmaschen</small></label><button id="lmPlus" class="klein2" aria-label="Mehr Luftmaschen">+</button><button id="lmGo" class="knopf prim">Anschlagen</button></div>
+<div class="optGarn"><button id="garnBtn" class="spule" aria-haspopup="true" aria-expanded="false" title="Faden wechseln (G)"><span id="garnPunkt"></span><span class="gt"><small>Garn</small><b id="garnName"></b></span><svg class="ic s"><use href="#i-chev"/></svg></button><div id="zuletzt" aria-label="Zuletzt benutzte Garne"></div></div>
 </div>
-<nav id="rail" aria-label="Werkzeuge"><button id="ring" class="rt " title="Magic Ring (R)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="3.5"/><path d="M14 5V1"/></svg><span>Magic Ring</span><kbd>R</kbd></button><button id="lmT" class="rt" title="Luftmaschen-Ring (L)"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="10" width="11" height="8" rx="4"/><rect x="8.5" y="10" width="11" height="8" rx="4"/><rect x="15.5" y="10" width="11" height="8" rx="4"/></svg><span>Luftmaschen</span><kbd>L</kbd></button><i class="trenn"></i><button  class="rt werkzeug" title="Feste Masche (F)" data-t="fm"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l14 14M21 7L7 21"/></svg><span>Feste Masche</span><kbd>F</kbd></button><button  class="rt werkzeug" title="Zunahme (Z)" data-t="zun"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 23v-8M14 15L6 5M14 15l8-10"/></svg><span>Zunahme</span><kbd>Z</kbd></button><button  class="rt werkzeug" title="Abnahme (A)" data-t="abn"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5v8M14 13l-8 10M14 13l8 10"/></svg><span>Abnahme</span><kbd>A</kbd></button><i class="trenn"></i><button id="gRail" class="rt garnT" title="Faden wechseln (G)" ><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="11" style="fill:var(--garn,#b79ae6)" stroke="#5a3f8f" stroke-width="1.6"/><path d="M5 10q9 6 18-2M4 16q10 7 20-1M9 4q8 10 2 20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/></svg><span>Faden wechseln</span><kbd>G</kbd></button><i class="trenn"></i><button id="klappe" class="rt " title="Zuklappen (K)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h20M7 18c0-8 14-8 14 0"/><path d="M14 6v6M11 9l3 3 3-3"/></svg><span>Zuklappen</span><kbd>K</kbd></button><button id="ende" class="rt " title="Abschließen (E)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="3"/><circle cx="20" cy="21" r="3"/><path d="M10 18.5L21 5M18 18.5L7 5"/></svg><span>Abschließen</span><kbd>E</kbd></button></nav>
 <div id="buehne">
-<canvas id="c" aria-label="3D-Ansicht deines Häkelstücks"></canvas>
+<canvas id="c" aria-label="3D-Arbeitsfläche"></canvas>
 <div id="status"></div>
 <div id="hinweis"></div>
-<div id="zeit"><button id="undo">↶ Zurück <kbd>Strg Z</kbd></button><button id="redo">↷ Vor</button><button id="rundezurueck">⏮ Runde zurück</button><button id="wenden">🔄 Wenden</button><button id="voll">⛶ Vollbild</button></div>
+<canvas id="gizmo" width="220" height="220" aria-label="Achsen und Ansichten"></canvas>
+<div id="zoomleiste"><button class="ib" id="zIn" title="Hineinzoomen"><svg class="ic"><use href="#i-plus"/></svg></button><button class="ib" id="zOut" title="Herauszoomen"><svg class="ic"><use href="#i-minus"/></svg></button><button class="ib" id="zFit" title="Auf Auswahl fokussieren (.)"><svg class="ic"><use href="#i-fit"/></svg></button><button class="ib" id="zReset" title="Ansicht zurücksetzen"><svg class="ic"><use href="#i-reset"/></svg></button><button class="ib" id="ansicht" title="Ansicht zurück"><svg class="ic"><use href="#i-home"/></svg></button></div>
+<div id="zeit"><button id="undo"><svg class="ic"><use href="#i-undo"/></svg><span>Zurück</span></button><button id="redo"><svg class="ic"><use href="#i-redo"/></svg><span>Vor</span></button><button id="rundezurueck"><svg class="ic"><use href="#i-wdh"/></svg><span>Runde auftrennen</span></button><button id="wenden"><svg class="ic"><use href="#i-reset"/></svg><span>Wenden</span></button><button id="voll"><svg class="ic"><use href="#i-full"/></svg><span>Vollbild</span></button></div>
+<div id="bruPop" class="pop" hidden role="dialog" aria-label="Luftmaschen"><div class="popkopf"><b>Luftmaschen</b><button class="x" id="bruZu" aria-label="Schließen">✕</button></div>
+<div class="reihe" style="margin:2px 0 8px"><button class="knopf klein" id="bruModBr" aria-pressed="true">Brücke (befestigt)</button><button class="knopf klein" id="bruModFr" aria-pressed="false">Freie Kette</button></div>
+<p class="mut klein-text" style="margin:2px 0 8px">Luftmaschen an der aktuellen Stelle der Runde: als Brücke quer über die Öffnung (Kettmasche am Ende) oder als freie Kette für Schlaufe, Henkel oder Stiel.</p>
+<div id="bruSpanne"><label>Spannweite: <b id="bruKText"></b></label><input type="range" id="bruK" min="2" max="30" value="10" style="width:100%"></div>
+<label>Luftmaschen: <input type="number" id="bruN" min="2" max="120" value="10" style="width:70px;padding:4px"> <small class="mut">(Vorschlag passend zur Spannweite)</small></label>
+<div class="reihe"><button id="bruGo" class="knopf prim">Brücke häkeln</button></div></div>
+<div id="garnPop" class="pop" hidden role="dialog" aria-label="Garnfarbe wählen"><div class="popkopf"><b>Faden wechseln – Garnfarbe wählen</b><button class="x" id="garnZu" aria-label="Schließen">✕</button></div><div id="palette"></div><label class="eigene">Eigene Farbe <input type="color" id="eigeneFarbe" value="#b79ae6" aria-label="Eigene Garnfarbe wählen"></label></div>
+<div id="kontext" class="mdrop kontext" hidden></div>
 </div>
-<div id="garnPop" hidden role="dialog" aria-label="Garnfarbe wählen"><div class="popkopf"><b>Faden wechseln – Garnfarbe wählen</b><button class="x" id="garnZu" aria-label="Schließen">✕</button></div><div id="palette"></div><label class="eigene">Eigene Farbe <input type="color" id="eigeneFarbe" value="#b79ae6" aria-label="Eigene Garnfarbe wählen"></label></div>
-</div>
-</div>
-<aside class="panel erscheint">
-<details class="sek" id="sekTeile" open hidden><summary>Teile-Übersicht</summary><div class="sekin">
-<p class="mut klein-text" style="margin:8px 0">Teil greifen und auf ein anderes Teil oder in die Zusammenbau-Fläche ziehen, um sie zu verbinden.</p>
+</main>
+<div class="split" id="splitR" role="separator" aria-orientation="vertical" title="Breite ziehen"></div>
+<aside id="rechts" aria-label="Seitenleiste">
+<details class="sek" id="sekTeile" open><summary><svg class="ic h"><use href="#i-puzzle"/></svg><span>Teile</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
 <div id="teilKarten"></div>
-<div id="zusFlaeche"><b>Zusammenbau</b><div id="zusInhalt"></div><div class="mut klein-text" id="zusLeer">Teil hierher ziehen – du wählst dann das Gegenstück.</div></div>
+<div class="reihe"><button id="teilNeu" class="knopf klein"><svg class="ic s"><use href="#i-plus"/></svg> Neues Teil</button></div>
+<div id="teileLeiste" hidden></div>
 </div></details>
-<details class="sek" open><summary>Runde</summary><div class="sekin">
-<div id="start"><button id="ring2" class="knopf prim gross">➰ Magic Ring legen</button><button id="lm2" class="knopf gross">⛓ Luftmaschen-Ring anschlagen</button></div>
-<div id="werkbank" hidden>
-<div class="reihe">
-<button id="zu" class="knopf mint">Ring zuziehen</button>
-<button id="rest" class="knopf mint">Runde mit fM füllen</button>
-<button id="wdh" class="knopf mint">Letzte Runde wiederholen</button>
-<button id="plus6" class="knopf mint">Runde +6</button>
-<button id="minus6" class="knopf mint">Runde −6</button>
-</div>
-</div>
-<div class="reihe"><button id="ansicht" class="knopf klein">⌂ Ansicht zurück</button><button id="stil" class="knopf klein"></button><button id="neu" class="knopf klein rosa">Teil neu anfangen</button></div>
+<details class="sek" open><summary><svg class="ic h"><use href="#i-garn"/></svg><span>Garn</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
+<button class="garnkarte" id="garnKarte"><span class="kn" id="garnKn"></span><span class="gt"><b>Hauptgarn</b><small id="garnKName"></small></span><svg class="ic s"><use href="#i-chev"/></svg></button>
+<div id="garnReihe"></div>
 </div></details>
-<details class="sek" open><summary>Anleitung</summary><div class="sekin">
-<h3>Anleitung: <span id="aTeilName"></span></h3>
+<details class="sek" open><summary><svg class="ic h"><use href="#i-runde"/></svg><span>Runde</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
+<div class="rundenzeile"><span class="badge" id="rLabel">–</span><span class="badge gruen" id="rMaschen">0 Maschen</span></div>
+<div class="reihe"><button id="rAuf" class="knopf klein"><svg class="ic s"><use href="#i-edit"/></svg> Runde auftrennen</button><button id="rWdh" class="knopf klein"><svg class="ic s"><use href="#i-copy"/></svg> Wiederholen</button><button id="rFuell" class="knopf klein"><svg class="ic s"><use href="#i-fuellen"/></svg> Füllen</button></div>
+</div></details>
+<details class="sek" open id="sekAnl"><summary><svg class="ic h"><use href="#i-buch"/></svg><span>Anleitung: <b id="aTeilName"></b></span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
 <ol id="anleitung"></ol>
 <div class="reihe"><button id="kopieTeil" class="knopf klein">Dieses Teil kopieren</button><button id="kopieAlles" class="knopf klein">Alles kopieren</button><button id="textDatei" class="knopf klein">Als Textdatei</button></div>
 <textarea id="text" hidden readonly aria-label="Anleitungstext"></textarea>
-
 </div></details>
-<details class="sek"><summary>Teile &amp; Zusammenbau</summary><div class="sekin">
-<h3>Teile</h3>
-<ul class="liste" id="teileListe"></ul>
-<div class="reihe"><button id="teilNeu" class="knopf klein">＋ Neues Teil</button></div>
-<h3 style="margin-top:20px">Zusammenbau</h3>
-<p class="mut" id="joinLeer">Verbinde Teile durch Annähen oder Zuhäkeln – die Schritte stehen dann in deiner Anleitung.</p>
+<details class="sek" open id="sekZus"><summary><svg class="ic h"><use href="#i-puzzle"/></svg><span>Zusammenbau</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
+<ul id="zusCheck"></ul>
+<div id="zusFlaeche"><b>Teile verbinden</b><div id="zusInhalt"></div><div class="mut klein-text" id="zusLeer">Teil in der Liste greifen und auf ein anderes Teil oder hierher ziehen.</div></div>
+<p class="mut klein-text" id="joinLeer">Noch keine Verbindungen.</p>
 <ul class="liste" id="joinListe"></ul>
-<div class="joinform">
-<select id="joinA" aria-label="Teil A"></select><select id="joinB" aria-label="Teil B"></select>
+<div class="joinform"><select id="joinA" aria-label="Teil A"></select><select id="joinB" aria-label="Teil B"></select>
 <select id="joinTyp" class="voll" aria-label="Art der Verbindung"><option value="naehen">annähen (Matratzenstich)</option><option value="haekeln">zuhäkeln (fM durch beide Teile)</option></select>
 <input type="text" id="joinHinweis" class="voll" maxlength="120" placeholder="Hinweis, z. B. „seitlich am Kopf“ (optional)">
-<button id="joinNeu" class="knopf voll">Verbindung hinzufügen</button>
-</div>
-
+<button id="joinNeu" class="knopf voll">Verbindung hinzufügen</button></div>
+</div></details>
+<details class="sek" id="sekEig"><summary><svg class="ic h"><use href="#i-regler"/></svg><span>Eigenschaften &amp; Material</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
+<h4>Ausgewähltes Teil</h4><div id="eigInfo" class="mut"></div>
+<div id="eigTrans"></div>
+<h4>Teile verwalten</h4><ul class="liste" id="teileListe"></ul>
+<h4>Material</h4>
+<div class="reihe"><button id="stil" class="knopf klein"></button></div>
+<label class="schieb">Garnrelief (weich ↔ kräftig)<input type="range" id="matRelief" min="0" max="2" step=".05" value=".7"></label>
+<label class="schieb">Studiolicht (Helligkeit)<input type="range" id="lichtHell" min=".1" max="2" step=".05" value=".7"></label>
+<label class="schieb">Flaum<input type="range" id="matFlaum" min="0" max="1" step=".05" value=".2"></label>
+<div class="reihe"><button id="neu" class="knopf klein gefahr">Teil neu anfangen</button></div>
 </div></details>
 </aside>
 </div>
-</div></section>
-
-<footer>Maschenzauber · ein Projekt von <a href="/">Gering Digital</a></footer>
-
+<footer id="statusleiste">
+<div class="menue up"><button class="sb" id="sbModus"><svg class="ic s"><use href="#i-cube"/></svg><span id="sbModusT">Häkelansicht</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="m-haekeln" ><span>Häkelansicht (aktives Teil)</span><kbd></kbd></button><button class="mi" data-act="m-szene" ><span>Zusammenbau-Ansicht (alle Teile)</span><kbd></kbd></button></div></div>
+<button class="sb" id="sbRaum"><svg class="ic s"><use href="#i-cube"/></svg><span id="sbRaumT">Umgebung: Raster</span></button><button class="sb" id="sbRaster"><svg class="ic s"><use href="#i-raster"/></svg><span id="sbRasterT">Raster: 10 mm</span></button>
+<span class="sbs"></span>
+<span class="sbi" id="sbRunde">Aktuelle Runde: –</span><span class="sbi" id="sbMaschen">Maschen: 0</span><span class="sbi" id="sbWerkz">Werkzeug: –</span><span class="sbi" id="sbTeil">Teil: –</span><span class="sbi" id="sbZoom">Zoom: 100 %</span>
+<div class="menue up"><button class="sb" id="sbPersp"><span id="sbPerspT">Ansicht: Perspektive</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop rechts"><button class="mi" data-act="persp" ><span>Perspektivisch / Orthografisch</span><kbd></kbd></button><button class="mi" data-act="v-vorn" ><span>Vorderansicht</span><kbd></kbd></button><button class="mi" data-act="v-seite" ><span>Seitenansicht</span><kbd></kbd></button><button class="mi" data-act="v-oben" ><span>Draufsicht</span><kbd></kbd></button></div></div>
+<div class="menue up"><button class="sb" id="sbQ"><span id="sbQT">Qualität: Standard</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop rechts"><button class="mi" data-act="q-perf" ><span>Performance</span><kbd></kbd></button><button class="mi" data-act="q-std" ><span>Standard</span><kbd></kbd></button><button class="mi" data-act="q-studio" ><span>Studioqualität</span><kbd></kbd></button></div></div>
+</footer>
+</div>
 <dialog id="authDlg"><form id="authForm">
 <h2 id="authTitel">Anmelden</h2>
 <label for="authName">Benutzername</label><input type="text" id="authName" autocomplete="username" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false">
@@ -389,23 +384,30 @@ let log=[],werkzeug="fm",farbe=8,S,foldY=0;
 const farbHex=c=>typeof c==="string"?c:(FARBEN[c]||FARBEN[8])[1];
 const farbName=c=>typeof c==="string"?"Eigene Farbe "+c.toUpperCase():(FARBEN[c]||FARBEN[8])[0];
 const farbeOk=c=>(Number.isInteger(c)&&c>=0&&c<FARBEN.length)||(typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c));
-const MASCHE=["fm","zun","abn"],ERLAUBT=new Set(["ring","lm","zu","ende","fold",...MASCHE]);
+const MASCHE=["fm","zun","abn","km"],ERLAUBT=new Set(["ring","lm","kette","lmb","zu","ende","fold",...MASCHE]);
+const kettN=n=>Math.max(3,Math.min(80,Math.round(+n)||12));
 const lmN=n=>Math.max(4,Math.min(60,Math.round(+n)||12));
 // Nur bekannte Schritte werden übernommen (auch beim Laden fremder Dateien)
-const bereinigeLog=l=>(Array.isArray(l)?l:[]).slice(0,6000).filter(e=>e&&ERLAUBT.has(e.t)&&(!MASCHE.includes(e.t)||farbeOk(e.c))).map(e=>MASCHE.includes(e.t)?{t:e.t,c:e.c}:e.t==="lm"?{t:"lm",n:lmN(e.n)}:{t:e.t});
+const bereinigeLog=l=>(Array.isArray(l)?l:[]).slice(0,6000).filter(e=>e&&ERLAUBT.has(e.t)&&(!MASCHE.includes(e.t)||farbeOk(e.c))).map(e=>MASCHE.includes(e.t)?{t:e.t,c:e.c}:e.t==="lm"?{t:"lm",n:lmN(e.n)}:e.t==="kette"?{t:"kette",n:kettN(e.n)}:e.t==="lmb"?{t:"lmb",k:Math.max(0,Math.min(200,Math.round(+e.k)||0)),n:Math.max(2,Math.min(120,Math.round(+e.n)||2)),c:farbeOk(e.c)?e.c:8}:{t:e.t});
 
 /* ============ Häkelstand aus der Schrittliste berechnen ============ */
 function berechne(l=log){
   const s={ring:false,zu:false,fertig:false,fold:false,geschlossen:false,runden:[],akt:null,pos:0};
-  for(const e of l){
+  for(let li=0;li<l.length;li++){const e=l[li];
     if(e.t==="ring"){if(!s.ring){s.ring=true;s.akt={st:[],eltern:0}}continue}
     if(e.t==="lm"){if(!s.ring){const n=lmN(e.n);s.ring=true;s.zu=true;s.lm=n;s.akt={st:[],eltern:n};s.pos=0}continue}
+    if(e.t==="kette"){if(!s.ring){const n=kettN(e.n);s.ring=true;s.zu=true;s.reihen=true;s.lm=n;s.akt={st:[],eltern:n};s.pos=0}continue}
     if(!s.ring)continue;
     if(e.t==="zu"){if(!s.zu&&!s.fertig&&s.akt.st.length>=3){s.zu=true;s.runden.push(s.akt);s.akt={st:[],eltern:s.akt.st.length};s.pos=0}continue}
     if(e.t==="ende"){if(s.zu)s.fertig=true;continue}
     if(s.fertig)continue;
     if(e.t==="fold"){ // Zuklappen: Rand paarweise durch beide Lagen schließen
-      if(s.zu&&!s.fold&&s.pos===0&&s.akt.eltern>=4&&s.akt.eltern%2===0){s.fold=true;s.akt={st:[],eltern:s.akt.eltern/2,zuh:true}}
+      if(s.reihen){if(s.zu&&!s.fold&&s.pos===0&&s.runden.length>=2&&s.runden.length%2===0){s.fold=true;s.akt={st:[],eltern:s.runden[s.runden.length-1].st.length,zuh:true}}}
+      else if(s.zu&&!s.fold&&s.pos===0&&s.akt.eltern>=4&&s.akt.eltern%2===0){s.fold=true;s.akt={st:[],eltern:s.akt.eltern/2,zuh:true}}
+      continue;
+    }
+    if(e.t==="lmb"){ // Luftmaschen-Brücke quer über die Öffnung (verändert die Maschenzahl nicht)
+      if(!s.reihen&&s.zu&&!s.fold&&s.akt.eltern>=4)(s.akt.br=s.akt.br||[]).push({von:s.pos,k:e.k?Math.max(1,Math.min(e.k,s.akt.eltern-1)):0,n:e.n,c:e.c});
       continue;
     }
     const a=s.akt,n=e.t==="zun"?2:1;
@@ -414,7 +416,7 @@ function berechne(l=log){
     if(s.zu&&!s.fold&&s.runden.length>=60)continue;
     if(e.t==="abn"&&s.zu&&a.eltern-s.pos<2)continue;
     for(let i=0;i<n;i++)a.st.push({c:e.c,op:e.t,teil:i});
-    (a.ops=a.ops||[]).push({t:e.t,c:e.c});
+    (a.ops=a.ops||[]).push({t:e.t,c:e.c});(a.li=a.li||[]).push(li);
     if(s.zu){
       s.pos+=e.t==="abn"?2:1;
       if(s.pos>=a.eltern){
@@ -433,7 +435,8 @@ const geht=t=>{
   if(S.runden.length>=60)return false;
   return t!=="abn"||S.akt.eltern-S.pos>=2;
 };
-const darfKlappen=()=>S.zu&&!S.fertig&&!S.fold&&S.pos===0&&S.akt.eltern>=4&&S.akt.eltern%2===0;
+const darfBruecke=()=>S.ring&&!S.reihen&&S.zu&&!S.fold&&!S.fertig&&S.akt.eltern>=4;
+const darfKlappen=()=>S.reihen?(S.zu&&!S.fertig&&!S.fold&&S.pos===0&&S.runden.length>=2&&S.runden.length%2===0):S.zu&&!S.fertig&&!S.fold&&S.pos===0&&S.akt.eltern>=4&&S.akt.eltern%2===0;
 
 /* ============ Rückgängig / Wiederholen ============ */
 let zurueck=[],vor=[];
@@ -446,7 +449,7 @@ function tu(liste){
 function sonder(t){merke();log.push({t});neuZeichnen()}
 
 /* ============ 3D-Form aus dem Häkelstand ============ */
-let maschen=[],ziel=null,mitte=[0,0,0],groesse=4,foldModus="falten";
+let bruecken=[],maschen=[],ziel=null,mitte=[0,0,0],groesse=4,foldModus="falten";
 /* Scheibe (wächst jede Runde) = in der Mitte falten (Halbkreis); Schale/Röhre = flach zusammenlegen */
 const scheibe=rs=>rs.every((r,i)=>!i||r.st.length>rs[i-1].st.length);
 const TDICK=.5;
@@ -466,6 +469,9 @@ function form(){
     return Math.max(r.st.length,Math.round(r.eltern*r.st.length/S.pos));
   });
   const radius=anzahl.map(n=>n*W/(2*Math.PI));
+  if(!S.reihen&&radius.length>=4)for(let pass=0;pass<2;pass++){ // Profil runden: Wolle spannt sich, Kanten (Scheibe -> Wand) werden zur Kugel/Wölbung
+    const r0=radius.slice();for(let i=1;i<radius.length-1;i++)radius[i]=r0[i]*.5+(r0[i-1]+r0[i+1])*.25;
+  }
   const steil=radius.map((r,i)=>(r-(i?radius[i-1]:0))/H);
   const th=steil.map(v=>Math.asin(Math.max(-1,Math.min(1,v))));
   let y=0;const ys=[],ts=[];
@@ -474,23 +480,41 @@ function form(){
   glatt.forEach(g=>{y+=H*Math.cos(g);ys.push(y-H*Math.cos(g)/2);ts.push(g)});
   foldY=ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:0;
   const neu=[];
-  rs.forEach((r,i)=>r.st.forEach((m,k)=>{
+  if(S.reihen)rs.forEach((r,i)=>r.st.forEach((m,k)=>{ // flache Reihen: hin und zurück
+    const a=r===S.akt?Math.max(r.eltern,r.st.length):anzahl[i],x=(k+.5-a/2)*W*(i%2?-1:1);
+    neu.push({id:i+":"+k,p:[x,(i+.5)*H,0],phi:Math.PI/2,th:0,c:m.c,km:m.op==="km",breite:W,start:k===0,aktuell:r===S.akt||i===rs.length-1,klapp:i>=rs.length/2});
+  }));
+  else rs.forEach((r,i)=>r.st.forEach((m,k)=>{
     const phi=2*Math.PI*(k+.5)/anzahl[i],rad=Math.max(.25,radius[i]-(radius[i]-(i?radius[i-1]:0))/2);
     const welle=Math.abs(steil[i])>1.15?Math.sin(phi*6)*Math.min(1.2,Math.abs(steil[i])-1):0;
-    neu.push({id:i+":"+k,p:[rad*Math.cos(phi),ys[i]+welle,rad*Math.sin(phi)],phi,th:ts[i],c:m.c,
+    neu.push({id:i+":"+k,p:[rad*Math.cos(phi),ys[i]+welle,rad*Math.sin(phi)],phi,th:ts[i],c:m.c,km:m.op==="km",
       breite:2*Math.PI*rad/anzahl[i],start:k===0,aktuell:r===S.akt||i===rs.length-1,klapp:Math.sin(phi)<-1e-3});
   }));
   // Schließmaschen am Rand der gefalteten Halbscheibe
   const L=rs.length-1,R=L>=0?radius[L]:0,oben=L>=0?ys[L]+H*Math.cos(ts[L])/2:0;
-  foldModus=scheibe(rs)?"falten":"druecken";
+  bruecken=[];
+  [...S.runden.filter(r=>!r.zuh),...(S.akt&&!S.akt.zuh?[S.akt]:[])].forEach((r,ri)=>{
+    if(!r.br||!rs.length)return;
+    const idx=Math.min(Math.max(rs.indexOf(r),0)||(rs.indexOf(r)<0?rs.length-1:0),rs.length-1),N=r.eltern||r.st.length,rr=Math.max(.5,radius[idx]),y=ys[idx]+H*Math.cos(ts[idx])/2;
+    r.br.forEach((b,bi)=>{
+      const pt=k=>{const ph=2*Math.PI*(k+.5)/N;return[rr*Math.cos(ph),y,rr*Math.sin(ph)]};
+      if(!b.k){const p=pt(b.von),ph=2*Math.PI*(b.von+.5)/N,len=b.n*.42*.8;bruecken.push({id:ri+":"+bi+":"+b.von+":f:"+b.n+":"+farbHex(b.c),a:p,b:[p[0]+Math.cos(ph)*len*.8,p[1]+len*.25,p[2]+Math.sin(ph)*len*.8],n:b.n,c:b.c,frei:true});return}
+      bruecken.push({id:ri+":"+bi+":"+b.von+":"+b.k+":"+b.n+":"+farbHex(b.c),a:pt(b.von),b:pt((b.von+b.k)%N),n:b.n,c:b.c});
+    });
+  });
+  foldModus=S.reihen||scheibe(rs)?"falten":"druecken";if(S.reihen)foldY=rs.length*H/2;
   const dr=foldModus==="druecken";
-  const schlussPos=(k,cnt)=>dr?[Math.PI*R/2-(k+.5)*Math.PI*R/cnt,oben,0]:[R*Math.cos(Math.PI*(k+.5)/cnt),oben,R*Math.sin(Math.PI*(k+.5)/cnt)];
+  const schlussPos=(k,cnt)=>S.reihen?[(k+.5-cnt/2)*W,0,0]:dr?[Math.PI*R/2-(k+.5)*Math.PI*R/cnt,oben,0]:[R*Math.cos(Math.PI*(k+.5)/cnt),oben,R*Math.sin(Math.PI*(k+.5)/cnt)];
   if(schluss&&L>=0)schluss.st.forEach((m,k)=>{
     const cnt=schluss.eltern,phi=Math.PI*(k+.5)/cnt;
-    neu.push({id:"z:"+k,p:schlussPos(k,cnt),phi:dr?Math.PI/2:phi,th:dr?0:ts[L],c:m.c,breite:Math.PI*R/cnt,start:false,aktuell:false,klapp:false});
+    neu.push({id:"z:"+k,p:schlussPos(k,cnt),phi:dr||S.reihen?Math.PI/2:phi,th:dr||S.reihen?-Math.PI/2:ts[L],c:m.c,breite:S.reihen?W:Math.PI*R/cnt,start:false,aktuell:false,klapp:false});
   });
   maschen=neu;
   ziel=null;
+  if(S.reihen){
+    const n=S.lm;bruecken.push({id:"kette:"+n+":"+farbHex(rs[0]&&rs[0].st[0]?rs[0].st[0].c:farbe),a:[-n*W/2,0,0],b:[n*W/2,0,0],n,c:rs[0]&&rs[0].st[0]?rs[0].st[0].c:farbe,gerade:true});
+    if(!S.fertig){const i=S.runden.length,a=S.akt.eltern,x=(S.pos+.5-a/2)*W*(i%2?-1:1);ziel=[x,i*H+.3,0]}
+  }else
   if(S.ring&&!S.fertig){
     if(!S.zu){const phi=2*Math.PI*(S.akt.st.length+.5)/Math.max(6,S.akt.st.length+1);ziel=[.55*Math.cos(phi),0,.55*Math.sin(phi)]}
     else if(S.fold){ziel=schlussPos(S.pos,S.akt.eltern)}
@@ -502,7 +526,7 @@ function form(){
     }
   }
   // Ausschnitt für die Kamera (gefaltet: hintere Hälfte nach vorne spiegeln)
-  const zeig=(p,phi)=>!S.fold?p:dr?plattPos(p,phi,1):p[2]<0?[p[0],2*foldY-p[1],-p[2]]:p;
+  const zeig=(p,phi)=>!S.fold||S.reihen?p:dr?plattPos(p,phi,1):p[2]<0?[p[0],2*foldY-p[1],-p[2]]:p;
   const alle=maschen.map(m=>m.id[0]==="z"?m.p:zeig(m.p,m.phi)).concat(ziel?[ziel]:[]);
   if(alle.length){
     const lo=[0,1,2].map(a=>Math.min(...alle.map(p=>p[a]))),hi=[0,1,2].map(a=>Math.max(...alle.map(p=>p[a])));
@@ -515,7 +539,8 @@ function form(){
 function profil(l){
   const s=berechne(l),rs=s.runden.filter(r=>!r.zuh);if(s.akt&&!s.akt.zuh&&s.akt.st.length)rs.push(s.akt);
   if(!rs.length)return null;
-  const rad=rs.map(r=>r.st.length*W/(2*Math.PI));let y=0;const pts=[];
+  const rad=rs.map(r=>r.st.length*W/(s.reihen?2:2*Math.PI));let y=0;const pts=[];
+  if(s.reihen)rad.forEach(r=>{y+=H;pts.push([r,y])});else
   rad.forEach((r,i)=>{const th=Math.asin(Math.max(-1,Math.min(1,(r-(i?rad[i-1]:0))/H)));y+=H*Math.cos(th);pts.push([r,y])});
   return{pts,c:rs[0].st[0]?rs[0].st[0].c:8,runden:rs.length,maschen:rs.reduce((a,r)=>a+r.st.length,0),fertig:s.fertig,zu:!!s.geschlossen||s.fold};
 }
@@ -525,18 +550,86 @@ const cv=document.getElementById("c"),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
 const szene=new THREE.Scene(),kamera=new THREE.PerspectiveCamera(30,1,.1,500);
-szene.add(new THREE.HemisphereLight(0xffffff,0xb3a8c4,.62));
-const sonne=new THREE.DirectionalLight(0xfff4e6,.52);sonne.position.set(-4,6,5);kamera.add(sonne);szene.add(kamera);
-
-// Zwirn-Textur: schräge Fasern, damit der Faden gedreht aussieht
-const tc=document.createElement("canvas");tc.width=tc.height=128;
-const tg=tc.getContext("2d");tg.fillStyle="#f6f6f6";tg.fillRect(0,0,128,128);
-for(let k=-4;k<8;k++){
-  const gr=tg.createLinearGradient(k*32,0,k*32+16,16);gr.addColorStop(0,"#f3f3f3");gr.addColorStop(.5,"#ffffff");gr.addColorStop(1,"#f3f3f3");
-  tg.strokeStyle=gr;tg.lineWidth=20;tg.beginPath();tg.moveTo(k*32-16,-16);tg.lineTo(k*32+144,144);tg.stroke();
+const orthoK=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);
+const hemi=new THREE.HemisphereLight(0xfff3e2,0x6b6358,.7);szene.add(hemi);
+const sonne=new THREE.DirectionalLight(0xfff0dc,.62);szene.add(sonne,sonne.target);
+sonne.shadow.camera.near=.5;sonne.shadow.camera.far=120;sonne.shadow.bias=-.0006;sonne.shadow.normalBias=.04;
+const fuell=new THREE.DirectionalLight(0xc9d8ff,.18);szene.add(fuell,fuell.target);
+szene.add(kamera);
+// Studio-Raum: Boden, dunkle Wände, Lichtkegel auf das Häkelstück (der Raum steht fest, nur die Figur dreht sich)
+const raumGr=new THREE.Group();raumGr.visible=false;szene.add(raumGr);
+const wandMat=new THREE.MeshStandardMaterial({color:0x121110,roughness:.97,metalness:0});
+const bodenMat=new THREE.MeshStandardMaterial({color:0x24211f,roughness:.7,metalness:0});
+const raumBoden=new THREE.Mesh(new THREE.PlaneGeometry(1,1),bodenMat);raumBoden.rotation.x=-Math.PI/2;raumBoden.receiveShadow=true;
+const wandH=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wandMat),wandL=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wandMat),wandR=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wandMat);
+wandL.rotation.y=Math.PI/2;wandR.rotation.y=-Math.PI/2;
+const leiste=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x1f1e1c,roughness:.7}));
+[wandH,wandL,wandR].forEach(w=>{w.receiveShadow=true});
+const decke=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({color:0x0c0b0b,roughness:1}));decke.rotation.x=Math.PI/2;
+const sockel=new THREE.Mesh(new THREE.CylinderGeometry(1,1.04,1,64),new THREE.MeshStandardMaterial({color:0x3b3733,roughness:.6}));sockel.receiveShadow=true;sockel.castShadow=true;
+const latten=[];const lattenMat=new THREE.MeshStandardMaterial({color:0x1a1918,roughness:.9});
+for(let i=0;i<11;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),lattenMat);l.castShadow=true;l.receiveShadow=true;latten.push(l);raumGr.add(l)}
+raumGr.add(raumBoden,wandH,wandL,wandR,leiste,decke,sockel);
+const spot=new THREE.SpotLight(0xfff1dc,0,0,.55,.85,1.2);spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.bias=-.0004;spot.shadow.normalBias=.03;szene.add(spot,spot.target);
+const spot2=new THREE.PointLight(0xffd9b0,0,0,1.6);szene.add(spot2);
+let mYaw=-.5,mPitch=.0;
+// Boden: Kontaktschatten + Raster
+const bodenGr=new THREE.Group();szene.add(bodenGr);function raumSetzen(an){ANSICHT.raum=an;raumGr.visible=an;hemi.intensity=an?.16:.7;sonne.intensity=an?.12:.62;fuell.intensity=an?.05:.18;spot.intensity=an?1.5*ANSICHT.licht:0;spot2.intensity=an?.25*ANSICHT.licht:0;schattenBoden.visible=!an;rasterG.visible=!an;if(!an){mYaw=-.5;mPitch=0}}
+const schattenBoden=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShadowMaterial({opacity:.38}));
+schattenBoden.rotation.x=-Math.PI/2;schattenBoden.receiveShadow=true;bodenGr.add(schattenBoden);
+const rasterG=new THREE.GridHelper(120,120,0x8a8578,0x58554e);rasterG.material.transparent=true;rasterG.material.opacity=.5;rasterG.position.y=.002;bodenGr.add(rasterG);
+const achsenLinie=(c,x,z)=>{const g=new THREE.BufferGeometry().setFromPoints([V(0,.01,0),V(x*60,.01,z*60)]);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.6}));bodenGr.add(l)};
+achsenLinie(0xc4673f,1,0);achsenLinie(0x6f8f5a,0,1);
+const ANSICHT={licht:.7,raum:false,ortho:false,boden:true,achsen:true,quali:"std",panX:0,panY:0,rasterMM:10};
+function qualitaet(q){
+  ANSICHT.quali=q;
+  const dpr=devicePixelRatio||1;
+  renderer.setPixelRatio(q==="perf"?1:Math.min(q==="studio"?2.5:2,dpr));
+  renderer.shadowMap.enabled=q!=="perf";renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sm=q==="studio"?2048:1024;sonne.castShadow=q!=="perf";
+  if(sonne.shadow.mapSize.x!==sm){sonne.shadow.mapSize.set(sm,sm);if(sonne.shadow.map){sonne.shadow.map.dispose();sonne.shadow.map=null}}
+  spot.castShadow=q!=="perf";spot.shadow.mapSize.set(sm,sm);if(spot.shadow.map){spot.shadow.map.dispose();spot.shadow.map=null}
+  wolle.needsUpdate=true;schattenBoden.material.needsUpdate=true;
+  if(typeof netz!=="undefined"){netz.castShadow=q!=="perf";netz.receiveShadow=q!=="perf"}
+  cv.dataset.q=q;
 }
-for(let i=0;i<1800;i++){const x=Math.random()*128,y=Math.random()*128;tg.strokeStyle=Math.random()<.5?"#ffffff99":"#aaaaaa30";tg.beginPath();tg.moveTo(x,y);tg.lineTo(x+7,y+4+Math.random()*3);tg.stroke()}
-const zwirn=new THREE.CanvasTexture(tc);zwirn.wrapS=zwirn.wrapT=THREE.RepeatWrapping;zwirn.anisotropy=4;
+
+// Garn-Texturen (prozedural): dreifach gedrehter Zwirn mit Fasern -> Farbe + Normal-Map
+const TS=512,TK=1;
+function garnTexturen(){
+  const N=TS,h=new Float32Array(N*N);let sd=20261;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const rau=new Float32Array(N*N);for(let i=0;i<N*N;i++)rau[i]=rnd();
+  const w=(i)=>(i%N+N)%N;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const s=(((3*y/N-TK*x/N)%1)+1)%1,p=Math.pow(Math.sin(Math.PI*s),.62);        // runde Fäden (Plys) mit Tälern dazwischen
+    const fas=.5+.5*Math.sin(2*Math.PI*(24*y/N+8*x/N)+rau[y*N+x]*1.6);            // feine Faserrillen
+    h[y*N+x]=p*(.74+.2*fas)+rau[y*N+x]*.06;
+  }
+  for(let k=0;k<2600;k++){ // einzelne Fasern, die über den Zwirn laufen
+    let x=rnd()*N,y=rnd()*N;const len=10+rnd()*26,amp=.05+rnd()*.1;
+    for(let t=0;t<len;t++){x+=1;y+=TK/3;const xi=w(Math.round(x)),yi=w(Math.round(y));h[yi*N+xi]=Math.min(1.15,h[yi*N+xi]+amp)}
+  }
+  const farbe=document.createElement("canvas"),norm=document.createElement("canvas");farbe.width=farbe.height=norm.width=norm.height=N;
+  const cf=farbe.getContext("2d"),cn=norm.getContext("2d"),fi=cf.createImageData(N,N),ni=cn.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=y*N+x,hv=h[i],t=Math.max(.5,Math.min(1,.58+.42*hv)),o=i*4;
+    fi.data[o]=fi.data[o+1]=fi.data[o+2]=Math.round(t*255);fi.data[o+3]=255;
+    const dx=(h[y*N+w(x-1)]-h[y*N+w(x+1)])*2.6,dy=(h[w(y+1)*N+x]-h[w(y-1)*N+x])*2.6,l=Math.hypot(dx,dy,1);
+    ni.data[o]=Math.round((dx/l*.5+.5)*255);ni.data[o+1]=Math.round((dy/l*.5+.5)*255);ni.data[o+2]=Math.round((1/l*.5+.5)*255);ni.data[o+3]=255;
+  }
+  cf.putImageData(fi,0,0);cn.putImageData(ni,0,0);
+  const tx=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
+  return{farbe:tx(farbe),normal:tx(norm)};
+}
+const garnTex=garnTexturen(),zwirn=garnTex.farbe;
+// Garn-Material: Normal-Map + weicher Flaum-Rand (Fasern streuen Licht an den Kanten)
+function garnMaterial(extra={}){
+  const m=new THREE.MeshPhysicalMaterial(Object.assign({map:garnTex.farbe,normalMap:garnTex.normal,bumpMap:garnTex.normal,bumpScale:.22,normalScale:new THREE.Vector2(.7,.7),roughness:.98,metalness:0,sheen:new THREE.Color(.7,.65,.6)},extra));
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\n float flaum=pow(1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0),2.2); gl_FragColor.rgb+=flaum*0.2*gl_FragColor.rgb+flaum*0.035;")};
+  return m;
+}
+const hashT=new Map();
+function rausch(id){let v=hashT.get(id);if(v===undefined){let h=7;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;v=((h>>>0)%1000)/1000;hashT.set(id,v)}return v}
 
 function faden(punkte,r,seg,spitz){
   const kurve=new THREE.CatmullRomCurve3(punkte.map(p=>V(...p))),l=kurve.getLength(),R=12;
@@ -547,7 +640,7 @@ function faden(punkte,r,seg,spitz){
     for(let j=0;j<=R;j++){
       const k=i*(R+1)+j,w=Math.cos(3*(j/R*2*Math.PI)+i/seg*l*9),f=(1+.15*w)*(spitz?.55+.45*Math.sqrt(Math.sin(Math.PI*i/seg)):1);
       p.setXYZ(k,m.x+(p.getX(k)-m.x)*f,m.y+(p.getY(k)-m.y)*f,m.z+(p.getZ(k)-m.z)*f);
-      uv.setX(k,uv.getX(k)*l*2.4);dunkel[k]=.95+.05*w;
+      uv.setX(k,uv.getX(k)*l*1.55);dunkel[k]=.95+.05*w;
     }
   }
   roh.computeVertexNormals();
@@ -583,30 +676,51 @@ function maschenForm(kreuz){
   if(schenkel)teile.splice(0,2,...schenkel);
   const basis=verbinde(teile),p=basis.attributes.position,n=basis.attributes.normal,pos=[],nor=[],uv=[];
   let z=7;const zufall=()=>(z=(z*16807)%2147483647)/2147483647;
-  for(let h=0;h<28;h++){ // abstehende Wollfusseln
+  for(let h=0;h<230;h++){ // abstehende Wollfusseln
     let i;do{i=Math.floor(zufall()*p.count)}while(n.getZ(i)<0);
     const a=V(p.getX(i),p.getY(i),p.getZ(i)),nn=V(n.getX(i),n.getY(i),n.getZ(i));
     const q=V(zufall()-.5,zufall()-.5,zufall()-.5).normalize();
-    const ende=a.clone().addScaledVector(nn,.05+zufall()*.05).addScaledVector(q,.07);
-    const quer=V().crossVectors(nn,q).normalize().multiplyScalar(.007);
+    const ende=a.clone().addScaledVector(nn,.04+zufall()*.09).addScaledVector(q,.09);
+    const quer=V().crossVectors(nn,q).normalize().multiplyScalar(.0045);
     for(const v of[a.clone().add(quer),a.clone().sub(quer),ende]){pos.push(v.x,v.y,v.z);nor.push(nn.x,nn.y,nn.z);uv.push(.2,.2)}
   }
   const f=new THREE.BufferGeometry();
   for(const[nm,a,k]of[["position",pos,3],["normal",nor,3],["uv",uv,2]])f.setAttribute(nm,new THREE.Float32BufferAttribute(a,k));
   return verbinde([...teile,f]);
 }
-const wolle=new THREE.MeshStandardMaterial({map:zwirn,bumpMap:zwirn,bumpScale:.008,roughness:.85,metalness:0,vertexColors:true,side:THREE.DoubleSide});
+const wolle=garnMaterial({vertexColors:true,side:THREE.DoubleSide});
 const formen={x:maschenForm(true),v:maschenForm(false)};
 let stil="x";
-const MAX=3000,netz=new THREE.InstancedMesh(formen[stil],wolle,MAX);netz.frustumCulled=false;
+const MAX=4000,netz=new THREE.InstancedMesh(formen[stil],wolle,MAX);netz.frustumCulled=false;
 netz.setColorAt(0,new THREE.Color(1,1,1));netz.count=0;
 
 const rand=new THREE.InstancedMesh(verbinde([
   faden([[-.62,.4,-.02],[-.2,.62,.12],[.3,.6,.1],[.6,.44,-.04]],.14,12),
   faden([[-.6,.46,-.16],[-.2,.72,-.1],[.3,.74,-.12],[.62,.5,-.18]],.13,12)]),wolle,MAX);
-rand.frustumCulled=false;rand.setColorAt(0,new THREE.Color(1,1,1));rand.count=0;const werk=new THREE.Group();szene.add(werk);werk.add(rand,netz);
+rand.frustumCulled=false;rand.setColorAt(0,new THREE.Color(1,1,1));rand.count=0;const dreher=new THREE.Group();szene.add(dreher);const werk=new THREE.Group();dreher.add(werk);werk.add(rand,netz);
+// Luftmaschen-Brücken (Kette quer über die Öffnung)
+const bruGruppe=new THREE.Group();werk.add(bruGruppe);let bruKey="";
+function bruAufbau(){
+  const key=S.fold?"":bruecken.map(b=>b.id).join("|");if(key===bruKey)return;bruKey=key;
+  while(bruGruppe.children.length){const o=bruGruppe.children.pop();o.geometry.dispose();o.material.dispose()}
+  if(S.fold)return;
+  for(const b of bruecken){
+    const A=V(...b.a),B=V(...b.b),d=B.clone().sub(A),len=d.length();if(len<.3)continue;d.normalize();
+    const u=V().crossVectors(d,V(0,1,0));if(u.length()<.01)u.set(1,0,0);u.normalize();const v=V().crossVectors(d,u).normalize();
+    const L=Math.max(.5,len/b.n*1.3),mat=garnMaterial({color:new THREE.Color(farbHex(b.c))});
+    // freie Kette hängt in einem Bogen nach unten durch, befestigte Brücke liegt straff
+    const P=t=>{const c=A.clone().lerp(B,t);if(b.frei){c.y+=Math.sin(Math.PI*t*.8)*len*.22-t*t*len*.45}else if(!b.gerade)c.y-=Math.sin(Math.PI*t)*Math.min(1.2,len*.05);return c};
+    for(let i=0;i<b.n;i++){
+      const t=(i+.5)/b.n,c=P(t),dd=P(Math.min(1,t+.02)).sub(P(Math.max(0,t-.02))).normalize();
+      const uu=V().crossVectors(dd,V(0,1,0));if(uu.length()<.01)uu.set(1,0,0);uu.normalize();const vv=V().crossVectors(dd,uu).normalize();
+      const ax=i%2?uu:vv,pts=[];
+      for(let a=0;a<=10;a++){const w=a/10*2*Math.PI;pts.push(c.clone().addScaledVector(dd,Math.cos(w)*L/2).addScaledVector(ax,Math.sin(w)*.2).toArray())}
+      bruGruppe.add(new THREE.Mesh(faden(pts,.09,18),mat));
+    }
+  }
+}
 // Magic Ring mit Fadenende
-const ringMat=new THREE.MeshStandardMaterial({map:zwirn,bumpMap:zwirn,bumpScale:.035,roughness:.95});
+const ringMat=garnMaterial({});
 const ringGruppe=new THREE.Group();werk.add(ringGruppe);
 const kreis=r=>Array.from({length:25},(_,i)=>[r*Math.cos(i/22*2*Math.PI),i*.006,r*Math.sin(i/22*2*Math.PI)]);
 const schlaufe=new THREE.Mesh(faden(kreis(1),.2,60),ringMat);
@@ -631,18 +745,76 @@ const achse=(x,y,z,w)=>new THREE.Quaternion().setFromAxisAngle(V(x,y,z),w);
 let sicht=startSicht(),zoom=1,abstand=20,plop=0,zielXY=null;
 const zentrum=V(0,0,0),dummy=new THREE.Object3D(),mx=new THREE.Matrix4(),farbObj=new THREE.Color();
 const W3=v=>V(v[0],v[1],v[2]);
-let gewendet=null,foldF=0;
+let gewendet=null,foldF=0,szenenModus=false,szenenMitte=V(0,0,0),szenenGroesse=8,szenenBoden=0;
+// tiefster Punkt des gehaeckelten Teils in Weltkoordinaten (fuer den Boden)
+let _by=0;
+function werkBodenY(){
+  let mn=1e9;const R=werk.matrixWorld;const e=R.elements;
+  for(let k=0;k<maschen.length;k+=Math.max(1,Math.floor(maschen.length/160))){const p=maschen[k].p;const y=e[1]*p[0]+e[5]*p[1]+e[9]*p[2]+e[13];if(y<mn)mn=y}
+  if(mn>1e8)mn=zentrum.y-groesse;_by+=((mn-.55)-_by)*.5;return _by;
+}
+const GIZ=document.getElementById("gizmo");const gctx=GIZ?GIZ.getContext("2d"):null;
+const GACHSEN=[["X","#c4673f",V(1,0,0)],["Y","#86a96d",V(0,1,0)],["Z","#7a95b8",V(0,0,1)]];
+let gizTreffer=[];
+function gizmoZeichnen(){
+  if(!gctx)return;
+  const W=GIZ.width,c=W/2,L=W*.30;gctx.clearRect(0,0,W,W);
+  gctx.fillStyle="#1f1e1cb0";gctx.beginPath();gctx.arc(c,c,W*.47,0,7);gctx.fill();gctx.strokeStyle="#47443f";gctx.lineWidth=2;gctx.stroke();
+  const inv=sicht.clone().invert();const items=[];
+  for(const [n,col,v] of GACHSEN){for(const s of[1,-1]){const q=v.clone().multiplyScalar(s).applyQuaternion(inv);items.push({n,col,s,x:c+q.x*L,y:c-q.y*L,z:q.z,v:v.clone().multiplyScalar(s)})}}
+  items.sort((a,b)=>a.z-b.z);gizTreffer=items;
+  for(const it of items){
+    if(it.s>0){gctx.strokeStyle=it.col;gctx.lineWidth=4;gctx.beginPath();gctx.moveTo(c,c);gctx.lineTo(it.x,it.y);gctx.stroke()}
+    gctx.beginPath();gctx.arc(it.x,it.y,it.s>0?19:11,0,7);
+    gctx.fillStyle=it.s>0?it.col:"#3b3935";gctx.globalAlpha=it.z<-.2?.55:1;gctx.fill();gctx.globalAlpha=1;
+    if(it.s>0){gctx.fillStyle="#1f1e1c";gctx.font="bold 22px sans-serif";gctx.textAlign="center";gctx.textBaseline="middle";gctx.fillText(it.n,it.x,it.y+1)}
+  }
+}
+function ansichtSetzen(v){ // Blickrichtung: Kamera sitzt auf Achse v
+  const q=new THREE.Quaternion();
+  const m=new THREE.Matrix4();const eye=v.clone();const up=Math.abs(v.y)>.9?V(0,0,-v.y):V(0,1,0);
+  m.lookAt(eye,V(0,0,0),up);q.setFromRotationMatrix(m);sicht=q;
+}
+function ansichtZurueck(){sicht=startSicht();zoom=1;ANSICHT.panX=ANSICHT.panY=0;gewendet=null}
 function bild(zeit){
   const w=cv.clientWidth,h=cv.clientHeight,d=renderer.getPixelRatio();
   if(cv.width!==Math.floor(w*d)||cv.height!==Math.floor(h*d)){renderer.setSize(w,h,false);kamera.aspect=w/h;kamera.updateProjectionMatrix()}
   // flache Scheibe: schöne Seite oben; sobald eine Wand entsteht, liegt es als Schälchen da
-  const hoehe=maschen.reduce((m,a)=>Math.max(m,a.p[1]),0),wende=(gewendet??hoehe<1.7)?Math.PI:0;
-  werk.rotation.x+=(wende-werk.rotation.x)*.1;foldF+=((S.fold?1:0)-foldF)*.07;werk.updateMatrixWorld();
-  zentrum.lerp(werk.localToWorld(W3(mitte)),.12);
-  const soll=(groesse+.6)/Math.sin(15*Math.PI/180)/Math.min(1,kamera.aspect)/zoom;
+  const hoehe=maschen.reduce((m,a)=>Math.max(m,a.p[1]),0),wende=(S.reihen?(gewendet===true):(gewendet??hoehe<1.7))?Math.PI:0;
+  werk.rotation.x+=(wende-werk.rotation.x)*.1;foldF+=((S.fold?1:0)-foldF)*.07;
+  dreher.quaternion.identity();dreher.position.set(0,0,0);dreher.updateMatrixWorld(true);
+  const c0=szenenModus?szenenMitte.clone():werk.localToWorld(W3(mitte)),by0=szenenModus?szenenBoden:werkBodenY();
+  if(ANSICHT.raum){const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(mPitch,mYaw,0,"YXZ"));dreher.quaternion.copy(q);dreher.position.copy(c0).sub(c0.clone().applyQuaternion(q));dreher.updateMatrixWorld(true);sicht=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.3,0,0,"YXZ"));ANSICHT.panX=ANSICHT.panY=0}
+  zentrum.lerp(c0,.12);
+  const gr=szenenModus?szenenGroesse:groesse;
+  const soll=(gr+.6)/Math.sin(15*Math.PI/180)/Math.min(1,kamera.aspect)/zoom;
   abstand+=(soll-abstand)*.12;
+  const sb=V(ANSICHT.panX,ANSICHT.panY,0).applyQuaternion(sicht).multiplyScalar(abstand);
+  const mitteP=zentrum.clone().add(sb);
   kamera.quaternion.copy(sicht);
-  kamera.position.set(0,0,abstand).applyQuaternion(sicht).add(zentrum);
+  kamera.position.set(0,0,abstand).applyQuaternion(sicht).add(mitteP);
+  const aktK=ANSICHT.ortho?orthoK:kamera;
+  if(ANSICHT.ortho){const hh=abstand*Math.tan(15*Math.PI/180),ww=hh*kamera.aspect;orthoK.left=-ww;orthoK.right=ww;orthoK.top=hh;orthoK.bottom=-hh;orthoK.near=-400;orthoK.far=400;orthoK.updateProjectionMatrix();orthoK.quaternion.copy(sicht);orthoK.position.copy(kamera.position)}
+  // Boden unter dem Modell, Lichter folgen
+  const bodenY=by0;bodenGr.position.y+=(bodenY-bodenGr.position.y)*.15;bodenGr.position.x=Math.round(zentrum.x);bodenGr.position.z=Math.round(zentrum.z);
+  bodenGr.visible=ANSICHT.boden&&!ANSICHT.raum;
+  if(ANSICHT.raum){
+    const g=Math.max(5,gr),rz=g*2.1+4,rx=g*2.6+5,rh=g*2.4+5;
+    raumGr.position.set(zentrum.x,bodenGr.position.y,zentrum.z);
+    raumBoden.scale.set(rx*2,rz*2.4,1);raumBoden.position.set(0,0,0);
+    decke.scale.set(rx*2,rz*2.4,1);decke.position.set(0,rh,0);
+    sockel.scale.set(g*1.5,.35,g*1.5);sockel.position.set(0,-.12,0);
+    latten.forEach((l,i)=>{const t=(i+.5)/latten.length;l.scale.set(.5+g*.08,rh*.9,.5+g*.06);l.position.set(-rx*.85+t*rx*1.7,rh*.5,-rz+.3+g*.03)});
+    wandH.scale.set(rx*2,rh,1);wandH.position.set(0,rh/2,-rz);
+    wandL.scale.set(rz*2.4,rh,1);wandL.position.set(-rx,rh/2,0);wandR.scale.set(rz*2.4,rh,1);wandR.position.set(rx,rh/2,0);
+    leiste.scale.set(rx*2,.5,.3);leiste.position.set(0,.25,-rz+.15);
+    spot.intensity=1.5*ANSICHT.licht;spot2.intensity=.25*ANSICHT.licht;hemi.intensity=.08+.12*ANSICHT.licht;
+    spot.position.set(zentrum.x-g*.6,bodenGr.position.y+g*3.6+3,zentrum.z+g*1.4+2);spot.target.position.copy(zentrum);spot.distance=0;spot.shadow.camera.far=g*10+30;spot.angle=Math.min(.9,.35+.9/Math.max(1,g/4));
+    spot2.position.set(zentrum.x+g*1.6,bodenGr.position.y+g*1.1+1,zentrum.z+g*2+2);
+  }
+  sonne.position.copy(zentrum).add(V(-7,12,8));sonne.target.position.copy(zentrum);
+  const sc=Math.max(6,gr*1.7);sonne.shadow.camera.left=-sc;sonne.shadow.camera.right=sc;sonne.shadow.camera.top=sc;sonne.shadow.camera.bottom=-sc;sonne.shadow.camera.updateProjectionMatrix();
+  fuell.position.copy(zentrum).add(V(9,3,-6));fuell.target.position.copy(zentrum);
   let i=0,j=0,start=null;
   const fertigeRunden=S.runden.length,offeneRunde=S.akt&&S.akt.st.length;
   for(const m of maschen){
@@ -657,14 +829,14 @@ function bild(zeit){
     if(foldModus==="falten"&&foldF>.002&&m.klapp){ // Zuklappen: die hintere Hälfte klappt über die vordere
       const t2=-foldF*Math.PI,cs=Math.cos(t2),sn=Math.sin(t2),rv=v=>V(v.x,v.y*cs-v.z*sn,v.y*sn+v.z*cs);
       hoch=rv(hoch);raus=rv(raus);const dy=ppos.y-foldY;
-      ppos=V(ppos.x,foldY+dy*cs-ppos.z*sn-.9*foldF,dy*sn+ppos.z*cs);
-    }
+      ppos=S.reihen?V(ppos.x,foldY+dy*cs-ppos.z*sn,dy*sn+ppos.z*cs-TDICK*foldF):V(ppos.x,foldY+dy*cs-ppos.z*sn-.9*foldF,dy*sn+ppos.z*cs);
+    }else if(S.reihen&&foldF>.002&&m.id[0]!=="z")ppos=V(ppos.x,ppos.y,ppos.z+TDICK*foldF);
     const quer=V().crossVectors(hoch,raus);
     mx.makeBasis(quer,hoch,raus);dummy.quaternion.setFromRotationMatrix(mx);
     dummy.position.copy(ppos);
-    dummy.scale.set(Math.max(.8,Math.min(1.4,m.breite))*1.04*a.s,H*1.08*a.s,a.s);
+    dummy.scale.set(Math.max(.8,Math.min(1.4,m.breite))*1.04*a.s,H*1.08*a.s*(m.km?.55:1),a.s*(m.km?.8:1));
     dummy.updateMatrix();netz.setMatrixAt(i,dummy.matrix);
-    netz.setColorAt(i,farbObj.set(farbHex(m.c)));
+    netz.setColorAt(i,farbObj.set(farbHex(m.c)).multiplyScalar(.93+.14*rausch(m.id)));
     const[rd,nr]=m.id.split(":").map(Number);
     if(!S.fold&&m.aktuell&&(rd===fertigeRunden||!offeneRunde||(rd===fertigeRunden-1&&nr>=S.pos))){rand.setMatrixAt(j,dummy.matrix);rand.setColorAt(j,farbObj);j++}
     if(m.start&&m.aktuell)start={p:dummy.position.clone().addScaledVector(raus,.35),q:dummy.quaternion.clone()};
@@ -673,6 +845,7 @@ function bild(zeit){
   rand.count=j;rand.instanceMatrix.needsUpdate=true;rand.instanceColor.needsUpdate=true;
   netz.count=i;netz.instanceMatrix.needsUpdate=true;netz.instanceColor.needsUpdate=true;
   marker.visible=!!start&&!S.fertig;if(start){marker.position.copy(start.p);marker.quaternion.copy(start.q)}
+  bruAufbau();bruGruppe.visible=!S.fold;
   ringGruppe.visible=S.ring&&(!S.zu||!S.runden.length);
   if(S.ring){
     plop+=(1-plop)*.1;
@@ -689,14 +862,15 @@ function bild(zeit){
     nadel.quaternion.copy(kamera.quaternion);
     nadel.position.copy(p).addScaledVector(V(0,0,1).applyQuaternion(kamera.quaternion),.7).addScaledVector(V(0,1,0).applyQuaternion(kamera.quaternion),puls*.07);
   }
-  renderer.render(szene,kamera);
+  renderer.render(szene,aktK);gizmoZeichnen();
+  if(typeof statusAktualisieren==="function")statusAktualisieren();
   if(ziel){const q=punkt.position.clone().project(kamera);zielXY=[(q.x+1)*w/2,(1-q.y)*h/2]}
   requestAnimationFrame(bild);
 }
 
 
 /* ============ Anleitung ============ */
-const NAME={fm:"fM",zun:"Zun",abn:"Abn"};
+const NAME={fm:"fM",zun:"Zun",abn:"Abn",km:"Km"};
 function kurz(ops){
   const gr=a=>{const r=[];for(const o of a){const l=r[r.length-1];l&&l[0]===o?l[1]++:r.push([o,1])}return r.map(([o,n])=>n+" "+NAME[o]).join(", ")};
   const t=ops.map(o=>o.t);
@@ -711,10 +885,11 @@ function farbtext(ops){
   return f;
 }
 function zeilen(s){
-  const z=[];if(!s.ring)return z;
+  const z=[];zeilen.refs=new Map();if(!s.ring)return z;
   let letzte=null,nr=0;
   const alle=[...s.runden];if(s.akt.ops||(s.akt.zuh&&!s.fertig))alle.push(s.akt);
-  if(s.lm)z.push(s.lm+" Luftmaschen anschlagen und mit 1 Kettmasche zum Ring schließen");
+  if(s.reihen)z.push(s.lm+" Luftmaschen anschlagen (Anschlagkette)");
+  else if(s.lm)z.push(s.lm+" Luftmaschen anschlagen und mit 1 Kettmasche zum Ring schließen");
   else if(!alle.length)z.push("Magic Ring legen");
   alle.forEach(r=>{
     const ops=r.ops||[],offen=r===s.akt&&!s.fertig;
@@ -724,21 +899,22 @@ function zeilen(s){
       if(offen)t+=" … noch "+(r.eltern-s.pos)+" offen";
     }else{
       nr++;
-      t="Rd "+nr+": "+((nr>1||s.lm)?kurz(ops):ops.length+" fM in den Magic Ring")+" ("+r.st.length+")";
+      t=s.reihen?"R "+nr+": "+(nr>1?"1 Wende-Lm, ":"")+kurz(ops)+(nr===1?" in die Anschlagkette":"")+" ("+r.st.length+")":"Rd "+nr+": "+((nr>1||s.lm)?kurz(ops):ops.length+" fM in den Magic Ring")+" ("+r.st.length+")";
       const kopf=farbtext(ops).join(", ");if(kopf!==letzte)t+=" · Garn: "+kopf;
+      (r.br||[]).forEach(b=>{t+=b.k?" · Brücke nach der "+b.von+". Masche: "+b.n+" Lm, mit 1 Kettmasche in die "+((b.von+b.k)%(r.eltern||1)+1)+". Masche der Vorrunde befestigen":" · nach der "+b.von+". Masche: freie Kette aus "+b.n+" Lm (Schlaufe/Henkel)"});
       if(offen)t+=s.zu?" … noch "+(r.eltern-s.pos)+" M offen":" … Ring noch offen";
     }
     if(ops.length)letzte=farbName(ops[ops.length-1].c);
-    z.push(t);
+    zeilen.refs.set(z.length,r);z.push(t);
   });
   if(s.fertig){
     if(s.geschlossen)z.push("Faden abschneiden, durch die letzte Masche ziehen und vernähen.");
     else{const n=s.akt.ops?s.akt.st.length:s.akt.eltern;
-      z.push(n<=12?"Füllen, Faden abschneiden, durch die letzten Maschen ziehen und vernähen.":"Mit 1 Kettmasche enden, Faden abschneiden und vernähen.")}
+      z.push(s.reihen?"Faden abschneiden, durch die letzte Masche ziehen und vernähen.":n<=12?"Füllen, Faden abschneiden, durch die letzten Maschen ziehen und vernähen.":"Mit 1 Kettmasche enden, Faden abschneiden und vernähen.")}
   }
   return z;
 }
-const KOPFTEXT="Lm = Luftmasche, fM = feste Masche, Zun = 2 fM in eine Masche, Abn = 2 fM zusammen häkeln\nIn Spiralrunden häkeln, Rundenanfang markieren.\n";
+const KOPFTEXT="Lm = Luftmasche, Km = Kettmasche, fM = feste Masche, Zun = 2 fM in eine Masche, Abn = 2 fM zusammen häkeln\nIn Spiralrunden häkeln, Rundenanfang markieren. Teile mit Anschlagkette: in Reihen häkeln, am Reihenende 1 Wende-Lm, wenden.\n";
 const teilTitel=(p,i)=>"Teil "+(i+1)+": "+p.name;
 function randAnzahl(p){
   const s=berechne(p.log),r=s.runden.filter(x=>!x.zuh);
@@ -787,12 +963,12 @@ function bereinigeProjekt(p){
   return{v:2,id:null,name:String(p.name||"Mein Projekt").slice(0,80),teile,joins,aktiv:ids.has(p.aktiv)?p.aktiv:teile[0].id,stil:p.stil==="v"?"v":"x"};
 }
 const inhalt=p=>p.teile.some(t=>t.log.length)||p.teile.length>1;
-function setzeProjekt(p,id=null){
+function setzeProjekt(p,id=null){edit=null;
   projekt=p;projekt.id=id;log=teil().log.slice();zurueck=[];vor=[];alt.clear();
   stil=p.stil;netz.geometry=formen[stil];stilText();gewendet=null;werkzeug="fm";plop=1;sicht=startSicht();zoom=1;
   $("pName").value=projekt.name;renderTeile();neuZeichnen(false);
 }
-function wechsleTeil(id){
+function wechsleTeil(id){edit=null;
   sichern();projekt.aktiv=id;log=teil().log.slice();zurueck=[];vor=[];alt.clear();gewendet=null;plop=1;
   renderTeile();neuZeichnen();
 }
@@ -859,7 +1035,7 @@ async function api(action,data={}){
 function setUser(u){
   user=u;
   $("bLogin").hidden=!serverOK||!!u;$("bKonto").hidden=!u;
-  if(u)$("bKonto").textContent="👤 "+u.name;
+  if(u)$("bKonto").textContent=u.name;
   $("projKonto").hidden=!u;$("projAnmelden").hidden=!!u||!serverOK;$("bFbListe").hidden=!(u&&u.admin);$("bLogout").hidden=!u;
   $("bFeedback").hidden=!serverOK;
   if(!serverOK)setStatus("Auf diesem Gerät gespeichert (Konto nur auf geringdigital.de)");
@@ -923,7 +1099,7 @@ async function oeffneProjekte(){
     });
   }catch(e){ul.textContent=e.message}
 }
-$("bProjekte").onclick=oeffneProjekte;$("bProjekte2").onclick=oeffneProjekte;
+$("bProjekte").onclick=oeffneProjekte;
 $("projAnmelden").onclick=()=>{$("projDlg").close();oeffneAuth("login")};
 $("projNeu").onclick=async()=>{
   const name=$("projNeuName").value.trim()||"Neues Projekt";
@@ -970,9 +1146,8 @@ function haseProjekt(){
 async function haseLaden(){
   sichern();setzeProjekt(haseProjekt(),null);geaendert();if(user)await serverSpeichern();
   $("projDlg").close();meldung("Hase Luna geladen – klick in der Teile-Übersicht auf ein Teil");
-  document.getElementById("studio").scrollIntoView({behavior:"smooth"});
 }
-$("projHase").onclick=haseLaden;$("haseHero").onclick=haseLaden;
+$("projHase").onclick=haseLaden;
 $("projSichern").onclick=dateiSichern;
 $("projLaden").onchange=e=>{if(e.target.files[0])dateiLaden(e.target.files[0]);e.target.value=""};
 $("pName").oninput=()=>{projekt.name=$("pName").value.slice(0,80);geaendert()};
@@ -1077,7 +1252,7 @@ function miniSvg(p,hell){
 }
 let ziehen=null;
 function renderKarten(){
-  const sek=$("sekTeile");sek.hidden=projekt.teile.length<2;if(sek.hidden||ziehen)return;
+  const sek=$("sekTeile");if(ziehen)return;
   const k=$("teilKarten");k.textContent="";
   projekt.teile.forEach(t=>{
     const p=profil(logVon(t)),d=document.createElement("div");d.className="karte"+(t.id===projekt.aktiv?" aktiv":"");d.dataset.id=t.id;d.tabIndex=0;d.title="Greifen und auf ein anderes Teil ziehen";
@@ -1165,7 +1340,9 @@ function baueGarne(){
     FARBEN.forEach((f,i)=>{if(f[2]===g)swatch(i,d)});p.append(h,d);
   });
 }
-function zeigeZuletzt(){const z=$("zuletzt");z.textContent="";zuletzt.forEach(c=>swatch(c,z))}
+function zeigeZuletzt(){const z=$("zuletzt");z.textContent="";zuletzt.forEach(c=>swatch(c,z));
+  const r=$("garnReihe");r.textContent="";const basis=[0,1,2,3,6,9,12,15,18,22].filter(i=>FARBEN[i]);[...new Set([...zuletzt.slice(0,6),...basis])].slice(0,9).forEach(c=>swatch(c,r));
+  const p=document.createElement("button");p.className="garn plus";p.title="Weitere Garnfarben";p.textContent="+";p.style.cssText="background:var(--panel2);color:var(--ink);font-size:18px;line-height:1";p.onclick=()=>garnPop(true);r.append(p)}
 $("eigeneFarbe").oninput=e=>{farbe=e.target.value;neuZeichnen(false)};
 
 /* ============ Bedienung ============ */
@@ -1177,31 +1354,40 @@ function neuZeichnen(speichern=true){
   $("start").hidden=S.ring;$("werkbank").hidden=!S.ring;
   document.querySelectorAll(".werkzeug").forEach(b=>{b.disabled=!geht(b.dataset.t);b.setAttribute("aria-pressed",b.dataset.t===werkzeug)});
   document.querySelectorAll(".garn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==String(farbe)));
-  $("garnName").textContent=farbName(farbe);document.documentElement.style.setProperty("--garn",farbHex(farbe));const WH={fm:["Feste Masche","1 feste Masche in den nächsten Einstich"],zun:["Zunahme","2 feste Maschen in einen Einstich"],abn:["Abnahme","2 Einstiche zusammen abmaschen"]}[werkzeug]||["",""];$("optName").textContent=WH[0];$("optHint").textContent=WH[1];$("garnPunkt").style.background=farbHex(farbe);
+  $("garnName").textContent=farbName(farbe);$("garnKName").textContent=farbName(farbe);$("garnKn").style.background=farbHex(farbe);document.documentElement.style.setProperty("--garn",farbHex(farbe));const WH={km:["Kettmasche","1 Kettmasche in den nächsten Einstich (flach, zählt als Masche – schließt nichts ab)"],fm:["Feste Masche","1 feste Masche in den nächsten Einstich"],zun:["Zunahme","2 feste Maschen in einen Einstich"],abn:["Abnahme","2 Einstiche zusammen abmaschen"]}[werkzeug]||["",""];$("optName").textContent=WH[0];$("optHint").textContent=WH[1];$("garnPunkt").style.background=farbHex(farbe);
   const frisch=S.zu&&!S.fertig&&!S.fold&&S.pos===0,n=S.zu?S.akt.eltern:0;
   $("zu").hidden=S.zu;$("zu").disabled=!S.ring||S.akt.st.length<3;
   $("rest").hidden=!S.zu;$("rest").disabled=!geht("fm");
   $("wdh").hidden=!S.zu;$("wdh").disabled=!(frisch&&S.runden.length>1);
   $("plus6").hidden=$("minus6").hidden=!S.zu;
   $("plus6").disabled=!(frisch&&n>=6);$("minus6").disabled=!(frisch&&n>=12);
-  $("klappe").disabled=!S.zu||!darfKlappen();$("ring").disabled=S.ring;$("lmT").disabled=S.ring;$("lmT").setAttribute("aria-pressed",!S.ring&&startArt==="lm");$("ring").setAttribute("aria-pressed",!S.ring&&startArt==="ring");$("lmBox").hidden=!(!S.ring&&startArt==="lm");$("ring").classList.toggle("puls",!S.ring);
+  $("klappe").disabled=!S.zu||!darfKlappen();$("ring").disabled=S.ring;$("lmT").disabled=S.ring;$("kettT").disabled=S.ring;$("kettT").setAttribute("aria-pressed",!S.ring&&startArt==="reihe");$("bruT").disabled=!darfBruecke();$("lmT").setAttribute("aria-pressed",!S.ring&&startArt==="lm");$("ring").setAttribute("aria-pressed",!S.ring&&startArt==="ring");$("lmBox").hidden=!(!S.ring&&(startArt==="lm"||startArt==="reihe"));$("ring").classList.toggle("puls",!S.ring);
   $("ende").disabled=!S.zu||S.fertig||S.fold||S.pos!==0;
   $("los").disabled=!geht(werkzeug);$("undo").disabled=!log.length;$("redo").disabled=!vor.length;$("rundezurueck").disabled=log.length<2;
   const chips=[];
   if(S.ring){
-    chips.push(S.fold?"Zuhäkeln":"Runde "+(S.fertig?S.runden.length:S.runden.length+1));
+    chips.push(S.fold?"Zuhäkeln":(S.reihen?"Reihe ":"Runde ")+(S.fertig?S.runden.length:S.runden.length+1));
     if(!S.fertig||!S.geschlossen)chips.push(S.fold?S.akt.st.length+" von "+S.akt.eltern+" fM":(S.akt.st.length)+" Maschen");
     if(S.zu&&!S.fertig&&!S.fold)chips.push("noch "+(S.akt.eltern-S.pos)+" Einstiche");
   }
   $("status").textContent="";chips.forEach(c=>{const s=document.createElement("span");s.textContent=c;$("status").append(s)});
-  $("hinweis").textContent=!S.ring?"Lege zuerst deinen Magic Ring ✨":S.geschlossen?"Zugehäkelt! Fadenende vernähen 🎀":S.fertig?"Fertig! Dein Stück ist abgeschlossen 🎀":S.fold?"Zuklappen: fM durch beide Lagen – gelber Punkt":!S.zu?(S.akt.st.length<6?"Häkle 6 feste Maschen in den Ring":"Jetzt „Ring zuziehen“"):"Gelben Punkt antippen · ziehen zum Drehen";
-  const li=zeilen(S).map(t=>{const e=document.createElement("li");e.textContent=t;if(t.includes("offen"))e.className="aktiv";return e});
+  $("hinweis").textContent=!S.ring?"Lege zuerst deinen Magic Ring ✨":S.geschlossen?"Zugehäkelt! Fadenende vernähen 🎀":S.fertig?"Fertig! Dein Stück ist abgeschlossen 🎀":S.fold?"Zuklappen: fM durch beide Lagen – gelber Punkt":!S.zu?(S.akt.st.length<6?"Häkle 6 feste Maschen in den Ring":"Jetzt „Ring zuziehen“"):"Links ziehen: Drehen · Mitte/Rechts ziehen: Verschieben · Mausrad: Zoom · Gelben Punkt anklicken: häkeln";
+  const zl=zeilen(S),refs=zeilen.refs;
+  const li=[];
+  zl.forEach((t,i)=>{
+    const e=document.createElement("li"),r=refs.get(i);const sp=document.createElement("span");sp.className="zt";sp.textContent=t;e.append(sp);if(t.includes("offen"))e.className="aktiv";
+    const ri=r?S.runden.indexOf(r):-1;
+    if(r&&ri>=0&&!r.zuh&&r.ops&&r.ops.length){const b=document.createElement("button");b.className="edbtn";b.title="Runde bearbeiten";b.setAttribute("aria-label","Runde bearbeiten");b.innerHTML='<svg class="ic s"><use href="#i-edit"/></svg>';b.onclick=()=>{edit=edit&&edit.ri===ri?null:{ri,ops:r.ops.map(o=>({t:o.t,c:o.c})),sel:-1};neuZeichnen(false)};e.append(b);if(edit&&edit.ri===ri)e.classList.add("bearb")}
+    li.push(e);
+    if(edit&&ri===edit.ri&&r)li.push(editorZeile(r));
+  });
+  if(edit&&!S.runden[edit.ri])edit=null;
   $("anleitung").replaceChildren(...li);
   if(!li.length){const e=document.createElement("li");e.textContent="Noch leer. Deine Schritte erscheinen hier.";$("anleitung").append(e)}
-  $("anleitung").scrollTop=1e6;
+  if(!edit)$("anleitung").scrollTop=1e6;
   $("aTeilName").textContent=teil().name;
   if(!$("text").hidden)$("text").value=projektText(false);
-  if(!S.ring){const l=startArt==="lm";$("optName").textContent=l?"Luftmaschen-Ring":"Magic Ring";$("optHint").textContent=l?"Anzahl wählen, anschlagen und mit Kettmasche zum Ring schließen":"Ring legen und 6 feste Maschen hineinhäkeln"}
+  if(!S.ring){const l=startArt==="lm",rh=startArt==="reihe";$("optName").textContent=rh?"Anschlagkette (Reihen)":l?"Luftmaschen-Ring":"Magic Ring";$("optHint").textContent=rh?"Anzahl Luftmaschen wählen – danach in Reihen hin und zurück häkeln (Wende-Lm)":l?"Anzahl wählen, anschlagen und mit Kettmasche zum Ring schließen":"Ring legen und 6 feste Maschen hineinhäkeln";$("lmGo").textContent=rh?"Kette anschlagen":"Anschlagen"}
   if(speichern){geaendert();kartenSpaeter()}
 }
 document.querySelectorAll(".werkzeug").forEach(b=>b.onclick=()=>{werkzeug=b.dataset.t;neuZeichnen(false)});
@@ -1209,10 +1395,11 @@ let startArt="ring";
 $("ring").onclick=()=>{plop=0;startArt="ring";sonder("ring")};
 $("lmT").onclick=()=>{startArt="lm";neuZeichnen(false);try{$("lmAnz").focus({preventScroll:true})}catch(e){}};
 $("lm2").onclick=()=>$("lmT").click();
+$("kettT").onclick=()=>{startArt="reihe";neuZeichnen(false);try{$("lmAnz").focus({preventScroll:true})}catch(e){}};$("kett2").onclick=()=>$("kettT").click();
 const lmSetze=v=>{$("lmAnz").value=lmN(v)};
 $("lmMinus").onclick=()=>lmSetze(+$("lmAnz").value-1);$("lmPlus").onclick=()=>lmSetze(+$("lmAnz").value+1);
 $("lmAnz").onchange=()=>lmSetze($("lmAnz").value);
-$("lmGo").onclick=()=>{lmSetze($("lmAnz").value);merke();log.push({t:"lm",n:lmN($("lmAnz").value)});plop=1;neuZeichnen();meldung($("lmAnz").value+" Luftmaschen zum Ring geschlossen – jetzt fM in jede Masche")};$("ring2").onclick=()=>$("ring").click();
+$("lmGo").onclick=()=>{lmSetze($("lmAnz").value);if(startArt==="reihe"){merke();log.push({t:"kette",n:kettN($("lmAnz").value)});plop=1;neuZeichnen();meldung(kettN($("lmAnz").value)+" Luftmaschen angeschlagen – jetzt in Reihen häkeln");return}merke();log.push({t:"lm",n:lmN($("lmAnz").value)});plop=1;neuZeichnen();meldung($("lmAnz").value+" Luftmaschen zum Ring geschlossen – jetzt fM in jede Masche")};$("ring2").onclick=()=>$("ring").click();
 $("los").onclick=()=>tu([werkzeug]);
 $("zu").onclick=()=>sonder("zu");
 $("ende").onclick=()=>sonder("ende");
@@ -1224,10 +1411,67 @@ $("wdh").onclick=()=>{ // Muster der letzten Runde auf die aktuelle Maschenzahl 
   while(S.runden.length===start){let t=m[i++%m.length];if(!geht(t))t="fm";if(!geht(t))break;log.push({t,c:farbe});S=berechne()}
   neuZeichnen();
 };
+/* ---- Runde in der Anleitung bearbeiten (Reihenfolge fM / Zun / Abn / Km) ---- */
+let edit=null;
+const opVerbrauch=o=>o.t==="abn"?2:1,opMaschen=o=>o.t==="zun"?2:1;
+function editorZeile(r){
+  const e=document.createElement("li");e.className="editor";
+  const verb=edit.ops.reduce((a,o)=>a+opVerbrauch(o),0),ma=edit.ops.reduce((a,o)=>a+opMaschen(o),0),ok=verb===r.eltern;
+  const ch=document.createElement("div");ch.className="chips2";
+  edit.ops.forEach((o,i)=>{const c=document.createElement("button");c.className="chip2 t-"+o.t+(i===edit.sel?" sel":"");c.textContent=NAME[o.t];c.title="Maschen anklicken, dann Art oder Position ändern";c.onclick=()=>{edit.sel=edit.sel===i?-1:i;neuZeichnen(false)};ch.append(c)});
+  const tl=document.createElement("div");tl.className="edtools";
+  const kn=(t,fn,tip,dis)=>{const b=document.createElement("button");b.className="knopf klein";b.textContent=t;b.title=tip||"";b.disabled=!!dis;b.onclick=fn;return b};
+  const s=edit.sel,hat=s>=0;
+  const setze=t=>()=>{edit.ops[s].t=t;nach()};
+  const sp=()=>{const x=document.createElement("i");x.className="vsep";return x};
+  tl.append(kn("fM",setze("fm"),"Auswahl: feste Masche",!hat),kn("Zun",setze("zun"),"Auswahl: Zunahme",!hat),kn("Abn",setze("abn"),"Auswahl: Abnahme",!hat),kn("Km",setze("km"),"Auswahl: Kettmasche",!hat),sp(),
+    kn("◀",()=>{[edit.ops[s-1],edit.ops[s]]=[edit.ops[s],edit.ops[s-1]];edit.sel=s-1;nach()},"Nach vorn schieben",!hat||s<1),
+    kn("▶",()=>{[edit.ops[s+1],edit.ops[s]]=[edit.ops[s],edit.ops[s+1]];edit.sel=s+1;nach()},"Nach hinten schieben",!hat||s>=edit.ops.length-1),
+    kn("×",()=>{edit.ops.splice(s,1);edit.sel=-1;nach()},"Masche entfernen",!hat),
+    kn("+ fM",()=>{edit.ops.splice(hat?s+1:edit.ops.length,0,{t:"fm",c:edit.ops[hat?s:edit.ops.length-1].c});edit.sel=hat?s+1:-1;nach()},"feste Masche einfügen"),sp(),
+    kn("↺",()=>{edit.ops.push(edit.ops.shift());edit.sel=-1;nach()},"Muster um 1 nach links drehen"),kn("↻",()=>{edit.ops.unshift(edit.ops.pop());edit.sel=-1;nach()},"Muster um 1 nach rechts drehen"),
+    kn("Verteilen",()=>{ // Zu-/Abnahmen gleichmäßig neu verteilen
+      const spezial=edit.ops.filter(o=>o.t==="zun"||o.t==="abn"),t=spezial.length?spezial[0].t:null;if(!t)return;
+      const anz=spezial.length,rest=edit.ops.filter(o=>o.t!==t),c=edit.ops[0].c,neu=[];let ri2=0;
+      for(let i=0;i<anz;i++){const f=Math.floor((i+1)*rest.length/anz)-Math.floor(i*rest.length/anz);for(let k=0;k<f;k++)neu.push(rest[ri2++]);neu.push({t,c})}
+      while(ri2<rest.length)neu.push(rest[ri2++]);edit.ops=neu;edit.sel=-1;nach()},"Zu-/Abnahmen gleichmäßig verteilen"),
+    kn("Schließen",()=>{edit=null;neuZeichnen(false)},"Bearbeitung beenden"));
+  const st=document.createElement("div");st.className="edstatus"+(ok?"":" bad");
+  st.textContent=ok?"Verbraucht "+verb+" von "+r.eltern+" Einstichen · ergibt "+ma+" Maschen"+(ma!==r.st.length?" (vorher "+r.st.length+")":""):"Verbraucht "+verb+" von "+r.eltern+" Einstichen – es müssen genau "+r.eltern+" sein (Abn zählt 2). Noch nicht übernommen.";
+  e.append(ch,tl,st);
+  function nach(){
+    const ok2=edit.ops.reduce((a,o)=>a+opVerbrauch(o),0)===r.eltern;
+    if(ok2)rundeAnwenden(edit.ri,edit.ops.map(o=>({t:o.t,c:o.c})));else neuZeichnen(false);
+  }
+  return e;
+}
+function rundeAnwenden(ri,neu){
+  const s=berechne(),r=s.runden[ri];if(!r||!r.li)return;
+  const geschlossen=s.fold||s.fertig,neuMaschen=neu.reduce((a,o)=>a+opMaschen(o),0);
+  if(geschlossen&&neuMaschen!==r.st.length){meldung("Das Teil ist schon zugeklappt/abgeschlossen – hier nur die Reihenfolge ändern, die Maschenzahl muss gleich bleiben");edit.ops=r.ops.map(o=>({t:o.t,c:o.c}));neuZeichnen(false);return}
+  const ersatz=new Map();
+  const setzeRunde=(rr,ops)=>{rr.li.forEach((x,k)=>ersatz.set(x,k===0?ops:[]))};
+  setzeRunde(r,neu);
+  let n=neuMaschen,alle=[...s.runden.slice(ri+1)];if(s.akt&&s.akt.ops&&!s.akt.zuh)alle.push(s.akt);
+  for(const rr of alle){
+    const ops=rr.ops||[];const verb=ops.reduce((a,o)=>a+opVerbrauch(o),0);
+    const istAkt=rr===s.akt;
+    if(!istAkt&&verb===n){n=ops.reduce((a,o)=>a+opMaschen(o),0);continue}
+    if(rr.zuh)break;
+    if(istAkt){const k=[];let v=0;for(const o of ops){if(v+opVerbrauch(o)>n)break;k.push(o);v+=opVerbrauch(o)}setzeRunde(rr,k);break}
+    const c=ops.length?ops[0].c:farbe;setzeRunde(rr,Array.from({length:n},()=>({t:"fm",c})));
+  }
+  merke();
+  const nl=[];log.forEach((e,i)=>{if(ersatz.has(i))nl.push(...ersatz.get(i));else nl.push(e)});
+  log=nl;neuZeichnen();
+  const s2=berechne(log);if(s2.runden[ri]&&s2.runden[ri].ops)edit.ops=s2.runden[ri].ops.map(o=>({t:o.t,c:o.c}));
+}
 function verteilt(t){ // 6 Zu- oder Abnahmen gleichmäßig verteilen
   const n=S.akt.eltern,frei=n-(t==="abn"?12:6),liste=[];
   for(let i=0;i<6;i++){const f=Math.floor((i+1)*frei/6)-Math.floor(i*frei/6);liste.push(...Array(f).fill("fm"),t)}
-  tu(liste);
+  // Versatz: jede Runde beginnt die Verteilung an anderer Stelle, damit die Zu-/Abnahmen nicht übereinander liegen (sonst wird die Kugel eckig)
+  const seg=Math.max(1,Math.round(n/6)),k=S.runden.length,v=(k*Math.max(1,Math.round(seg/2))+(k>>1))%liste.length;
+  tu(liste.slice(v).concat(liste.slice(0,v)));
 }
 $("plus6").onclick=()=>verteilt("zun");
 $("minus6").onclick=()=>verteilt("abn");
@@ -1236,9 +1480,9 @@ $("redo").onclick=()=>{zurueck.push(log.slice());log=vor.pop();neuZeichnen()};
 $("wenden").onclick=()=>{gewendet=!(werk.rotation.x>Math.PI/2)};
 const stilText=()=>$("stil").textContent="Maschenbild: "+stil.toUpperCase();
 $("stil").onclick=()=>{stil=stil==="x"?"v":"x";netz.geometry=formen[stil];stilText();geaendert()};
-$("voll").onclick=()=>{const v=$("buehne").parentNode.classList.toggle("voll");$("voll").textContent=v?"✕ Schließen":"⛶ Vollbild";document.body.style.overflow=v?"hidden":""};
+$("voll").onclick=()=>fokusModus();
 
-$("ansicht").onclick=()=>{sicht=startSicht();zoom=1;gewendet=null};
+$("ansicht").onclick=()=>ansichtZurueck();
 $("rundezurueck").onclick=()=>{ // angefangene oder zuletzt fertige Runde auftrennen
   merke();
   const fi=log.map(e=>e.t).lastIndexOf("fold");
@@ -1261,14 +1505,31 @@ $("textDatei").onclick=()=>{
   const b=new Blob([projektText(false)],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
   a.href=URL.createObjectURL(b);a.download="haekelanleitung.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
+// Luftmaschen-Brücke
+let bruNHand=false;
+let bruFrei=false;
+function bruModus(f){bruFrei=f;$("bruModBr").setAttribute("aria-pressed",!f);$("bruModFr").setAttribute("aria-pressed",f);$("bruSpanne").hidden=f;if(f&&!bruNHand)$("bruN").value=12;else if(!f)bruText()}
+function bruSchaetze(){const N=S.akt.eltern,k=+$("bruK").value,sp=2*(N*W/(2*Math.PI))*Math.sin(Math.PI*k/N);return Math.max(2,Math.round(sp/.42))}
+function bruText(){const N=S.akt.eltern,k=+$("bruK").value;$("bruKText").textContent=k+" von "+N+" Maschen weiter"+(k*2===N?" (genau gegenüber)":"");if(!bruNHand)$("bruN").value=bruSchaetze()}
+function bruPop(an){$("bruPop").hidden=!an}
+$("bruT").onclick=()=>{
+  if(!darfBruecke())return meldung("Die Brücke geht in einer laufenden Runde, nachdem der Ring zugezogen ist");
+  const N=S.akt.eltern;$("bruK").max=N-1;$("bruK").value=Math.round(N/2);bruNHand=false;bruText();garnPop(false);bruPop($("bruPop").hidden);
+};
+$("bruK").oninput=bruText;$("bruN").oninput=()=>{bruNHand=true};
+$("bruZu").onclick=()=>bruPop(false);$("bruModBr").onclick=()=>bruModus(false);$("bruModFr").onclick=()=>bruModus(true);
+$("bruGo").onclick=()=>{
+  if(!darfBruecke())return;const k=bruFrei?0:+$("bruK").value,n=Math.max(2,Math.min(120,Math.round(+$("bruN").value)||2));
+  merke();log.push({t:"lmb",k,n,c:farbe});bruPop(false);neuZeichnen();meldung(bruFrei?"Freie Kette aus "+n+" Luftmaschen gehäkelt":"Brücke aus "+n+" Luftmaschen gehäkelt");
+};
 // Garn-Popover
 function garnPop(an){const p=$("garnPop");p.hidden=!an;$("garnBtn").setAttribute("aria-expanded",an)}
-$("garnBtn").onclick=$("gRail").onclick=()=>garnPop($("garnPop").hidden);
+$("garnBtn").onclick=$("gRail").onclick=()=>{bruPop(false);garnPop($("garnPop").hidden)};
 $("garnZu").onclick=()=>garnPop(false);
-addEventListener("pointerdown",e=>{if(!$("garnPop").hidden&&!e.target.closest("#garnPop,#garnBtn,#gRail"))garnPop(false)});
+addEventListener("pointerdown",e=>{if(!$("garnPop").hidden&&!e.target.closest("#garnPop,#garnBtn,#gRail"))garnPop(false);if(!$("bruPop").hidden&&!e.target.closest("#bruPop,#bruT"))bruPop(false)});
 // Tastenkürzel
 addEventListener("keydown",e=>{
-  if(e.key==="Escape"){if(!$("garnPop").hidden){garnPop(false);return}if($("buehne").parentNode.classList.contains("voll"))$("voll").click();return}
+  if(e.key==="Escape"){if(!$("garnPop").hidden){garnPop(false);return}if(!$("bruPop").hidden){bruPop(false);return}if(document.body.classList.contains("fokus")){fokusModus();return}hideMenus();return}
   const t=e.target,tag=t&&t.tagName;if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||document.querySelector("dialog[open]"))return;
   const klick=el=>{if(el&&!el.disabled&&!el.hidden){el.click();e.preventDefault()}};
   if(e.ctrlKey||e.metaKey){const k=e.key.toLowerCase();if(k==="z")klick(e.shiftKey?$("redo"):$("undo"));else if(k==="y")klick($("redo"));return}
@@ -1277,8 +1538,9 @@ addEventListener("keydown",e=>{
   if(k==="f")klick(document.querySelector('.werkzeug[data-t="fm"]'));
   else if(k==="z")klick(document.querySelector('.werkzeug[data-t="zun"]'));
   else if(k==="a")klick(document.querySelector('.werkzeug[data-t="abn"]'));
-  else if(k==="r")klick($("ring"));
-  else if(k==="l")klick($("lmT"));
+  else if(k==="r")klick($("ring"));else if(k==="m")klick(document.querySelector('.werkzeug[data-t="km"]'));
+  else if(k==="l")klick($("lmT"));else if(k==="h")klick($("kettT"));
+  else if(k==="b")klick($("bruT"));
   else if(k==="g"){garnPop($("garnPop").hidden);e.preventDefault()}
   else if(k==="k")klick($("klappe"));
   else if(k==="e")klick($("ende"));
@@ -1286,14 +1548,29 @@ addEventListener("keydown",e=>{
 });
 // Dreh-Steuerung
 const finger=new Map();let weit=0;
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!finger.size)weit=0;finger.set(e.pointerId,[e.clientX,e.clientY])};
+let navModus="orbit";
+cv.oncontextmenu=e=>{e.preventDefault();if(weit<6)kontextMenue(e)};
+cv.onpointerdown=e=>{hideMenus();if(e.button===1)e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(!finger.size){weit=0;
+    // Links = Drehen, Mitte/Rechts/Shift = Verschieben, Strg+Mitte = Zoomen (Klick auf den gelben Punkt häkelt weiter)
+    if(e.button===1&&e.ctrlKey)navModus="zoom";
+    else navModus=(e.button===1||e.button===2||e.shiftKey)?"pan":"orbit";
+  }
+  finger.set(e.pointerId,[e.clientX,e.clientY])};
+function umlauf(dx,dy){ // freies Drehen rundherum (auch über Pole und von unten)
+  if(ANSICHT.raum){mYaw+=dx*.008;mPitch+=dy*.008;return}
+  sicht.multiply(achse(0,1,0,-dx*.008)).multiply(achse(1,0,0,-dy*.008)).normalize();
+}
 cv.onpointermove=e=>{
   const a=finger.get(e.pointerId);if(!a)return;
   const dx=e.clientX-a[0],dy=e.clientY-a[1],vorher=[...finger.values()];
   finger.set(e.pointerId,[e.clientX,e.clientY]);weit+=Math.abs(dx)+Math.abs(dy);
-  if(finger.size===2){const ab=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);zoom=Math.max(.4,Math.min(3,zoom*ab([...finger.values()])/(ab(vorher)||1)));weit+=99;
+  if(finger.size===2){const ab=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);zoom=Math.max(.25,Math.min(6,zoom*ab([...finger.values()])/(ab(vorher)||1)));weit+=99;
     const dreh=v=>Math.atan2(v[1][1]-v[0][1],v[1][0]-v[0][0]);sicht.multiply(achse(0,0,1,dreh([...finger.values()])-dreh(vorher)))}
-  else sicht.multiply(achse(0,1,0,-dx*.01)).multiply(achse(1,0,0,-dy*.01)).normalize();
+  else if(navModus==="werkzeug"){}
+  else if(navModus==="zoom"){zoom=Math.max(.25,Math.min(6,zoom*(1-dy*.01)))}
+  else if(navModus==="pan"){const f=2*Math.tan(15*Math.PI/180)/Math.max(1,cv.clientHeight);ANSICHT.panX-=dx*f;ANSICHT.panY+=dy*f}
+  else umlauf(dx,dy);
 };
 cv.onpointerup=e=>{
   finger.delete(e.pointerId);
@@ -1301,23 +1578,127 @@ cv.onpointerup=e=>{
   if(weit<8&&zielXY&&Math.hypot(e.clientX-r.left-zielXY[0],e.clientY-r.top-zielXY[1])<36)tu([werkzeug]);
 };
 cv.onpointercancel=e=>finger.delete(e.pointerId);
-cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)))};
+cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(6,zoom*(e.deltaY<0?1.1:.9)))};
 
-/* ============ Parallax & Einblenden ============ */
-const px=[...document.querySelectorAll("[data-s]")],ruhig=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let mausX=0,para0=false;
-function para(){
-  para0=false;if(ruhig)return;
-  const y=Math.min(scrollY,innerHeight*1.2);
-  px.forEach(e=>{const s=+e.dataset.s;e.style.transform="translate3d("+(mausX*s*-40).toFixed(1)+"px,"+(y*s).toFixed(1)+"px,0)"});
+/* ============ Studio-Oberfläche ============ */
+const LAYOUT_KEY="maschenzauber-layout-v1";
+let layout={tausch:true,raum:false,lw:250,rw:330,linksZu:false,rechtsZu:false,quali:"std",boden:true,achsen:true,ortho:false,zu:[]};
+try{Object.assign(layout,JSON.parse(localStorage.getItem(LAYOUT_KEY))||{})}catch(e){}
+const layoutSichern=()=>{try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(layout))}catch(e){}};
+const root=document.documentElement,B=document.body;
+function layoutAnwenden(){
+  root.style.setProperty("--lw",layout.lw+"px");root.style.setProperty("--rw",layout.rw+"px");
+  B.classList.toggle("tausch",layout.tausch);B.classList.toggle("links-zu",layout.linksZu);B.classList.toggle("rechts-zu",layout.rechtsZu);
+  if(layout.linksZu)root.style.setProperty("--lw","62px");
 }
-const planePara=()=>{if(!para0){para0=true;requestAnimationFrame(para)}};
-addEventListener("scroll",planePara,{passive:true});
-addEventListener("pointermove",e=>{mausX=e.clientX/innerWidth-.5;planePara()},{passive:true});
-if("IntersectionObserver"in window){
-  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("sichtbar");io.unobserve(x.target)}}),{threshold:.12});
-  document.querySelectorAll(".erscheint").forEach(e=>io.observe(e));
-}else document.querySelectorAll(".erscheint").forEach(e=>e.classList.add("sichtbar"));
+function hideMenus(){document.querySelectorAll(".menue.offen").forEach(m=>m.classList.remove("offen"));const k=$("kontext");if(k)k.hidden=true}
+function fokusModus(){B.classList.toggle("fokus");if(!B.classList.contains("fokus"))layoutAnwenden()}
+function linksUm(){layout.linksZu=!layout.linksZu;layoutAnwenden();layoutSichern()}
+function rechtsUm(){layout.rechtsZu=!layout.rechtsZu;layoutAnwenden();layoutSichern()}
+function vollbild(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}
+function qualiSetzen(q){layout.quali=q;qualitaet(q);layoutSichern();$("sbQT").textContent="Qualität: "+({perf:"Performance",std:"Standard",studio:"Studioqualität"})[q]}
+function raumUm(v){const an=v===undefined?!ANSICHT.raum:v;raumSetzen(an);layout.raum=an;layoutSichern()}
+function orthoUm(v){ANSICHT.ortho=v===undefined?!ANSICHT.ortho:v;layout.ortho=ANSICHT.ortho;layoutSichern()}
+function fokusAufAuswahl(){ANSICHT.panX=ANSICHT.panY=0;zoom=1}
+function pngExport(){renderer.render(szene,ANSICHT.ortho?orthoK:kamera);const a=document.createElement("a");a.download=(projekt.name||"maschenzauber").replace(/[^\w\- äöüÄÖÜß]/g,"_")+".png";a.href=cv.toDataURL("image/png");a.click()}
+function speichernKlick(){sichern();geaendert();if(user)serverSpeichern();meldung(user?"Im Konto gespeichert":"Auf diesem Gerät gespeichert")}
+const AKT={
+  projekte:()=>oeffneProjekte(),teilneu:()=>$("teilNeu").click(),hase:()=>haseLaden(),sichern:()=>$("projSichern").click(),laden:()=>$("projLaden").click(),
+  kopieren:()=>$("kopieAlles").click(),textdatei:()=>$("textDatei").click(),undo:()=>$("undo").click(),redo:()=>$("redo").click(),rundeauf:()=>$("rundezurueck").click(),neu:()=>$("neu").click(),
+  "m-haekeln":()=>modusSetzen(false),"m-szene":()=>modusSetzen(true),
+  persp:()=>orthoUm(),"v-vorn":()=>ansichtSetzen(V(0,0,1)),"v-seite":()=>ansichtSetzen(V(1,0,0)),"v-oben":()=>ansichtSetzen(V(0,1,0)),
+  "fokus-teil":fokusAufAuswahl,reset:()=>ansichtZurueck(),
+  raster:()=>{ANSICHT.boden=!ANSICHT.boden;layout.boden=ANSICHT.boden;layoutSichern()},achsen:()=>{ANSICHT.achsen=!ANSICHT.achsen;layout.achsen=ANSICHT.achsen;$("gizmo").hidden=!ANSICHT.achsen;layoutSichern()},
+  "p-links":linksUm,"p-rechts":rechtsUm,"p-fokus":fokusModus,vollbild,raum:()=>raumUm(),tausch:()=>{layout.tausch=!layout.tausch;layoutAnwenden();layoutSichern()},
+  "q-perf":()=>qualiSetzen("perf"),"q-std":()=>qualiSetzen("std"),"q-studio":()=>qualiSetzen("studio"),png:pngExport
+};
+function modusSetzen(s){if(typeof szeneAn==="function")szeneAn(s);else meldung("Zusammenbau-Ansicht folgt")}
+document.querySelectorAll(".mi[data-act]").forEach(b=>b.onclick=e=>{e.stopPropagation();hideMenus();(AKT[b.dataset.act]||(()=>{}))()});
+document.querySelectorAll(".menue").forEach(m=>{
+  const t=m.querySelector(":scope>button");if(!t)return;
+  t.addEventListener("click",e=>{e.stopPropagation();const an=m.classList.contains("offen");hideMenus();if(!an)m.classList.add("offen")});
+  t.addEventListener("pointerenter",()=>{const o=document.querySelector(".menues .menue.offen");if(o&&m.closest(".menues")&&o!==m){hideMenus();m.classList.add("offen")}});
+});
+addEventListener("pointerdown",e=>{if(!e.target.closest(".menue,#kontext"))hideMenus()});
+// Kopfleiste
+$("mUndo").onclick=()=>$("undo").click();$("mRedo").onclick=()=>$("redo").click();
+$("bSpeichern").onclick=speichernKlick;$("bVoll").onclick=vollbild;
+$("linksZu").onclick=linksUm;
+$("sbRaster").onclick=AKT.raster;$("sbRaum").onclick=()=>raumUm();
+// Seitenleisten-Aktionen
+$("rAuf").onclick=()=>$("rundezurueck").click();$("rWdh").onclick=()=>$("wdh").click();$("rFuell").onclick=()=>$("rest").click();
+$("garnKarte").onclick=()=>{bruPop(false);garnPop($("garnPop").hidden)};
+// Zoom-Spalte
+$("zIn").onclick=()=>zoom=Math.min(6,zoom*1.25);$("zOut").onclick=()=>zoom=Math.max(.25,zoom/1.25);
+$("zFit").onclick=fokusAufAuswahl;$("zReset").onclick=()=>ansichtZurueck();
+// Gizmo: Klick auf Achse
+GIZ.addEventListener("click",e=>{
+  const r=GIZ.getBoundingClientRect(),sx=GIZ.width/r.width,x=(e.clientX-r.left)*sx,y=(e.clientY-r.top)*sx;
+  let best=null,bd=1e9;for(const it of gizTreffer){const d=Math.hypot(it.x-x,it.y-y);if(d<bd&&d<30&&(!best||it.z>best.z-.01)){bd=d;best=it}}
+  if(best)ansichtSetzen(best.v);
+});
+GIZ.title="Achsen – Klick für Vorder-, Seiten- oder Draufsicht";
+// Seitenleisten-Breite per Maus
+function splitter(id,seite){
+  const s=$(id);
+  s.onpointerdown=e=>{
+    if(seite==="l"&&layout.linksZu)return;e.preventDefault();s.setPointerCapture(e.pointerId);s.classList.add("zieht");B.classList.add("zieht");
+    const mv=ev=>{
+      const px=(seite==="l")===layout.tausch?innerWidth-ev.clientX:ev.clientX;if(seite==="l")layout.lw=Math.max(190,Math.min(420,px));else layout.rw=Math.max(250,Math.min(560,px));
+      layoutAnwenden();
+    };
+    const up=()=>{s.classList.remove("zieht");B.classList.remove("zieht");s.removeEventListener("pointermove",mv);s.removeEventListener("pointerup",up);layoutSichern()};
+    s.addEventListener("pointermove",mv);s.addEventListener("pointerup",up);
+  };
+  s.ondblclick=()=>{if(seite==="l")layout.lw=250;else layout.rw=330;layoutAnwenden();layoutSichern()};
+}
+splitter("splitL","l");splitter("splitR","r");
+// Panels merken
+document.querySelectorAll("#rechts details.sek").forEach((d,i)=>{
+  const k=d.id||("sek"+i);d.dataset.k=k;if(layout.zu.includes(k))d.open=false;
+  d.addEventListener("toggle",()=>{layout.zu=layout.zu.filter(x=>x!==k);if(!d.open)layout.zu.push(k);layoutSichern()});
+});
+// Kontextmenü (rechte Maustaste auf der Fläche)
+function kontextMenue(e){
+  const k=$("kontext");k.textContent="";
+  [["Ansicht zurücksetzen","reset"],["Vorderansicht","v-vorn"],["Seitenansicht","v-seite"],["Draufsicht","v-oben"],["Perspektive / Orthografisch","persp"],["Boden und Raster ein/aus","raster"],["Fokusmodus","p-fokus"]].forEach(([t,a])=>{
+    const b=document.createElement("button");b.className="mi";b.innerHTML="<span>"+t+"</span>";b.onclick=()=>{hideMenus();AKT[a]()};k.append(b)});
+  const r=$("buehne").getBoundingClientRect();k.style.left=Math.min(r.width-260,e.clientX-r.left)+"px";k.style.top=Math.min(r.height-260,e.clientY-r.top)+"px";k.style.right="auto";k.hidden=false;k.style.display="block";
+}
+// Tastenkürzel (zusätzlich)
+addEventListener("keydown",e=>{
+  const t=e.target,tag=t&&t.tagName;if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||document.querySelector("dialog[open]"))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();speichernKlick();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==="Tab"){e.preventDefault();fokusModus()}
+  else if(e.key==="1")AKT["m-haekeln"]();else if(e.key==="2")AKT["m-szene"]();else if(e.key==="5")orthoUm();else if(e.key==="6")raumUm();
+  else if(e.key==="Home")ansichtZurueck();else if(e.key==="."||e.key==="Decimal")fokusAufAuswahl();
+  else if(e.code==="Numpad1")ansichtSetzen(V(0,0,e.ctrlKey?-1:1));else if(e.code==="Numpad3")ansichtSetzen(V(1,0,0));else if(e.code==="Numpad7")ansichtSetzen(V(0,1,0));
+  else if(e.key==="G")AKT.raster();
+});
+// Status
+function statusAktualisieren(){
+  if(statusAktualisieren.t&&performance.now()-statusAktualisieren.t<120)return;statusAktualisieren.t=performance.now();
+  const rn=S.ring?(S.fold?"Zuhäkeln":(S.fertig?S.runden.length:S.runden.length+1)):"–";
+  $("sbRunde").textContent="Aktuelle Runde: "+rn;
+  const anz=S.ring?S.runden.reduce((a,r)=>a+(r.n||r.st&&r.st.length||0),0)+(S.akt?S.akt.st.length:0):0;
+  $("sbMaschen").textContent="Maschen: "+maschen.filter(m=>m.id[0]!=="z"||true).length;
+  $("sbWerkz").textContent="Werkzeug: "+({fm:"Feste Masche",zun:"Zunahme",abn:"Abnahme"}[werkzeug]||"–");
+  $("sbTeil").textContent="Teil: "+(teil()?teil().name:"–");
+  $("sbZoom").textContent="Zoom: "+Math.round(zoom*100)+" %";
+  $("sbPerspT").textContent="Ansicht: "+(ANSICHT.ortho?"Orthografisch":"Perspektive");
+  $("rLabel").textContent=S.ring?"Runde "+rn:"–";$("rMaschen").textContent=(S.ring&&S.akt?S.akt.st.length:0)+" Maschen";
+  $("mUndo").disabled=$("undo").disabled;$("mRedo").disabled=$("redo").disabled;
+  $("rAuf").disabled=$("rundezurueck").disabled;$("rWdh").disabled=$("wdh").disabled||$("wdh").hidden;$("rFuell").disabled=$("rest").disabled||$("rest").hidden;
+  $("sbModusT").textContent=szenenModus?"Zusammenbau-Ansicht":"Häkelansicht";
+  $("sbRaumT").textContent="Umgebung: "+(ANSICHT.raum?"Studio-Raum":"Raster");$("sbRasterT").textContent="Raster: "+(ANSICHT.boden?"10 mm":"aus");
+}
+// Material
+$("lichtHell").oninput=e=>{ANSICHT.licht=+e.target.value;layout.licht=ANSICHT.licht;layoutSichern()};ANSICHT.licht=layout.licht||.7;$("lichtHell").value=ANSICHT.licht;
+$("matRelief").oninput=e=>{const v=+e.target.value;wolle.normalScale.set(v,v)};
+$("matFlaum").hidden=true;$("matFlaum").parentNode.hidden=true;
+layoutAnwenden();raumSetzen(!!layout.raum);ANSICHT.boden=layout.boden;ANSICHT.achsen=layout.achsen;ANSICHT.ortho=layout.ortho;$("gizmo").hidden=!layout.achsen;
+qualiSetzen(layout.quali);
 
 /* ============ Start ============ */
 (function start(){
@@ -1333,7 +1714,7 @@ if("IntersectionObserver"in window){
   setzeProjekt(p||neuesProjekt(),p&&/^[a-f0-9]{16}$/.test(sid||"")?sid:null);
   authModus("login");
   document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{if(e.target===d)d.close()});d.querySelectorAll("[data-zu]").forEach(b=>b.onclick=()=>d.close())});
-  requestAnimationFrame(bild);para();
+  requestAnimationFrame(bild);
   pruefeServer();
 })();
 
