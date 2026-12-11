@@ -246,7 +246,7 @@ body.zieht{cursor:grabbing;user-select:none}
 <p class="kicker">Virtuelles Häkelatelier</p>
 <h1>Maschenzauber</h1>
 <p class="sub">Häkle Figuren Masche für Masche in 3D – mit Magic Ring, Zu- und Abnahmen, Zuklappen und einer Anleitung, die sich von selbst schreibt.</p>
-<div class="reihe"><a class="knopf prim" href="#studio">Jetzt häkeln</a><button class="knopf" id="bProjekte2">Projekt öffnen</button></div>
+<div class="reihe"><a class="knopf prim" href="#studio">Jetzt häkeln</a><button class="knopf" id="bProjekte2">Projekt öffnen</button><button class="knopf" id="haseHero">🐰 Beispiel: Hase</button></div>
 </div>
 <a class="mehr" href="#studio">↓ zum Studio</a>
 </section>
@@ -347,6 +347,7 @@ body.zieht{cursor:grabbing;user-select:none}
 </div>
 <p class="klein-text" id="projAnmelden" hidden>Mit einem Konto werden deine Projekte automatisch gespeichert und lassen sich überall laden. <button class="lnk" style="padding:2px 6px">Anmelden</button></p>
 <hr class="sep">
+<div class="reihe" style="margin-top:0"><button id="projHase" class="knopf">🐰 Beispielprojekt: Hase Luna mit 9 Teilen laden</button></div>
 <label for="projNeuName">Neues Projekt</label>
 <div class="reihe" style="margin-top:4px"><input type="text" id="projNeuName" maxlength="80" placeholder="Name, z. B. Hase Luna" style="flex:2 1 160px"><button id="projNeu" class="knopf prim" style="flex:1 1 90px">Anlegen</button></div>
 <hr class="sep">
@@ -930,6 +931,48 @@ $("projNeu").onclick=async()=>{
   setzeProjekt(p,null);geaendert();if(user)await serverSpeichern();
   $("projNeuName").value="";$("projDlg").close();meldung("Neues Projekt angelegt");
 };
+/* ---- Beispielprojekt: Hase mit Latzhose ---- */
+function bauLog(runden,abschluss="ende"){
+  const l=[{t:"ring"}];for(let i=0;i<6;i++)l.push({t:"fm",c:runden[0][1]});l.push({t:"zu"});
+  let n=6;
+  for(let r=1;r<runden.length;r++){
+    const[cnt,c]=runden[r];let ops;
+    if(cnt>n){const e=cnt-n;ops=Array(n).fill("fm");for(let k=0;k<e;k++)ops[Math.floor((k+.5)*n/e)]="zun"}
+    else if(cnt<n){const d=n-cnt,L=n-d;ops=Array(L).fill("fm");for(let k=0;k<d;k++)ops[Math.floor((k+.5)*L/d)]="abn"}
+    else ops=Array(n).fill("fm");
+    ops.forEach(t=>l.push({t,c}));n=cnt;
+  }
+  if(abschluss==="klapp"){l.push({t:"fold"});for(let i=0;i<n/2;i++)l.push({t:"fm",c:runden[runden.length-1][1]})}
+  else l.push({t:"ende"});
+  return l;
+}
+function haseProjekt(){
+  const C=6,T=33,Z=(n,c,k)=>Array(k).fill([n,c]);
+  const teile=[
+    ["Kopf",bauLog([[6,C],[12,C],[18,C],[24,C],[30,C],[36,C],...Z(36,C,7),[30,C],[24,C],[18,C],[12,C],[6,C]])],
+    ["Körper (Latzhose)",bauLog([[6,T],[12,T],[18,T],[24,T],[30,T],...Z(30,T,5),[24,T],[18,T],[12,T]])],
+    ["Arm links",bauLog([[6,C],[9,C],...Z(9,C,6)])],
+    ["Arm rechts",bauLog([[6,C],[9,C],...Z(9,C,6)])],
+    ["Bein links",bauLog([[6,T],[12,T],[18,C],...Z(18,C,2),...Z(18,T,3)])],
+    ["Bein rechts",bauLog([[6,T],[12,T],[18,C],...Z(18,C,2),...Z(18,T,3)])],
+    ["Ohr links",bauLog([[6,C],[9,C],[12,C],...Z(12,C,8)],"klapp")],
+    ["Ohr rechts",bauLog([[6,C],[9,C],[12,C],...Z(12,C,8)],"klapp")],
+    ["Schwänzchen",bauLog([[6,C],[12,C],[12,C],[6,C]])]
+  ].map(([name,l])=>({id:rnd(),name,log:l}));
+  const id=n=>teile.find(t=>t.name===n).id,j=(a,b,h,typ="naehen")=>({a:id(a),b:id(b),typ,hinweis:h});
+  return{v:2,id:null,name:"Hase Luna",teile,aktiv:teile[0].id,stil:"x",joins:[
+    j("Ohr links","Kopf","oben am Kopf, etwas nach links"),j("Ohr rechts","Kopf","oben am Kopf, etwas nach rechts"),
+    j("Kopf","Körper (Latzhose)","mittig auf den oberen Rand"),
+    j("Arm links","Körper (Latzhose)","seitlich, knapp unter dem Kopf"),j("Arm rechts","Körper (Latzhose)","seitlich, knapp unter dem Kopf"),
+    j("Bein links","Körper (Latzhose)","unten, vorne links"),j("Bein rechts","Körper (Latzhose)","unten, vorne rechts"),
+    j("Schwänzchen","Körper (Latzhose)","hinten unten")]};
+}
+async function haseLaden(){
+  sichern();setzeProjekt(haseProjekt(),null);geaendert();if(user)await serverSpeichern();
+  $("projDlg").close();meldung("Hase Luna geladen – klick in der Teile-Übersicht auf ein Teil");
+  document.getElementById("studio").scrollIntoView({behavior:"smooth"});
+}
+$("projHase").onclick=haseLaden;$("haseHero").onclick=haseLaden;
 $("projSichern").onclick=dateiSichern;
 $("projLaden").onchange=e=>{if(e.target.files[0])dateiLaden(e.target.files[0]);e.target.value=""};
 $("pName").oninput=()=>{projekt.name=$("pName").value.slice(0,80);geaendert()};
