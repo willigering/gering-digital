@@ -25,7 +25,7 @@
   </div>
   <div class="veil" aria-hidden="true"></div>
   <nav class="top" aria-label="Kopfzeile">
-    <button class="eyebrow" id="eyebrow" type="button"><img src="gd.webp" alt="" width="372" height="207"><span>Gering Digital</span></button>
+    <button class="eyebrow" id="eyebrow" type="button"><img src="gd.webp" alt="" width="372" height="207"><span><small>powered by</small><strong>Gering Digital</strong><small>powered by KI</small></span></button>
     <div><a href="#werkzeuge">Werkzeuge</a><button type="button" class="trophies">Erfolge</button></div>
   </nav>
   <div class="herotext">
@@ -48,17 +48,31 @@
 </header>
 
 <main id="werkzeuge" tabindex="-1">
+<div class="shop">
+<aside class="side sheet" id="sheet-side" aria-label="Kategorien">
+  <p class="navlabel">Kategorien</p>
+  <nav class="drawers" aria-label="Kategorien">
+    <a class="chipx" href="#alle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM18 18h9v9h-9z"/></svg><span><strong>Alle Schubladen</strong><small>Alles auf einmal</small></span><b>{{TOTAL}}</b></a>
+    {{DRAWERS}}
+    <a class="chipx extra" href="#inspiration"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a8 8 0 0 0-5 14c1 1 2 3 2 4h6c0-1 1-3 2-4a8 8 0 0 0-5-14zM13 27h6"/></svg><span><strong>Abschreiben für Fortgeschrittene</strong><small>Inspiration &amp; Techniken</small></span></a>
+  </nav>
+</aside>
+<div class="content">
 <div class="bar">
-  <div class="tools">
-    <input type="search" class="q" placeholder="Was kannst du heute nicht?" aria-label="Werkzeuge durchsuchen" autocomplete="off">
-    <button type="button" data-f="all" aria-pressed="true" title="jede Preisstufe">Alles</button>
-    <button type="button" data-f="0" aria-pressed="false" title="kostenlos">Für Lau</button>
-    <button type="button" data-f="1" aria-pressed="false" title="Kostenlos, aber KI-Zugang nötig">Für Lau, Hirn extra</button>
-    <button type="button" data-f="2" aria-pressed="false" title="Freemium">Erster Fehler gratis</button>
-    <button type="button" data-f="3" aria-pressed="false" title="kostenpflichtig">Kompetenz kostet</button>
-    <button type="button" data-f="fav" aria-pressed="false" title="Merkliste">★ <b class="favcount">0</b></button>
+  <input type="search" class="q" placeholder="Was kannst du heute nicht?" aria-label="Werkzeuge durchsuchen" autocomplete="off">
+  <button type="button" class="pick" data-sheet="sheet-side" aria-expanded="false" aria-controls="sheet-side"><span>Kategorie</span><b class="catname">…</b></button>
+  <button type="button" class="pick" data-sheet="sheet-prices" aria-expanded="false" aria-controls="sheet-prices"><span>Preis</span><b class="pricename">Alle</b></button>
+  <div class="prices sheet" id="sheet-prices" role="group" aria-label="Nach Preis filtern">
+    <span class="navlabel">Preis</span>
+    <div class="seg">
+      <button type="button" data-f="all" aria-pressed="true" title="Jede Preisstufe">Alle</button>
+      <button type="button" data-f="0" aria-pressed="false" title="Für Lau">Kostenlos</button>
+      <button type="button" data-f="1" aria-pressed="false" title="Für Lau, Hirn extra: Werkzeug gratis, KI-Zugang nötig">Kostenlos + KI-Abo</button>
+      <button type="button" data-f="2" aria-pressed="false" title="Erster Fehler gratis">Gratis-Stufe</button>
+      <button type="button" data-f="3" aria-pressed="false" title="Kompetenz kostet">Kostenpflichtig</button>
+    </div>
   </div>
-  <nav class="drawers" aria-label="Schubladen">{{DRAWERS}}<a class="chipx" href="#inspiration" title="Inspiration &amp; Techniken">Abschreiben für Fortgeschrittene</a><a class="chipx" href="#alle">Alle Schubladen</a></nav>
+  <button type="button" class="merk" data-f="fav" aria-pressed="false" title="Merkliste">★ <span>Merkliste</span> <b class="favcount">0</b></button>
 </div>
 <div class="overview">
   <h2 class="viewtitle" hidden></h2>
@@ -69,6 +83,9 @@
 {{SECTIONS}}
 <div class="empty" hidden><p class="emptytext">Selbst die KI weiß nicht, was du willst.</p><button type="button" class="reset">Noch mal von vorne. War ja klar. <small>Filter zurücksetzen</small></button></div>
 <section class="cat" id="inspiration"><header class="cathead"><h2>Abschreiben für Fortgeschrittene</h2><p class="factual">Inspiration &amp; Techniken</p><p class="sub">Beiträge, die eine Idee zeigen statt ein Werkzeug.</p></header><div class="notes">{{INSP}}</div></section>
+</div>
+</div>
+<div class="scrim" hidden></div>
 <div class="theend" id="theend">
   <p class="endline">Das war alles. Gelernt hast du nichts, aber gründlich.</p>
   <div class="runway"><button type="button" class="runner">Kompetenz herunterladen</button></div>
