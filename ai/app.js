@@ -311,6 +311,93 @@ runner.addEventListener('click', () => {
   runner.style.transform = ''; runner.textContent = 'Nochmal versuchen (zwecklos)'; flights = 0;
 });
 
+/* ---------- Kaffeestrahl: fließt laufend, Wellen am Aufprall, kleine Spritzer ---------- */
+(() => {
+  const el = $('.pourfx'); if (!el) return;
+  const ctx = el.getContext('2d'); if (!ctx) return;
+  const mq = matchMedia('(max-aspect-ratio: 1/1)');
+  const cfgs = {
+    quer: { iw: 1672, ih: 941, box: [903, 374, 92, 64], s: [927, 383.5], e: [948.5, 431.2], w: 5.2, clip: 432.2 },
+    hoch: { iw: 1152, ih: 2064, box: [452, 1034, 96, 90], s: [470, 1043], e: [511, 1113.4], w: 7.4, clip: 1114.6 }
+  };
+  let cfg, sc = 1, drops = [], on = true, last = 0, prev = 0;
+  const setup = () => {
+    cfg = mq.matches ? cfgs.hoch : cfgs.quer;
+    const [bx, by, bw, bh] = cfg.box;
+    Object.assign(el.style, { left: bx / cfg.iw * 100 + '%', top: by / cfg.ih * 100 + '%', width: bw / cfg.iw * 100 + '%', height: bh / cfg.ih * 100 + '%' });
+  };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pos = (u, t) => {
+    const [sx, sy] = cfg.s, [ex, ey] = cfg.e, dx = ex - sx, dy = ey - sy;
+    const wob = Math.sin(u * 9 - t * 11) * .3 * Math.pow(u, .7) + Math.sin(u * 17 - t * 7) * .12 * u;
+    return [sx + dx * (2 * u - u * u) + wob * cfg.w / 5, sy + dy * (.22 * u + .78 * u * u)];
+  };
+  const frame = (ms, dt) => {
+    const d = Math.min(devicePixelRatio || 1, 2), [bx, by, bw, bh] = cfg.box;
+    const W = Math.round(el.clientWidth * d), H = Math.round(el.clientHeight * d);
+    if (!W || !H) return;
+    if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
+    sc = W / bw;
+    ctx.setTransform(sc, 0, 0, sc, -bx * sc, -by * sc);
+    ctx.clearRect(bx, by, bw, bh);
+    const t = ms / 1000, N = 44, L = [], R = [], P = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, p = pos(u, t), q = pos(Math.min(1, u + .02), t), o = pos(Math.max(0, u - .02), t);
+      let nx = -(q[1] - o[1]), ny = q[0] - o[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      const w = cfg.w * (1 - .42 * u) * (1 + .1 * Math.sin(u * 26 - t * 17)) / 2;
+      P.push(p); L.push([p[0] + nx * w, p[1] + ny * w]); R.push([p[0] - nx * w, p[1] - ny * w]);
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(bx, by, bw, cfg.clip - by); ctx.clip();
+    const poly = (k, col) => {
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) { const m = P[i]; ctx.lineTo(m[0] + (L[i][0] - m[0]) * k, m[1] + (L[i][1] - m[1]) * k); }
+      for (let i = N; i >= 0; i--) { const m = P[i]; ctx.lineTo(m[0] + (R[i][0] - m[0]) * k, m[1] + (R[i][1] - m[1]) * k); }
+      ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    };
+    poly(1, '#5b2a0a'); poly(.74, '#9a4c13'); poly(.4, '#d98a35');
+    for (let i = 0; i < N; i++) {  /* wandernder Glanz */
+      const u = i / N, a = Math.max(0, Math.sin(u * 38 - t * 21)) * .62 * (.5 + .5 * Math.sin(u * 7 + t * 3));
+      if (a < .05) continue;
+      const m = P[i], n = P[i + 1], k = .16;
+      ctx.beginPath(); ctx.moveTo(m[0] + (L[i][0] - m[0]) * k, m[1] + (L[i][1] - m[1]) * k);
+      ctx.lineTo(n[0] + (L[i + 1][0] - n[0]) * k, n[1] + (L[i + 1][1] - n[1]) * k);
+      ctx.lineTo(n[0] - (n[0] - R[i + 1][0]) * k * .5, n[1] - (n[1] - R[i + 1][1]) * k * .5);
+      ctx.lineTo(m[0] - (m[0] - R[i][0]) * k * .5, m[1] - (m[1] - R[i][1]) * k * .5);
+      ctx.closePath(); ctx.fillStyle = `rgba(255,214,150,${a})`; ctx.fill();
+    }
+    const [ex, ey] = cfg.e, g = ctx.createRadialGradient(ex, ey - .6, 0, ex, ey - .6, cfg.w * 1.3);
+    g.addColorStop(0, 'rgba(255,196,120,.55)'); g.addColorStop(1, 'rgba(255,196,120,0)');
+    ctx.fillStyle = g; ctx.fillRect(ex - cfg.w * 2, ey - cfg.w * 2, cfg.w * 4, cfg.w * 3);
+    ctx.lineWidth = .35 * cfg.w / 5;
+    for (let k = 0; k < 3; k++) {  /* Wellen auf dem Kaffee */
+      const ph = (t * 1.1 + k / 3) % 1, rx = 1.5 + cfg.w * 2.4 * ph;
+      ctx.beginPath(); ctx.ellipse(ex, ey + .5, rx, rx * .17, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(232,160,84,${.5 * (1 - ph)})`; ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(bx, by, bw, cfg.clip - by + 1); ctx.clip();
+    if (dt) {
+      if (Math.random() < dt * 16) drops.push({ x: ex + rnd(-1.2, 1.2) * cfg.w / 5, y: ey - .5, vx: rnd(-16, 16) * cfg.w / 5, vy: -rnd(20, 40) * cfg.w / 5, r: rnd(.4, .85) * cfg.w / 5 });
+      drops = drops.filter(p => { p.vy += 150 * cfg.w / 5 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.y < ey; });
+    }
+    ctx.fillStyle = 'rgba(214,132,52,.85)';
+    for (const p of drops) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    ctx.restore();
+  };
+  setup();
+  mq.addEventListener('change', () => { setup(); frame(prev, 0); });
+  if (calm) { prev = 3200; frame(prev, 0); addEventListener('resize', () => frame(prev, 0)); return; }
+  const loop = ms => {
+    if (!on) return;
+    if (ms - last > 30) { const dt = Math.min((ms - last) / 1000, .1); last = ms; prev = ms; frame(ms, dt); }
+    requestAnimationFrame(loop);
+  };
+  new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(loop); }).observe(el);
+  requestAnimationFrame(loop);
+})();
+
 /* ---------- Dampf: wird laufend berechnet, kein Videoloop, kein Neustart ---------- */
 (() => {
   const el = $('.steamfx'), gl = el.getContext('webgl', { premultipliedAlpha: true, antialias: false });
@@ -377,7 +464,11 @@ addEventListener('error', e => {
     const tile = e.target.parentElement; tile.classList.add('ohne'); tile.title = 'Das hätte eine KI besser hinbekommen.'; e.target.remove();
   } else if (e.message) toast('Das hätte eine KI besser hinbekommen.', 'Fehler beim Laden');
 }, true);
-$$('.card p').forEach(p => p.title = p.textContent);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  const done = () => { b.textContent = 'Kopiert'; setTimeout(() => { b.textContent = 'Kopieren'; }, 1400); };
+  try { navigator.clipboard.writeText(b.dataset.copy).then(done, done); } catch { done(); }
+});
 $$('img.logo').forEach(i => { if (i.complete && i.src && !i.naturalWidth && i.loading !== 'lazy') { i.parentElement.classList.add('ohne'); i.remove(); } });
 
 // gelegentliche Systemmeldung: höchstens drei pro Besuch, nie über einem Dialog

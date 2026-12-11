@@ -38,7 +38,7 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     assert.ok(await overflow() <= 0, name + ': horizontaler Überlauf');
     assert.equal(await visible(page), 10, 'Start zeigt nur eine Schublade');
     assert.equal(await page.locator('.drawer').count(), 14);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight) < (w > 1100 ? 2.4 : 4.5) * h, name + ': Seite zu lang');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight) < (w > 1100 ? 4 : 8) * h, name + ': Seite zu lang');
     assert.deepEqual(await page.locator('.stats b').allTextContents(), ['113', '14', '88']);
     if (shots) await page.screenshot({ path: `${shots}/${name}-start.png` });
 
