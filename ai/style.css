@@ -25,6 +25,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-l
 .shot picture,.shot img{display:block;width:100%;height:100%}
 .glow{position:absolute;left:30%;top:50%;width:23%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,170,50,.26),transparent 65%);mix-blend-mode:screen;animation:glow 4s ease-in-out infinite alternate}
 @keyframes glow{from{opacity:.2}to{opacity:1}}
+.pourfx{position:absolute;pointer-events:none}
 .steamfx{position:absolute;left:53.4%;top:26%;width:10.5%;height:20.2%;pointer-events:none;mix-blend-mode:screen;filter:blur(.6px)}
 .veil{position:absolute;inset:0;pointer-events:none;background:
  linear-gradient(90deg,rgba(6,5,5,.9) 0%,rgba(6,5,5,.66) 24%,rgba(6,5,5,0) 46%),
@@ -139,22 +140,41 @@ main{max-width:1320px;margin:0 auto;padding:0 20px;outline:0;scroll-margin-top:0
 .factual{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
 .sub{color:var(--mute);font-size:13px}
 .quip{margin-left:auto;font:400 13px var(--display);color:#bfae86;cursor:pointer}
-.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(216px,100%),1fr))}
-.card{--x:50%;--y:0%;position:relative;display:flex;align-items:center;gap:10px;min-height:72px;padding:8px 32px 8px 8px;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;background:linear-gradient(165deg,rgba(34,30,32,.78),rgba(12,11,12,.92));box-shadow:inset 0 1px 0 rgba(255,238,204,.07),0 18px 30px -24px #000;transition:transform .25s,border-color .25s}
+.grid{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+.card{--x:50%;--y:0%;position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px 14px;padding:14px 44px 14px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;background:linear-gradient(165deg,rgba(34,30,32,.78),rgba(12,11,12,.92));box-shadow:inset 0 1px 0 rgba(255,238,204,.07),0 18px 30px -24px #000;transition:transform .25s,border-color .25s}
 .card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(140px circle at var(--x) var(--y),rgba(240,220,174,.12),transparent 60%);opacity:0;transition:opacity .3s}
 .card:hover{transform:translateY(-2px);border-color:rgba(201,164,92,.55)}
 .card:hover::after{opacity:1}
-.tile{position:relative;flex:none;width:54px;height:54px;border-radius:10px;overflow:hidden;background:radial-gradient(75% 90% at 50% 45%,#2f281d,#141216 70%)}
+.tile{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:radial-gradient(75% 90% at 50% 45%,#2f281d,#141216 70%)}
 .logo{position:absolute;left:8%;top:8%;width:84%;height:84%;object-fit:contain}
 .mark{display:none;position:absolute;inset:0;place-items:center;font:800 19px/1 var(--display);color:#e6c889}
 .ohne .mark{display:grid}
 .fav,.info{position:absolute;right:5px;z-index:2;width:23px;height:23px;border-radius:50%;border:1px solid var(--line);background:rgba(8,7,10,.75);color:#9a9488;font-size:11px;transition:.25s}
-.fav{top:6px}.info{bottom:6px;font:700 12px var(--display)}
+.fav{top:10px}.info{top:40px;font:700 12px var(--display)}
 .fav:hover,.info:hover{border-color:var(--gold);color:var(--gold2)}
 .fav[aria-pressed=true]{color:#17120a;background:var(--gold);border-color:var(--gold)}
 .body{flex:1;min-width:0}
-h3{font-size:14.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card p{color:#a9a396;font-size:11.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h3{font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.card p{color:#a9a396;font-size:13px;line-height:1.5}
+.card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px}
+.card .pr{font-size:11px;color:var(--mute)}
+.card .long,.card .install,.card .open{grid-column:1/-1}
+.card .open{justify-self:start;font-size:12px;color:var(--gold);overflow-wrap:anywhere}
+.card .open:hover{color:var(--gold2)}
+.install{border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(0,0,0,.28);font-size:12.5px}
+.install summary{cursor:pointer;padding:8px 12px;color:#e6c889;font-weight:600;letter-spacing:.02em;list-style:none}
+.install summary::-webkit-details-marker{display:none}
+.install summary::after{content:"▾";float:right;transition:transform .2s}
+.install[open] summary::after{transform:rotate(180deg)}
+.install ol{margin:0;padding:2px 12px 10px 30px;color:#c7c1b3;line-height:1.5}
+.install li{margin:4px 0;padding-left:2px}
+.install li.cmd{list-style:none;margin-left:-18px;display:flex;align-items:center;gap:8px}
+.install code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:12px/1.4 ui-monospace,Consolas,monospace;color:#f0e2bb;background:#0b0a0c;border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:5px 8px}
+.install .copy{flex:none;font-size:11px;color:#9a9488;border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:transparent}
+.install .copy:hover{color:var(--gold2);border-color:var(--gold)}
+.install .note2{margin:0;padding:0 12px 10px;font-size:11.5px;color:var(--mute)}
+.toolbody .install{text-align:left;margin-top:12px}
+.toolbody .install summary{pointer-events:none}.toolbody .install summary::after{content:none}
 .badge,.art{display:inline-block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;border-radius:99px;padding:1px 8px}
 .badge{border:1px solid}
 .art{background:rgba(255,255,255,.055);color:#d8d2c4}.art.off{background:rgba(201,164,92,.18);color:#f0d9a4}

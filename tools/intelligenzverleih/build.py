@@ -5,6 +5,7 @@ Eigenes Logo statt Schriftzug: ai/logos/<name>.webp ablegen, neu bauen.
 """
 import base64, hashlib, html, pathlib, re, urllib.parse
 from data import CATS, SOURCES, INSPIRATION
+from details import D as DETAILS
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "ai"
@@ -61,6 +62,23 @@ def slug(name):
 def icon(paths):
     return f'<svg viewBox="0 0 32 32" aria-hidden="true">{paths}</svg>'
 
+def steps_html(steps):
+    out = []
+    for x in steps:
+        if x.startswith("$ "):
+            out.append(f'<li class="cmd"><code>{E(x[2:])}</code><button type="button" class="copy" data-copy="{E(x[2:])}" aria-label="Befehl kopieren">Kopieren</button></li>')
+        else:
+            out.append(f"<li>{E(x)}</li>")
+    return "<ol>" + "".join(out) + "</ol>"
+
+def install_html(name, cls, open_=False):
+    long_, steps, note = DETAILS[name]
+    if not steps:
+        return long_, ""
+    title = "So legst du los" if cls == "web" else "Installation"
+    n = f'<p class="note2">{E(note)}</p>' if note else ""
+    return long_, f'<details class="install"{" open" if open_ else ""}><summary>{title}</summary>{steps_html(steps)}{n}</details>'
+
 def card(t, cid, search_cat):
     name, tier, url, desc, price, src = t
     host = urllib.parse.urlparse(url).netloc.removeprefix("www.")
@@ -78,15 +96,22 @@ def card(t, cid, search_cat):
         tile, ohne = mark, " ohne"
     out = f'data-tool="{s}" data-ki="{ki}" href="{E(url)}" target="_blank" rel="noopener"'
     srcs = " ".join(f'<a href="{ig(k)}" target="_blank" rel="noopener">@{E(SOURCES[k][0])}</a>' for k in src.split())
-    q = " ".join((name, desc, price, label, art, TIERS[tier], search_cat)).lower()
+    long_, inst = install_html(name, cls)
+    inst_open = install_html(name, cls, True)[1]
+    inst_txt = re.sub(r"<[^>]+>", " ", inst)
+    q = " ".join((name, desc, long_, inst_txt, price, label, art, TIERS[tier], search_cat)).lower()
     return f'''<article class="card" data-id="{s}" data-tier="{tier}" data-q="{E(q)}">
 <a class="tile{ohne}" {out} tabindex="-1" aria-hidden="true">{tile}</a>
 <button class="fav" type="button" data-fav="{s}" aria-pressed="false" aria-label="{E(name)} merken" title="Merken. Benutzen kannst du es später.">★</button>
 <button class="info" type="button" aria-label="Details zu {E(name)}" title="Details">i</button>
 <div class="body"><h3><a {out}>{E(name)}</a></h3>
-<p>{E(desc)}</p><span class="badge t{tier}" data-long="{E(TIERS[tier])}">{short}</span></div>
+<p class="meta"><span class="badge t{tier}" data-long="{E(TIERS[tier])}">{short}</span><span class="art {cls}">{art}</span><span class="pr">{E(price)}</span></p></div>
+<p class="long">{E(long_)}</p>
+{inst}
+<a class="open" {out} title="Woanders weitermachen: {E(label)}">{E(label)} <i>↗</i></a>
 <template><div class="badges"><span class="badge t{tier}">{TIERS[tier]}</span><span class="art {cls}">{art}</span></div>
-<p>{E(desc)}</p><p class="price">{E(price)}</p>
+<p>{E(long_)}</p><p class="price">{E(price)}</p>
+{inst_open}
 <p class="src">{srcs}</p>
 <a class="go" {out} title="Woanders weitermachen: {E(label)}">Öffnen <i>↗</i></a></template></article>'''
 
