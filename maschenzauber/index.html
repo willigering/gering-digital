@@ -191,6 +191,32 @@ dialog .reihe{margin-top:14px}
 .sekin h3{font-family:var(--serif);font-size:17px;color:var(--deep);margin:10px 0 8px}
 @media(max-width:899px){.optTool{display:none}.optGarn{flex:1 1 0}#zuletzt{display:none}#opt{flex-wrap:nowrap}#opt kbd,#rail kbd,#zeit kbd{display:none}#opt .knopf.prim{padding:12px 16px}.sticky-fix{}}
 
+/* Lm-Auswahl, Teile-Übersicht */
+#lmBox{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#lmBox label{display:grid;justify-items:center}#lmBox small{font-size:10px;color:var(--mut)}
+#lmAnz{width:64px;text-align:center;font-size:18px;font-weight:800;color:var(--deep);border:1.5px solid var(--line);border-radius:10px;padding:6px 2px;background:#fff}
+.klein2{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px;font-weight:800;color:var(--deep)}
+#lmBox .knopf.prim{padding:10px 16px;font-size:15px}
+#teilKarten{display:grid;gap:8px}
+.karte{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:grab;touch-action:none;user-select:none;position:relative;transition:box-shadow .15s,border-color .15s}
+.karte:hover{border-color:var(--lilac)}
+.karte.aktiv{border-color:var(--deep);box-shadow:0 0 0 3px #5a3f8f22}
+.karte svg{width:48px;height:48px;flex:0 0 48px;background:#f6f0fd;border-radius:10px}
+.karte span{display:grid;min-width:0}.karte b{font-size:14px;color:var(--deep);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.karte small{font-size:11.5px;color:var(--mut)}
+.karte em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--lilac)}
+.karte.gegriffen{opacity:.35}
+.karte.ziel,#zusFlaeche.ziel{border-color:var(--gold);background:#fff8e4;box-shadow:0 0 0 4px #f0c35a55}
+.karte.geist{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 18px 40px #2b214055;cursor:grabbing;opacity:.95}
+body.zieht{cursor:grabbing;user-select:none}
+#zusFlaeche{margin-top:12px;border:2px dashed #cdbbee;border-radius:16px;padding:10px 12px;background:#faf6fe;transition:background .15s,border-color .15s}
+#zusFlaeche>b{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}
+.zusReihe{display:flex;align-items:center;gap:6px;margin-top:8px;background:#fff;border-radius:12px;padding:6px}
+.zusReihe .zn{display:grid;justify-items:center;width:62px}.zusReihe svg{width:44px;height:44px;background:#f6f0fd;border-radius:8px}
+.zusReihe small{font-size:10.5px;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zusReihe .zl{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--deep)}
+#zusLeer{margin-top:6px}
+
 </style>
 </head>
 <body>
@@ -236,9 +262,10 @@ dialog .reihe{margin-top:14px}
 <div id="opt">
 <div class="optTool"><b id="optName">Feste Masche</b><span id="optHint"></span></div>
 <div class="optGarn"><button id="garnBtn" class="spule" aria-haspopup="true" aria-expanded="false" title="Faden wechseln (G)"><span id="garnPunkt"></span><span class="gt"><small>Garn · Faden wechseln</small><b id="garnName"></b></span><span class="pf">▾</span></button><div id="zuletzt" aria-label="Zuletzt benutzte Garne"></div></div>
+<div id="lmBox" hidden><button id="lmMinus" class="klein2" aria-label="Weniger Luftmaschen">−</button><label><input id="lmAnz" type="number" min="4" max="60" value="12" aria-label="Anzahl Luftmaschen"><small>Luftmaschen</small></label><button id="lmPlus" class="klein2" aria-label="Mehr Luftmaschen">＋</button><button id="lmGo" class="knopf prim">Anschlagen</button></div>
 <button id="los" class="knopf prim">🧶 Häkeln <kbd>⏎</kbd></button>
 </div>
-<nav id="rail" aria-label="Werkzeuge"><button id="ring" class="rt " title="Magic Ring (R)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="3.5"/><path d="M14 5V1"/></svg><span>Magic Ring</span><kbd>R</kbd></button><i class="trenn"></i><button  class="rt werkzeug" title="Feste Masche (F)" data-t="fm"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l14 14M21 7L7 21"/></svg><span>Feste Masche</span><kbd>F</kbd></button><button  class="rt werkzeug" title="Zunahme (Z)" data-t="zun"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 23v-8M14 15L6 5M14 15l8-10"/></svg><span>Zunahme</span><kbd>Z</kbd></button><button  class="rt werkzeug" title="Abnahme (A)" data-t="abn"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5v8M14 13l-8 10M14 13l8 10"/></svg><span>Abnahme</span><kbd>A</kbd></button><i class="trenn"></i><button id="gRail" class="rt garnT" title="Faden wechseln (G)" ><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="11" style="fill:var(--garn,#b79ae6)" stroke="#5a3f8f" stroke-width="1.6"/><path d="M5 10q9 6 18-2M4 16q10 7 20-1M9 4q8 10 2 20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/></svg><span>Faden wechseln</span><kbd>G</kbd></button><i class="trenn"></i><button id="klappe" class="rt " title="Zuklappen (K)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h20M7 18c0-8 14-8 14 0"/><path d="M14 6v6M11 9l3 3 3-3"/></svg><span>Zuklappen</span><kbd>K</kbd></button><button id="ende" class="rt " title="Abschließen (E)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="3"/><circle cx="20" cy="21" r="3"/><path d="M10 18.5L21 5M18 18.5L7 5"/></svg><span>Abschließen</span><kbd>E</kbd></button></nav>
+<nav id="rail" aria-label="Werkzeuge"><button id="ring" class="rt " title="Magic Ring (R)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="3.5"/><path d="M14 5V1"/></svg><span>Magic Ring</span><kbd>R</kbd></button><button id="lmT" class="rt" title="Luftmaschen-Ring (L)"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="10" width="11" height="8" rx="4"/><rect x="8.5" y="10" width="11" height="8" rx="4"/><rect x="15.5" y="10" width="11" height="8" rx="4"/></svg><span>Luftmaschen</span><kbd>L</kbd></button><i class="trenn"></i><button  class="rt werkzeug" title="Feste Masche (F)" data-t="fm"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l14 14M21 7L7 21"/></svg><span>Feste Masche</span><kbd>F</kbd></button><button  class="rt werkzeug" title="Zunahme (Z)" data-t="zun"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 23v-8M14 15L6 5M14 15l8-10"/></svg><span>Zunahme</span><kbd>Z</kbd></button><button  class="rt werkzeug" title="Abnahme (A)" data-t="abn"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5v8M14 13l-8 10M14 13l8 10"/></svg><span>Abnahme</span><kbd>A</kbd></button><i class="trenn"></i><button id="gRail" class="rt garnT" title="Faden wechseln (G)" ><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="11" style="fill:var(--garn,#b79ae6)" stroke="#5a3f8f" stroke-width="1.6"/><path d="M5 10q9 6 18-2M4 16q10 7 20-1M9 4q8 10 2 20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/></svg><span>Faden wechseln</span><kbd>G</kbd></button><i class="trenn"></i><button id="klappe" class="rt " title="Zuklappen (K)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h20M7 18c0-8 14-8 14 0"/><path d="M14 6v6M11 9l3 3 3-3"/></svg><span>Zuklappen</span><kbd>K</kbd></button><button id="ende" class="rt " title="Abschließen (E)" ><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="3"/><circle cx="20" cy="21" r="3"/><path d="M10 18.5L21 5M18 18.5L7 5"/></svg><span>Abschließen</span><kbd>E</kbd></button></nav>
 <div id="buehne">
 <canvas id="c" aria-label="3D-Ansicht deines Häkelstücks"></canvas>
 <div id="status"></div>
@@ -249,8 +276,13 @@ dialog .reihe{margin-top:14px}
 </div>
 </div>
 <aside class="panel erscheint">
+<details class="sek" id="sekTeile" open hidden><summary>Teile-Übersicht</summary><div class="sekin">
+<p class="mut klein-text" style="margin:8px 0">Teil greifen und auf ein anderes Teil oder in die Zusammenbau-Fläche ziehen, um sie zu verbinden.</p>
+<div id="teilKarten"></div>
+<div id="zusFlaeche"><b>Zusammenbau</b><div id="zusInhalt"></div><div class="mut klein-text" id="zusLeer">Teil hierher ziehen – du wählst dann das Gegenstück.</div></div>
+</div></details>
 <details class="sek" open><summary>Runde</summary><div class="sekin">
-<div id="start"><button id="ring2" class="knopf prim gross">➰ Magic Ring legen</button></div>
+<div id="start"><button id="ring2" class="knopf prim gross">➰ Magic Ring legen</button><button id="lm2" class="knopf gross">⛓ Luftmaschen-Ring anschlagen</button></div>
 <div id="werkbank" hidden>
 <div class="reihe">
 <button id="zu" class="knopf mint">Ring zuziehen</button>
@@ -300,6 +332,14 @@ dialog .reihe{margin-top:14px}
 <p style="margin-top:14px"><button type="button" class="lnk" id="authWechsel"></button></p>
 </form></dialog>
 
+<dialog id="joinDlg"><form method="dialog" id="joinForm">
+<h2>Teile verbinden</h2>
+<p id="joinKopf" style="font-weight:650;color:var(--deep)"></p>
+<label for="jdB">Verbinden mit</label><select id="jdB"></select>
+<label for="jdTyp">Art der Verbindung</label><select id="jdTyp"><option value="naehen">annähen (Matratzenstich)</option><option value="haekeln">zuhäkeln (fM durch beide Teile)</option></select>
+<label for="jdHinweis">Hinweis (optional)</label><input type="text" id="jdHinweis" maxlength="120" placeholder="z. B. „seitlich am Kopf“">
+<div class="reihe"><button type="button" id="jdOk" class="knopf prim">Verbinden</button><button type="button" class="knopf" data-zu>Abbrechen</button></div>
+</form></dialog>
 <dialog id="projDlg">
 <h2>Projekte</h2>
 <div id="projKonto" hidden>
@@ -348,15 +388,17 @@ let log=[],werkzeug="fm",farbe=8,S,foldY=0;
 const farbHex=c=>typeof c==="string"?c:(FARBEN[c]||FARBEN[8])[1];
 const farbName=c=>typeof c==="string"?"Eigene Farbe "+c.toUpperCase():(FARBEN[c]||FARBEN[8])[0];
 const farbeOk=c=>(Number.isInteger(c)&&c>=0&&c<FARBEN.length)||(typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c));
-const MASCHE=["fm","zun","abn"],ERLAUBT=new Set(["ring","zu","ende","fold",...MASCHE]);
+const MASCHE=["fm","zun","abn"],ERLAUBT=new Set(["ring","lm","zu","ende","fold",...MASCHE]);
+const lmN=n=>Math.max(4,Math.min(60,Math.round(+n)||12));
 // Nur bekannte Schritte werden übernommen (auch beim Laden fremder Dateien)
-const bereinigeLog=l=>(Array.isArray(l)?l:[]).slice(0,6000).filter(e=>e&&ERLAUBT.has(e.t)&&(!MASCHE.includes(e.t)||farbeOk(e.c))).map(e=>MASCHE.includes(e.t)?{t:e.t,c:e.c}:{t:e.t});
+const bereinigeLog=l=>(Array.isArray(l)?l:[]).slice(0,6000).filter(e=>e&&ERLAUBT.has(e.t)&&(!MASCHE.includes(e.t)||farbeOk(e.c))).map(e=>MASCHE.includes(e.t)?{t:e.t,c:e.c}:e.t==="lm"?{t:"lm",n:lmN(e.n)}:{t:e.t});
 
 /* ============ Häkelstand aus der Schrittliste berechnen ============ */
 function berechne(l=log){
   const s={ring:false,zu:false,fertig:false,fold:false,geschlossen:false,runden:[],akt:null,pos:0};
   for(const e of l){
     if(e.t==="ring"){if(!s.ring){s.ring=true;s.akt={st:[],eltern:0}}continue}
+    if(e.t==="lm"){if(!s.ring){const n=lmN(e.n);s.ring=true;s.zu=true;s.lm=n;s.akt={st:[],eltern:n};s.pos=0}continue}
     if(!s.ring)continue;
     if(e.t==="zu"){if(!s.zu&&!s.fertig&&s.akt.st.length>=3){s.zu=true;s.runden.push(s.akt);s.akt={st:[],eltern:s.akt.st.length};s.pos=0}continue}
     if(e.t==="ende"){if(s.zu)s.fertig=true;continue}
@@ -403,7 +445,15 @@ function tu(liste){
 function sonder(t){merke();log.push({t});neuZeichnen()}
 
 /* ============ 3D-Form aus dem Häkelstand ============ */
-let maschen=[],ziel=null,mitte=[0,0,0],groesse=4;
+let maschen=[],ziel=null,mitte=[0,0,0],groesse=4,foldModus="falten";
+/* Scheibe (wächst jede Runde) = in der Mitte falten (Halbkreis); Schale/Röhre = flach zusammenlegen */
+const scheibe=rs=>rs.every((r,i)=>!i||r.st.length>rs[i-1].st.length);
+const TDICK=.5;
+function plattPos(p,phi,f){ // Position beim flachen Zusammenlegen (0 = Form, 1 = flach; Rand mit gleichen Abständen)
+  const r=Math.hypot(p[0],p[2]),hint=Math.sin(phi)<-1e-3,psi=hint?phi-Math.PI:phi,sg=hint?-1:1;
+  return [p[0]+(sg*r*(Math.PI/2-psi)-p[0])*f,p[1],p[2]+(sg*TDICK-p[2])*f];
+}
+function plattPhi(phi,f){const t=Math.sin(phi)<-1e-3?1.5*Math.PI:Math.PI/2;return phi+(t-phi)*f}
 const alt=new Map();
 function form(){
   const rs=S.runden.filter(r=>!r.zuh);
@@ -431,28 +481,42 @@ function form(){
   }));
   // Schließmaschen am Rand der gefalteten Halbscheibe
   const L=rs.length-1,R=L>=0?radius[L]:0,oben=L>=0?ys[L]+H*Math.cos(ts[L])/2:0;
+  foldModus=scheibe(rs)?"falten":"druecken";
+  const dr=foldModus==="druecken";
+  const schlussPos=(k,cnt)=>dr?[Math.PI*R/2-(k+.5)*Math.PI*R/cnt,oben,0]:[R*Math.cos(Math.PI*(k+.5)/cnt),oben,R*Math.sin(Math.PI*(k+.5)/cnt)];
   if(schluss&&L>=0)schluss.st.forEach((m,k)=>{
     const cnt=schluss.eltern,phi=Math.PI*(k+.5)/cnt;
-    neu.push({id:"z:"+k,p:[R*Math.cos(phi),oben,R*Math.sin(phi)],phi,th:ts[L],c:m.c,breite:Math.PI*R/cnt,start:false,aktuell:false,klapp:false});
+    neu.push({id:"z:"+k,p:schlussPos(k,cnt),phi:dr?Math.PI/2:phi,th:dr?0:ts[L],c:m.c,breite:Math.PI*R/cnt,start:false,aktuell:false,klapp:false});
   });
   maschen=neu;
   ziel=null;
   if(S.ring&&!S.fertig){
     if(!S.zu){const phi=2*Math.PI*(S.akt.st.length+.5)/Math.max(6,S.akt.st.length+1);ziel=[.55*Math.cos(phi),0,.55*Math.sin(phi)]}
-    else if(S.fold){const phi=Math.PI*(S.pos+.5)/S.akt.eltern;ziel=[R*Math.cos(phi),oben,R*Math.sin(phi)]}
-    else{
+    else if(S.fold){ziel=schlussPos(S.pos,S.akt.eltern)}
+    else if(!S.runden.length){ // Luftmaschen-Ring: erste Runde in den Ring
+      const n=S.akt.eltern,rr=n*W/(2*Math.PI),phi=2*Math.PI*(S.pos+.5)/n;ziel=[rr*Math.cos(phi),ys[0]??0,rr*Math.sin(phi)];
+    }else{
       const i=S.runden.length-1,n=S.runden[i].st.length,phi=2*Math.PI*(S.pos+.5)/n;
       ziel=[radius[i]*Math.cos(phi),ys[i]+H*Math.cos(ts[i])/2,radius[i]*Math.sin(phi)];
     }
   }
   // Ausschnitt für die Kamera (gefaltet: hintere Hälfte nach vorne spiegeln)
-  const zeig=p=>S.fold&&p[2]<0?[p[0],2*foldY-p[1],-p[2]]:p;
-  const alle=maschen.map(m=>zeig(m.p)).concat(ziel?[ziel]:[]);
+  const zeig=(p,phi)=>!S.fold?p:dr?plattPos(p,phi,1):p[2]<0?[p[0],2*foldY-p[1],-p[2]]:p;
+  const alle=maschen.map(m=>m.id[0]==="z"?m.p:zeig(m.p,m.phi)).concat(ziel?[ziel]:[]);
   if(alle.length){
     const lo=[0,1,2].map(a=>Math.min(...alle.map(p=>p[a]))),hi=[0,1,2].map(a=>Math.max(...alle.map(p=>p[a])));
     mitte=lo.map((v,a)=>(v+hi[a])/2);
     groesse=Math.max(3,Math.hypot(...lo.map((v,a)=>hi[a]-v))/2+1);
   }else{mitte=[0,0,0];groesse=3}
+}
+
+/* Umriss eines Teils für die Übersicht: Radius und Höhe je Runde */
+function profil(l){
+  const s=berechne(l),rs=s.runden.filter(r=>!r.zuh);if(s.akt&&!s.akt.zuh&&s.akt.st.length)rs.push(s.akt);
+  if(!rs.length)return null;
+  const rad=rs.map(r=>r.st.length*W/(2*Math.PI));let y=0;const pts=[];
+  rad.forEach((r,i)=>{const th=Math.asin(Math.max(-1,Math.min(1,(r-(i?rad[i-1]:0))/H)));y+=H*Math.cos(th);pts.push([r,y])});
+  return{pts,c:rs[0].st[0]?rs[0].st[0].c:8,runden:rs.length,maschen:rs.reduce((a,r)=>a+r.st.length,0),fertig:s.fertig,zu:!!s.geschlossen||s.fold};
 }
 
 /* ---------- 3D: echte Garnschlingen ---------- */
@@ -585,10 +649,11 @@ function bild(zeit){
     let a=alt.get(m.id);
     if(!a){a={p:ziel?[...ziel]:[...m.p],s:.2};alt.set(m.id,a)}
     a.p=a.p.map((v,k)=>v+(m.p[k]-v)*.2);a.s+=(1-a.s)*.15;
-    const c=Math.cos(m.phi),s=Math.sin(m.phi);
-    let hoch=W3([c*Math.sin(m.th),Math.cos(m.th),s*Math.sin(m.th)]),raus=W3([c*Math.cos(m.th),-Math.sin(m.th),s*Math.cos(m.th)]);
-    let ppos=W3(a.p);
-    if(foldF>.002&&m.klapp){ // Zuklappen: die hintere Hälfte klappt über die vordere
+    const flach=foldModus==="druecken"&&foldF>.002&&m.id[0]!=="z";
+    const ph=flach?plattPhi(m.phi,foldF):m.phi,th=flach?m.th*(1-foldF):m.th,c=Math.cos(ph),s=Math.sin(ph);
+    let hoch=W3([c*Math.sin(th),Math.cos(th),s*Math.sin(th)]),raus=W3([c*Math.cos(th),-Math.sin(th),s*Math.cos(th)]);
+    let ppos=W3(flach?plattPos(a.p,m.phi,foldF):a.p);
+    if(foldModus==="falten"&&foldF>.002&&m.klapp){ // Zuklappen: die hintere Hälfte klappt über die vordere
       const t2=-foldF*Math.PI,cs=Math.cos(t2),sn=Math.sin(t2),rv=v=>V(v.x,v.y*cs-v.z*sn,v.y*sn+v.z*cs);
       hoch=rv(hoch);raus=rv(raus);const dy=ppos.y-foldY;
       ppos=V(ppos.x,foldY+dy*cs-ppos.z*sn-.9*foldF,dy*sn+ppos.z*cs);
@@ -648,16 +713,17 @@ function zeilen(s){
   const z=[];if(!s.ring)return z;
   let letzte=null,nr=0;
   const alle=[...s.runden];if(s.akt.ops||(s.akt.zuh&&!s.fertig))alle.push(s.akt);
-  if(!alle.length)z.push("Magic Ring legen");
+  if(s.lm)z.push(s.lm+" Luftmaschen anschlagen und mit 1 Kettmasche zum Ring schließen");
+  else if(!alle.length)z.push("Magic Ring legen");
   alle.forEach(r=>{
     const ops=r.ops||[],offen=r===s.akt&&!s.fertig;
     let t;
     if(r.zuh){
-      t="Zuklappen: Teil an der Mittellinie falten, Rand mit "+r.eltern+" fM durch beide Lagen zuhäkeln ("+r.eltern+")";
+      t=(scheibe(s.runden.filter(x=>!x.zuh))?"Zuklappen: Teil an der Mittellinie falten":"Zusammenlegen: Teil flach legen (Vorder- und Rückseite aufeinander)")+", Rand mit "+r.eltern+" fM durch beide Lagen zuhäkeln ("+r.eltern+")";
       if(offen)t+=" … noch "+(r.eltern-s.pos)+" offen";
     }else{
       nr++;
-      t="Rd "+nr+": "+(nr>1?kurz(ops):ops.length+" fM in den Magic Ring")+" ("+r.st.length+")";
+      t="Rd "+nr+": "+((nr>1||s.lm)?kurz(ops):ops.length+" fM in den Magic Ring")+" ("+r.st.length+")";
       const kopf=farbtext(ops).join(", ");if(kopf!==letzte)t+=" · Garn: "+kopf;
       if(offen)t+=s.zu?" … noch "+(r.eltern-s.pos)+" M offen":" … Ring noch offen";
     }
@@ -671,7 +737,7 @@ function zeilen(s){
   }
   return z;
 }
-const KOPFTEXT="fM = feste Masche, Zun = 2 fM in eine Masche, Abn = 2 fM zusammen häkeln\nIn Spiralrunden häkeln, Rundenanfang markieren.\n";
+const KOPFTEXT="Lm = Luftmasche, fM = feste Masche, Zun = 2 fM in eine Masche, Abn = 2 fM zusammen häkeln\nIn Spiralrunden häkeln, Rundenanfang markieren.\n";
 const teilTitel=(p,i)=>"Teil "+(i+1)+": "+p.name;
 function randAnzahl(p){
   const s=berechne(p.log),r=s.runden.filter(x=>!x.zuh);
@@ -947,7 +1013,87 @@ function renderTeile(){
   $("joinLeer").hidden=projekt.joins.length>0;
   $("joinNeu").disabled=projekt.teile.length<2;
   $("aTeilName").textContent=teil().name;
+  renderKarten();
 }
+/* ---- Teile-Übersicht: Karten greifen und zum Verbinden ablegen ---- */
+let kartenT=null;const kartenSpaeter=()=>{if(projekt&&projekt.teile.length>1&&!ziehen){clearTimeout(kartenT);kartenT=setTimeout(renderKarten,500)}};
+const logVon=t=>t.id===projekt.aktiv?log:t.log;
+function miniSvg(p,hell){
+  const NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 64 64");s.setAttribute("aria-hidden","true");
+  if(!p){const t=document.createElementNS(NS,"text");t.setAttribute("x",32);t.setAttribute("y",38);t.setAttribute("text-anchor","middle");t.setAttribute("fill","#b5a6d3");t.setAttribute("font-size","20");t.textContent="∅";s.append(t);return s}
+  const mr=Math.max(...p.pts.map(q=>q[0])),my=p.pts[p.pts.length-1][1],flach=my<.4*mr;
+  const col=farbHex(p.c),sk=Math.min(54/(2*mr),(flach?54:54)/Math.max(my,.01));let el;
+  if(flach){el=document.createElementNS(NS,"ellipse");el.setAttribute("cx",32);el.setAttribute("cy",34);el.setAttribute("rx",Math.min(27,mr*sk*1));el.setAttribute("ry",Math.min(27,mr*sk)*.5+my*sk*.3)}
+  else{
+    const k=Math.min(54/(2*mr),54/my),cx=32,by=58,R=[],Lk=[];
+    p.pts.forEach(([r,y])=>{R.push((cx+r*k).toFixed(1)+","+(by-y*k).toFixed(1));Lk.unshift((cx-r*k).toFixed(1)+","+(by-y*k).toFixed(1))});
+    const r0=p.pts[0][0]*k;R.unshift((cx+r0*.2).toFixed(1)+","+by);Lk.push((cx-r0*.2).toFixed(1)+","+by);
+    el=document.createElementNS(NS,"polygon");el.setAttribute("points",R.concat(Lk).join(" "));el.setAttribute("stroke-linejoin","round");
+  }
+  el.setAttribute("fill",col);el.setAttribute("stroke",hell?"#fff":"#5a3f8f");el.setAttribute("stroke-width","1.6");el.setAttribute("stroke-opacity",".55");s.append(el);return s;
+}
+let ziehen=null;
+function renderKarten(){
+  const sek=$("sekTeile");sek.hidden=projekt.teile.length<2;if(sek.hidden||ziehen)return;
+  const k=$("teilKarten");k.textContent="";
+  projekt.teile.forEach(t=>{
+    const p=profil(logVon(t)),d=document.createElement("div");d.className="karte"+(t.id===projekt.aktiv?" aktiv":"");d.dataset.id=t.id;d.tabIndex=0;d.title="Greifen und auf ein anderes Teil ziehen";
+    const nm=document.createElement("b");nm.textContent=t.name;const info=document.createElement("small");
+    info.textContent=p?p.runden+" Rd · "+p.maschen+" M"+(p.zu?" · zugehäkelt":p.fertig?" · fertig":""):"noch leer";
+    const tx=document.createElement("span");tx.append(nm,info);d.append(miniSvg(p),tx);
+    const v=projekt.joins.filter(j=>j.a===t.id||j.b===t.id).length;if(v){const bd=document.createElement("em");bd.textContent="⛓ "+v;bd.title=v+" Verbindung(en)";d.append(bd)}
+    d.onpointerdown=e=>karteGreifen(e,t,d);
+    d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(t.id!==projekt.aktiv)wechsleTeil(t.id);else if(projekt.teile.length>1)joinFrage(t.id,null)}};
+    k.append(d);
+  });
+  const zi=$("zusInhalt");zi.textContent="";
+  projekt.joins.forEach((j,i)=>{
+    const a=projekt.teile.find(t=>t.id===j.a),b=projekt.teile.find(t=>t.id===j.b);if(!a||!b)return;
+    const r=document.createElement("div");r.className="zusReihe";
+    const n=(t,x)=>{const s=document.createElement("span");s.className="zn";s.append(miniSvg(profil(logVon(t)),false));const l=document.createElement("small");l.textContent=t.name;s.append(l);return s};
+    const mid=document.createElement("span");mid.className="zl";mid.textContent=j.typ==="haekeln"?"➰ zuhäkeln":"🧵 annähen";
+    const x=document.createElement("button");x.className="knopf klein gefahr";x.textContent="✕";x.setAttribute("aria-label","Verbindung entfernen");x.onclick=()=>{projekt.joins.splice(i,1);renderTeile();geaendert()};
+    r.append(n(a),mid,n(b),x);zi.append(r);
+  });
+  $("zusLeer").hidden=projekt.joins.length>0;
+}
+function karteGreifen(e,t,d){
+  if(e.button>0||e.target.closest("button"))return;
+  const x0=e.clientX,y0=e.clientY;let ghost=null,over=null;
+  const finde=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;const kd=el.closest(".karte");if(kd&&kd.dataset.id!==t.id)return kd;return el.closest("#zusFlaeche")};
+  const mv=ev=>{
+    if(!ghost){
+      if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;
+      ziehen=t.id;ghost=d.cloneNode(true);ghost.className="karte geist";ghost.style.width=d.offsetWidth+"px";document.body.append(ghost);d.classList.add("gegriffen");document.body.classList.add("zieht");
+    }
+    ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+    const o=finde(ev.clientX,ev.clientY);
+    if(o!==over){over&&over.classList.remove("ziel");over=o;over&&over.classList.add("ziel")}
+    ev.preventDefault();
+  };
+  const ende=ev=>{
+    removeEventListener("pointermove",mv);removeEventListener("pointerup",ende);removeEventListener("pointercancel",ende);
+    if(!ghost){if(t.id!==projekt.aktiv)wechsleTeil(t.id);return}
+    ghost.remove();document.body.classList.remove("zieht");d.classList.remove("gegriffen");over&&over.classList.remove("ziel");
+    const o=ev.type==="pointerup"?finde(ev.clientX,ev.clientY):null;ziehen=null;
+    if(o)joinFrage(t.id,o.dataset&&o.dataset.id?o.dataset.id:null);
+    renderKarten();
+  };
+  addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",ende);addEventListener("pointercancel",ende);
+}
+let joinVon=null;
+function joinFrage(a,b){
+  joinVon=a;const ta=projekt.teile.find(t=>t.id===a);
+  $("joinKopf").textContent="„"+ta.name+"“ verbinden";
+  const sel=$("jdB");sel.textContent="";projekt.teile.filter(t=>t.id!==a).forEach(t=>sel.append(new Option(t.name,t.id)));
+  if(b)sel.value=b;$("jdHinweis").value="";$("joinDlg").showModal();
+}
+$("jdOk").onclick=()=>{
+  const b=$("jdB").value;if(!b||b===joinVon)return meldung("Wähle ein Gegenstück");
+  if(projekt.joins.length>=60)return meldung("Maximal 60 Verbindungen");
+  projekt.joins.push({a:joinVon,b,typ:$("jdTyp").value,hinweis:$("jdHinweis").value.trim().slice(0,120)});
+  $("joinDlg").close();renderTeile();geaendert();meldung("Verbunden – die Schritte stehen in deiner Anleitung");
+};
 function teilHinzu(){
   if(projekt.teile.length>=30)return meldung("Maximal 30 Teile");
   sichern();const t={id:rnd(),name:"Teil "+(projekt.teile.length+1),log:[]};
@@ -995,7 +1141,7 @@ function neuZeichnen(speichern=true){
   $("wdh").hidden=!S.zu;$("wdh").disabled=!(frisch&&S.runden.length>1);
   $("plus6").hidden=$("minus6").hidden=!S.zu;
   $("plus6").disabled=!(frisch&&n>=6);$("minus6").disabled=!(frisch&&n>=12);
-  $("klappe").disabled=!S.zu||!darfKlappen();$("ring").disabled=S.ring;$("ring").classList.toggle("puls",!S.ring);
+  $("klappe").disabled=!S.zu||!darfKlappen();$("ring").disabled=S.ring;$("lmT").disabled=S.ring;$("lmT").setAttribute("aria-pressed",!S.ring&&startArt==="lm");$("ring").setAttribute("aria-pressed",!S.ring&&startArt==="ring");$("lmBox").hidden=!(!S.ring&&startArt==="lm");$("ring").classList.toggle("puls",!S.ring);
   $("ende").disabled=!S.zu||S.fertig||S.fold||S.pos!==0;
   $("los").disabled=!geht(werkzeug);$("undo").disabled=!log.length;$("redo").disabled=!vor.length;$("rundezurueck").disabled=log.length<2;
   const chips=[];
@@ -1012,14 +1158,22 @@ function neuZeichnen(speichern=true){
   $("anleitung").scrollTop=1e6;
   $("aTeilName").textContent=teil().name;
   if(!$("text").hidden)$("text").value=projektText(false);
-  if(speichern)geaendert();
+  if(!S.ring){const l=startArt==="lm";$("optName").textContent=l?"Luftmaschen-Ring":"Magic Ring";$("optHint").textContent=l?"Anzahl wählen, anschlagen und mit Kettmasche zum Ring schließen":"Ring legen und 6 feste Maschen hineinhäkeln"}
+  if(speichern){geaendert();kartenSpaeter()}
 }
 document.querySelectorAll(".werkzeug").forEach(b=>b.onclick=()=>{werkzeug=b.dataset.t;neuZeichnen(false)});
-$("ring").onclick=()=>{plop=0;sonder("ring")};$("ring2").onclick=()=>$("ring").click();
+let startArt="ring";
+$("ring").onclick=()=>{plop=0;startArt="ring";sonder("ring")};
+$("lmT").onclick=()=>{startArt="lm";neuZeichnen(false);try{$("lmAnz").focus({preventScroll:true})}catch(e){}};
+$("lm2").onclick=()=>$("lmT").click();
+const lmSetze=v=>{$("lmAnz").value=lmN(v)};
+$("lmMinus").onclick=()=>lmSetze(+$("lmAnz").value-1);$("lmPlus").onclick=()=>lmSetze(+$("lmAnz").value+1);
+$("lmAnz").onchange=()=>lmSetze($("lmAnz").value);
+$("lmGo").onclick=()=>{lmSetze($("lmAnz").value);merke();log.push({t:"lm",n:lmN($("lmAnz").value)});plop=1;neuZeichnen();meldung($("lmAnz").value+" Luftmaschen zum Ring geschlossen – jetzt fM in jede Masche")};$("ring2").onclick=()=>$("ring").click();
 $("los").onclick=()=>tu([werkzeug]);
 $("zu").onclick=()=>sonder("zu");
 $("ende").onclick=()=>sonder("ende");
-$("klappe").onclick=()=>{sonder("fold");meldung("Zugeklappt – häkle den Rand durch beide Lagen zu")};
+$("klappe").onclick=()=>{sonder("fold");meldung(foldModus==="druecken"?"Flach zusammengelegt – häkle den Rand durch beide Lagen zu":"Zugeklappt – häkle den Rand durch beide Lagen zu")};
 $("rest").onclick=()=>tu(Array(S.akt.eltern-S.pos).fill("fm"));
 $("wdh").onclick=()=>{ // Muster der letzten Runde auf die aktuelle Maschenzahl übertragen
   merke();
@@ -1081,6 +1235,7 @@ addEventListener("keydown",e=>{
   else if(k==="z")klick(document.querySelector('.werkzeug[data-t="zun"]'));
   else if(k==="a")klick(document.querySelector('.werkzeug[data-t="abn"]'));
   else if(k==="r")klick($("ring"));
+  else if(k==="l")klick($("lmT"));
   else if(k==="g"){garnPop($("garnPop").hidden);e.preventDefault()}
   else if(k==="k")klick($("klappe"));
   else if(k==="e")klick($("ende"));
