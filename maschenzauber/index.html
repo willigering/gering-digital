@@ -183,15 +183,23 @@ dialog .reihe{margin-top:14px}.fehler{color:#e58d86;font-size:12.5px;min-height:
 @media(max-width:1560px){#speicherStatus{display:none}.projwahl{flex-basis:220px;min-width:140px}}
 @media(max-width:1250px){.tb span,.logo i{display:none}}
 #statusleiste{overflow:hidden}
+/* Leisten tauschen (Standard: Werkzeuge rechts, Teile/Garn links) */
+body.tausch #raum{grid-template-columns:var(--rw) 5px minmax(0,1fr) 5px var(--lw)}
+body.tausch #rechts{grid-column:1;grid-row:1;border-left:0;border-right:1px solid var(--line)}
+body.tausch #splitR{grid-column:2;grid-row:1}body.tausch #mitte{grid-column:3;grid-row:1}body.tausch #splitL{grid-column:4;grid-row:1}
+body.tausch #links{grid-column:5;grid-row:1;border-right:0;border-left:1px solid var(--line)}
+body.tausch.rechts-zu #raum{grid-template-columns:0 0 minmax(0,1fr) 5px var(--lw)}
+body.tausch.fokus #raum{grid-template-columns:0 0 1fr 0 0}
+body.tausch #gizmo,body.tausch #zoomleiste{right:14px}
 
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 4V1.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5L5 19"/></symbol><symbol id="i-zun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7M12 14L5 4M12 14l7-10M12 14V4"/></symbol><symbol id="i-abn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7M12 10L4 21M12 10l8 11M12 10v11"/></symbol><symbol id="i-wechsel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="3.6"/><circle cx="18.5" cy="12" r="3.6"/><path d="M10 12h4M12.5 10l2 2-2 2"/></symbol><symbol id="i-klapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19c0-9 18-9 18 0"/><path d="M5 21h14" stroke-dasharray="2 2.4"/><path d="M12 5v6M9.5 8.5L12 11l2.5-2.5"/></symbol><symbol id="i-ende" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/><path d="M8.5 15.3L18 4M15.5 15.3L6 4"/></symbol><symbol id="i-reihe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4"/><rect x="3" y="10" width="18" height="4"/><rect x="3" y="16" width="18" height="4"/></symbol><symbol id="i-lm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="8.5" width="9" height="7" rx="3.5"/><rect x="7.5" y="8.5" width="9" height="7" rx="3.5"/><rect x="13.5" y="8.5" width="9" height="7" rx="3.5"/></symbol><symbol id="i-bruecke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="18" r="2.2"/><circle cx="19.5" cy="18" r="2.2"/><path d="M5.5 15C8 4 16 4 18.5 15" stroke-dasharray="1.2 3"/></symbol><symbol id="i-haekeln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L16 8M13 5l6 6"/><path d="M16 8l3-3a2 2 0 013 3l-3 3"/><path d="M4 20c-1-1 0-3 2-3"/></symbol><symbol id="i-fuellen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.2 3"/></symbol><symbol id="i-wdh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0114-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 01-14 5.3L4 15"/><path d="M4 20v-5h5"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.5 5.2A9 9 0 0112 5c6 0 10 7 10 7a17 17 0 01-3 3.6M6.2 6.6A17 17 0 002 12s4 7 10 7a9 9 0 004-1"/></symbol><symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 014.5 5H9l2 2.5h8.5A1.5 1.5 0 0121 9v8.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-11z"/></symbol><symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-chevr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 010 12"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l5 5-5 5"/><path d="M20 11H10a6 6 0 000 12"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v13a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol><symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M4 14v5a1 1 0 001 1h14a1 1 0 001-1v-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol><symbol id="i-fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 011-1h4M20 9V5a1 1 0 00-1-1h-4M4 15v4a1 1 0 001 1h4M20 15v4a1 1 0 01-1 1h-4"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8H8"/><path d="M11 1L8 4l3 3"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol><symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4a2 2 0 114 0v2h4v4h-2a2 2 0 100 4h2v6h-6v-2a2 2 0 10-4 0v2H4v-6h2a2 2 0 100-4H4V6h6z"/></symbol><symbol id="i-garn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M4 9c5 4 11 4 16-1M4 15c5-3 11-3 16 1M9 3.5c5 6 3 11-1 17"/></symbol><symbol id="i-runde" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></symbol><symbol id="i-buch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></symbol><symbol id="i-regler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V5a1 1 0 011-1h11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-raster" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/></symbol><symbol id="i-rechts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M15 4v16"/></symbol><symbol id="i-fokus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 8h4M7 8v4M17 16h-4M17 16v-4"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 4V1.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5L5 19"/></symbol><symbol id="i-zun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7M12 14L5 4M12 14l7-10M12 14V4"/></symbol><symbol id="i-abn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7M12 10L4 21M12 10l8 11M12 10v11"/></symbol><symbol id="i-wechsel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="3.6"/><circle cx="18.5" cy="12" r="3.6"/><path d="M10 12h4M12.5 10l2 2-2 2"/></symbol><symbol id="i-klapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19c0-9 18-9 18 0"/><path d="M5 21h14" stroke-dasharray="2 2.4"/><path d="M12 5v6M9.5 8.5L12 11l2.5-2.5"/></symbol><symbol id="i-ende" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/><path d="M8.5 15.3L18 4M15.5 15.3L6 4"/></symbol><symbol id="i-reihe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4"/><rect x="3" y="10" width="18" height="4"/><rect x="3" y="16" width="18" height="4"/></symbol><symbol id="i-km" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8" ry="4.5"/><path d="M5 12h14"/></symbol><symbol id="i-lm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="8.5" width="9" height="7" rx="3.5"/><rect x="7.5" y="8.5" width="9" height="7" rx="3.5"/><rect x="13.5" y="8.5" width="9" height="7" rx="3.5"/></symbol><symbol id="i-bruecke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="18" r="2.2"/><circle cx="19.5" cy="18" r="2.2"/><path d="M5.5 15C8 4 16 4 18.5 15" stroke-dasharray="1.2 3"/></symbol><symbol id="i-haekeln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L16 8M13 5l6 6"/><path d="M16 8l3-3a2 2 0 013 3l-3 3"/><path d="M4 20c-1-1 0-3 2-3"/></symbol><symbol id="i-fuellen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.2 3"/></symbol><symbol id="i-wdh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0114-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 01-14 5.3L4 15"/><path d="M4 20v-5h5"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.5 5.2A9 9 0 0112 5c6 0 10 7 10 7a17 17 0 01-3 3.6M6.2 6.6A17 17 0 002 12s4 7 10 7a9 9 0 004-1"/></symbol><symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 014.5 5H9l2 2.5h8.5A1.5 1.5 0 0121 9v8.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-11z"/></symbol><symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-chevr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 010 12"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l5 5-5 5"/><path d="M20 11H10a6 6 0 000 12"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v13a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol><symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M4 14v5a1 1 0 001 1h14a1 1 0 001-1v-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol><symbol id="i-fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 011-1h4M20 9V5a1 1 0 00-1-1h-4M4 15v4a1 1 0 001 1h4M20 15v4a1 1 0 01-1 1h-4"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8H8"/><path d="M11 1L8 4l3 3"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol><symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4a2 2 0 114 0v2h4v4h-2a2 2 0 100 4h2v6h-6v-2a2 2 0 10-4 0v2H4v-6h2a2 2 0 100-4H4V6h6z"/></symbol><symbol id="i-garn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M4 9c5 4 11 4 16-1M4 15c5-3 11-3 16 1M9 3.5c5 6 3 11-1 17"/></symbol><symbol id="i-runde" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></symbol><symbol id="i-buch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></symbol><symbol id="i-regler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V5a1 1 0 011-1h11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-raster" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/></symbol><symbol id="i-rechts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M15 4v16"/></symbol><symbol id="i-fokus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 8h4M7 8v4M17 16h-4M17 16v-4"/></symbol></svg>
 <div id="app">
 <header id="menue">
 <a class="logo" href="./" title="Maschenzauber Studio"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="30" cy="34" r="22"/><path d="M12 26q22 2 36 24M10 38q18-2 30 17M22 15q22 8 29 28M32 12q14 6 19 17"/><path d="M28 52L56 12" stroke-width="3.4"/></svg><b>MASCHENZAUBER</b><i>/ STUDIO</i></a>
-<nav class="menues"><div class="menue"><button class="mbtn" aria-haspopup="true">Projekt<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="projekte" ><span>Projekte öffnen …</span><kbd></kbd></button><button class="mi" data-act="teilneu" ><span>Neues Teil anlegen</span><kbd></kbd></button><button class="mi" data-act="hase" ><span>Beispielprojekt: Hase Luna</span><kbd></kbd></button><hr><button class="mi" data-act="sichern" ><span>Projekt als Datei sichern</span><kbd></kbd></button><button class="mi" data-act="laden" ><span>Datei laden …</span><kbd></kbd></button><hr><button class="mi" data-act="kopieren" ><span>Anleitung kopieren</span><kbd></kbd></button><button class="mi" data-act="textdatei" ><span>Anleitung als Textdatei</span><kbd></kbd></button></div></div><div class="menue"><button class="mbtn" aria-haspopup="true">Bearbeiten<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="undo" ><span>Rückgängig</span><kbd>Strg Z</kbd></button><button class="mi" data-act="redo" ><span>Wiederholen</span><kbd>Strg Y</kbd></button><hr><button class="mi" data-act="rundeauf" ><span>Runde auftrennen</span><kbd></kbd></button><button class="mi" data-act="teildup" ><span>Teil duplizieren</span><kbd></kbd></button><button class="mi" data-act="neu" ><span>Teil neu anfangen</span><kbd></kbd></button></div></div><div class="menue"><button class="mbtn" aria-haspopup="true">Ansicht<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="m-haekeln" ><span>Häkelansicht (aktives Teil)</span><kbd>1</kbd></button><button class="mi" data-act="m-szene" ><span>Zusammenbau-Ansicht (alle Teile)</span><kbd>2</kbd></button><hr><button class="mi" data-act="persp" ><span>Perspektivisch / Orthografisch</span><kbd>5</kbd></button><button class="mi" data-act="v-vorn" ><span>Vorderansicht</span><kbd>Num 1</kbd></button><button class="mi" data-act="v-seite" ><span>Seitenansicht</span><kbd>Num 3</kbd></button><button class="mi" data-act="v-oben" ><span>Draufsicht</span><kbd>Num 7</kbd></button><button class="mi" data-act="fokus-teil" ><span>Auf Auswahl fokussieren</span><kbd>.</kbd></button><button class="mi" data-act="reset" ><span>Ansicht zurücksetzen</span><kbd>Pos1</kbd></button><hr><button class="mi" data-act="raster" ><span>Boden und Raster ein/aus</span><kbd>G+Umschalt</kbd></button><button class="mi" data-act="achsen" ><span>Achsen-Anzeige ein/aus</span><kbd></kbd></button><hr><button class="mi" data-act="p-links" ><span>Werkzeugleiste ein/aus</span><kbd></kbd></button><button class="mi" data-act="p-rechts" ><span>Seitenleiste ein/aus</span><kbd></kbd></button><button class="mi" data-act="p-fokus" ><span>Fokusmodus</span><kbd>Tab</kbd></button><button class="mi" data-act="vollbild" ><span>Vollbild</span><kbd>F11</kbd></button><hr><button class="mi" data-act="q-perf" ><span>Qualität: Performance</span><kbd></kbd></button><button class="mi" data-act="q-std" ><span>Qualität: Standard</span><kbd></kbd></button><button class="mi" data-act="q-studio" ><span>Qualität: Studioqualität</span><kbd></kbd></button></div></div></nav>
+<nav class="menues"><div class="menue"><button class="mbtn" aria-haspopup="true">Projekt<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="projekte" ><span>Projekte öffnen …</span><kbd></kbd></button><button class="mi" data-act="teilneu" ><span>Neues Teil anlegen</span><kbd></kbd></button><button class="mi" data-act="hase" ><span>Beispielprojekt: Hase Luna</span><kbd></kbd></button><hr><button class="mi" data-act="sichern" ><span>Projekt als Datei sichern</span><kbd></kbd></button><button class="mi" data-act="laden" ><span>Datei laden …</span><kbd></kbd></button><hr><button class="mi" data-act="kopieren" ><span>Anleitung kopieren</span><kbd></kbd></button><button class="mi" data-act="textdatei" ><span>Anleitung als Textdatei</span><kbd></kbd></button></div></div><div class="menue"><button class="mbtn" aria-haspopup="true">Bearbeiten<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="undo" ><span>Rückgängig</span><kbd>Strg Z</kbd></button><button class="mi" data-act="redo" ><span>Wiederholen</span><kbd>Strg Y</kbd></button><hr><button class="mi" data-act="rundeauf" ><span>Runde auftrennen</span><kbd></kbd></button><button class="mi" data-act="teildup" ><span>Teil duplizieren</span><kbd></kbd></button><button class="mi" data-act="neu" ><span>Teil neu anfangen</span><kbd></kbd></button></div></div><div class="menue"><button class="mbtn" aria-haspopup="true">Ansicht<svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="m-haekeln" ><span>Häkelansicht (aktives Teil)</span><kbd>1</kbd></button><button class="mi" data-act="m-szene" ><span>Zusammenbau-Ansicht (alle Teile)</span><kbd>2</kbd></button><hr><button class="mi" data-act="persp" ><span>Perspektivisch / Orthografisch</span><kbd>5</kbd></button><button class="mi" data-act="v-vorn" ><span>Vorderansicht</span><kbd>Num 1</kbd></button><button class="mi" data-act="v-seite" ><span>Seitenansicht</span><kbd>Num 3</kbd></button><button class="mi" data-act="v-oben" ><span>Draufsicht</span><kbd>Num 7</kbd></button><button class="mi" data-act="fokus-teil" ><span>Auf Auswahl fokussieren</span><kbd>.</kbd></button><button class="mi" data-act="reset" ><span>Ansicht zurücksetzen</span><kbd>Pos1</kbd></button><hr><button class="mi" data-act="raum"><span>Studio-Raum / Raster umschalten</span><kbd>6</kbd></button><button class="mi" data-act="cad"><span>Steuerung: CAD / Einfach</span><kbd></kbd></button><button class="mi" data-act="tausch"><span>Leisten links/rechts tauschen</span><kbd></kbd></button><button class="mi" data-act="raster" ><span>Boden und Raster ein/aus</span><kbd>G+Umschalt</kbd></button><button class="mi" data-act="achsen" ><span>Achsen-Anzeige ein/aus</span><kbd></kbd></button><hr><button class="mi" data-act="p-links" ><span>Werkzeugleiste ein/aus</span><kbd></kbd></button><button class="mi" data-act="p-rechts" ><span>Seitenleiste ein/aus</span><kbd></kbd></button><button class="mi" data-act="p-fokus" ><span>Fokusmodus</span><kbd>Tab</kbd></button><button class="mi" data-act="vollbild" ><span>Vollbild</span><kbd>F11</kbd></button><hr><button class="mi" data-act="q-perf" ><span>Qualität: Performance</span><kbd></kbd></button><button class="mi" data-act="q-std" ><span>Qualität: Standard</span><kbd></kbd></button><button class="mi" data-act="q-studio" ><span>Qualität: Studioqualität</span><kbd></kbd></button></div></div></nav>
 <div class="projwahl"><svg class="ic"><use href="#i-folder"/></svg><input id="pName" maxlength="80" aria-label="Projektname"><button id="bProjekte" title="Projekte öffnen" aria-label="Projekte öffnen"><svg class="ic s"><use href="#i-chev"/></svg></button></div>
 <span id="speicherStatus" class="mut"></span>
 <div class="rechtsleiste">
@@ -209,7 +217,7 @@ dialog .reihe{margin-top:14px}.fehler{color:#e58d86;font-size:12.5px;min-height:
 <nav id="rail" aria-label="Werkzeuge">
 <button id="ring" class="rt " title="Magic Ring (R)" ><svg class="ic"><use href="#i-ring"/></svg><span>Magic Ring</span><kbd>R</kbd></button><button id="lmT" class="rt " title="Luftmaschen-Ring (L)" ><svg class="ic"><use href="#i-lm"/></svg><span>Luftmaschen-Ring</span><kbd>L</kbd></button><button id="kettT" class="rt " title="Anschlagkette – Reihen (H)" ><svg class="ic"><use href="#i-reihe"/></svg><span>Anschlagkette (Reihen)</span><kbd>H</kbd></button>
 <i class="trenn"></i>
-<button class="rt werkzeug" title="Feste Masche (F)" data-t="fm"><svg class="ic"><use href="#i-x"/></svg><span>Feste Masche</span><kbd>F</kbd></button><button class="rt werkzeug" title="Zunahme (Z)" data-t="zun"><svg class="ic"><use href="#i-zun"/></svg><span>Zunahme</span><kbd>Z</kbd></button><button class="rt werkzeug" title="Abnahme (A)" data-t="abn"><svg class="ic"><use href="#i-abn"/></svg><span>Abnahme</span><kbd>A</kbd></button><button id="bruT" class="rt " title="Luftmaschen (B)" ><svg class="ic"><use href="#i-bruecke"/></svg><span>Luftmaschen</span><kbd>B</kbd></button>
+<button class="rt werkzeug" title="Feste Masche (F)" data-t="fm"><svg class="ic"><use href="#i-x"/></svg><span>Feste Masche</span><kbd>F</kbd></button><button class="rt werkzeug" title="Zunahme (Z)" data-t="zun"><svg class="ic"><use href="#i-zun"/></svg><span>Zunahme</span><kbd>Z</kbd></button><button class="rt werkzeug" title="Abnahme (A)" data-t="abn"><svg class="ic"><use href="#i-abn"/></svg><span>Abnahme</span><kbd>A</kbd></button><button class="rt werkzeug" title="Kettmasche (M)" data-t="km"><svg class="ic"><use href="#i-km"/></svg><span>Kettmasche</span><kbd>M</kbd></button><button id="bruT" class="rt " title="Luftmaschen (B)" ><svg class="ic"><use href="#i-bruecke"/></svg><span>Luftmaschen</span><kbd>B</kbd></button>
 <i class="trenn"></i>
 <button id="gRail" class="rt garnT" title="Faden wechseln (G)" ><svg class="ic"><use href="#i-wechsel"/></svg><span>Faden wechseln</span><kbd>G</kbd></button><button id="klappe" class="rt " title="Zuklappen (K)" ><svg class="ic"><use href="#i-klapp"/></svg><span>Zuklappen</span><kbd>K</kbd></button><button id="ende" class="rt " title="Abschließen (E)" ><svg class="ic"><use href="#i-ende"/></svg><span>Abschließen</span><kbd>E</kbd></button>
 </nav>
@@ -291,7 +299,7 @@ dialog .reihe{margin-top:14px}.fehler{color:#e58d86;font-size:12.5px;min-height:
 </div>
 <footer id="statusleiste">
 <div class="menue up"><button class="sb" id="sbModus"><svg class="ic s"><use href="#i-cube"/></svg><span id="sbModusT">Häkelansicht</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="m-haekeln" ><span>Häkelansicht (aktives Teil)</span><kbd></kbd></button><button class="mi" data-act="m-szene" ><span>Zusammenbau-Ansicht (alle Teile)</span><kbd></kbd></button></div></div>
-<button class="sb" id="sbRaster"><svg class="ic s"><use href="#i-raster"/></svg><span id="sbRasterT">Raster: 10 mm</span></button>
+<button class="sb" id="sbRaum"><svg class="ic s"><use href="#i-cube"/></svg><span id="sbRaumT">Umgebung: Raster</span></button><button class="sb" id="sbRaster"><svg class="ic s"><use href="#i-raster"/></svg><span id="sbRasterT">Raster: 10 mm</span></button>
 <span class="sbs"></span>
 <span class="sbi" id="sbRunde">Aktuelle Runde: –</span><span class="sbi" id="sbMaschen">Maschen: 0</span><span class="sbi" id="sbWerkz">Werkzeug: –</span><span class="sbi" id="sbTeil">Teil: –</span><span class="sbi" id="sbZoom">Zoom: 100 %</span>
 <div class="menue up"><button class="sb" id="sbPersp"><span id="sbPerspT">Ansicht: Perspektive</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop rechts"><button class="mi" data-act="persp" ><span>Perspektivisch / Orthografisch</span><kbd></kbd></button><button class="mi" data-act="v-vorn" ><span>Vorderansicht</span><kbd></kbd></button><button class="mi" data-act="v-seite" ><span>Seitenansicht</span><kbd></kbd></button><button class="mi" data-act="v-oben" ><span>Draufsicht</span><kbd></kbd></button></div></div>
@@ -365,7 +373,7 @@ let log=[],werkzeug="fm",farbe=8,S,foldY=0;
 const farbHex=c=>typeof c==="string"?c:(FARBEN[c]||FARBEN[8])[1];
 const farbName=c=>typeof c==="string"?"Eigene Farbe "+c.toUpperCase():(FARBEN[c]||FARBEN[8])[0];
 const farbeOk=c=>(Number.isInteger(c)&&c>=0&&c<FARBEN.length)||(typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c));
-const MASCHE=["fm","zun","abn"],ERLAUBT=new Set(["ring","lm","kette","lmb","zu","ende","fold",...MASCHE]);
+const MASCHE=["fm","zun","abn","km"],ERLAUBT=new Set(["ring","lm","kette","lmb","zu","ende","fold",...MASCHE]);
 const kettN=n=>Math.max(3,Math.min(80,Math.round(+n)||12));
 const lmN=n=>Math.max(4,Math.min(60,Math.round(+n)||12));
 // Nur bekannte Schritte werden übernommen (auch beim Laden fremder Dateien)
@@ -383,7 +391,8 @@ function berechne(l=log){
     if(e.t==="ende"){if(s.zu)s.fertig=true;continue}
     if(s.fertig)continue;
     if(e.t==="fold"){ // Zuklappen: Rand paarweise durch beide Lagen schließen
-      if(!s.reihen&&s.zu&&!s.fold&&s.pos===0&&s.akt.eltern>=4&&s.akt.eltern%2===0){s.fold=true;s.akt={st:[],eltern:s.akt.eltern/2,zuh:true}}
+      if(s.reihen){if(s.zu&&!s.fold&&s.pos===0&&s.runden.length>=2&&s.runden.length%2===0){s.fold=true;s.akt={st:[],eltern:s.runden[s.runden.length-1].st.length,zuh:true}}}
+      else if(s.zu&&!s.fold&&s.pos===0&&s.akt.eltern>=4&&s.akt.eltern%2===0){s.fold=true;s.akt={st:[],eltern:s.akt.eltern/2,zuh:true}}
       continue;
     }
     if(e.t==="lmb"){ // Luftmaschen-Brücke quer über die Öffnung (verändert die Maschenzahl nicht)
@@ -416,7 +425,7 @@ const geht=t=>{
   return t!=="abn"||S.akt.eltern-S.pos>=2;
 };
 const darfBruecke=()=>S.ring&&!S.reihen&&S.zu&&!S.fold&&!S.fertig&&S.akt.eltern>=4;
-const darfKlappen=()=>S.zu&&!S.reihen&&!S.fertig&&!S.fold&&S.pos===0&&S.akt.eltern>=4&&S.akt.eltern%2===0;
+const darfKlappen=()=>S.reihen?(S.zu&&!S.fertig&&!S.fold&&S.pos===0&&S.runden.length>=2&&S.runden.length%2===0):S.zu&&!S.fertig&&!S.fold&&S.pos===0&&S.akt.eltern>=4&&S.akt.eltern%2===0;
 
 /* ============ Rückgängig / Wiederholen ============ */
 let zurueck=[],vor=[];
@@ -449,6 +458,9 @@ function form(){
     return Math.max(r.st.length,Math.round(r.eltern*r.st.length/S.pos));
   });
   const radius=anzahl.map(n=>n*W/(2*Math.PI));
+  if(!S.reihen&&radius.length>=4)for(let pass=0;pass<2;pass++){ // Profil runden: Wolle spannt sich, Kanten (Scheibe -> Wand) werden zur Kugel/Wölbung
+    const r0=radius.slice();for(let i=1;i<radius.length-1;i++)radius[i]=r0[i]*.5+(r0[i-1]+r0[i+1])*.25;
+  }
   const steil=radius.map((r,i)=>(r-(i?radius[i-1]:0))/H);
   const th=steil.map(v=>Math.asin(Math.max(-1,Math.min(1,v))));
   let y=0;const ys=[],ts=[];
@@ -459,12 +471,12 @@ function form(){
   const neu=[];
   if(S.reihen)rs.forEach((r,i)=>r.st.forEach((m,k)=>{ // flache Reihen: hin und zurück
     const a=r===S.akt?Math.max(r.eltern,r.st.length):anzahl[i],x=(k+.5-a/2)*W*(i%2?-1:1);
-    neu.push({id:i+":"+k,p:[x,(i+.5)*H,0],phi:Math.PI/2,th:0,c:m.c,breite:W,start:k===0,aktuell:r===S.akt||i===rs.length-1,klapp:false});
+    neu.push({id:i+":"+k,p:[x,(i+.5)*H,0],phi:Math.PI/2,th:0,c:m.c,km:m.op==="km",breite:W,start:k===0,aktuell:r===S.akt||i===rs.length-1,klapp:i>=rs.length/2});
   }));
   else rs.forEach((r,i)=>r.st.forEach((m,k)=>{
     const phi=2*Math.PI*(k+.5)/anzahl[i],rad=Math.max(.25,radius[i]-(radius[i]-(i?radius[i-1]:0))/2);
     const welle=Math.abs(steil[i])>1.15?Math.sin(phi*6)*Math.min(1.2,Math.abs(steil[i])-1):0;
-    neu.push({id:i+":"+k,p:[rad*Math.cos(phi),ys[i]+welle,rad*Math.sin(phi)],phi,th:ts[i],c:m.c,
+    neu.push({id:i+":"+k,p:[rad*Math.cos(phi),ys[i]+welle,rad*Math.sin(phi)],phi,th:ts[i],c:m.c,km:m.op==="km",
       breite:2*Math.PI*rad/anzahl[i],start:k===0,aktuell:r===S.akt||i===rs.length-1,klapp:Math.sin(phi)<-1e-3});
   }));
   // Schließmaschen am Rand der gefalteten Halbscheibe
@@ -479,12 +491,12 @@ function form(){
       bruecken.push({id:ri+":"+bi+":"+b.von+":"+b.k+":"+b.n+":"+farbHex(b.c),a:pt(b.von),b:pt((b.von+b.k)%N),n:b.n,c:b.c});
     });
   });
-  foldModus=scheibe(rs)?"falten":"druecken";
+  foldModus=S.reihen||scheibe(rs)?"falten":"druecken";if(S.reihen)foldY=rs.length*H/2;
   const dr=foldModus==="druecken";
-  const schlussPos=(k,cnt)=>dr?[Math.PI*R/2-(k+.5)*Math.PI*R/cnt,oben,0]:[R*Math.cos(Math.PI*(k+.5)/cnt),oben,R*Math.sin(Math.PI*(k+.5)/cnt)];
+  const schlussPos=(k,cnt)=>S.reihen?[(k+.5-cnt/2)*W,0,0]:dr?[Math.PI*R/2-(k+.5)*Math.PI*R/cnt,oben,0]:[R*Math.cos(Math.PI*(k+.5)/cnt),oben,R*Math.sin(Math.PI*(k+.5)/cnt)];
   if(schluss&&L>=0)schluss.st.forEach((m,k)=>{
     const cnt=schluss.eltern,phi=Math.PI*(k+.5)/cnt;
-    neu.push({id:"z:"+k,p:schlussPos(k,cnt),phi:dr?Math.PI/2:phi,th:dr?0:ts[L],c:m.c,breite:Math.PI*R/cnt,start:false,aktuell:false,klapp:false});
+    neu.push({id:"z:"+k,p:schlussPos(k,cnt),phi:dr||S.reihen?Math.PI/2:phi,th:dr||S.reihen?0:ts[L],c:m.c,breite:S.reihen?W:Math.PI*R/cnt,start:false,aktuell:false,klapp:false});
   });
   maschen=neu;
   ziel=null;
@@ -503,7 +515,7 @@ function form(){
     }
   }
   // Ausschnitt für die Kamera (gefaltet: hintere Hälfte nach vorne spiegeln)
-  const zeig=(p,phi)=>!S.fold?p:dr?plattPos(p,phi,1):p[2]<0?[p[0],2*foldY-p[1],-p[2]]:p;
+  const zeig=(p,phi)=>!S.fold||S.reihen?p:dr?plattPos(p,phi,1):p[2]<0?[p[0],2*foldY-p[1],-p[2]]:p;
   const alle=maschen.map(m=>m.id[0]==="z"?m.p:zeig(m.p,m.phi)).concat(ziel?[ziel]:[]);
   if(alle.length){
     const lo=[0,1,2].map(a=>Math.min(...alle.map(p=>p[a]))),hi=[0,1,2].map(a=>Math.max(...alle.map(p=>p[a])));
@@ -533,14 +545,27 @@ const sonne=new THREE.DirectionalLight(0xfff0dc,.62);szene.add(sonne,sonne.targe
 sonne.shadow.camera.near=.5;sonne.shadow.camera.far=120;sonne.shadow.bias=-.0006;sonne.shadow.normalBias=.04;
 const fuell=new THREE.DirectionalLight(0xc9d8ff,.18);szene.add(fuell,fuell.target);
 szene.add(kamera);
+// Studio-Raum: Boden, dunkle Wände, Lichtkegel auf das Häkelstück (der Raum steht fest, nur die Figur dreht sich)
+const raumGr=new THREE.Group();raumGr.visible=false;szene.add(raumGr);
+const wandMat=new THREE.MeshStandardMaterial({color:0x1d1c1b,roughness:.95,metalness:0});
+const bodenMat=new THREE.MeshStandardMaterial({color:0x2a2724,roughness:.85,metalness:0});
+const raumBoden=new THREE.Mesh(new THREE.PlaneGeometry(1,1),bodenMat);raumBoden.rotation.x=-Math.PI/2;raumBoden.receiveShadow=true;
+const wandH=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wandMat),wandL=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wandMat),wandR=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wandMat);
+wandL.rotation.y=Math.PI/2;wandR.rotation.y=-Math.PI/2;
+const leiste=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x1f1e1c,roughness:.7}));
+[wandH,wandL,wandR].forEach(w=>{w.receiveShadow=true});
+raumGr.add(raumBoden,wandH,wandL,wandR,leiste);
+const spot=new THREE.SpotLight(0xfff1dc,0,0,.55,.85,1.2);spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.bias=-.0004;spot.shadow.normalBias=.03;szene.add(spot,spot.target);
+const spot2=new THREE.PointLight(0xffd9b0,0,0,1.6);szene.add(spot2);
+let mYaw=-.5,mPitch=.0;
 // Boden: Kontaktschatten + Raster
-const bodenGr=new THREE.Group();szene.add(bodenGr);
+const bodenGr=new THREE.Group();szene.add(bodenGr);function raumSetzen(an){ANSICHT.raum=an;raumGr.visible=an;hemi.intensity=an?.16:.7;sonne.intensity=an?.12:.62;fuell.intensity=an?.05:.18;spot.intensity=an?1.5:0;spot2.intensity=an?.18:0;schattenBoden.visible=!an;rasterG.visible=!an;if(!an){mYaw=-.5;mPitch=0}}
 const schattenBoden=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShadowMaterial({opacity:.38}));
 schattenBoden.rotation.x=-Math.PI/2;schattenBoden.receiveShadow=true;bodenGr.add(schattenBoden);
 const rasterG=new THREE.GridHelper(120,120,0x8a8578,0x58554e);rasterG.material.transparent=true;rasterG.material.opacity=.5;rasterG.position.y=.002;bodenGr.add(rasterG);
 const achsenLinie=(c,x,z)=>{const g=new THREE.BufferGeometry().setFromPoints([V(0,.01,0),V(x*60,.01,z*60)]);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.6}));bodenGr.add(l)};
 achsenLinie(0xc4673f,1,0);achsenLinie(0x6f8f5a,0,1);
-const ANSICHT={ortho:false,boden:true,achsen:true,quali:"std",panX:0,panY:0,rasterMM:10};
+const ANSICHT={raum:false,cad:true,ortho:false,boden:true,achsen:true,quali:"std",panX:0,panY:0,rasterMM:10};
 function qualitaet(q){
   ANSICHT.quali=q;
   const dpr=devicePixelRatio||1;
@@ -548,13 +573,14 @@ function qualitaet(q){
   renderer.shadowMap.enabled=q!=="perf";renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const sm=q==="studio"?2048:1024;sonne.castShadow=q!=="perf";
   if(sonne.shadow.mapSize.x!==sm){sonne.shadow.mapSize.set(sm,sm);if(sonne.shadow.map){sonne.shadow.map.dispose();sonne.shadow.map=null}}
+  spot.castShadow=q!=="perf";spot.shadow.mapSize.set(sm,sm);if(spot.shadow.map){spot.shadow.map.dispose();spot.shadow.map=null}
   wolle.needsUpdate=true;schattenBoden.material.needsUpdate=true;
-  if(typeof netz!=="undefined"){netz.castShadow=q!=="perf";netz.receiveShadow=q==="studio"}
+  if(typeof netz!=="undefined"){netz.castShadow=q!=="perf";netz.receiveShadow=q!=="perf"}
   cv.dataset.q=q;
 }
 
 // Garn-Texturen (prozedural): dreifach gedrehter Zwirn mit Fasern -> Farbe + Normal-Map
-const TS=256,TK=1;
+const TS=512,TK=1;
 function garnTexturen(){
   const N=TS,h=new Float32Array(N*N);let sd=20261;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const rau=new Float32Array(N*N);for(let i=0;i<N*N;i++)rau[i]=rnd();
@@ -583,7 +609,7 @@ function garnTexturen(){
 const garnTex=garnTexturen(),zwirn=garnTex.farbe;
 // Garn-Material: Normal-Map + weicher Flaum-Rand (Fasern streuen Licht an den Kanten)
 function garnMaterial(extra={}){
-  const m=new THREE.MeshStandardMaterial(Object.assign({map:garnTex.farbe,normalMap:garnTex.normal,normalScale:new THREE.Vector2(1.15,1.15),roughness:.93,metalness:0},extra));
+  const m=new THREE.MeshPhysicalMaterial(Object.assign({map:garnTex.farbe,normalMap:garnTex.normal,bumpMap:garnTex.normal,bumpScale:.6,normalScale:new THREE.Vector2(1.5,1.5),roughness:.96,metalness:0,sheen:new THREE.Color(.55,.5,.45)},extra));
   m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\n float flaum=pow(1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0),2.2); gl_FragColor.rgb+=flaum*0.2*gl_FragColor.rgb+flaum*0.035;")};
   return m;
 }
@@ -635,12 +661,12 @@ function maschenForm(kreuz){
   if(schenkel)teile.splice(0,2,...schenkel);
   const basis=verbinde(teile),p=basis.attributes.position,n=basis.attributes.normal,pos=[],nor=[],uv=[];
   let z=7;const zufall=()=>(z=(z*16807)%2147483647)/2147483647;
-  for(let h=0;h<70;h++){ // abstehende Wollfusseln
+  for(let h=0;h<230;h++){ // abstehende Wollfusseln
     let i;do{i=Math.floor(zufall()*p.count)}while(n.getZ(i)<0);
     const a=V(p.getX(i),p.getY(i),p.getZ(i)),nn=V(n.getX(i),n.getY(i),n.getZ(i));
     const q=V(zufall()-.5,zufall()-.5,zufall()-.5).normalize();
-    const ende=a.clone().addScaledVector(nn,.05+zufall()*.05).addScaledVector(q,.07);
-    const quer=V().crossVectors(nn,q).normalize().multiplyScalar(.007);
+    const ende=a.clone().addScaledVector(nn,.04+zufall()*.09).addScaledVector(q,.09);
+    const quer=V().crossVectors(nn,q).normalize().multiplyScalar(.0045);
     for(const v of[a.clone().add(quer),a.clone().sub(quer),ende]){pos.push(v.x,v.y,v.z);nor.push(nn.x,nn.y,nn.z);uv.push(.2,.2)}
   }
   const f=new THREE.BufferGeometry();
@@ -656,7 +682,7 @@ netz.setColorAt(0,new THREE.Color(1,1,1));netz.count=0;
 const rand=new THREE.InstancedMesh(verbinde([
   faden([[-.62,.4,-.02],[-.2,.62,.12],[.3,.6,.1],[.6,.44,-.04]],.14,12),
   faden([[-.6,.46,-.16],[-.2,.72,-.1],[.3,.74,-.12],[.62,.5,-.18]],.13,12)]),wolle,MAX);
-rand.frustumCulled=false;rand.setColorAt(0,new THREE.Color(1,1,1));rand.count=0;const werk=new THREE.Group();szene.add(werk);werk.add(rand,netz);
+rand.frustumCulled=false;rand.setColorAt(0,new THREE.Color(1,1,1));rand.count=0;const dreher=new THREE.Group();szene.add(dreher);const werk=new THREE.Group();dreher.add(werk);werk.add(rand,netz);
 // Luftmaschen-Brücken (Kette quer über die Öffnung)
 const bruGruppe=new THREE.Group();werk.add(bruGruppe);let bruKey="";
 function bruAufbau(){
@@ -740,8 +766,11 @@ function bild(zeit){
   if(cv.width!==Math.floor(w*d)||cv.height!==Math.floor(h*d)){renderer.setSize(w,h,false);kamera.aspect=w/h;kamera.updateProjectionMatrix()}
   // flache Scheibe: schöne Seite oben; sobald eine Wand entsteht, liegt es als Schälchen da
   const hoehe=maschen.reduce((m,a)=>Math.max(m,a.p[1]),0),wende=(S.reihen?(gewendet===true):(gewendet??hoehe<1.7))?Math.PI:0;
-  werk.rotation.x+=(wende-werk.rotation.x)*.1;foldF+=((S.fold?1:0)-foldF)*.07;werk.updateMatrixWorld();
-  if(!szenenModus)zentrum.lerp(werk.localToWorld(W3(mitte)),.12);else zentrum.lerp(szenenMitte,.12);
+  werk.rotation.x+=(wende-werk.rotation.x)*.1;foldF+=((S.fold?1:0)-foldF)*.07;
+  dreher.quaternion.identity();dreher.position.set(0,0,0);dreher.updateMatrixWorld(true);
+  const c0=szenenModus?szenenMitte.clone():werk.localToWorld(W3(mitte)),by0=szenenModus?szenenBoden:werkBodenY();
+  if(ANSICHT.raum){const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(mPitch,mYaw,0,"YXZ"));dreher.quaternion.copy(q);dreher.position.copy(c0).sub(c0.clone().applyQuaternion(q));dreher.updateMatrixWorld(true);sicht=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.3,0,0,"YXZ"));ANSICHT.panX=ANSICHT.panY=0}
+  zentrum.lerp(c0,.12);
   const gr=szenenModus?szenenGroesse:groesse;
   const soll=(gr+.6)/Math.sin(15*Math.PI/180)/Math.min(1,kamera.aspect)/zoom;
   abstand+=(soll-abstand)*.12;
@@ -752,8 +781,18 @@ function bild(zeit){
   const aktK=ANSICHT.ortho?orthoK:kamera;
   if(ANSICHT.ortho){const hh=abstand*Math.tan(15*Math.PI/180),ww=hh*kamera.aspect;orthoK.left=-ww;orthoK.right=ww;orthoK.top=hh;orthoK.bottom=-hh;orthoK.near=-400;orthoK.far=400;orthoK.updateProjectionMatrix();orthoK.quaternion.copy(sicht);orthoK.position.copy(kamera.position)}
   // Boden unter dem Modell, Lichter folgen
-  const bodenY=(szenenModus?szenenBoden:werkBodenY())+0;bodenGr.position.y+=(bodenY-bodenGr.position.y)*.15;bodenGr.position.x=Math.round(zentrum.x);bodenGr.position.z=Math.round(zentrum.z);
-  bodenGr.visible=ANSICHT.boden;
+  const bodenY=by0;bodenGr.position.y+=(bodenY-bodenGr.position.y)*.15;bodenGr.position.x=Math.round(zentrum.x);bodenGr.position.z=Math.round(zentrum.z);
+  bodenGr.visible=ANSICHT.boden&&!ANSICHT.raum;
+  if(ANSICHT.raum){
+    const g=Math.max(5,gr),rz=g*2.4+4,rx=g*3.6+6,rh=g*3+6;
+    raumGr.position.set(zentrum.x,bodenGr.position.y,zentrum.z);
+    raumBoden.scale.set(rx*2,rz*2.4,1);raumBoden.position.set(0,0,0);
+    wandH.scale.set(rx*2,rh,1);wandH.position.set(0,rh/2,-rz);
+    wandL.scale.set(rz*2.4,rh,1);wandL.position.set(-rx,rh/2,0);wandR.scale.set(rz*2.4,rh,1);wandR.position.set(rx,rh/2,0);
+    leiste.scale.set(rx*2,.5,.3);leiste.position.set(0,.25,-rz+.15);
+    spot.position.set(zentrum.x-g*.6,bodenGr.position.y+g*3.6+3,zentrum.z+g*1.4+2);spot.target.position.copy(zentrum);spot.distance=0;spot.shadow.camera.far=g*10+30;spot.angle=Math.min(.9,.35+.9/Math.max(1,g/4));
+    spot2.position.set(zentrum.x+g*1.6,bodenGr.position.y+g*1.1+1,zentrum.z+g*2+2);
+  }
   sonne.position.copy(zentrum).add(V(-7,12,8));sonne.target.position.copy(zentrum);
   const sc=Math.max(6,gr*1.7);sonne.shadow.camera.left=-sc;sonne.shadow.camera.right=sc;sonne.shadow.camera.top=sc;sonne.shadow.camera.bottom=-sc;sonne.shadow.camera.updateProjectionMatrix();
   fuell.position.copy(zentrum).add(V(9,3,-6));fuell.target.position.copy(zentrum);
@@ -771,12 +810,12 @@ function bild(zeit){
     if(foldModus==="falten"&&foldF>.002&&m.klapp){ // Zuklappen: die hintere Hälfte klappt über die vordere
       const t2=-foldF*Math.PI,cs=Math.cos(t2),sn=Math.sin(t2),rv=v=>V(v.x,v.y*cs-v.z*sn,v.y*sn+v.z*cs);
       hoch=rv(hoch);raus=rv(raus);const dy=ppos.y-foldY;
-      ppos=V(ppos.x,foldY+dy*cs-ppos.z*sn-.9*foldF,dy*sn+ppos.z*cs);
-    }
+      ppos=S.reihen?V(ppos.x,foldY+dy*cs-ppos.z*sn,dy*sn+ppos.z*cs-TDICK*foldF):V(ppos.x,foldY+dy*cs-ppos.z*sn-.9*foldF,dy*sn+ppos.z*cs);
+    }else if(S.reihen&&foldF>.002&&m.id[0]!=="z")ppos=V(ppos.x,ppos.y,ppos.z+TDICK*foldF);
     const quer=V().crossVectors(hoch,raus);
     mx.makeBasis(quer,hoch,raus);dummy.quaternion.setFromRotationMatrix(mx);
     dummy.position.copy(ppos);
-    dummy.scale.set(Math.max(.8,Math.min(1.4,m.breite))*1.04*a.s,H*1.08*a.s,a.s);
+    dummy.scale.set(Math.max(.8,Math.min(1.4,m.breite))*1.04*a.s,H*1.08*a.s*(m.km?.55:1),a.s*(m.km?.8:1));
     dummy.updateMatrix();netz.setMatrixAt(i,dummy.matrix);
     netz.setColorAt(i,farbObj.set(farbHex(m.c)).multiplyScalar(.93+.14*rausch(m.id)));
     const[rd,nr]=m.id.split(":").map(Number);
@@ -812,7 +851,7 @@ function bild(zeit){
 
 
 /* ============ Anleitung ============ */
-const NAME={fm:"fM",zun:"Zun",abn:"Abn"};
+const NAME={fm:"fM",zun:"Zun",abn:"Abn",km:"Km"};
 function kurz(ops){
   const gr=a=>{const r=[];for(const o of a){const l=r[r.length-1];l&&l[0]===o?l[1]++:r.push([o,1])}return r.map(([o,n])=>n+" "+NAME[o]).join(", ")};
   const t=ops.map(o=>o.t);
@@ -856,7 +895,7 @@ function zeilen(s){
   }
   return z;
 }
-const KOPFTEXT="Lm = Luftmasche, fM = feste Masche, Zun = 2 fM in eine Masche, Abn = 2 fM zusammen häkeln\nIn Spiralrunden häkeln, Rundenanfang markieren. Teile mit Anschlagkette: in Reihen häkeln, am Reihenende 1 Wende-Lm, wenden.\n";
+const KOPFTEXT="Lm = Luftmasche, Km = Kettmasche, fM = feste Masche, Zun = 2 fM in eine Masche, Abn = 2 fM zusammen häkeln\nIn Spiralrunden häkeln, Rundenanfang markieren. Teile mit Anschlagkette: in Reihen häkeln, am Reihenende 1 Wende-Lm, wenden.\n";
 const teilTitel=(p,i)=>"Teil "+(i+1)+": "+p.name;
 function randAnzahl(p){
   const s=berechne(p.log),r=s.runden.filter(x=>!x.zuh);
@@ -1296,7 +1335,7 @@ function neuZeichnen(speichern=true){
   $("start").hidden=S.ring;$("werkbank").hidden=!S.ring;
   document.querySelectorAll(".werkzeug").forEach(b=>{b.disabled=!geht(b.dataset.t);b.setAttribute("aria-pressed",b.dataset.t===werkzeug)});
   document.querySelectorAll(".garn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==String(farbe)));
-  $("garnName").textContent=farbName(farbe);$("garnKName").textContent=farbName(farbe);$("garnKn").style.background=farbHex(farbe);document.documentElement.style.setProperty("--garn",farbHex(farbe));const WH={fm:["Feste Masche","1 feste Masche in den nächsten Einstich"],zun:["Zunahme","2 feste Maschen in einen Einstich"],abn:["Abnahme","2 Einstiche zusammen abmaschen"]}[werkzeug]||["",""];$("optName").textContent=WH[0];$("optHint").textContent=WH[1];$("garnPunkt").style.background=farbHex(farbe);
+  $("garnName").textContent=farbName(farbe);$("garnKName").textContent=farbName(farbe);$("garnKn").style.background=farbHex(farbe);document.documentElement.style.setProperty("--garn",farbHex(farbe));const WH={km:["Kettmasche","1 Kettmasche in den nächsten Einstich (flach, zählt als Masche – schließt nichts ab)"],fm:["Feste Masche","1 feste Masche in den nächsten Einstich"],zun:["Zunahme","2 feste Maschen in einen Einstich"],abn:["Abnahme","2 Einstiche zusammen abmaschen"]}[werkzeug]||["",""];$("optName").textContent=WH[0];$("optHint").textContent=WH[1];$("garnPunkt").style.background=farbHex(farbe);
   const frisch=S.zu&&!S.fertig&&!S.fold&&S.pos===0,n=S.zu?S.akt.eltern:0;
   $("zu").hidden=S.zu;$("zu").disabled=!S.ring||S.akt.st.length<3;
   $("rest").hidden=!S.zu;$("rest").disabled=!geht("fm");
@@ -1313,7 +1352,7 @@ function neuZeichnen(speichern=true){
     if(S.zu&&!S.fertig&&!S.fold)chips.push("noch "+(S.akt.eltern-S.pos)+" Einstiche");
   }
   $("status").textContent="";chips.forEach(c=>{const s=document.createElement("span");s.textContent=c;$("status").append(s)});
-  $("hinweis").textContent=!S.ring?"Lege zuerst deinen Magic Ring ✨":S.geschlossen?"Zugehäkelt! Fadenende vernähen 🎀":S.fertig?"Fertig! Dein Stück ist abgeschlossen 🎀":S.fold?"Zuklappen: fM durch beide Lagen – gelber Punkt":!S.zu?(S.akt.st.length<6?"Häkle 6 feste Maschen in den Ring":"Jetzt „Ring zuziehen“"):"Gelben Punkt antippen · ziehen zum Drehen";
+  $("hinweis").textContent=!S.ring?"Lege zuerst deinen Magic Ring ✨":S.geschlossen?"Zugehäkelt! Fadenende vernähen 🎀":S.fertig?"Fertig! Dein Stück ist abgeschlossen 🎀":S.fold?"Zuklappen: fM durch beide Lagen – gelber Punkt":!S.zu?(S.akt.st.length<6?"Häkle 6 feste Maschen in den Ring":"Jetzt „Ring zuziehen“"):(ANSICHT.cad?"Mausrad: Zoom · Mitte ziehen: Drehen · Rechts/Shift+Mitte: Verschieben · Linksklick auf gelben Punkt: häkeln":"Gelben Punkt antippen · ziehen zum Drehen");
   const li=zeilen(S).map(t=>{const e=document.createElement("li");e.textContent=t;if(t.includes("offen"))e.className="aktiv";return e});
   $("anleitung").replaceChildren(...li);
   if(!li.length){const e=document.createElement("li");e.textContent="Noch leer. Deine Schritte erscheinen hier.";$("anleitung").append(e)}
@@ -1414,7 +1453,7 @@ addEventListener("keydown",e=>{
   if(k==="f")klick(document.querySelector('.werkzeug[data-t="fm"]'));
   else if(k==="z")klick(document.querySelector('.werkzeug[data-t="zun"]'));
   else if(k==="a")klick(document.querySelector('.werkzeug[data-t="abn"]'));
-  else if(k==="r")klick($("ring"));
+  else if(k==="r")klick($("ring"));else if(k==="m")klick(document.querySelector('.werkzeug[data-t="km"]'));
   else if(k==="l")klick($("lmT"));else if(k==="h")klick($("kettT"));
   else if(k==="b")klick($("bruT"));
   else if(k==="g"){garnPop($("garnPop").hidden);e.preventDefault()}
@@ -1424,17 +1463,32 @@ addEventListener("keydown",e=>{
 });
 // Dreh-Steuerung
 const finger=new Map();let weit=0;
-let panModus=false;
+let navModus="orbit";
 cv.oncontextmenu=e=>{e.preventDefault();if(weit<6)kontextMenue(e)};
-cv.onpointerdown=e=>{hideMenus();cv.setPointerCapture(e.pointerId);if(!finger.size){weit=0;panModus=e.button===1||e.button===2||e.shiftKey}finger.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointerdown=e=>{hideMenus();if(e.button===1)e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(!finger.size){weit=0;
+    if(e.pointerType==="mouse"&&ANSICHT.cad){ // wie in CAD/3D-Programmen: Mitte = Drehen, Shift+Mitte oder Rechts = Verschieben, Strg+Mitte = Zoomen, Alt+Links = Drehen
+      if(e.button===1)navModus=e.shiftKey?"pan":e.ctrlKey?"zoom":"orbit";
+      else if(e.button===2)navModus="pan";
+      else navModus=e.altKey?(e.shiftKey?"pan":"orbit"):"werkzeug";
+    }else navModus=(e.button===1||e.button===2||e.shiftKey)?"pan":"orbit";
+  }
+  finger.set(e.pointerId,[e.clientX,e.clientY])};
+function umlauf(dx,dy){
+  if(ANSICHT.raum){mYaw+=dx*.008;mPitch=Math.max(-1.3,Math.min(1.3,mPitch+dy*.008));return}
+  const alt=sicht.clone();sicht.premultiply(achse(0,1,0,-dx*.008)).multiply(achse(1,0,0,-dy*.008)).normalize();
+  if(Math.abs(V(0,0,-1).applyQuaternion(sicht).y)>.985)sicht.copy(alt);
+}
 cv.onpointermove=e=>{
   const a=finger.get(e.pointerId);if(!a)return;
   const dx=e.clientX-a[0],dy=e.clientY-a[1],vorher=[...finger.values()];
   finger.set(e.pointerId,[e.clientX,e.clientY]);weit+=Math.abs(dx)+Math.abs(dy);
   if(finger.size===2){const ab=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);zoom=Math.max(.25,Math.min(6,zoom*ab([...finger.values()])/(ab(vorher)||1)));weit+=99;
     const dreh=v=>Math.atan2(v[1][1]-v[0][1],v[1][0]-v[0][0]);sicht.multiply(achse(0,0,1,dreh([...finger.values()])-dreh(vorher)))}
-  else if(panModus){const f=2*Math.tan(15*Math.PI/180)/Math.max(1,cv.clientHeight);ANSICHT.panX-=dx*f;ANSICHT.panY+=dy*f}
-  else sicht.multiply(achse(0,1,0,-dx*.01)).multiply(achse(1,0,0,-dy*.01)).normalize();
+  else if(navModus==="werkzeug"){}
+  else if(navModus==="zoom"){zoom=Math.max(.25,Math.min(6,zoom*(1-dy*.01)))}
+  else if(navModus==="pan"){const f=2*Math.tan(15*Math.PI/180)/Math.max(1,cv.clientHeight);ANSICHT.panX-=dx*f;ANSICHT.panY+=dy*f}
+  else umlauf(dx,dy);
 };
 cv.onpointerup=e=>{
   finger.delete(e.pointerId);
@@ -1446,13 +1500,13 @@ cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(6,zoom*(e.deltaY<0?
 
 /* ============ Studio-Oberfläche ============ */
 const LAYOUT_KEY="maschenzauber-layout-v1";
-let layout={lw:250,rw:330,linksZu:false,rechtsZu:false,quali:"std",boden:true,achsen:true,ortho:false,zu:[]};
+let layout={tausch:true,raum:false,cad:true,lw:250,rw:330,linksZu:false,rechtsZu:false,quali:"std",boden:true,achsen:true,ortho:false,zu:[]};
 try{Object.assign(layout,JSON.parse(localStorage.getItem(LAYOUT_KEY))||{})}catch(e){}
 const layoutSichern=()=>{try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(layout))}catch(e){}};
 const root=document.documentElement,B=document.body;
 function layoutAnwenden(){
   root.style.setProperty("--lw",layout.lw+"px");root.style.setProperty("--rw",layout.rw+"px");
-  B.classList.toggle("links-zu",layout.linksZu);B.classList.toggle("rechts-zu",layout.rechtsZu);
+  B.classList.toggle("tausch",layout.tausch);B.classList.toggle("links-zu",layout.linksZu);B.classList.toggle("rechts-zu",layout.rechtsZu);
   if(layout.linksZu)root.style.setProperty("--lw","62px");
 }
 function hideMenus(){document.querySelectorAll(".menue.offen").forEach(m=>m.classList.remove("offen"));const k=$("kontext");if(k)k.hidden=true}
@@ -1461,6 +1515,7 @@ function linksUm(){layout.linksZu=!layout.linksZu;layoutAnwenden();layoutSichern
 function rechtsUm(){layout.rechtsZu=!layout.rechtsZu;layoutAnwenden();layoutSichern()}
 function vollbild(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}
 function qualiSetzen(q){layout.quali=q;qualitaet(q);layoutSichern();$("sbQT").textContent="Qualität: "+({perf:"Performance",std:"Standard",studio:"Studioqualität"})[q]}
+function raumUm(v){const an=v===undefined?!ANSICHT.raum:v;raumSetzen(an);layout.raum=an;layoutSichern()}
 function orthoUm(v){ANSICHT.ortho=v===undefined?!ANSICHT.ortho:v;layout.ortho=ANSICHT.ortho;layoutSichern()}
 function fokusAufAuswahl(){ANSICHT.panX=ANSICHT.panY=0;zoom=1}
 function pngExport(){renderer.render(szene,ANSICHT.ortho?orthoK:kamera);const a=document.createElement("a");a.download=(projekt.name||"maschenzauber").replace(/[^\w\- äöüÄÖÜß]/g,"_")+".png";a.href=cv.toDataURL("image/png");a.click()}
@@ -1472,7 +1527,7 @@ const AKT={
   persp:()=>orthoUm(),"v-vorn":()=>ansichtSetzen(V(0,0,1)),"v-seite":()=>ansichtSetzen(V(1,0,0)),"v-oben":()=>ansichtSetzen(V(0,1,0)),
   "fokus-teil":fokusAufAuswahl,reset:()=>ansichtZurueck(),
   raster:()=>{ANSICHT.boden=!ANSICHT.boden;layout.boden=ANSICHT.boden;layoutSichern()},achsen:()=>{ANSICHT.achsen=!ANSICHT.achsen;layout.achsen=ANSICHT.achsen;$("gizmo").hidden=!ANSICHT.achsen;layoutSichern()},
-  "p-links":linksUm,"p-rechts":rechtsUm,"p-fokus":fokusModus,vollbild,
+  "p-links":linksUm,"p-rechts":rechtsUm,"p-fokus":fokusModus,vollbild,raum:()=>raumUm(),cad:()=>{ANSICHT.cad=!ANSICHT.cad;layout.cad=ANSICHT.cad;layoutSichern();meldung(ANSICHT.cad?"Steuerung: CAD (Mitte drehen, Rechts verschieben)":"Steuerung: Einfach (Links drehen)")},tausch:()=>{layout.tausch=!layout.tausch;layoutAnwenden();layoutSichern()},
   "q-perf":()=>qualiSetzen("perf"),"q-std":()=>qualiSetzen("std"),"q-studio":()=>qualiSetzen("studio"),png:pngExport
 };
 function modusSetzen(s){if(typeof szeneAn==="function")szeneAn(s);else meldung("Zusammenbau-Ansicht folgt")}
@@ -1487,7 +1542,7 @@ addEventListener("pointerdown",e=>{if(!e.target.closest(".menue,#kontext"))hideM
 $("mUndo").onclick=()=>$("undo").click();$("mRedo").onclick=()=>$("redo").click();
 $("bSpeichern").onclick=speichernKlick;$("bVoll").onclick=vollbild;
 $("linksZu").onclick=linksUm;
-$("sbRaster").onclick=AKT.raster;
+$("sbRaster").onclick=AKT.raster;$("sbRaum").onclick=()=>raumUm();
 // Seitenleisten-Aktionen
 $("rAuf").onclick=()=>$("rundezurueck").click();$("rWdh").onclick=()=>$("wdh").click();$("rFuell").onclick=()=>$("rest").click();
 $("garnKarte").onclick=()=>{bruPop(false);garnPop($("garnPop").hidden)};
@@ -1507,7 +1562,7 @@ function splitter(id,seite){
   s.onpointerdown=e=>{
     if(seite==="l"&&layout.linksZu)return;e.preventDefault();s.setPointerCapture(e.pointerId);s.classList.add("zieht");B.classList.add("zieht");
     const mv=ev=>{
-      if(seite==="l")layout.lw=Math.max(190,Math.min(420,ev.clientX));else layout.rw=Math.max(250,Math.min(560,innerWidth-ev.clientX));
+      const px=(seite==="l")===layout.tausch?innerWidth-ev.clientX:ev.clientX;if(seite==="l")layout.lw=Math.max(190,Math.min(420,px));else layout.rw=Math.max(250,Math.min(560,px));
       layoutAnwenden();
     };
     const up=()=>{s.classList.remove("zieht");B.classList.remove("zieht");s.removeEventListener("pointermove",mv);s.removeEventListener("pointerup",up);layoutSichern()};
@@ -1534,7 +1589,7 @@ addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();speichernKlick();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==="Tab"){e.preventDefault();fokusModus()}
-  else if(e.key==="1")AKT["m-haekeln"]();else if(e.key==="2")AKT["m-szene"]();else if(e.key==="5")orthoUm();
+  else if(e.key==="1")AKT["m-haekeln"]();else if(e.key==="2")AKT["m-szene"]();else if(e.key==="5")orthoUm();else if(e.key==="6")raumUm();
   else if(e.key==="Home")ansichtZurueck();else if(e.key==="."||e.key==="Decimal")fokusAufAuswahl();
   else if(e.code==="Numpad1")ansichtSetzen(V(0,0,e.ctrlKey?-1:1));else if(e.code==="Numpad3")ansichtSetzen(V(1,0,0));else if(e.code==="Numpad7")ansichtSetzen(V(0,1,0));
   else if(e.key==="G")AKT.raster();
@@ -1543,23 +1598,23 @@ addEventListener("keydown",e=>{
 function statusAktualisieren(){
   if(statusAktualisieren.t&&performance.now()-statusAktualisieren.t<120)return;statusAktualisieren.t=performance.now();
   const rn=S.ring?(S.fold?"Zuhäkeln":(S.fertig?S.runden.length:S.runden.length+1)):"–";
-  $("sbRunde").textContent="Aktuelle "+(S.reihen?"Reihe":"Runde")+": "+rn;
+  $("sbRunde").textContent="Aktuelle Runde: "+rn;
   const anz=S.ring?S.runden.reduce((a,r)=>a+(r.n||r.st&&r.st.length||0),0)+(S.akt?S.akt.st.length:0):0;
   $("sbMaschen").textContent="Maschen: "+maschen.filter(m=>m.id[0]!=="z"||true).length;
   $("sbWerkz").textContent="Werkzeug: "+({fm:"Feste Masche",zun:"Zunahme",abn:"Abnahme"}[werkzeug]||"–");
   $("sbTeil").textContent="Teil: "+(teil()?teil().name:"–");
   $("sbZoom").textContent="Zoom: "+Math.round(zoom*100)+" %";
   $("sbPerspT").textContent="Ansicht: "+(ANSICHT.ortho?"Orthografisch":"Perspektive");
-  $("rLabel").textContent=S.ring?(S.reihen?"Reihe ":"Runde ")+rn:"–";$("rMaschen").textContent=(S.ring&&S.akt?S.akt.st.length:0)+" Maschen";
+  $("rLabel").textContent=S.ring?"Runde "+rn:"–";$("rMaschen").textContent=(S.ring&&S.akt?S.akt.st.length:0)+" Maschen";
   $("mUndo").disabled=$("undo").disabled;$("mRedo").disabled=$("redo").disabled;
   $("rAuf").disabled=$("rundezurueck").disabled;$("rWdh").disabled=$("wdh").disabled||$("wdh").hidden;$("rFuell").disabled=$("rest").disabled||$("rest").hidden;
   $("sbModusT").textContent=szenenModus?"Zusammenbau-Ansicht":"Häkelansicht";
-  $("sbRasterT").textContent="Raster: "+(ANSICHT.boden?"10 mm":"aus");
+  $("sbRaumT").textContent="Umgebung: "+(ANSICHT.raum?"Studio-Raum":"Raster");$("sbRasterT").textContent="Raster: "+(ANSICHT.boden?"10 mm":"aus");
 }
 // Material
 $("matRelief").oninput=e=>{const v=+e.target.value;wolle.normalScale.set(v,v)};
 $("matFlaum").hidden=true;$("matFlaum").parentNode.hidden=true;
-layoutAnwenden();ANSICHT.boden=layout.boden;ANSICHT.achsen=layout.achsen;ANSICHT.ortho=layout.ortho;$("gizmo").hidden=!layout.achsen;
+layoutAnwenden();ANSICHT.cad=layout.cad!==false;raumSetzen(!!layout.raum);ANSICHT.boden=layout.boden;ANSICHT.achsen=layout.achsen;ANSICHT.ortho=layout.ortho;$("gizmo").hidden=!layout.achsen;
 qualiSetzen(layout.quali);
 
 /* ============ Start ============ */
