@@ -97,7 +97,7 @@ def build():
         search_cat = f"{title} {fun} {alias}"
         tools = sorted(tools, key=lambda t: t[1])  # stabil
         grid = "".join(card(x, cid, search_cat) for x in tools)
-        drawers.append(f'<a class="drawer" href="#{cid}" title="{E(title)}">{icon(paths)}<strong>{E(fun)}</strong><b>{len(tools)}</b></a>')
+        drawers.append(f'<a class="drawer" href="#{cid}" >{icon(paths)}<span><strong>{E(fun)}</strong><small>{E(title)}</small></span><b>{len(tools)}</b></a>')
         sections.append(f'''<section class="cat" id="{cid}"><header class="cathead"><h2>{E(fun)}</h2><p class="factual">{E(title)}</p><p class="sub">{E(sub)}</p><p class="quip" data-quip></p></header>
 <div class="grid">{grid}</div></section>''')
 

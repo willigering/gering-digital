@@ -22,6 +22,13 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
     return { context, page };
   }
+  // Auf schmalen Bildschirmen liegen Kategorien und Preise in je einem Auswahlblatt
+  async function choose(page, selector) {
+    const target = page.locator(selector);
+    if (!(await target.isVisible())) await page.locator(`.pick[data-sheet="${selector.includes('.drawers') ? 'sheet-side' : 'sheet-prices'}"]`).click();
+    await target.click();
+    assert.equal(await page.locator('.sheet.open').count(), 0, 'Auswahlblatt bleibt offen');
+  }
   const visible = page => page.locator('.card:not([hidden])').count();
   const unlocked = page => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('intelligenzverleih-v1') || '{"ach":{}}').ach));
 
@@ -51,7 +58,7 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     assert.equal(await page.locator('.empty').isVisible(), true);
     await page.locator('.overview .reset').click();
     assert.equal(await visible(page), 10);
-    await page.locator('.drawers a[href="#alle"]').click();
+    await choose(page, '.drawers a[href="#alle"]');
     assert.equal(await visible(page), 113);
 
     // Details-Dialog
@@ -61,16 +68,16 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     await page.locator('#toolbox .close').click();
 
     // Preisfilter
-    await page.locator('.bar [data-f="0"]').click();
+    await choose(page, '.bar [data-f="0"]');
     assert.equal(await page.locator('.card:not([hidden]):not([data-tier="0"])').count(), 0);
     const counts = [];
     for (const f of ['0', '1', '2', '3']) {
-      await page.locator(`.bar [data-f="${f}"]`).click();
+      await choose(page, `.bar [data-f="${f}"]`);
       counts.push(await visible(page));
     }
     assert.equal(counts.reduce((a, b) => a + b), 113);
     assert.equal(counts[0] + counts[1], 88);
-    await page.locator('.bar [data-f="all"]').click();
+    await choose(page, '.bar [data-f="all"]');
     assert.equal(await visible(page), 113);
     assert.ok((await unlocked(page)).includes('sparfuchs'));
 
@@ -80,10 +87,10 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
     await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
     assert.equal(await page.locator('.fav[aria-pressed="true"]').count(), 1);
     await page.evaluate(() => document.getElementById('werkzeuge').scrollIntoView());
-    await page.locator('.bar [data-f="fav"]').click();
+    await choose(page, '.bar [data-f="fav"]');
     assert.equal(await visible(page), 1);
-    await page.locator('.bar [data-f="all"]').click();
-    await page.locator('.drawers a[href="#alle"]').click();
+    await choose(page, '.bar [data-f="all"]');
+    await choose(page, '.drawers a[href="#alle"]');
 
     // Werkzeuge öffnen -> Erfolge
     for (let i = 0; i < 25; i++) {
@@ -113,7 +120,7 @@ const shots = process.env.DTP_SCREENSHOT_DIR;
 
     // 5 Kategorien besuchen
     for (const id of ['animation', 'video', 'audio', 'engine', 'art']) {
-      await page.locator(`.drawers a[href="#${id}"]`).click();
+      await choose(page, `.drawers a[href="#${id}"]`);
       await page.waitForTimeout(1000);
     }
     assert.ok((await unlocked(page)).includes('faecher'), 'faecher');

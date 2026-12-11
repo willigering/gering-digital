@@ -133,6 +133,15 @@ thinkbox.addEventListener('click', e => { if (e.target === thinkbox) thinkbox.cl
 
 /* ---------- Schubladen, Suche, Filter ---------- */
 const cards = $$('.card'), q = $('.q'), sections = $$('main .cat'), chips = $$('.drawers a'), bar = $('.bar');
+const picks = $$('.pick'), scrim = $('.scrim');
+function sheet(id) {
+  picks.forEach(p => p.setAttribute('aria-expanded', p.dataset.sheet === id));
+  $$('.sheet').forEach(s => s.classList.toggle('open', s.id === id));
+  scrim.hidden = !id;
+}
+picks.forEach(p => p.addEventListener('click', () => sheet(p.getAttribute('aria-expanded') === 'true' ? '' : p.dataset.sheet)));
+scrim.addEventListener('click', () => sheet(''));
+addEventListener('keydown', e => { if (e.key === 'Escape') sheet(''); });
 const TITLES = {
  all: 'Quer durch alle Schubladen', 0: 'Für Lau. Genau dein Budget.', 1: 'Für Lau. Die KI zahlst du selbst.',
  2: 'Der erste Fehler ist kostenlos.', 3: 'Kompetenz hat ihren Preis.', fav: 'Werkzeuge, die du irgendwann ganz bestimmt benutzen wirst.'
@@ -167,6 +176,8 @@ function apply() {
     : global ? 'Selbst die KI weiß nicht, was du willst.' : 'In dieser Schublade ist dafür nichts. Probier „Alle Schubladen“.';
   const title = $('.viewtitle');
   title.hidden = !global && cat !== 'alle'; title.textContent = TITLES[filter];
+  $('.catname').textContent = global ? 'Alle (Suche)' : $(`.drawers a[href="#${cat}"] strong`).textContent;
+  $('.pricename').textContent = $(`.seg [data-f="${filter === 'fav' ? 'all' : filter}"]`).textContent;
   $('.count').textContent = `${n} von ${cards.length} Werkzeugen`;
   $('.overview .reset').hidden = filter === 'all' && !words.length;
   $$('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter));
@@ -182,15 +193,16 @@ function show(id) {
   cat = id; query = ''; q.value = ''; apply();
   history.replaceState(null, '', '#' + id);
   const a = chips.find(x => x.hash === '#' + id), nav = a.parentElement;
-  nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' });
+  const side = nav.parentElement;   // Liste links nur dann nachführen, wenn sie selbst scrollt
+  if (side.scrollHeight > side.clientHeight) side.scrollTo({ top: a.offsetTop - side.clientHeight / 2, behavior: calm ? 'auto' : 'smooth' });
   clearTimeout(stay);
   if (id !== 'alle' && id !== 'inspiration') stay = setTimeout(() => {
     if (!store.cats.includes(id)) { store.cats.push(id); save(); }
     if (store.cats.length >= 5) unlock('faecher');
   }, 800);
 }
-$$('[data-f]').forEach(b => b.addEventListener('click', () => { setFilter(b.dataset.f); jumpUp(); }));
-chips.forEach(a => a.addEventListener('click', e => { e.preventDefault(); show(a.hash.slice(1)); jumpUp(); }));
+$$('[data-f]').forEach(b => b.addEventListener('click', () => { sheet(''); setFilter(b.dataset.f); jumpUp(); }));
+chips.forEach(a => a.addEventListener('click', e => { e.preventDefault(); sheet(''); show(a.hash.slice(1)); jumpUp(); }));
 addEventListener('hashchange', () => { const id = location.hash.slice(1); if (valid(id)) { show(id); jump(); } });
 q.addEventListener('input', () => {
   query = q.value; apply(); jumpUp();
