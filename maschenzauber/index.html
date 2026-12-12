@@ -219,6 +219,7 @@ body.szene #zeit,body.szene #bruPop,body.szene #garnPop{display:none!important}
 .trg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}.trf{display:grid;gap:2px}.trf small{font-size:10.5px;color:var(--mut)}.trf input{width:100%;min-width:0;padding:4px 5px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:2px;font:inherit;font-size:12.5px}
 .karte.sel{box-shadow:inset 3px 0 0 var(--sageh);background:#2f3a29}
 body.szene #hinweis,body.szene #status{display:none}
+body.leer #c{cursor:default}
 
 </style>
 </head>
@@ -1595,7 +1596,7 @@ function neuZeichnen(speichern=true){
     if(S.zu&&!S.fertig&&!S.fold)chips.push("noch "+(S.akt.eltern-S.pos)+" Einstiche");
   }
   $("status").textContent="";chips.forEach(c=>{const s=document.createElement("span");s.textContent=c;$("status").append(s)});
-  $("hinweis").textContent=!S.ring?"Lege zuerst deinen Magic Ring ✨":S.geschlossen?"Zugehäkelt! Fadenende vernähen 🎀":S.fertig?"Fertig! Dein Stück ist abgeschlossen 🎀":S.fold?"Zuklappen: fM durch beide Lagen – gelber Punkt":!S.zu?(S.akt.st.length<6?"Häkle 6 feste Maschen in den Ring":"Jetzt „Ring zuziehen“"):"Rechts ziehen: drehen (waagerecht/senkrecht) · Mitte ziehen: Verschieben · Mausrad: Zoom";
+  $("hinweis").textContent=!S.ring?"Lege zuerst deinen Magic Ring ✨":S.geschlossen?"Zugehäkelt! Fadenende vernähen 🎀":S.fertig?"Fertig! Dein Stück ist abgeschlossen 🎀":S.fold?"Zuklappen: fM durch beide Lagen – gelber Punkt":!S.zu?(S.akt.st.length<6?"Häkle 6 feste Maschen in den Ring":"Jetzt „Ring zuziehen“"):"Links ziehen: frei drehen (Leertaste halten: aus) · Rechts ziehen: Richtung fest · Mitte ziehen: Verschieben · Mausrad: Zoom";
   const zl=zeilen(S),refs=zeilen.refs;
   const li=[];
   zl.forEach((t,i)=>{
@@ -1773,15 +1774,15 @@ addEventListener("keydown",e=>{
 // Dreh-Steuerung
 const finger=new Map();let weit=0;
 let navModus="orbit",achseSperre=null,achseSumme=[0,0];
-let letzterZeiger="mouse";
+let letzterZeiger="mouse",leerHalten=false;
 cv.oncontextmenu=e=>{e.preventDefault();if(letzterZeiger!=="mouse"&&weit<6)kontextMenue(e)}; // Maus: Menü erst beim Loslassen ohne Ziehen (siehe pointerup)
 cv.onpointerdown=e=>{letzterZeiger=e.pointerType;hideMenus();if(e.button===1)e.preventDefault();cv.setPointerCapture(e.pointerId);
   if(!finger.size){weit=0;
-    // Links = Gestalten (Klick auf den gelben Punkt häkelt weiter), Rechts = Drehen (nur waagerecht/senkrecht), Mitte = Verschieben, Strg+Mitte = Zoomen
+    // Links = frei drehen (Leertaste gehalten: links dreht nicht), Rechts = Drehen mit festgelegter Richtung, Mitte = Verschieben, Strg+Mitte = Zoomen
     if(e.button===1&&e.ctrlKey)navModus="zoom";
     else if(e.button===2&&!e.shiftKey){navModus="achse";achseSperre=null;achseSumme=[0,0]}
-    else if(e.button===1)navModus="pan";
-    else navModus=e.pointerType==="mouse"?"werkzeug":"orbit"; // linke Maustaste ist zum Gestalten da (nichts drehen/schieben); Finger/Stift drehen
+    else if(e.button===1||(e.button===0&&e.shiftKey))navModus="pan";
+    else navModus=(e.pointerType==="mouse"&&leerHalten)?"werkzeug":"orbit"; // Leertaste gehalten: links dreht nicht (zum Gestalten)
   }
   finger.set(e.pointerId,[e.clientX,e.clientY])};
 function achseDreh(d){ // waagerecht = um die senkrechte Weltachse (Drehteller), senkrecht = nach oben/unten kippen
@@ -2024,6 +2025,15 @@ $("resetOk").onclick=()=>{
   $("resetDlg").close();szeneAn(false);
   const p=neuesProjekt(projekt.name);setzeProjekt(p,null);geaendert();meldung("Alles zurückgesetzt – ein leeres Projekt beginnt");
 };
+
+// Leertaste gedrückt halten: Drehen mit links ist aus (zum Modellieren)
+(function(){
+  const tippt=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable;
+  addEventListener("keydown",e=>{if(e.code!=="Space"||tippt(e)||e.ctrlKey||e.altKey||e.metaKey)return;
+    e.preventDefault();if(!leerHalten){leerHalten=true;document.body.classList.add("leer")}},true);
+  addEventListener("keyup",e=>{if(e.code!=="Space")return;if(!tippt(e))e.preventDefault();leerHalten=false;document.body.classList.remove("leer")},true);
+  addEventListener("blur",()=>{leerHalten=false;document.body.classList.remove("leer")});
+})();
 
 /* ============ Start ============ */
 (function start(){
