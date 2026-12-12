@@ -221,6 +221,25 @@ body.szene #zeit,body.szene #bruPop,body.szene #garnPop{display:none!important}
 body.szene #hinweis,body.szene #status{display:none}
 body.leer #c{cursor:default}
 
+/* Maschenprobe, Maße, Notizen */
+.probeT{margin:14px 0 6px;font:600 12px/1.2 inherit;letter-spacing:.06em;text-transform:uppercase;color:#a9a393}
+.feld{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:12px;color:#c9c4b4}
+.feld select,.feld textarea{background:#26282b;color:#efe9d8;border:1px solid #3b3e42;border-radius:6px;padding:6px 8px;font:inherit}
+.feld textarea{resize:vertical;min-height:54px}
+.masse{margin-top:8px;padding:8px 10px;border:1px solid #3b3e42;border-radius:8px;background:#232528;font-size:13px;color:#efe9d8;line-height:1.5}
+.masse b{color:#a3b899}
+#anleitung li .notiz{margin:4px 0 0;padding:4px 8px;border-left:2px solid #c4673f;background:#2a2622;color:#e8d9c0;font-size:12px;white-space:pre-wrap}
+#anleitung li .notbtn{margin-left:4px;background:none;border:0;color:#9a9484;cursor:pointer;font-size:13px;padding:0 4px}
+#anleitung li .notbtn.hat{color:#c4673f}
+#anleitung li textarea.notedit{width:100%;margin-top:4px;background:#26282b;color:#efe9d8;border:1px solid #c4673f;border-radius:6px;padding:5px 7px;font:inherit;font-size:12px;resize:vertical;min-height:40px}
+.edtext{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.edtext input{background:#1f2124;color:#efe9d8;border:1px solid #3b3e42;border-radius:6px;padding:6px 8px;font:13px/1.3 ui-monospace,Consolas,monospace}
+.edtext input.bad{border-color:#c4673f}
+.edtext small{color:#9a9484}
+#anleitung li{flex-wrap:wrap}
+#anleitung li .zt{flex:1 1 auto;min-width:0}
+#anleitung li .notiz,#anleitung li textarea.notedit{flex:0 0 100%;box-sizing:border-box}
+
 </style>
 </head>
 <body>
@@ -303,6 +322,12 @@ body.leer #c{cursor:default}
 <details class="sek" open><summary><svg class="ic h"><use href="#i-garn"/></svg><span>Garn</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
 <button class="garnkarte" id="garnKarte"><span class="kn" id="garnKn"></span><span class="gt"><b>Hauptgarn</b><small id="garnKName"></small></span><svg class="ic s"><use href="#i-chev"/></svg></button>
 <div id="garnReihe"></div>
+<h4 class="probeT">Maschenprobe &amp; Maße</h4>
+<label class="feld">Garnstärke<select id="gStaerke"></select></label>
+<label class="feld">Nadelstärke<select id="gNadel"></select></label>
+<label class="schieb">Maschenform (Reihenhöhe) <output id="gHRw"></output><input type="range" id="gHR" min=".85" max="1.35" step=".01" value="1.15"></label>
+<div id="gInfo" class="mut klein-text"></div>
+<div id="masse" class="masse"></div>
 </div></details>
 <details class="sek" open><summary><svg class="ic h"><use href="#i-runde"/></svg><span>Runde</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
 <div class="rundenzeile"><span class="badge" id="rLabel">–</span><span class="badge gruen" id="rMaschen">0 Maschen</span></div>
@@ -310,6 +335,7 @@ body.leer #c{cursor:default}
 </div></details>
 <details class="sek" open id="sekAnl"><summary><svg class="ic h"><use href="#i-buch"/></svg><span>Anleitung: <b id="aTeilName"></b></span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
 <ol id="anleitung"></ol>
+<label class="feld notizfeld">Notizen zu diesem Teil<textarea id="notizTeil" maxlength="2000" rows="3" placeholder="z. B. Füllmenge, Augengröße, Garnrest … (wird mit der Anleitung gespeichert)"></textarea></label>
 <div class="reihe"><button id="kopieTeil" class="knopf klein">Dieses Teil kopieren</button><button id="kopieAlles" class="knopf klein">Alles kopieren</button><button id="textDatei" class="knopf klein">Als Textdatei</button></div>
 <textarea id="text" hidden readonly aria-label="Anleitungstext"></textarea>
 </div></details>
@@ -340,7 +366,7 @@ body.leer #c{cursor:default}
 <div class="menue up"><button class="sb" id="sbModus"><svg class="ic s"><use href="#i-cube"/></svg><span id="sbModusT">Häkelansicht</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop"><button class="mi" data-act="m-haekeln" ><span>Häkelansicht (aktives Teil)</span><kbd></kbd></button><button class="mi" data-act="m-szene" ><span>Zusammenbau-Ansicht (alle Teile)</span><kbd></kbd></button></div></div>
 <button class="sb" id="sbRaum"><svg class="ic s"><use href="#i-cube"/></svg><span id="sbRaumT">Umgebung: Raster</span></button><button class="sb" id="sbRaster"><svg class="ic s"><use href="#i-raster"/></svg><span id="sbRasterT">Raster: 10 mm</span></button>
 <span class="sbs"></span>
-<span class="sbi" id="sbRunde">Aktuelle Runde: –</span><span class="sbi" id="sbMaschen">Maschen: 0</span><span class="sbi" id="sbWerkz">Werkzeug: –</span><span class="sbi" id="sbTeil">Teil: –</span><span class="sbi" id="sbZoom">Zoom: 100 %</span>
+<span class="sbi" id="sbRunde">Aktuelle Runde: –</span><span class="sbi" id="sbMaschen">Maschen: 0</span><span class="sbi" id="sbMasse">Maße: –</span><span class="sbi" id="sbWerkz">Werkzeug: –</span><span class="sbi" id="sbTeil">Teil: –</span><span class="sbi" id="sbZoom">Zoom: 100 %</span>
 <div class="menue up"><button class="sb" id="sbPersp"><span id="sbPerspT">Ansicht: Perspektive</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop rechts"><button class="mi" data-act="persp" ><span>Perspektivisch / Orthografisch</span><kbd></kbd></button><button class="mi" data-act="v-vorn" ><span>Vorderansicht</span><kbd></kbd></button><button class="mi" data-act="v-seite" ><span>Seitenansicht</span><kbd></kbd></button><button class="mi" data-act="v-oben" ><span>Draufsicht</span><kbd></kbd></button></div></div>
 <div class="menue up"><button class="sb" id="sbQ"><span id="sbQT">Qualität: Standard</span><svg class="ic s"><use href="#i-chev"/></svg></button><div class="mdrop rechts"><button class="mi" data-act="q-perf" ><span>Performance</span><kbd></kbd></button><button class="mi" data-act="q-std" ><span>Standard</span><kbd></kbd></button><button class="mi" data-act="q-studio" ><span>Studioqualität</span><kbd></kbd></button></div></div>
 </footer>
@@ -413,7 +439,8 @@ const FARBEN=[
  ["Rot","#d8343f","Kräftig"],["Pink","#e0457f","Kräftig"],["Orange","#f08a24","Kräftig"],["Gelb","#f6c928","Kräftig"],["Grün","#3fa34d","Kräftig"],["Türkis","#19a5a8","Kräftig"],["Blau","#2f6fd0","Kräftig"],["Marine","#23407a","Kräftig"],["Violett","#7d4bc2","Kräftig"],
  ["Terrakotta","#c4673f","Erdtöne"],["Senf","#d1a02f","Erdtöne"],["Olive","#7b8a3d","Erdtöne"],["Salbei","#a3b899","Erdtöne"],["Petrol","#2d6a72","Erdtöne"],["Bordeaux","#7b2a3d","Erdtöne"],["Braun","#6b4430","Erdtöne"],["Rostbraun","#9a5230","Erdtöne"]];
 const GRUPPEN=["Pastell","Kräftig","Erdtöne","Neutral"];
-const W=1,H=0.955,KEY="maschenzauber-v2";
+const W=1,KEY="maschenzauber-v2";
+let H=1.15,ausdehnung=null; // H = Reihenhöhe im Verhältnis zur Maschenbreite (aus der Maschenprobe)
 let log=[],werkzeug="fm",farbe=8,S,foldY=0;
 const farbHex=c=>typeof c==="string"?c:(FARBEN[c]||FARBEN[8])[1];
 const farbName=c=>typeof c==="string"?"Eigene Farbe "+c.toUpperCase():(FARBEN[c]||FARBEN[8])[0];
@@ -566,7 +593,9 @@ function form(){
     const lo=[0,1,2].map(a=>Math.min(...alle.map(p=>p[a]))),hi=[0,1,2].map(a=>Math.max(...alle.map(p=>p[a])));
     mitte=lo.map((v,a)=>(v+hi[a])/2);
     groesse=Math.max(3,Math.hypot(...lo.map((v,a)=>hi[a]-v))/2+1);
-  }else{mitte=[0,0,0];groesse=3}
+    const ms=maschen.filter(q=>q.id[0]!=="z").map(q=>zeig(q.p,q.phi)).concat(maschen.filter(q=>q.id[0]==="z").map(q=>q.p));
+    if(ms.length)ausdehnung=[0,1,2].map(a=>Math.max(...ms.map(p=>p[a]))-Math.min(...ms.map(p=>p[a]))+.9);else ausdehnung=null;
+  }else{mitte=[0,0,0];groesse=3;ausdehnung=null}
 }
 
 /* Umriss eines Teils für die Übersicht: Radius und Höhe je Runde */
@@ -698,14 +727,14 @@ function verbinde(liste){
 // Eine feste Masche: zwei pralle Schenkel (das "V") plus Querfaden dahinter
 function maschenForm(kreuz){
   const schenkel=kreuz?[ // X-Masche: zwei Fäden überkreuzen sich
-    faden([[-.42,-.6,-.04],[-.2,-.3,.16],[0,0,.2],[.2,.3,.18],[.42,.54,0]],.19,16,true),
-    faden([[.42,-.6,-.04],[.2,-.3,.24],[0,0,.37],[-.2,.3,.24],[-.42,.54,0]],.19,16,true)
+    faden([[-.42,-.6,-.04],[-.2,-.3,.16],[0,0,.2],[.2,.3,.18],[.42,.54,0]],.165,16,true),
+    faden([[.42,-.6,-.04],[.2,-.3,.24],[0,0,.37],[-.2,.3,.24],[-.42,.54,0]],.165,16,true)
   ]:null;
   const teile=[
-    faden([[-.05,-.66,.02],[-.2,-.34,.2],[-.38,.1,.26],[-.46,.52,.02]],.205,14,true),
-    faden([[.05,-.66,.02],[.2,-.34,.2],[.38,.1,.26],[.46,.52,.02]],.205,14,true),
-    faden([[-.58,.14,-.24],[-.2,.26,-.16],[.2,.26,-.16],[.58,.14,-.24]],.24,8),
-    faden([[-.58,-.34,-.24],[0,-.22,-.18],[.58,-.34,-.24]],.24,6)
+    faden([[-.05,-.66,.02],[-.2,-.34,.2],[-.38,.1,.26],[-.46,.52,.02]],.175,14,true),
+    faden([[.05,-.66,.02],[.2,-.34,.2],[.38,.1,.26],[.46,.52,.02]],.175,14,true),
+    faden([[-.58,.14,-.24],[-.2,.26,-.16],[.2,.26,-.16],[.58,.14,-.24]],.2,8),
+    faden([[-.58,-.34,-.24],[0,-.22,-.18],[.58,-.34,-.24]],.2,6)
   ];
   if(schenkel)teile.splice(0,2,...schenkel);
   const basis=verbinde(teile),p=basis.attributes.position,n=basis.attributes.normal,pos=[],nor=[],uv=[];
@@ -1004,13 +1033,15 @@ function szePlatzieren(){
   szDeko.visible=true;
 }
 // Sichtfeld und Boden an die sichtbaren Teile anpassen
+let szenenAusd=null;
 function szeneRahmen(){
   const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];let any=false;const v=V(0,0,0);
   szGr.updateMatrixWorld(true);
   szTeile.forEach(p=>{if(!p.grp.visible)return;const st=Math.max(3,Math.floor(p.pts.length/3/120))*3;
     for(let i=0;i<p.pts.length;i+=st){v.set(p.pts[i],p.pts[i+1],p.pts[i+2]).applyMatrix4(p.grp.matrix);any=true;
       lo[0]=Math.min(lo[0],v.x);lo[1]=Math.min(lo[1],v.y);lo[2]=Math.min(lo[2],v.z);hi[0]=Math.max(hi[0],v.x);hi[1]=Math.max(hi[1],v.y);hi[2]=Math.max(hi[2],v.z)}});
-  if(!any){szenenMitte.set(0,3,0);szenenGroesse=4;szenenBoden=0;return}
+  if(!any){szenenMitte.set(0,3,0);szenenGroesse=4;szenenBoden=0;szenenAusd=null;return}
+  szenenAusd=[hi[0]-lo[0]+.9,hi[1]-lo[1]+.9,hi[2]-lo[2]+.9];
   szenenMitte.set((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2);
   szenenGroesse=Math.max(4,Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2+.5);
   szenenBoden=lo[1]-.6;
@@ -1146,7 +1177,12 @@ function projektText(nurTeil){
   sichern();
   let t=projekt.name+"\nCrochet Craft – Häkelanleitung\n"+KOPFTEXT;
   const liste=nurTeil?[teil()]:projekt.teile;
-  liste.forEach(p=>{t+="\n== "+teilTitel(p,projekt.teile.indexOf(p))+" ==\n"+(zeilen(berechne(p.log)).join("\n")||"(noch leer)")+"\n"});
+  liste.forEach(p=>{
+    const s=berechne(p.log),z=zeilen(s),refs=zeilen.refs;
+    const zt=z.map((x,i)=>{const r=refs.get(i),k=r&&!r.zuh?String(s.runden.indexOf(r)>=0?s.runden.indexOf(r):s.runden.length):null;const n=k!==null&&p.rn?p.rn[k]:"";return n?x+"\n     Notiz: "+n.replace(/\n+/g," "):x});
+    t+="\n== "+teilTitel(p,projekt.teile.indexOf(p))+" ==\n"+(zt.join("\n")||"(noch leer)")+"\n"+(p.notiz?"Notizen: "+p.notiz.replace(/\n+/g,"\n  ")+"\n":"");
+  });
+  t+=masseText();
   if(!nurTeil&&projekt.joins.length)t+="\n== Zusammenbau ==\n"+projekt.joins.map((j,i)=>(i+1)+". "+joinText(j)).join("\n")+"\n";
   return t;
 }
@@ -1157,7 +1193,9 @@ const rnd=()=>Math.random().toString(36).slice(2,10);
 let projekt,user=null,serverOK=false,zuletzt=[];
 const teil=()=>projekt.teile.find(t=>t.id===projekt.aktiv);
 const sichern=()=>{const t=teil();if(t)t.log=log.slice()};
-function neuesProjekt(name="Mein Projekt"){const t={id:rnd(),name:"Teil 1",log:[]};return{v:2,id:null,name,teile:[t],joins:[],aktiv:t.id,stil:"x"}}
+const PROBE0={g:3,n:3,hr:1.15};
+function neuesProjekt(name="Mein Projekt"){const t={id:rnd(),name:"Teil 1",log:[]};return{v:2,id:null,name,teile:[t],joins:[],aktiv:t.id,stil:"x",probe:{...PROBE0}}}
+function bereinigeProbe(p){const g=Math.round(+(p&&p.g)),n=+(p&&p.n),h=+(p&&p.hr);return{g:g>=0&&g<=6?g:PROBE0.g,n:n>=1&&n<=15?Math.round(n*100)/100:PROBE0.n,hr:h>=.8&&h<=1.4?Math.round(h*100)/100:PROBE0.hr}}
 function bereinigeProjekt(p){
   if(Array.isArray(p))p={teile:[{name:"Teil 1",log:p}]};
   if(!p||typeof p!=="object"||!Array.isArray(p.teile))return null;
@@ -1167,19 +1205,21 @@ function bereinigeProjekt(p){
     const o={id,name:String(t.name||"Teil "+(i+1)).slice(0,40),log:bereinigeLog(t.log)};
     if(t.pl&&typeof t.pl==="object"){const pl={};let ok=true;for(const k of["x","y","z","rx","ry","rz"]){const v=+t.pl[k];if(!Number.isFinite(v)){ok=false;break}pl[k]=Math.max(-200,Math.min(200,v))}if(ok)o.pl=pl}
     if(t.aus===true)o.aus=true;
+    if(typeof t.notiz==="string"&&t.notiz.trim())o.notiz=t.notiz.slice(0,2000);
+    if(t.rn&&typeof t.rn==="object"){const rn={};Object.keys(t.rn).slice(0,120).forEach(k=>{if(/^\d{1,3}$/.test(k)&&typeof t.rn[k]==="string"&&t.rn[k].trim())rn[k]=t.rn[k].slice(0,400)});if(Object.keys(rn).length)o.rn=rn}
     return o;
   });
   if(!teile.length)return null;
   const ids=new Set(teile.map(t=>t.id));
   const joins=(Array.isArray(p.joins)?p.joins:[]).slice(0,60).filter(j=>j&&ids.has(j.a)&&ids.has(j.b)&&j.a!==j.b)
     .map(j=>({a:j.a,b:j.b,typ:j.typ==="haekeln"?"haekeln":"naehen",hinweis:String(j.hinweis||"").slice(0,120),...(j.ok===true?{ok:true}:{})}));
-  return{v:2,id:null,name:String(p.name||"Mein Projekt").slice(0,80),teile,joins,aktiv:ids.has(p.aktiv)?p.aktiv:teile[0].id,stil:p.stil==="v"?"v":"x"};
+  return{v:2,id:null,name:String(p.name||"Mein Projekt").slice(0,80),teile,joins,aktiv:ids.has(p.aktiv)?p.aktiv:teile[0].id,stil:p.stil==="v"?"v":"x",probe:bereinigeProbe(p.probe)};
 }
 const inhalt=p=>p.teile.some(t=>t.log.length)||p.teile.length>1;
 function setzeProjekt(p,id=null){edit=null;
   projekt=p;projekt.id=id;log=teil().log.slice();zurueck=[];vor=[];alt.clear();
   stil=p.stil;netz.geometry=formen[stil];stilText();gewendet=null;werkzeug="fm";plop=1;sicht=startSicht();zoom=1;
-  $("pName").value=projekt.name;renderTeile();neuZeichnen(false);
+  $("pName").value=projekt.name;probeLaden();renderTeile();neuZeichnen(false);
   if(szenenModus){if(projekt.teile.every(t=>!t.log.length))szeneAn(false);else{szSel=projekt.aktiv;szeneBauen();szeneUI()}}
 }
 function wechsleTeil(id){edit=null;
@@ -1602,8 +1642,17 @@ function neuZeichnen(speichern=true){
   zl.forEach((t,i)=>{
     const e=document.createElement("li"),r=refs.get(i);const sp=document.createElement("span");sp.className="zt";sp.textContent=t;e.append(sp);if(t.includes("offen"))e.className="aktiv";
     const ri=r?S.runden.indexOf(r):-1;
+    const nk=r&&!r.zuh?String(ri>=0?ri:S.runden.length):null;const nkn=[];
+    if(nk!==null){
+      const hat=(teil().rn||{})[nk];
+      const nb=document.createElement("button");nb.className="notbtn"+(hat?" hat":"");nb.title="Notiz zu dieser Runde";nb.setAttribute("aria-label","Notiz zu dieser Runde");nb.textContent="✎ Notiz";nb.onclick=()=>{notizOffen=notizOffen===nk?null:nk;neuZeichnen(false)};e.append(nb);
+      if(hat&&notizOffen!==nk){const nd=document.createElement("div");nd.className="notiz";nd.textContent=hat;nkn.push(nd)}
+      if(notizOffen===nk){const ta=document.createElement("textarea");ta.className="notedit";ta.maxLength=400;ta.rows=2;ta.value=hat||"";ta.placeholder="Notiz zu dieser Runde …";
+        ta.oninput=()=>{const t=teil();t.rn=t.rn||{};const v=ta.value.trim();if(v)t.rn[nk]=ta.value;else delete t.rn[nk];if(!Object.keys(t.rn).length)delete t.rn;geaendert();if(!$("text").hidden)$("text").value=projektText(false)};
+        ta.onkeydown=ev=>{if(ev.key==="Escape"){notizOffen=null;neuZeichnen(false)}};nkn.push(ta);setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(x){}},0)}
+    }
     if(r&&ri>=0&&!r.zuh&&r.ops&&r.ops.length){const b=document.createElement("button");b.className="edbtn";b.title="Runde bearbeiten";b.setAttribute("aria-label","Runde bearbeiten");b.innerHTML='<svg class="ic s"><use href="#i-edit"/></svg>';b.onclick=()=>{edit=edit&&edit.ri===ri?null:{ri,ops:r.ops.map(o=>({t:o.t,c:o.c})),sel:-1};neuZeichnen(false)};e.append(b);if(edit&&edit.ri===ri)e.classList.add("bearb")}
-    li.push(e);
+    e.append(...nkn);li.push(e);
     if(edit&&ri===edit.ri&&r)li.push(editorZeile(r));
   });
   if(edit&&!S.runden[edit.ri])edit=null;
@@ -1637,8 +1686,40 @@ $("wdh").onclick=()=>{ // Muster der letzten Runde auf die aktuelle Maschenzahl 
   neuZeichnen();
 };
 /* ---- Runde in der Anleitung bearbeiten (Reihenfolge fM / Zun / Abn / Km) ---- */
-let edit=null;
+let edit=null,notizOffen=null;
 const opVerbrauch=o=>o.t==="abn"?2:1,opMaschen=o=>o.t==="zun"?2:1;
+const textVon=ops=>kurz(ops);
+function parseOps(txt,alt){
+  const T=String(txt).replace(/[×*]/g,"x").replace(/\s+/g," ").trim(),N={fm:"fm",zun:"zun",abn:"abn",km:"km"};
+  if(!T)return{fehler:"Bitte Maschen eingeben, z. B. „6 fM“."};
+  let pos=0,summe=0;
+  const farbeBei=i=>(alt[Math.min(i,alt.length-1)]||{c:farbe}).c;
+  const skip=()=>{while(pos<T.length&&(T[pos]===" "||T[pos]===","))pos++};
+  function folge(){
+    const out=[];
+    for(;;){
+      skip();if(pos>=T.length||T[pos]===")")break;
+      if(T[pos]==="("){
+        pos++;const innen=folge();
+        if(T[pos]!==")")throw "Klammer „)“ fehlt.";
+        pos++;const m=/^\s*x\s*(\d+)/i.exec(T.slice(pos));let k=1;if(m){k=+m[1];pos+=m[0].length}
+        if(!innen.length)throw "Leere Klammer.";
+        for(let i=0;i<k;i++){out.push(...innen);if(out.length>400)throw "Zu viele Maschen in einer Runde (max. 400)."}
+      }else{
+        const m=/^(?:(\d+)\s*x?\s*)?(fm|zun|abn|km)(?![a-zäöü])/i.exec(T.slice(pos));
+        if(!m)throw "„"+T.slice(pos,pos+8)+"…“ verstehe ich nicht – erlaubt: fM, Zun, Abn, Km.";
+        pos+=m[0].length;const k=m[1]?+m[1]:1;
+        for(let i=0;i<k;i++){out.push(N[m[2].toLowerCase()]);if(out.length>400)throw "Zu viele Maschen in einer Runde (max. 400)."}
+      }
+    }
+    return out;
+  }
+  try{
+    const t=folge();if(pos<T.length)throw "Überzählige Klammer „)“.";
+    if(!t.length)throw "Bitte Maschen eingeben, z. B. „6 fM“.";
+    return{ops:t.map((x,i)=>({t:x,c:farbeBei(i)}))};
+  }catch(x){return{fehler:String(x)}}
+}
 function editorZeile(r){
   const e=document.createElement("li");e.className="editor";
   const verb=edit.ops.reduce((a,o)=>a+opVerbrauch(o),0),ma=edit.ops.reduce((a,o)=>a+opMaschen(o),0),ok=verb===r.eltern;
@@ -1663,8 +1744,24 @@ function editorZeile(r){
     kn("Schließen",()=>{edit=null;neuZeichnen(false)},"Bearbeitung beenden"));
   const st=document.createElement("div");st.className="edstatus"+(ok?"":" bad");
   st.textContent=ok?"Verbraucht "+verb+" von "+r.eltern+" Einstichen · ergibt "+ma+" Maschen"+(ma!==r.st.length?" (vorher "+r.st.length+")":""):"Verbraucht "+verb+" von "+r.eltern+" Einstichen – es müssen genau "+r.eltern+" sein (Abn zählt 2). Noch nicht übernommen.";
-  e.append(ch,tl,st);
-  function nach(){
+  const tx=document.createElement("label");tx.className="edtext";
+  const ti=document.createElement("input");ti.type="text";ti.spellcheck=false;ti.maxLength=600;ti.setAttribute("aria-label","Runde als Text");
+  ti.value=edit.txt!==undefined?edit.txt:textVon(edit.ops);
+  const hl=document.createElement("small");hl.textContent="Direkt tippen, z. B. „(1 fM, 1 Zun) × 6“ oder „3 fM, Zun, 2 fM“ – die Vorschau folgt sofort.";
+  const prüfe=()=>{
+    const res=parseOps(ti.value,edit.ops);
+    if(res.fehler){ti.classList.add("bad");hl.textContent=res.fehler;return null}
+    const v=res.ops.reduce((a,o)=>a+opVerbrauch(o),0);
+    if(v!==r.eltern){ti.classList.add("bad");hl.textContent="Das verbraucht "+v+" von "+r.eltern+" Einstichen – es müssen genau "+r.eltern+" sein (Abn zählt 2).";return null}
+    ti.classList.remove("bad");hl.textContent="OK – "+v+" Einstiche, ergibt "+res.ops.reduce((a,o)=>a+opMaschen(o),0)+" Maschen.";return res.ops;
+  };
+  let tmr=null;
+  ti.oninput=()=>{clearTimeout(tmr);const ops=prüfe();if(!ops)return;tmr=setTimeout(()=>{edit.txt=ti.value;edit.fokusText=true;rundeAnwenden(edit.ri,ops)},500)};
+  ti.onkeydown=ev=>{if(ev.key==="Enter"){clearTimeout(tmr);const ops=prüfe();if(ops){edit.txt=ti.value;edit.fokusText=true;rundeAnwenden(edit.ri,ops)}}};
+  tx.append(ti,hl);
+  if(edit.fokusText){edit.fokusText=false;setTimeout(()=>{try{ti.focus({preventScroll:true});const n=ti.value.length;ti.setSelectionRange(n,n)}catch(x){}},0)}
+  e.append(ch,tx,tl,st);
+  function nach(){edit.txt=undefined;
     const ok2=edit.ops.reduce((a,o)=>a+opVerbrauch(o),0)===r.eltern;
     if(ok2)rundeAnwenden(edit.ri,edit.ops.map(o=>({t:o.t,c:o.c})));else neuZeichnen(false);
   }
@@ -1919,6 +2016,7 @@ function statusAktualisieren(){
   const rn=S.ring?(S.fold?"Zuhäkeln":(S.fertig?S.runden.length:S.runden.length+1)):"–";
   $("sbRunde").textContent=szenenModus?"Teile: "+szTeile.length:"Aktuelle Runde: "+rn;
   const anz=S.ring?S.runden.reduce((a,r)=>a+(r.n||r.st&&r.st.length||0),0)+(S.akt?S.akt.st.length:0):0;
+  masseAnzeigen();
   $("sbMaschen").textContent="Maschen: "+(szenenModus?szTeile.reduce((s,p)=>s+p.mesh.count,0):maschen.length);
   $("sbWerkz").textContent="Werkzeug: "+(szenenModus?(szWerkzeug==="rot"?"Drehen":"Verschieben"):({fm:"Feste Masche",zun:"Zunahme",abn:"Abnahme"}[werkzeug]||"–"));
   $("sbTeil").textContent="Teil: "+(szenenModus?(szSel&&projekt.teile.find(t=>t.id===szSel)?projekt.teile.find(t=>t.id===szSel).name:"–"):(teil()?teil().name:"–"));
@@ -2034,6 +2132,51 @@ $("resetOk").onclick=()=>{
   addEventListener("keyup",e=>{if(e.code!=="Space")return;if(!tippt(e))e.preventDefault();leerHalten=false;document.body.classList.remove("leer")},true);
   addEventListener("blur",()=>{leerHalten=false;document.body.classList.remove("leer")});
 })();
+
+/* ============ Maschenprobe (Garn, Nadel), Maße, Notizen ============ */
+// [Name, Fadendicke mm (grob), empfohlene Nadel mm]
+const PGARNE=[["Häkelgarn fein (Lace)",.6,1.5],["Sockenwolle (Fingering)",1,2],["Baumwolle 4-fach (Sport)",1.3,2.5],["DK / Light Worsted",1.6,3],["Worsted / Aran",2.2,4.5],["Chunky",4,7],["Super Bulky",7,10]];
+const PNADELN=[1,1.25,1.5,1.75,2,2.25,2.5,2.75,3,3.25,3.5,4,4.5,5,5.5,6,7,8,9,10,12];
+const zahl=(v,n=1)=>v.toFixed(n).replace(".",",");
+const maschenMm=()=>{const p=projekt.probe||PROBE0,g=PGARNE[p.g]||PGARNE[3];return .85*(p.n+g[1])}; // Breite einer festen Masche (Näherung)
+function probeLaden(){
+  const p=projekt.probe=bereinigeProbe(projekt.probe);
+  if(!$("gStaerke").options.length){
+    PGARNE.forEach((g,i)=>$("gStaerke").add(new Option(g[0],i)));
+    PNADELN.forEach(n=>$("gNadel").add(new Option(zahl(n,n%1?2:1).replace(/,00$/,"")+" mm",n)));
+  }
+  if(![...$("gNadel").options].some(o=>+o.value===p.n))$("gNadel").add(new Option(zahl(p.n,2)+" mm",p.n));
+  $("gStaerke").value=p.g;$("gNadel").value=p.n;$("gHR").value=p.hr;
+  H=p.hr;probeInfo();
+}
+function probeInfo(){
+  const p=projekt.probe,w=maschenMm(),h=w*H;
+  $("gHRw").textContent=zahl(p.hr,2);
+  $("gInfo").textContent="1 Masche ≈ "+zahl(w)+" mm breit · "+zahl(h)+" mm hoch → ca. "+zahl(100/w,0)+" Maschen und "+zahl(100/h,0)+" Reihen auf 10 cm (Näherung – Maschenprobe häkeln!). „Maschenform“ höher = Figur schlanker und runder gewölbt.";
+}
+function probeAnwenden(){
+  H=projekt.probe.hr;probeInfo();alt.clear();
+  neuZeichnen();if(szenenModus)szeneBauen();
+}
+$("gStaerke").onchange=()=>{const g=+$("gStaerke").value;projekt.probe.g=g;projekt.probe.n=PGARNE[g][2];$("gNadel").value=projekt.probe.n;probeAnwenden()};
+$("gNadel").onchange=()=>{projekt.probe.n=+$("gNadel").value;probeAnwenden()};
+$("gHR").oninput=()=>{projekt.probe.hr=Math.round(+$("gHR").value*100)/100;probeAnwenden()};
+const masseVon=a=>a?[a[0],a[1],a[2]].map(v=>zahl(v*maschenMm()/10)):null;
+function masseAnzeigen(){
+  const a=szenenModus?szenenAusd:ausdehnung,m=masseVon(a);
+  const txt=m?"Breite <b>"+m[0]+"</b> × Höhe <b>"+m[1]+"</b> × Tiefe <b>"+m[2]+"</b> cm":"–";
+  const kopf=szenenModus?"Gesamtfigur (ca.)":"Aktuelles Teil (ca.)";
+  const html=kopf+":<br>"+txt;
+  if(masseAnzeigen.h!==html){masseAnzeigen.h=html;$("masse").innerHTML=html}
+  $("sbMasse").textContent="Maße: "+(m?m[0]+" × "+m[1]+" × "+m[2]+" cm":"–");
+  const ta=$("notizTeil"),t=teil();
+  if(ta&&t&&document.activeElement!==ta&&ta.value!==(t.notiz||""))ta.value=t.notiz||"";
+}
+function masseText(){
+  const p=projekt.probe,m=masseVon(ausdehnung);
+  return "\nMaschenprobe: "+PGARNE[p.g][0]+", Nadel "+zahl(p.n,p.n%1?2:1)+" mm – 1 Masche ≈ "+zahl(maschenMm())+" mm"+(m&&!szenenModus?"\nGröße des aktuellen Teils (ca.): "+m[0]+" × "+m[1]+" × "+m[2]+" cm (B × H × T)":"")+"\n";
+}
+$("notizTeil").oninput=e=>{const t=teil(),v=e.target.value;if(v.trim())t.notiz=v;else delete t.notiz;geaendert();if(!$("text").hidden)$("text").value=projektText(false)};
 
 /* ============ Start ============ */
 (function start(){
