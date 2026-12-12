@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import io
 import json
@@ -8,6 +9,7 @@ import stat
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import MagicMock
 
 spec = importlib.util.spec_from_file_location('stage', Path(__file__).parents[1] / 'scripts/stage_netcup_data.py')
 stage = importlib.util.module_from_spec(spec)
@@ -40,7 +42,7 @@ class LocalSFTP:
         self.writes.append(remote)
         self.path(remote).chmod(mode)
 
-    def get(self, remote, local):
+    def get(self, remote, local, max_concurrent_prefetch_requests=None):
         shutil.copyfile(self.path(remote), local)
         if self.mutate:
             self.path(remote).write_bytes(b'changed source')
@@ -57,7 +59,11 @@ class LocalSFTP:
         self.path(remote).write_bytes(handle.read())
 
     def open(self, remote, mode):
-        return self.path(remote).open(mode)
+        handle = MagicMock(wraps=self.path(remote).open(mode))
+        handle.prefetch = MagicMock()
+        handle.__enter__.return_value = handle
+        handle.__exit__.side_effect = lambda *args: handle.close()
+        return handle
 
 
 class StageTests(unittest.TestCase):
@@ -98,6 +104,15 @@ class StageTests(unittest.TestCase):
         self.assertEqual(manifest['status'], 'verified-staging-only')
         self.assertNotIn('old.zip', manifest['files'])
         self.assertEqual(self.target.path('/hosting/stage/.htaccess').read_text(), 'Require all denied\n')
+
+    def test_remote_hash_pipelines_reads_and_checks_all_bytes(self):
+        payload = b'checksum data' * 200000
+        sftp = MagicMock()
+        handle = sftp.open.return_value.__enter__.return_value
+        sftp.stat.return_value.st_size = len(payload)
+        handle.read.side_effect = [payload[:1024 * 1024], payload[1024 * 1024:], b'']
+        self.assertEqual(stage.digest_remote(sftp, '/private/file'), hashlib.sha256(payload).hexdigest())
+        handle.prefetch.assert_called_once_with(file_size=len(payload), max_concurrent_requests=32)
 
     def test_corrupt_upload_never_marks_stage_verified(self):
         self.target.corrupt = True
