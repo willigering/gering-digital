@@ -46,6 +46,8 @@ def inventory(sftp, root, relative=''):
 def digest_remote(sftp, path):
     digest = hashlib.sha256()
     with sftp.open(path, 'rb') as handle:
+        # Pipeline reads while bounding outstanding requests (Paramiko >= 3.4).
+        handle.prefetch(file_size=sftp.stat(path).st_size, max_concurrent_requests=32)
         while chunk := handle.read(1024 * 1024):
             digest.update(chunk)
     return digest.hexdigest()
@@ -60,7 +62,9 @@ def verify_sqlite(path):
 def stage_data(source, target, source_root, stage_root, local_root):
     """Only writes to the new, private stage_root; existing directories are refused."""
     source_data = posixpath.join(source_root, 'data')
+    print('Inventorying source data', flush=True)
     before = inventory(source, source_data)
+    print(f'Inventory: {len(before)} files, {sum(size for size, _ in before.values())} bytes', flush=True)
     if not {'site.sqlite', 'bewerbungen-private.sqlite', 'homework-private.sqlite'} <= before.keys():
         raise RuntimeError('Required source databases missing')
     # mkdir deliberately fails if a previous staging directory exists.
@@ -68,11 +72,12 @@ def stage_data(source, target, source_root, stage_root, local_root):
     target.chmod(stage_root, 0o700)
     directories = {stage_root}
     manifest = {}
-    for relative, (size, mtime) in sorted(before.items()):
+    for index, (relative, (size, mtime)) in enumerate(sorted(before.items()), 1):
+        print(f'Staging file {index}/{len(before)} ({size} bytes)', flush=True)
         local = local_root / relative
         local.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         remote_source = posixpath.join(source_data, relative)
-        source.get(remote_source, str(local))
+        source.get(remote_source, str(local), max_concurrent_prefetch_requests=32)
         local.chmod(0o600)
         digest = hashlib.sha256(local.read_bytes()).hexdigest()
         current = source.stat(remote_source)
@@ -147,7 +152,7 @@ def main():
             stage = posixpath.join(posixpath.dirname(DEST_ROOT), 'migration-data-' + uuid.uuid4().hex)
             with tempfile.TemporaryDirectory(prefix='gd-migration-') as temp:
                 count, size = stage_data(source, target, source_root, stage, Path(temp))
-            print(f'Verified staging: {count} files, {size} bytes. Active databases unchanged.')
+            print(f'Verified staging: {count} files, {size} bytes. Active databases unchanged.', flush=True)
             print('Private staging directory:', stage)
 
 
