@@ -317,8 +317,8 @@ runner.addEventListener('click', () => {
   const ctx = el.getContext('2d'); if (!ctx) return;
   const mq = matchMedia('(max-aspect-ratio: 1/1)');
   const cfgs = {
-    quer: { iw: 1672, ih: 941, box: [903, 374, 92, 64], s: [927, 383.5], e: [948.5, 431.2], w: 5.2, clip: 432.2 },
-    hoch: { iw: 1152, ih: 2064, box: [452, 1034, 96, 90], s: [470, 1043], e: [511, 1113.4], w: 7.4, clip: 1114.6 }
+    quer: { iw: 2400, ih: 1600, box: [1305, 570, 100, 80], s: [1339.5, 587], e: [1357, 644.5], w: 13, clip: 645.2, foam: 1 },
+    hoch: { iw: 1296, ih: 2322, box: [244, 827, 145, 116], s: [301, 852], e: [326.5, 935], w: 19, clip: 936.2, foam: 1 }
   };
   let cfg, sc = 1, drops = [], on = true, last = 0, prev = 0;
   const setup = () => {
@@ -370,7 +370,12 @@ runner.addEventListener('click', () => {
     g.addColorStop(0, 'rgba(255,196,120,.55)'); g.addColorStop(1, 'rgba(255,196,120,0)');
     ctx.fillStyle = g; ctx.fillRect(ex - cfg.w * 2, ey - cfg.w * 2, cfg.w * 4, cfg.w * 3);
     ctx.lineWidth = .35 * cfg.w / 5;
-    for (let k = 0; k < 3; k++) {  /* Wellen auf dem Kaffee */
+    if (cfg.foam) {  /* Schaum am Becherrand */
+      const fw = cfg.w * .78 * (1 + .1 * Math.sin(t * 13)), ff = ctx.createRadialGradient(ex, ey, 0, ex, ey, fw);
+      ff.addColorStop(0, 'rgba(240,176,96,.5)'); ff.addColorStop(1, 'rgba(240,176,96,0)');
+      ctx.save(); ctx.translate(ex, ey - .4); ctx.scale(1, .3); ctx.translate(-ex, -ey); ctx.fillStyle = ff; ctx.fillRect(ex - fw, ey - fw, fw * 2, fw * 2); ctx.restore();
+    }
+    for (let k = 0; !cfg.foam && k < 3; k++) {  /* Wellen auf dem Kaffee */
       const ph = (t * 1.1 + k / 3) % 1, rx = 1.5 + cfg.w * 2.4 * ph;
       ctx.beginPath(); ctx.ellipse(ex, ey + .5, rx, rx * .17, 0, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(232,160,84,${.5 * (1 - ph)})`; ctx.stroke();
