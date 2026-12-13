@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__.'/auth.php';
 require_once __DIR__.'/actions.php';
+require_once __DIR__.'/usage.php';
 
 gdai_headers();
 gdai_session();
@@ -17,8 +18,15 @@ try {
     if ($method === 'GET' && $action === 'snapshot') {
         session_write_close();
         gdai_json(gdai_snapshot($owner) + [
-            'models'=>gdai_models(),'configured'=>gdai_key() !== '',
+            'models'=>gdai_models(),'catalog'=>gdai_catalog()['index'],'configured'=>gdai_key() !== '',
         ]);
+    }
+
+    if ($method === 'GET' && $action === 'usage') {
+        session_write_close();
+        $days = filter_var($_GET['days'] ?? '30', FILTER_VALIDATE_INT);
+        $category = is_string($_GET['category'] ?? '') ? $_GET['category'] ?? '' : '-';
+        gdai_json(gdai_usage($owner, $days ?: 0, $category));
     }
 
     if ($method !== 'POST') {

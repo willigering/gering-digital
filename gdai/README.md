@@ -103,6 +103,19 @@ Projektdatei `Version` erhöhen und den GitHub Workflow ausführen. Er verwendet
 den Kanal `gdai-win-x64`. Das erste Setup ist ohne bereitgestelltes
 Code-Signing-Zertifikat unsigniert und kann einen SmartScreen-Hinweis zeigen.
 
+## Modelle und Verbrauch
+
+Der Modellkatalog verwendet den offiziellen OpenAPI-Index von KIE für Bild,
+Video, Sprache, Audio und Musik. Im Katalog sind auch Einträge mit
+Dokumentationslink sichtbar, deren Aufgabenformat oder Ergebnis das Studio
+noch nicht verarbeitet. Mit `python3 scripts/update_gdai_catalog.py`
+(PyYAML) lässt sich die versionierte Liste aktualisieren.
+
+Unter **Verbrauch** stehen Aufträge aus diesem Studio pro Tag und Modell.
+Gemeldete Credits kommen aus KIE-Auftragsdetails. Schätzungen und Aufträge
+ohne Rückmeldung erscheinen separat. Das KIE-Kontoprotokoll umfasst darüber
+hinaus Nutzung außerhalb des Studios.
+
 ## Provider-Dokumentation
 
 - [KIE Task-Status](https://docs.kie.ai/market/common/get-task-detail)

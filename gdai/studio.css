@@ -168,3 +168,46 @@ dialog h2 { margin-bottom: 14px }
   .folder { width: auto }
   #folders { display: flex; flex-wrap: wrap }
 }
+
+.brand img { object-fit: contain }
+.usage-content { width: min(1120px,100%); margin: 0 auto; padding: 18px; display: grid; gap: 14px }
+.usage-toolbar { display: flex; align-items: end; gap: 12px; flex-wrap: wrap }
+.usage-toolbar p { flex: 1 1 235px; align-self: center }
+.usage-toolbar label { min-width: 128px }
+.usage-totals { margin: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(175px,100%),1fr)); gap: 9px }
+.usage-totals>div,.usage-card { border: 1px solid var(--line); background: var(--panel); border-radius: 5px; padding: 14px }
+.usage-totals dt,.usage-totals small { color: var(--muted); font-size: .85rem }
+.usage-totals dd { margin: 3px 0 0; font-size: 1.24rem; font-weight: 650 }
+.usage-totals small { display: block; font-weight: 400 }
+.usage-card { margin-top: 12px }
+.usage-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
+.usage-legend { display: flex; gap: 13px; color: var(--muted); font-size: .82rem }
+.usage-legend span::before { content: ''; width: 9px; height: 9px; background: var(--teal); display: inline-block; margin-right: 5px }
+.usage-legend span+span::before { background: var(--amber) }
+#usage-chart { padding-top: 10px }
+#usage-chart svg { width: 100%; max-height: 285px; display: block }
+.usage-grid { stroke: var(--line) }
+.usage-axis { fill: var(--muted); font-size: 12px }
+.usage-spent { fill: var(--teal) }
+.usage-estimate { fill: var(--amber) }
+.usage-unknown { fill: var(--muted) }
+.usage-table { margin-top: 10px; overflow-x: auto }
+.usage-table table { width: 100%; border-collapse: collapse; min-width: 390px }
+.usage-table th,.usage-table td { border-bottom: 1px solid var(--line-soft); padding: 8px 7px; text-align: left; vertical-align: top }
+.usage-table th { color: var(--muted); font-size: .83rem }
+
+#model-catalog-open { width: 100%; margin-bottom: 12px; font-size: .86rem; text-align: left }
+#model-catalog { width: min(94vw,800px); max-height: 85dvh }
+.catalog-filters { display: grid; grid-template-columns: minmax(0,1fr) minmax(125px,25%); gap: 9px; margin-bottom: 10px }
+.catalog-filters input,.catalog-filters select { min-width: 0; width: 100% }
+.catalog-results { display: grid; gap: 4px; max-height: 49dvh; overflow-y: auto; margin-top: 8px }
+.catalog-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere }
+.catalog-row button { min-height: 31px; font-size: .85rem }
+.catalog-row a,.catalog-row .muted,.catalog-description small { color: var(--muted); font-size: .8rem }
+.catalog-description { display: grid; gap: 2px }
+.ref-item video { width: 36px; height: 36px; object-fit: cover; border-radius: 4px }
+.ref-audio { color: var(--teal); font-size: .7rem }
+@media (max-width: 480px) {
+  .catalog-row { grid-template-columns: minmax(0,1fr) auto }
+  .catalog-row a { grid-column: 1/-1 }
+}

@@ -1,12 +1,14 @@
+import { paintUsage } from './usage.js';
+
 const byId = id => document.getElementById(id);
 const one = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
-const labels = {image:'Bild',video:'Video',audio:'Audio',music:'Musik',projects:'Projekte'};
+const labels = {image:'Bild',video:'Video',audio:'Audio',music:'Musik',projects:'Projekte',usage:'Verbrauch'};
 const statuses = {submitting:'Wird gesendet',queued:'Wartend',running:'Wird verarbeitet',archiving:'Wird gespeichert',
     done:'Fertig',failed:'Fehlgeschlagen',unknown:'Bestätigung fehlt'};
 const inProgress = new Set(['submitting','queued','running','archiving']);
 const state = {
-    models:{},projects:[],jobs:[],files:[],configured:false,credit:null,category:'video',folder:'all',filter:'all',
+    models:{},catalog:[],projects:[],jobs:[],files:[],configured:false,credit:null,category:'video',folder:'all',filter:'all',
     target:localStorage.getItem('gdai-target') || '',preview:null,file:null,selected:new Set(),drafts:{},busy:false,
 };
 const csrf = one('[name="gdai-csrf"]').content;
@@ -14,6 +16,28 @@ let requested = 0;
 let messageTimer;
 let dragIds = [];
 let lastCreditCheck = 0;
+let usageRequest = 0;
+
+const generatorOpen = () => Object.hasOwn({image:1,video:1,audio:1,music:1}, state.category);
+async function loadUsage() {
+    const sequence = ++usageRequest;
+    const label = byId('usage-state');
+    const result = byId('usage-result');
+    label.textContent = 'Verbrauch wird geladen …';
+    label.hidden = false;
+    try {
+        const params = new URLSearchParams({action:'usage',days:byId('usage-days').value,category:byId('usage-category').value});
+        const data = await api('usage',undefined,params);
+        if (sequence !== usageRequest) return;
+        paintUsage(data);
+        result.hidden = false;
+        label.hidden = true;
+    } catch (error) {
+        if (sequence !== usageRequest) return;
+        label.textContent = error.message;
+        result.hidden = true;
+    }
+}
 
 function node(tag, props = {}, ...children) {
     const element = document.createElement(tag);
@@ -34,7 +58,7 @@ function notify(message, error = false) {
     messageTimer = setTimeout(() => { banner.hidden = true; }, error ? 10000 : 4500);
 }
 
-async function api(action = 'snapshot', body) {
+async function api(action = 'snapshot', body, params = new URLSearchParams({action})) {
     const init = {cache:'no-store',credentials:'same-origin',headers:{Accept:'application/json'}};
     if (body !== undefined) {
         init.method = 'POST';
@@ -46,7 +70,7 @@ async function api(action = 'snapshot', body) {
             init.body = JSON.stringify(body);
         }
     }
-    const response = await fetch('api.php?action='+encodeURIComponent(action), init);
+    const response = await fetch('api.php?'+params, init);
     if (response.status === 401) {
         location.reload();
         throw new Error('Bitte melde dich erneut an.');
@@ -79,6 +103,67 @@ function modelChoices() {
     return Object.entries(state.models).filter(([,model]) => model.category === state.category);
 }
 
+function fillModelSelect() {
+    const families = new Map();
+    for (const [id,model] of modelChoices()) {
+        const family = model.family || 'KIE AI';
+        if (!families.has(family)) families.set(family, node('optgroup',{label:family}));
+        families.get(family).append(node('option',{value:id},model.name));
+    }
+    byId('model').replaceChildren(...families.values());
+    byId('model').value = draft().model ?? '';
+}
+
+function chooseModel(id) {
+    const model = state.models[id];
+    if (!model) return;
+    if (model.category !== state.category) setTab(model.category);
+    const d = draft();
+    if (d.model !== id) {
+        clearRefs(d);
+        d.model = id;
+        d.options = {};
+        state.preview = null;
+    }
+    byId('model').value = id;
+    renderModel();
+    renderStage(true);
+}
+
+let catalogPage = 0;
+const pageSize = 18;
+
+function showCatalogResults() {
+    const search = byId('catalog-search').value.trim().toLocaleLowerCase('de');
+    const category = byId('catalog-category').value;
+    const listed = new Set(state.catalog.filter(entry => entry.id).map(entry => entry.id));
+    const entries = [...state.catalog, ...Object.entries(state.models)
+        .filter(([id]) => !listed.has(id)).map(([id,model]) => ({id,...model}))];
+    const matching = entries.filter(entry => (!category || entry.category === category)
+        && (!search || [entry.name,entry.family,entry.id].join(' ').toLocaleLowerCase('de').includes(search)));
+    const ready = matching.filter(entry => entry.id && state.models[entry.id]).length;
+    const pages = Math.ceil(matching.length/pageSize);
+    catalogPage = Math.max(0,Math.min(pages-1,catalogPage));
+    byId('catalog-summary').textContent = matching.length+' Einträge · '+ready+' im Studio auswählbar'
+        +(pages>1 ? ' · Seite '+(catalogPage+1)+' von '+pages : '');
+    byId('catalog-prev').disabled = catalogPage === 0;
+    byId('catalog-next').disabled = catalogPage+1 >= pages;
+    byId('catalog-pages').hidden = pages <= 1;
+    const dialog = byId('model-catalog');
+    const rows = matching.slice(catalogPage*pageSize,(catalogPage+1)*pageSize).map(entry => {
+        const model = state.models[entry.id];
+        const description = node('span',{className:'catalog-description'},node('strong',{},entry.name),
+            node('small',{},[labels[entry.category],entry.family].filter(Boolean).join(' · ')));
+        const link = node('a',{href:entry.url,target:'_blank',rel:'noopener'}, 'API-Doku ↗');
+        if (!model) return node('div',{className:'catalog-row'},description,node('span',{className:'muted'},'Nur API-Doku'),link);
+        const use = node('button',{type:'button'},'Auswählen');
+        use.onclick = () => { dialog.close(); chooseModel(entry.id); };
+        return node('div',{className:'catalog-row'},description,use,link);
+    });
+    byId('catalog-results').replaceChildren(...(rows.length ? rows : [node('p',{className:'muted'},'Keine passenden Modelle.')]));
+    byId('catalog-results').scrollTop = 0;
+}
+
 function draft() {
     if (!state.drafts[state.category]?.model) {
         state.drafts[state.category] = {model:modelChoices()[0]?.[0],prompt:'',options:{},refs:{}};
@@ -89,7 +174,8 @@ function draft() {
 function setTab(tab) {
     state.category = tab;
     const projectPage = tab === 'projects';
-    byId('generator').hidden = projectPage;
+    byId('generator').hidden = !generatorOpen();
+    byId('usage-page').hidden = tab !== 'usage';
     byId('projects-page').hidden = !projectPage;
     byId('compact').hidden = true;
     all('.tabs button').forEach(button => {
@@ -98,9 +184,10 @@ function setTab(tab) {
     });
     if (projectPage) {
         renderProjects();
+    } else if (tab === 'usage') {
+        void loadUsage();
     } else {
-        byId('model').replaceChildren(...modelChoices().map(([id,value]) => node('option',{value:id},value.name)));
-        byId('model').value = draft().model ?? '';
+        fillModelSelect();
         byId('prompt').value = draft().prompt;
         renderModel();
         renderJobs();
@@ -122,26 +209,44 @@ function renderModel() {
     byId('job-mode').textContent = model.task;
     const prompt = byId('prompt');
     byId('prompt-label').textContent = model.category === 'audio' ? 'Sprechtext' : 'Prompt';
+    const acceptsPrompt = model.promptField !== '';
+    prompt.hidden = !acceptsPrompt;
+    byId('prompt-label').hidden = !acceptsPrompt;
+    prompt.required = acceptsPrompt && (model.promptRequired ?? true);
     prompt.maxLength = model.max;
     prompt.placeholder = ({
         image:'Beschreibe Motiv, Stil und Licht …',video:'Beschreibe die Szene und die Bewegung …',
-        audio:'Gib den Text ein, der gesprochen werden soll …',music:'Beschreibe Stil, Stimmung und Instrumente …',
+        audio:'Gib Text oder eine Audioanweisung ein …',music:'Beschreibe Stil, Stimmung und Instrumente …',
     })[model.category];
-    for (const [key,[label,type,values,defaultValue]] of Object.entries(model.fields)) {
-        d.options[key] ??= defaultValue;
+    for (const [key,[label,type,values,defaultValue,rules = {}]] of Object.entries(model.fields)) {
+        if (!Object.hasOwn(d.options,key)) d.options[key] = defaultValue;
         const field = node('label');
-        if (type === 'boolean') {
+        if (type === 'boolean' && defaultValue !== null) {
             field.className = 'check';
             const check = node('input',{type:'checkbox',checked:d.options[key]});
             check.onchange = () => { d.options[key] = check.checked; };
             field.append(check,label);
+        } else if (['text','number','integer'].includes(type)) {
+            const input = node('input',{type:type === 'text' ? 'text' : 'number',
+                value:d.options[key] ?? '',required:Boolean(rules.required)});
+            if (rules.min !== null && rules.min !== undefined) input.min = String(rules.min);
+            if (rules.max !== null && rules.max !== undefined) {
+                if (type === 'text') input.maxLength = rules.max;
+                else input.max = String(rules.max);
+            }
+            if (type !== 'text') input.step = rules.step || 'any';
+            input.oninput = () => { d.options[key] = input.value === '' ? null : type === 'text' ? input.value : input.valueAsNumber; };
+            field.append(label,input);
         } else {
-            const choices = type === 'voice' ? Object.entries(values) : values.map(value => [value,
-                type === 'seconds' ? value+' s' : ({auto:'Automatisch',de:'Deutsch',en:'Englisch'})[value] || value]);
-            const select = node('select',{},...choices.map(([value,name]) => node('option',{value},name)));
-            select.value = String(d.options[key]);
+            const choices = type === 'boolean' ? [[null,'Standard'],[true,'An'],[false,'Aus']]
+                : type === 'voice' ? Object.entries(values) : values.map(value => [value,
+                    type === 'seconds' ? value+' s' : ({auto:'Automatisch',de:'Deutsch',en:'Englisch'})[value] || String(value)]);
+            if (type !== 'boolean' && defaultValue === null && !rules.required) choices.unshift([null,'Standard']);
+            const select = node('select',{},...choices.map(([value,name]) => node('option',{value:value === null ? '' : String(value)},name)));
+            select.value = d.options[key] === null ? '' : String(d.options[key]);
             select.onchange = () => {
-                d.options[key] = type === 'seconds' ? Number(select.value) : select.value;
+                const value = choices.find(([choice]) => String(choice ?? '') === select.value)?.[0] ?? null;
+                d.options[key] = type === 'seconds' ? Number(value) : value;
                 renderEstimate();
             };
             field.append(label,select);
@@ -169,13 +274,21 @@ function addRefs(role, files) {
             break;
         }
         if (!Object.hasOwn(rule.types,file.type) || file.size > 10*1024*1024) {
-            notify('Bitte verwende JPG, PNG oder WebP mit höchstens 10 MB je Datei.',true);
+            notify('Bitte verwende ein zugelassenes Format mit höchstens 10 MB je Datei.',true);
             continue;
         }
-        refs.push({file,name:file.name,url:URL.createObjectURL(file)});
+        refs.push({file,name:file.name,url:URL.createObjectURL(file),mime:file.type});
     }
     renderRefs();
     renderStage();
+}
+
+function referencePreview(item, thumbnail = false) {
+    const mime = item.mime || '';
+    if (mime.startsWith('video/')) return node('video',{src:item.url,controls:!thumbnail,muted:thumbnail,preload:'metadata'});
+    if (mime.startsWith('audio/')) return thumbnail ? node('span',{className:'ref-audio'},'Audio')
+        : node('audio',{src:item.url,controls:true,preload:'metadata'});
+    return node('img',{src:item.url,alt:thumbnail ? '' : item.name});
 }
 
 function renderRefs() {
@@ -186,7 +299,7 @@ function renderRefs() {
         const input = node('input',{type:'file',multiple:rule.max>1,accept:Object.keys(rule.types).join(','),
             'aria-label':rule.label});
         input.onchange = () => addRefs(role,[...input.files]);
-        const target = node('label',{className:'drop-zone'},rule.label,input);
+        const target = node('label',{className:'drop-zone'},rule.label+(rule.required ? ' · Pflicht' : ''),input);
         target.ondragover = event => {
             if (!event.dataTransfer.types.includes('Files')) return;
             event.preventDefault();
@@ -207,7 +320,7 @@ function renderRefs() {
                 renderRefs();
                 renderStage();
             };
-            section.append(node('div',{className:'ref-item'},node('img',{src:item.url,alt:''}),node('span',{},item.name),remove));
+            section.append(node('div',{className:'ref-item'},referencePreview(item,true),node('span',{},item.name),remove));
         }
         refs.append(section);
     }
@@ -223,7 +336,8 @@ function estimate() {
 const creditsText = value => new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(value)+' Credits';
 
 function renderEstimate() {
-    const estimateValue = state.category === 'projects' ? null : estimate();
+    if (!generatorOpen()) return;
+    const estimateValue = estimate();
     const lowBalance = estimateValue !== null && state.credit !== null && estimateValue > state.credit;
     const label = byId('estimate');
     label.textContent = !state.configured ? 'KIE-Schlüssel fehlt' : estimateValue === null ? 'Kosten unbekannt' : 'Ca. '+creditsText(estimateValue);
@@ -263,7 +377,7 @@ function renderStage(force = false) {
         stage.replaceChildren(media(files[files.length-1]));
     } else if (job) {
         const status = node('div',{className:'stage-info'},
-            node('h2',{},statuses[job.status] || job.status),node('p',{className:'muted'},job.message || job.prompt));
+            node('h2',{},statuses[job.status] || job.status),node('p',{className:'muted'},job.message || job.prompt || state.models[job.model]?.name || job.model));
         if (job.progress !== null && inProgress.has(job.status)) {
             status.append(node('progress',{value:job.progress,max:100,'aria-label':'Fortschritt'}));
         }
@@ -272,9 +386,9 @@ function renderStage(force = false) {
         status.append(restore);
         stage.replaceChildren(status);
     } else if (ref) {
-        stage.replaceChildren(node('img',{src:ref.url,alt:ref.name}));
+        stage.replaceChildren(referencePreview(ref));
     } else {
-        stage.replaceChildren(node('div',{className:'empty'},node('img',{src:'mark.svg',alt:'',width:44,height:32}),
+        stage.replaceChildren(node('div',{className:'empty'},node('img',{src:'gd-logo.webp',alt:'',width:44,height:32}),
             node('h2',{},'Vorschau'),node('p',{},'Deine Ergebnisse erscheinen hier.')));
     }
 }
@@ -283,13 +397,13 @@ function renderJobs() {
     const jobs = state.jobs.filter(job => job.category === state.category);
     byId('jobs').replaceChildren(...(jobs.length ? jobs.map(job => {
         const button = node('button',{className:'job'+(job.id===state.preview ? ' selected' : ''),type:'button',title:job.prompt},
-            node('strong',{},job.prompt),node('small',{},(statuses[job.status] || job.status)+(job.spent !== null ? ' · '+creditsText(job.spent) : '')));
+            node('strong',{},job.prompt || state.models[job.model]?.name || job.model),node('small',{},(statuses[job.status] || job.status)+(job.spent !== null ? ' · '+creditsText(job.spent) : '')));
         button.onclick = () => showJob(job);
         return button;
     }) : [node('p',{className:'muted'},'Noch keine Aufträge.')]));
     const running = state.jobs.filter(job => inProgress.has(job.status));
     byId('compact-jobs').replaceChildren(...(running.length ? running.map(job => node('div',{className:'job'},
-        node('strong',{},job.prompt),node('small',{},statuses[job.status]))) : [node('p',{className:'muted'},'Keine laufenden Aufträge.')]));
+        node('strong',{},job.prompt || state.models[job.model]?.name || job.model),node('small',{},statuses[job.status]))) : [node('p',{className:'muted'},'Keine laufenden Aufträge.')]));
 }
 
 function reuseJob(job) {
@@ -297,7 +411,7 @@ function reuseJob(job) {
     if (previous) clearRefs(previous);
     state.drafts[job.category] = {model:job.model,prompt:job.prompt,options:{...job.options},refs:{}};
     for (const file of job.references) {
-        (state.drafts[job.category].refs[file.role] ??= []).push({id:file.id,name:file.name,url:mediaUrl(file)});
+        (state.drafts[job.category].refs[file.role] ??= []).push({id:file.id,name:file.name,url:mediaUrl(file),mime:file.mime});
     }
     state.preview = null;
     setTab(job.category);
@@ -446,13 +560,19 @@ function renderFile() {
 
 function useReference(file,tab,role) {
     setTab(tab);
-    const refs = draft().refs[role] ??= [];
-    const max = selectedModel().references[role].max;
+    const references = selectedModel()?.references ?? {};
+    const chosen = references[role] ? role : Object.keys(references).find(key => Object.hasOwn(references[key].types,file.mime));
+    if (!chosen) {
+        notify('Das ausgewählte Modell unterstützt dieses Referenzformat nicht.',true);
+        return;
+    }
+    const refs = draft().refs[chosen] ??= [];
+    const max = references[chosen].max;
     if (refs.length>=max) {
         notify('Entferne zuerst eine vorhandene Referenz.',true);
         return;
     }
-    refs.push({id:file.id,name:file.name,url:mediaUrl(file)});
+    refs.push({id:file.id,name:file.name,url:mediaUrl(file),mime:file.mime});
     state.preview = null;
     renderRefs();
     renderStage(true);
@@ -514,6 +634,8 @@ async function load(sync = false) {
     projectOptions(byId('target'),state.target,true);
     if (state.category==='projects') {
         renderProjects();
+    } else if (state.category==='usage') {
+        if (sync) void loadUsage();
     } else {
         renderJobs();
         renderStage();
@@ -549,7 +671,14 @@ async function updateCredit() {
 let unresolved = null;
 async function generate(event) {
     event.preventDefault();
-    if (state.busy || !state.configured) return;
+    if (state.busy || !state.configured || !selectedModel()) return;
+    if (!all('#fields input').every(input => input.reportValidity())) return;
+    for (const [key,rule] of Object.entries(selectedModel().references)) {
+        if (rule.required && (draft().refs[key]?.length ?? 0)<(rule.min ?? 1)) {
+            notify('Bitte füge Dateien für „'+rule.label+'“ hinzu.',true);
+            return;
+        }
+    }
     state.busy = true;
     renderEstimate();
     try {
@@ -560,7 +689,7 @@ async function generate(event) {
             reuse[role] = items.filter(item => item.id).map(item => item.id);
             items.filter(item => item.file).forEach(item => form.append('ref_'+role+'[]',item.file));
         }
-        const body = {model:d.model,prompt:d.prompt,options:{...d.options},project:state.target,reuse};
+        const body = {model:d.model,prompt:selectedModel().promptField === '' ? '' : d.prompt,options:{...d.options},project:state.target,reuse};
         const fingerprint = JSON.stringify(body)+JSON.stringify([...form].map(([key,file]) => [key,file.name,file.size,file.lastModified]));
         if (unresolved && unresolved.fingerprint !== fingerprint) {
             throw new Error('Ein vorheriger Start wurde nicht bestätigt. Prüfe den Verlauf oder die KIE-Logs und lade das Studio neu.');
@@ -599,15 +728,21 @@ function togglePanel(panel,button) {
 }
 
 all('.tabs button').forEach(button => button.onclick = () => setTab(button.dataset.tab));
-byId('model').onchange = event => {
-    const d = draft();
-    clearRefs(d);
-    d.model = event.target.value;
-    d.options = {};
-    state.preview = null;
-    renderModel();
-    renderStage(true);
+byId('model').onchange = event => chooseModel(event.target.value);
+byId('model-catalog-open').onclick = () => {
+    byId('catalog-category').value = state.category;
+    byId('catalog-search').value = '';
+    catalogPage = 0;
+    showCatalogResults();
+    byId('model-catalog').showModal();
+    byId('catalog-search').focus();
 };
+byId('catalog-search').oninput = byId('catalog-category').onchange = () => {
+    catalogPage = 0;
+    showCatalogResults();
+};
+byId('catalog-prev').onclick = () => { catalogPage--; showCatalogResults(); };
+byId('catalog-next').onclick = () => { catalogPage++; showCatalogResults(); };
 byId('prompt').oninput = event => { draft().prompt = event.target.value; };
 byId('target').onchange = event => {
     if (event.target.value === 'new') {
@@ -633,10 +768,13 @@ all('.filters button').forEach(button => button.onclick = () => {
 byId('search').oninput = renderGallery;
 byId('move-selected').onclick = () => safe(() => moveDialog([...state.selected]));
 byId('clear-selection').onclick = () => { state.selected.clear(); renderGallery(); };
+byId('usage-days').onchange = loadUsage;
+byId('usage-category').onchange = loadUsage;
 byId('compact-open').onclick = () => {
     one('.settings').open = false;
     byId('generator').hidden = true;
     byId('projects-page').hidden = true;
+    byId('usage-page').hidden = true;
     byId('compact').hidden = false;
 };
 byId('compact-close').onclick = () => setTab(state.category);

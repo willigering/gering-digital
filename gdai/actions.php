@@ -6,11 +6,23 @@ require_once __DIR__.'/kie.php';
 function gdai_references(int $owner, array $model, array $reuse, array $files): array
 {
     $result = [];
+    $count = 0;
     foreach ($model['references'] as $role=>$rule) {
         $items = $reuse[$role] ?? [];
         $posted = $files['ref_'.$role] ?? ['error'=>[]];
         if (!is_array($items) || !is_array($posted['error']) || count($items)+count($posted['error'])>$rule['max']) {
             throw new GdaiError(422, 'Zu viele Dateien für „'.$rule['label'].'“.');
+        }
+        $selected = count($items)+count($posted['error']);
+        if (($rule['required'] ?? false) && $selected<($rule['min'] ?? 1)) {
+            throw new GdaiError(422, 'Bitte füge Dateien für „'.$rule['label'].'“ hinzu.');
+        }
+        if ($selected>0 && $selected<($rule['min'] ?? 1)) {
+            throw new GdaiError(422, 'Zu wenige Dateien für „'.$rule['label'].'“.');
+        }
+        $count += $selected;
+        if ($count>14) {
+            throw new GdaiError(422, 'Pro Auftrag sind bis zu 14 Referenzdateien möglich.');
         }
         foreach ($items as $item) {
             $file = gdai_query('SELECT name,mime,storage FROM files WHERE id=? AND owner=? AND deleted=0', [(int)$item,$owner])->fetch();
@@ -25,14 +37,15 @@ function gdai_references(int $owner, array $model, array $reuse, array $files): 
                 throw new GdaiError(422, 'Die Referenz konnte nicht hochgeladen werden. Maximal 10 MB je Datei.');
             }
             $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
-            if (!isset($rule['types'][$mime]) || !getimagesize($path)) {
-                throw new GdaiError(422, 'Bitte verwende ein gültiges JPG-, PNG- oder WebP-Bild.');
+            if (!isset($rule['types'][$mime]) || (str_starts_with($mime, 'image/') && !getimagesize($path))) {
+                throw new GdaiError(422, 'Die Referenz hat kein unterstütztes Dateiformat.');
             }
             $result[$role][] = ['path'=>$path,'name'=>gdai_name(basename((string)$posted['name'][$index])),
                 'mime'=>$mime,'upload'=>true];
         }
     }
-    if (!empty($result['last']) && empty($result['first'])) {
+    if ((!empty($result['last']) && empty($result['first']))
+        || (!empty($result['last_frame_url']) && isset($model['references']['first_frame_url']) && empty($result['first_frame_url']))) {
         throw new GdaiError(422, 'Wähle auch ein Startbild, wenn du ein Endbild verwendest.');
     }
     return $result;
@@ -43,7 +56,7 @@ function gdai_send_references(array $job, array $references): array
     $urls = [];
     foreach ($references as $role=>$items) {
         foreach ($items as $index=>$file) {
-            $extension = gdai_media_type($file['mime'])[1];
+            [$category,$extension] = gdai_media_type($file['mime']);
             $storage = bin2hex(random_bytes(20));
             $target = gdai_directory().'/media/'.$storage;
             if ($file['upload'] ? !move_uploaded_file($file['path'], $target) : !copy($file['path'], $target)) {
@@ -51,7 +64,7 @@ function gdai_send_references(array $job, array $references): array
             }
             try {
                 gdai_query('INSERT INTO files(owner,project,job,slot,category,name,mime,storage) VALUES(?,?,?,?,?,?,?,?)',
-                    [$job['owner'],$job['project'],$job['id'],'ref:'.$role.':'.$index,'image',$file['name'],$file['mime'],$storage]);
+                    [$job['owner'],$job['project'],$job['id'],'ref:'.$role.':'.$index,$category,$file['name'],$file['mime'],$storage]);
             } catch (Throwable $error) {
                 @unlink($target);
                 throw $error;
@@ -75,7 +88,8 @@ function gdai_start(int $owner, array $body): array
     $model = gdai_models()[$modelId] ?? null;
     $prompt = is_string($body['prompt'] ?? null) ? trim($body['prompt']) : '';
     $requestId = (string)($body['request'] ?? '');
-    if (!$model || $prompt === '' || !preg_match('/^.{1,'.$model['max'].'}$/suD', $prompt)
+    if (!$model || ($prompt === '' && ($model['promptRequired'] ?? true))
+        || ($prompt !== '' && !preg_match('/^.{'.($model['promptMin'] ?? 1).','.$model['max'].'}$/suD', $prompt))
         || !preg_match('/^[a-zA-Z0-9-]{20,80}$/D', $requestId)) {
         throw new GdaiError(422, 'Bitte prüfe Modell und Textlänge.');
     }

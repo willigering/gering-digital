@@ -38,7 +38,7 @@ session_write_close();
   <meta name="theme-color" content="#16191d">
   <meta name="color-scheme" content="dark">
   <meta name="gdai-csrf" content="<?= $token ?>">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192-gd.png" type="image/png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="studio.css">
   <script defer src="pwa.js"></script>
@@ -49,7 +49,7 @@ session_write_close();
 <?php if (!$signedIn): ?>
 <main class="login">
   <form class="login-box" method="post">
-    <h1 class="brand"><img src="mark.svg" alt="GD" width="38" height="28"> <span>AI Studio</span></h1>
+    <h1 class="brand"><img src="gd-logo.webp" alt="GD" width="38" height="28"> <span>AI Studio</span></h1>
     <input type="hidden" name="token" value="<?= $token ?>">
     <label for="password">Studio-Passwort</label>
     <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required autofocus <?= $ready ? '' : 'disabled' ?>>
@@ -59,13 +59,14 @@ session_write_close();
 </main>
 <?php else: ?>
 <header class="topbar">
-  <div class="brand"><img src="mark.svg" alt="GD" width="38" height="28"><span>AI Studio</span></div>
+  <div class="brand"><img src="gd-logo.webp" alt="GD" width="38" height="28"><span>AI Studio</span></div>
   <nav class="tabs" aria-label="Arbeitsbereiche">
     <button data-tab="image" type="button">Bild</button>
     <button data-tab="video" type="button" aria-current="page">Video</button>
     <button data-tab="audio" type="button">Audio</button>
     <button data-tab="music" type="button">Musik</button>
     <button data-tab="projects" type="button">Projekte</button>
+    <button data-tab="usage" type="button">Verbrauch</button>
   </nav>
   <div class="top-actions">
     <span id="credit" class="credit" role="status">KIE AI</span>
@@ -95,13 +96,14 @@ session_write_close();
       <aside id="controls" class="panel controls" aria-label="Modelleinstellungen">
         <label>Anbieter<select id="provider"><option>KIE AI</option></select></label>
         <label>Modell<select id="model"></select></label>
+        <button id="model-catalog-open" class="outline" type="button">Im KIE-Modellkatalog suchen</button>
         <div id="fields"></div>
         <div id="references"></div>
       </aside>
 
       <div class="studio-main">
         <div id="stage" class="stage">
-          <div class="empty"><img src="mark.svg" alt="" width="44" height="32"><h2>Vorschau</h2><p>Deine Ergebnisse erscheinen hier.</p></div>
+          <div class="empty"><img src="gd-logo.webp" alt="" width="44" height="32"><h2>Vorschau</h2><p>Deine Ergebnisse erscheinen hier.</p></div>
         </div>
         <form id="composer" class="composer">
           <label for="prompt" id="prompt-label">Prompt</label>
@@ -153,6 +155,39 @@ session_write_close();
       </aside>
     </div>
   </section>
+  <section id="usage-page" aria-labelledby="usage-heading" hidden>
+    <header class="subbar">
+      <h1 id="usage-heading">Verbrauch</h1>
+      <a class="muted" href="https://kie.ai/logs" target="_blank" rel="noopener">KIE-Kontoprotokoll öffnen ↗</a>
+    </header>
+    <div class="usage-content">
+      <div class="usage-toolbar">
+        <p class="muted">Aufträge aus diesem Studio, nach Startdatum.</p>
+        <label>Zeitraum<select id="usage-days">
+          <option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option>
+        </select></label>
+        <label>Bereich<select id="usage-category">
+          <option value="">Alle Bereiche</option><option value="image">Bild</option><option value="video">Video</option>
+          <option value="audio">Audio</option><option value="music">Musik</option>
+        </select></label>
+      </div>
+      <p id="usage-state" class="muted" role="status" hidden></p>
+      <div id="usage-result" hidden>
+        <dl id="usage-totals" class="usage-totals"></dl>
+        <section class="usage-card" aria-labelledby="usage-daily-heading">
+          <div class="usage-title"><h2 id="usage-daily-heading">Credits pro Tag</h2>
+            <p class="usage-legend"><span>Von KIE gemeldet</span><span>Nur geschätzt</span></p>
+          </div>
+          <div id="usage-chart"></div>
+          <details class="usage-table"><summary>Tageswerte als Tabelle</summary><div id="usage-days-table"></div></details>
+        </section>
+        <section class="usage-card" aria-labelledby="usage-models-heading">
+          <h2 id="usage-models-heading">Verbrauch nach Modell</h2>
+          <div id="usage-models" class="usage-table"></div>
+        </section>
+      </div>
+    </div>
+  </section>
   <section id="compact" class="compact" hidden>
     <h1>Auftragsstatus</h1>
     <p id="compact-credit" class="muted"></p>
@@ -160,6 +195,25 @@ session_write_close();
     <button id="compact-close" class="primary" type="button">Studio öffnen</button>
   </section>
 </main>
+
+<dialog id="model-catalog" aria-labelledby="model-catalog-heading">
+  <header class="panel-heading">
+    <h2 id="model-catalog-heading">KIE-Modellkatalog</h2>
+    <form method="dialog"><button class="icon" aria-label="Modellkatalog schließen">×</button></form>
+  </header>
+  <div class="catalog-filters">
+    <label>Modell suchen<input id="catalog-search" type="search" placeholder="z. B. Nano Banana, Seedance oder Suno"></label>
+    <label>Bereich<select id="catalog-category">
+      <option value="">Alle Bereiche</option><option value="image">Bild</option><option value="video">Video</option>
+      <option value="audio">Audio</option><option value="music">Musik</option>
+    </select></label>
+  </div>
+  <p id="catalog-summary" class="muted" role="status"></p>
+  <div id="catalog-results" class="catalog-results"></div>
+  <div id="catalog-pages" class="dialog-actions">
+    <button id="catalog-prev" type="button">Zurück</button><button id="catalog-next" type="button">Weiter</button>
+  </div>
+</dialog>
 
 <dialog id="dialog">
   <form method="dialog">
