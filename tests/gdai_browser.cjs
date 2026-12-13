@@ -90,6 +90,56 @@ async function main() {
         const media = await context.request.get(url+'media.php?id=1',{headers:{Range:'bytes=0-7'}});
         assert.equal(media.status(),206);
         assert.equal((await media.body()).length,8);
+        await page.getByRole('button',{name:'Spielgrafiken',exact:true}).click();
+        await page.getByRole('button',{name:'Alle auswählen',exact:true}).click();
+        assert.equal(await page.locator('#selection-count').textContent(),'2 ausgewählt');
+        assert.equal(await page.locator('.file-card.marked').count(),2);
+        await page.locator('#file-detail .file-prompt').getByText('Eine Halle bei Nacht',{exact:true}).waitFor();
+        assert(await page.getByRole('button',{name:'Prompt kopieren'}).isEnabled());
+        const ids = [2,3];
+        const noTokenArchive = await context.request.post(url+'archive.php',{form:{ids:JSON.stringify(ids)}});
+        assert.equal(noTokenArchive.status(),403);
+        const archive = await context.request.post(url+'archive.php',{form:{token:csrf,ids:JSON.stringify(ids)}});
+        assert.equal(archive.status(),200);
+        assert.equal(archive.headers()['content-type'],'application/zip');
+        const zip = await archive.body();
+        // Inspect the uncompressed ZIP's local headers and metadata without external tools.
+        const entries = new Map();
+        for (let offset=0; offset+30<=zip.length && zip.readUInt32LE(offset)===0x04034b50;) {
+            const length = zip.readUInt32LE(offset+18);
+            const nameLength = zip.readUInt16LE(offset+26);
+            const extraLength = zip.readUInt16LE(offset+28);
+            const start = offset+30+nameLength+extraLength;
+            entries.set(zip.subarray(offset+30,offset+30+nameLength).toString('utf8'),zip.subarray(start,start+length));
+            offset = start+length;
+        }
+        assert.equal(entries.size,4);
+        assert.equal(JSON.parse(entries.get('details/2.json').toString()).prompt,'Eine Halle bei Nacht');
+        assert.equal(JSON.parse(entries.get('details/3.json').toString()).model,'nano-banana-2');
+        assert(entries.has('medien/2-Stadt.png'));
+        const invalid = await context.request.post(url+'api.php?action=delete-many',{
+            headers:{'X-GDAI-CSRF':csrf},data:{ids:[2,999999]}
+        });
+        assert.equal(invalid.status(),404);
+        assert.equal((await context.request.get(url+'media.php?id=2')).status(),200,'failed batch must not partially delete');
+        await page.getByRole('button',{name:'Löschen',exact:true}).click();
+        await page.locator('#dialog').getByRole('button',{name:'Löschen',exact:true}).click();
+        await page.getByText('2 Dateien gelöscht.',{exact:true}).waitFor();
+        assert.equal((await context.request.get(url+'media.php?id=2')).status(),404);
+        assert.equal((await context.request.get(url+'media.php?id=3')).status(),404);
+        await page.getByRole('button',{name:'Bild',exact:true}).first().click();
+        await page.locator('#history-clear').click();
+        await page.locator('#dialog').getByRole('button',{name:'Verlauf leeren',exact:true}).click();
+        await page.getByText('Verlauf geleert.',{exact:true}).waitFor();
+        assert.equal(await page.locator('#jobs .job').count(),0);
+        const afterClear = await (await context.request.get(url+'api.php')).json();
+        assert.equal(afterClear.files.find(file=>file.id===1).prompt,'Eine Halle bei Nacht');
+        assert.equal(afterClear.files.find(file=>file.id===1).model,'nano-banana-2');
+        const usageAfterClear = await (await context.request.get(url+'api.php?action=usage&days=7')).json();
+        assert.equal(usageAfterClear.total.jobs,2,'history clearing must retain usage');
+        await page.getByRole('button',{name:'Projekte',exact:true}).click();
+        await page.getByRole('button',{name:'Nachtaufnahmen',exact:true}).click();
+        await page.locator('#file-detail .file-prompt').getByText('Eine Halle bei Nacht',{exact:true}).waitFor();
         await page.getByRole('button',{name:'+ Neues Projekt',exact:true}).click();
         await page.getByLabel('Projektname').fill('Neue Ideen');
         await page.getByRole('button',{name:'Speichern',exact:true}).click();
