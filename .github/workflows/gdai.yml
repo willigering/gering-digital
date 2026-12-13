@@ -87,11 +87,3 @@ jobs:
           $paths = $assets.FullName
           gh release create $env:RELEASE_TAG @paths --target $env:GITHUB_SHA --latest=false --title "GD AI Studio $env:RELEASE_TAG" --notes "Windows x64. Installiere die Setup-EXE. Die App öffnet https://geringdigital.de/gdai/ und prüft auf spätere Updates."
           exit $LASTEXITCODE
-
-  deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: web
-    permissions:
-      contents: read
-    uses: ./.github/workflows/deploy-strato.yml
-    secrets: inherit
