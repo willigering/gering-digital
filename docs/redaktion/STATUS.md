@@ -357,3 +357,14 @@ Prüfung: Chromium-Browsertest für beide Zeichenrichtungen, Altprojekt, Positio
 ### HomeWork / IT V · Lernbuch (13.12.2026)
 
 Import und Design-/Navigationsüberarbeitung nach bestätigtem Graphit-Mint-Mockup. Inhalt, 13 Kapitelüberschriften, 236 Lösungsschlüssel und 278 Abbildungen erhalten; keine fachliche oder redaktionelle Neubewertung beauftragt. PHP-Syntax, vorhandene HomeWork-HTTP-Integration, einmalige Installation ohne Überschreiben und Löschverhalten geprüft. Browserprüfung: Reiter, Kapitel, Suche, Auswertung, Autosave/Reload, HTML-Kapitelexport, PDF, 390/360 px, reduzierte Bewegung und private Zugriffssperren erfolgreich. Details: `homework-lessons/README.md`. Status: technisch geprüft; Veröffentlichung über den bestehenden Workflow, Liveprüfung nach Deployment.
+
+
+## 13.12.2026 – HA / IT V: Vorbereitung auf Klausur: Syntax
+
+Neue private HA-Lernseite nach dem bestätigten Dark-Mode-Mockup, keine Änderung eines DAU-TO-PRO-Moduls. Neun Erklärkapitel und 180 eigene Aufgaben: Syntax 25, Methoden 35, Klassen 25, Schleifen 35, Schreibtischtests 30, gemischte Klausuraufgaben 30 (drei Blöcke). Kurze Ergebnisantworten und enge Codeergänzungen automatisch; offene Codeaufgaben ausdrücklich per Selbstvergleich mit Prüfkriterien. Keine behauptete C#-Codeausführung.
+
+Alle Kapitel sowie Aufgaben zu Wertübergabe/Referenzen, Arraygrenzen, Endlosschleifen, alle drei gemischten Klausurblöcke und zehn Schreibtischtest-Fallgruppen inhaltlich gelesen. Fragen und Lösungen sachlich. Quellen: Microsoft Learn, öffentliches C#-Lehrmaterial, BIBB-Umsetzungshilfe als ergänzende Orientierung, keine behauptete DAA-Aufgabenstatistik.
+
+Technik: additive Installation unter it-5, ohne bestehende Dateien/Status zu ersetzen oder gelöschte Module wiederherzustellen. Vorhandene HomeWork-Speicherung, 720 stabile Antwortfelder; Tabellenhilfsfelder und Filter nicht separat speichern. Neue PHP- und Chromium-Regressionen für Installation, Löschverhalten, automatische Antworten, Selbstvergleich, Escape, lokale/native Wiederherstellung und 1440/390/360 px. Erneute technische Abnahme und CI vor Veröffentlichung erforderlich, da die lokale Arbeitsumgebung neu gestartet wurde. Reproduzierbarer Builder: tools/ha-syntax/build.py.
+
+Erneute lokale Abnahme erfolgreich: PHP-Syntax/Installationsregression, vorhandener HomeWork-Smoke-Test und HTTP-Integration, Chromium für 180 Aufgaben, automatische Antworten, Selbstvergleich, Rückwege/Escape, schnelle Dialogwechsel, Tabellen-/Antwortpersistenz und 1440/390/360 px; bestehende HomeWork-Browserregression für Antworten, PDF/Blanko-HTML, Filter, Metadaten und reduzierte Bewegung. Die ausdrückliche Zustimmung für den öffentlichen Repository-Zielort und die HA-Veröffentlichung liegt vor. Veröffentlichung erst nach erfolgreicher CI; Live-Nachweis nach Deployment.

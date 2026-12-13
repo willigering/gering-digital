@@ -15,7 +15,7 @@ jobs:
       - name: Validate JavaScript syntax
         run: node --check assets/home-v3.js && node --check tests/home_v3_browser.cjs && node --check dau-to-pro/site.js && node --check dau-to-pro/nerd-radio.js && node --check tests/nerd_radio_browser.cjs && node --check dau-to-pro/feedback.js && node --check dau-to-pro/sync.js && node --check dau-to-pro/achievement-toast.js && node --check dau-to-pro/hero-fx.js && node --check tests/achievements_browser.js && node --check dau-to-pro/avatare.js && node --check tests/avatare_browser.cjs && node --check assets/site.js && node --check tools/dau-previews/motifs.mjs && node --check tools/dau-previews/render.mjs
       - name: Test HomeWork actual login, HTML upload and module navigation
-        run: php tests/homework_smoke.php && php -l homework-storage.php && php -l homework-workbook.php && php -l homework-export.php && node --check assets/homework.js && node --check assets/homework-workbook.js && python3 tests/homework_integration.py
+        run: php tests/homework_smoke.php && php tests/ha_syntax_seed_test.php && php -l homework-storage.php && php -l homework-workbook.php && php -l homework-export.php && node --check assets/homework.js && node --check assets/homework-workbook.js && python3 tests/homework_integration.py
       - name: Check SharpLab cinema Matrix and download buttons
         run: php tests/sharplab_ui_test.php && node --check assets/sharplab-matrix.js && php tests/deskrecall_ui_test.php && php tests/sharplab_feedback_test.php && php tests/sharplab_ki_test.php && php tests/pythonlab_test.php && node --check assets/pythonlab-matrix.js && php tests/jslab_test.php && node --check assets/jslab-matrix.js && php tests/labsuite_test.php && node --check labsuite/preview.js
       - name: Test Zombies mouse volume controls and kill rewards
@@ -96,7 +96,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/dtp-browser/node_modules
           DTP_SCREENSHOT_DIR: ${{ runner.temp }}/dtp-screenshots/homework
-        run: node tests/homework_browser.cjs && node tests/homework_workbook_browser.cjs
+        run: node tests/homework_browser.cjs && node tests/homework_workbook_browser.cjs && node tests/ha_syntax_browser.cjs
       - name: Test Bewerbungskompass E-Mail composer in desktop and mobile Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/dtp-browser/node_modules

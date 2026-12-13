@@ -45,6 +45,7 @@ function hw_db(): PDO {
         require_once __DIR__.'/homework-lessons.php';
         hw_install_lessons($db);
     }
+    hw_seed_syntax_lesson($db);
     return $db;
 }
 
@@ -81,3 +82,36 @@ function hw_backgrounds(): array {
     return $items;
 }
 
+
+/** Install the requested syntax worksheet once; keep answers, edits and deletions. */
+function hw_seed_syntax_lesson(PDO $db): void {
+    $id='csharp-klausur-syntax';
+    $source=__DIR__.'/homework-lessons/klausur-syntax.html';
+    if (!is_file($source)) return;
+    $marker='installed:csharp-klausur-syntax:1';
+    $q=$db->prepare('SELECT 1 FROM homework WHERE id=?');
+    $q->execute([$marker]);
+    if ($q->fetchColumn()) return;
+    $db->beginTransaction();
+    try {
+        $db->exec("UPDATE homework SET value=value WHERE id='__lesson_lock__'");
+        $q->execute([$marker]);
+        if (!$q->fetchColumn()) {
+            $dir=__DIR__.'/data/homework';
+            if (!is_dir($dir) && !mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('Arbeitsblattordner fehlt.');
+            if (!is_file($dir.'/.htaccess') && file_put_contents($dir.'/.htaccess',"Require all denied\n",LOCK_EX)===false) throw new RuntimeException('Schutzregel fehlt.');
+            $target=$dir.'/'.$id.'.html';
+            if (!is_file($target)) {
+                $temp=tempnam($dir,'.syntax-');
+                if ($temp===false) throw new RuntimeException('Arbeitsblatt konnte nicht vorbereitet werden.');
+                try {
+                    if (!copy($source,$temp) || !chmod($temp,0600) || !rename($temp,$target)) throw new RuntimeException('Arbeitsblatt konnte nicht installiert werden.');
+                } finally { if (is_file($temp)) unlink($temp); }
+            }
+            $insert=$db->prepare("INSERT OR IGNORE INTO modules(id,title,topic,date,status,filename,created,category_id) VALUES(?,?,?,?,'offen',?,?,?)");
+            $insert->execute([$id,'Vorbereitung auf Klausur: Syntax','C# · Methoden, Klassen, Schleifen · 180 Aufgaben','2026-12-13',$id.'.html',gmdate('c'),'it-5']);
+            $db->prepare('INSERT OR IGNORE INTO homework(id,value,updated) VALUES(?,?,?)')->execute([$marker,'done',gmdate('c')]);
+        }
+        $db->commit();
+    } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+}
