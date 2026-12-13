@@ -4,6 +4,24 @@ Private Studio-Web-App unter [geringdigital.de/gdai/](https://geringdigital.de/g
 Der Zugang erfolgt über ein gemeinsames Studiopasswort. Lege dafür ein eigenes,
 langes Passwort fest. Die Medien und Projekte gehören zu diesem gemeinsamen Studio.
 
+## Studiopasswort über GitHub einrichten
+
+1. Im Repository unter [Actions Secrets](https://github.com/willigering/gering-digital/settings/secrets/actions)
+   ein Repository-Secret namens `GDAI_STUDIO_PASSWORD` anlegen. Unter **Secret**
+   das selbst gewählte Studiopasswort eingeben. PHP unterstützt hier bis zu 72 Bytes.
+2. Unter [GD AI Studio Passwort](https://github.com/willigering/gering-digital/actions/workflows/gdai-password.yml)
+   auf **Run workflow** klicken und den Branch `main` verwenden. Der Lauf
+   speichert nur den Hash in der geschützten Serverdatei. Ein regulärer
+   Website-Deploy kann die Datei ebenfalls erstmals anlegen, wenn das Secret
+   bereits gesetzt ist.
+3. Sobald der Lauf erfolgreich ist, das Studio öffnen und mit diesem Passwort
+   anmelden. Das GitHub-Secret kann danach gelöscht werden. Beim erneuten Start
+   mit einem neuen Secret ersetzt der Workflow das Studiopasswort und beendet die
+   bisherigen Studio-Sitzungen.
+
+Dieser Weg setzt den aktuellen Stand der Studio-Anmeldung auf dem Hosting voraus.
+Ein bereits per Serverkonfiguration gesetztes Passwort hat Vorrang.
+
 ## Hosting einrichten
 
 PHP 8.2 oder neuer mit PDO SQLite, cURL und Fileinfo. Der Webserver muss
@@ -35,9 +53,9 @@ Für mehrere Dateien muss `post_max_size` entsprechend größer sein.
    das aktuelle Guthaben oben rechts. Das Abrufen des Guthabens startet keine
    Generierung.
 
-Die Dateien mit Zugangsdaten gehören außerhalb des Webroots. Das Studio
-verweigert Schlüssel- und Passwortdateien innerhalb des öffentlichen
-Verzeichnisses. Die Umgebungsvariablen müssen PHP-FPM und einem optionalen
+Manuell hinterlegte Zugangsdaten gehören außerhalb des Webroots. Das Studio
+verweigert solche Konfigurationsdateien im öffentlichen Verzeichnis. Der GitHub-Lauf
+legt seinen Passwort-Hash im gesperrten Serverordner `data/` ab. Die Umgebungsvariablen müssen PHP-FPM und einem optionalen
 CLI-Aufruf zur Verfügung stehen. Bei einer Testdomain
 `GDAI_PUBLIC_URL=https://test.example/gdai/` setzen, damit KIE seinen
 Benachrichtigungseinstieg am richtigen Ort aufruft.

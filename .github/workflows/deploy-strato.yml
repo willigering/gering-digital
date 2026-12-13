@@ -307,3 +307,11 @@ jobs:
               finally:
                   ssh.close()
           PY
+
+      - name: Set up the studio password if requested
+        env:
+          GDAI_STUDIO_PASSWORD: ${{ secrets.GDAI_STUDIO_PASSWORD }}
+        run: |
+          if [ -n "$GDAI_STUDIO_PASSWORD" ]; then
+            python3 scripts/gdai_password_deploy.py --if-unset
+          fi

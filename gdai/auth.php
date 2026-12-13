@@ -5,7 +5,22 @@ require_once __DIR__.'/store.php';
 
 function gdai_password_hash(): string
 {
-    return gdai_secret('GDAI_PASSWORD_HASH', 'GDAI_PASSWORD_FILE', 'password.hash');
+    $configured = gdai_secret('GDAI_PASSWORD_HASH', 'GDAI_PASSWORD_FILE', 'password.hash');
+    if ($configured !== '') {
+        return $configured;
+    }
+    return gdai_read_deployed_password(dirname(__DIR__).'/data/gdai-password.php');
+}
+
+function gdai_read_deployed_password(string $path): string
+{
+    $header = "<?php http_response_code(403); exit; __halt_compiler();\n";
+    $content = @file_get_contents($path, false, null, 0, 512);
+    if (!is_string($content) || !str_starts_with($content, $header)) {
+        return '';
+    }
+    $hash = trim(substr($content, strlen($header)));
+    return password_get_info($hash)['algo'] !== null ? $hash : '';
 }
 
 function gdai_session(): void
