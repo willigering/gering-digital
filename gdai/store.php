@@ -95,6 +95,7 @@ function gdai_db(): PDO
             created INTEGER NOT NULL, checked INTEGER NOT NULL DEFAULT 0, UNIQUE(owner,request_id)
         );
         CREATE INDEX IF NOT EXISTS jobs_owner_created ON jobs(owner,created);
+        CREATE TABLE IF NOT EXISTS hidden_history (job INTEGER PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE);
         CREATE TABLE IF NOT EXISTS files (
             id INTEGER PRIMARY KEY, owner INTEGER NOT NULL, project INTEGER REFERENCES projects(id),
             job INTEGER NOT NULL REFERENCES jobs(id), slot TEXT NOT NULL, category TEXT NOT NULL,
@@ -164,11 +165,33 @@ function gdai_job(int $owner, int $id): ?array
 
 function gdai_snapshot(int $owner): array
 {
-    $jobs = gdai_query("SELECT id FROM jobs WHERE owner=? ORDER BY id DESC LIMIT 100", [$owner])->fetchAll(PDO::FETCH_COLUMN);
+    $jobs = gdai_query("SELECT id FROM jobs WHERE owner=? AND (
+        status IN ('submitting','queued','running','archiving','unknown') OR id IN (
+            SELECT id FROM jobs WHERE owner=? AND id NOT IN (SELECT job FROM hidden_history)
+            ORDER BY id DESC LIMIT 100
+        )) ORDER BY id DESC", [$owner,$owner])->fetchAll(PDO::FETCH_COLUMN);
     return [
         'projects'=>gdai_query('SELECT id,name FROM projects WHERE owner=? ORDER BY name COLLATE NOCASE', [$owner])->fetchAll(),
         'jobs'=>array_map(fn($id)=>gdai_job($owner, (int)$id), $jobs),
-        'files'=>gdai_query("SELECT id,project,job,category,name,mime,favorite FROM files
-            WHERE owner=? AND slot LIKE 'result:%' AND deleted=0 ORDER BY id DESC", [$owner])->fetchAll(),
+        'files'=>gdai_query("SELECT f.id,f.project,f.job,f.category,f.name,f.mime,f.favorite,
+            j.model,j.prompt,j.created FROM files f JOIN jobs j ON j.id=f.job AND j.owner=f.owner
+            WHERE f.owner=? AND f.slot LIKE 'result:%' AND f.deleted=0 ORDER BY f.id DESC", [$owner])->fetchAll(),
     ];
+}
+
+
+function gdai_file_ids(array $raw): array
+{
+    $ids = [];
+    foreach ($raw as $value) {
+        $id = filter_var($value, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+        if ($id === false) {
+            throw new GdaiError(422, 'Ungültige Dateiauswahl.');
+        }
+        $ids[$id] = $id;
+    }
+    if (!$ids) {
+        throw new GdaiError(422, 'Wähle mindestens eine Datei aus.');
+    }
+    return array_values($ids);
 }

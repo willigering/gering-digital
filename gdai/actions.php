@@ -127,19 +127,8 @@ function gdai_start(int $owner, array $body): array
         }
         $pending = "'submitting','queued','running','archiving'";
         $queue = gdai_query("SELECT COUNT(*) AS count,COALESCE(SUM(estimate),0) AS reserved FROM jobs WHERE status IN ($pending)")->fetch();
-        if ($queue['count']>=gdai_setting('GDAI_PARALLEL_JOBS', 3, 10)) {
-            throw new GdaiError(429, 'Es laufen mehrere Aufträge. Warte, bis einer fertig ist.');
-        }
         if ($estimate !== null && $credits - (float)$queue['reserved'] < $estimate) {
             throw new GdaiError(402, 'Das Guthaben ist teilweise für laufende Aufträge reserviert.');
-        }
-        $daily = gdai_query("SELECT COUNT(*) AS count, COALESCE(SUM(COALESCE(spent,estimate)),0) AS credits
-            FROM jobs WHERE created>=?", [time()-86400])->fetch();
-        if ($daily['count']>=gdai_setting('GDAI_DAILY_JOBS', 20, 200)) {
-            throw new GdaiError(429, 'Das Limit für neue Aufträge in den letzten 24 Stunden ist erreicht.');
-        }
-        if (($daily['credits']+($estimate ?? 0))>gdai_setting('GDAI_DAILY_ESTIMATED_CREDITS', 500, 100000)) {
-            throw new GdaiError(429, 'Das Studiolimit für geschätzte Credits in 24 Stunden ist erreicht.');
         }
         gdai_query("INSERT INTO jobs(owner,request_id,project,category,model,prompt,options,status,estimate,created)
             VALUES(?,?,?,?,?,?,?,'submitting',?,?)", [$owner,$requestId,$project,$model['category'],$modelId,$prompt,
@@ -176,10 +165,7 @@ function gdai_start(int $owner, array $body): array
 function gdai_move(int $owner, array $ids, mixed $target): void
 {
     $project = gdai_project($owner, $target);
-    $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
-    if (!$ids || count($ids)>100) {
-        throw new GdaiError(422, 'Wähle bis zu 100 Dateien aus.');
-    }
+    $ids = gdai_file_ids($ids);
     gdai_transaction(function () use ($owner,$project,$ids): void {
         foreach ($ids as $id) {
             $changed = gdai_query("UPDATE files SET project=? WHERE id=? AND owner=? AND deleted=0 AND slot LIKE 'result:%'",
@@ -206,4 +192,40 @@ function gdai_change_file(int $owner, string $action, array $body): void
         gdai_query('UPDATE files SET deleted=1 WHERE owner=? AND id=?', [$owner,$id]);
         @unlink(gdai_directory().'/media/'.$file['storage']);
     }
+}
+
+
+function gdai_delete_many(int $owner, array $raw): void
+{
+    $ids = gdai_file_ids($raw);
+    $storage = gdai_transaction(function () use ($owner,$ids): array {
+        $paths = [];
+        foreach ($ids as $id) {
+            $file = gdai_query("SELECT storage FROM files WHERE owner=? AND id=? AND deleted=0 AND slot LIKE 'result:%'", [$owner,$id])->fetch();
+            if (!$file) {
+                throw new GdaiError(404, 'Eine ausgewählte Datei ist nicht mehr verfügbar.');
+            }
+            gdai_query('UPDATE files SET deleted=1 WHERE owner=? AND id=?', [$owner,$id]);
+            $paths[] = $file['storage'];
+        }
+        return $paths;
+    });
+    foreach ($storage as $name) {
+        @unlink(gdai_directory().'/media/'.$name);
+    }
+}
+
+function gdai_clear_history(int $owner, mixed $category): void
+{
+    if (!in_array($category, ['image','video','audio','music','all'], true)) {
+        throw new GdaiError(422, 'Ungültiger Verlaufsbereich.');
+    }
+    $sql = "INSERT OR IGNORE INTO hidden_history(job) SELECT id FROM jobs
+        WHERE owner=? AND status IN ('done','failed')";
+    $values = [$owner];
+    if ($category !== 'all') {
+        $sql .= ' AND category=?';
+        $values[] = $category;
+    }
+    gdai_query($sql, $values);
 }

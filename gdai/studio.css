@@ -211,3 +211,15 @@ dialog h2 { margin-bottom: 14px }
   .catalog-row { grid-template-columns: minmax(0,1fr) auto }
   .catalog-row a { grid-column: 1/-1 }
 }
+
+/* Batch selection and persistent file information */
+.gallery-controls,.selection { flex-wrap:wrap; gap:.5rem; }
+.file-card.marked { outline:2px solid #38b8a8; outline-offset:-2px; background:rgba(56,184,168,.10); }
+.file-card input[type=checkbox] { width:20px; height:20px; accent-color:#38b8a8; cursor:pointer; }
+.danger-action { color:#ff9b9b; }
+.file-metadata { margin:1rem 0; border-top:1px solid rgba(255,255,255,.16); padding-top:1rem; min-width:0; }
+.file-metadata dl { margin:.5rem 0 1rem; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.65fr); gap:.45rem .7rem; font-size:.85rem; }
+.file-metadata dt { opacity:.7; }
+.file-metadata dd { margin:0; overflow-wrap:anywhere; }
+.metadata-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
+.file-prompt { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:.85rem; max-height:16rem; overflow:auto; padding:.75rem; background:rgba(0,0,0,.2); border:1px solid rgba(255,255,255,.15); }

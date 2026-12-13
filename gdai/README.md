@@ -75,10 +75,15 @@ Für Aufträge prüft das Studio die offiziell dokumentierten Kosten von
 Nano Banana 2 und Seedance 2.0 (Fast) als Schätzung. Andere Kosten werden
 vor dem Start als unbekannt angezeigt. Der endgültige Preis ergibt sich
 bei KIE. In KIE kann für den Schlüssel ein verbindliches Ausgabenlimit
-gesetzt werden. Optionale Studiolimits:
-`GDAI_PARALLEL_JOBS` (3), `GDAI_DAILY_JOBS` (20),
-`GDAI_DAILY_ESTIMATED_CREDITS` (500). Das Schätzlimit kann Kosten bei
-Modellen mit unbekanntem Preis erst nach der Rückmeldung erfassen.
+gesetzt werden. Das Studio erzwingt keine eigenen Parallel-, Tages- oder
+Credit-Limits mehr. Guthabenprüfungen, Schutz vor doppelten Aufträgen und
+anbieterbedingte Limits bleiben bestehen.
+
+In Projekte lassen sich sichtbare Dateien per Checkbox, Umschalt-Klick oder
+Alle auswählen markieren, gesammelt verschieben, löschen oder als ZIP mit
+Metadaten-JSON herunterladen. Der Verlauf kann ausgeblendet werden, ohne
+Dateien, Auftragsmetadaten oder Verbrauchsdaten zu löschen. Die Zeit in den
+Dateidetails bezeichnet den Start des zugehörigen Auftrags.
 
 Für dauerhaftes Abrufen offener Aufträge bei geschlossenem Studio kann
 das Hosting ergänzend alle zwei Minuten `php /absoluter/webroot/gdai/worker.php`

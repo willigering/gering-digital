@@ -40,9 +40,9 @@ session_write_close();
   <meta name="gdai-csrf" content="<?= $token ?>">
   <link rel="icon" href="icon-192-gd.png" type="image/png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="studio.css?v=gallery3">
   <script defer src="pwa.js"></script>
-  <?php if ($signedIn): ?><script type="module" src="studio.js"></script><?php endif ?>
+  <?php if ($signedIn): ?><script type="module" src="studio.js?v=gallery3"></script><?php endif ?>
   <title>GD AI Studio</title>
 </head>
 <body>
@@ -117,7 +117,7 @@ session_write_close();
       </div>
 
       <aside id="history" class="panel history" aria-label="Auftragsverlauf">
-        <div class="panel-heading"><h2>Verlauf</h2><button id="history-close" class="icon" type="button" aria-label="Verlauf einklappen">›</button></div>
+        <div class="panel-heading"><h2>Verlauf</h2><button id="history-clear" type="button" title="Abgeschlossene Aufträge ausblenden">Leeren</button><button id="history-close" class="icon" type="button" aria-label="Verlauf einklappen">›</button></div>
         <div id="jobs"></div>
       </aside>
     </div>
@@ -144,13 +144,14 @@ session_write_close();
             <button data-filter="audio" type="button" aria-pressed="false">Audio</button>
             <button data-filter="music" type="button" aria-pressed="false">Musik</button>
           </div>
-          <input type="search" id="search" placeholder="Suchen" aria-label="Dateien suchen">
+          <input type="search" id="search" placeholder="Name, Modell, Prompt suchen" aria-label="Dateien suchen">
+          <button id="select-all" type="button" aria-pressed="false">Alle auswählen</button>
         </div>
-        <div class="selection" id="selection" hidden><span id="selection-count"></span><button id="move-selected" type="button">Verschieben nach …</button><button id="clear-selection" type="button">Auswahl aufheben</button></div>
+        <div class="selection" id="selection" hidden><span id="selection-count"></span><button id="move-selected" type="button">Verschieben nach …</button><button id="download-selected" type="button">ZIP herunterladen</button><button id="delete-selected" type="button" class="danger-action">Löschen</button><button id="clear-selection" type="button">Auswahl aufheben</button></div>
         <div id="files" class="files"></div>
       </div>
       <aside class="panel file-panel" aria-label="Dateivorschau">
-        <h2>Dateivorschau</h2>
+        <h2>Dateivorschau &amp; Details</h2>
         <div id="file-detail"></div>
       </aside>
     </div>

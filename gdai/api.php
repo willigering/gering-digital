@@ -67,6 +67,12 @@ try {
         case 'move':
             gdai_move($owner, is_array($body['ids'] ?? null) ? $body['ids'] : [], $body['project'] ?? null);
             break;
+        case 'delete-many':
+            gdai_delete_many($owner, is_array($body['ids'] ?? null) ? $body['ids'] : []);
+            break;
+        case 'clear-history':
+            gdai_clear_history($owner, $body['category'] ?? null);
+            break;
         case 'rename':
         case 'favorite':
         case 'delete':

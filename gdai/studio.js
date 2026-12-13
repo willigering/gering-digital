@@ -15,6 +15,7 @@ const csrf = one('[name="gdai-csrf"]').content;
 let requested = 0;
 let messageTimer;
 let dragIds = [];
+let lastSelected = null;
 let lastCreditCheck = 0;
 let usageRequest = 0;
 
@@ -462,7 +463,8 @@ function renderFolders() {
 function visibleFiles() {
     const query = byId('search').value.trim().toLocaleLowerCase('de');
     return state.files.filter(file => (state.folder === 'all' || (state.folder === 'none' && !file.project) || String(file.project) === state.folder)
-        && (state.filter === 'all' || file.category === state.filter) && file.name.toLocaleLowerCase('de').includes(query));
+        && (state.filter === 'all' || file.category === state.filter)
+        && [file.name,file.model,state.models[file.model]?.name,file.prompt].some(value => String(value ?? '').toLocaleLowerCase('de').includes(query)));
 }
 
 function galleryCard(file) {
@@ -470,17 +472,25 @@ function galleryCard(file) {
     const open = node('button',{className:'file-open',type:'button',title:file.name},
         node('div',{className:'thumb'},media(file,true)),node('span',{className:'file-caption'},
             node('strong',{},title),node('small',{},labels[file.category]+' · '+file.mime.split('/')[1].toUpperCase())));
-    const card = node('article',{className:'file-card'+(state.file===file.id ? ' selected' : ''),draggable:true},open);
+    const card = node('article',{className:'file-card'+(state.file===file.id ? ' selected' : '')+(state.selected.has(file.id) ? ' marked' : ''),draggable:true},open);
     const checkbox = node('input',{type:'checkbox',checked:state.selected.has(file.id),'aria-label':file.name+' auswählen'});
+    card.dataset.fileId = String(file.id);
     card.append(checkbox);
     open.onclick = () => {
         state.file = file.id;
         all('.file-card').forEach(item => item.classList.toggle('selected',item === card));
         renderFile();
     };
-    checkbox.onchange = () => {
-        if (checkbox.checked) state.selected.add(file.id);
-        else state.selected.delete(file.id);
+    checkbox.onclick = event => {
+        const ids = visibleFiles().map(item => item.id);
+        const first = ids.indexOf(lastSelected), last = ids.indexOf(file.id);
+        const range = event.shiftKey && first >= 0 ? ids.slice(Math.min(first,last),Math.max(first,last)+1) : [file.id];
+        for (const id of range) {
+            if (checkbox.checked) state.selected.add(id);
+            else state.selected.delete(id);
+        }
+        lastSelected = file.id;
+        updateMarks();
         renderSelection();
     };
     card.ondragstart = event => {
@@ -497,14 +507,30 @@ function galleryCard(file) {
     return card;
 }
 
+function updateMarks() {
+    all('.file-card').forEach(card => {
+        const marked = state.selected.has(Number(card.dataset.fileId));
+        card.classList.toggle('marked',marked);
+        card.querySelector('input[type=checkbox]').checked = marked;
+    });
+}
+
 function renderSelection() {
     const count = state.selected.size;
+    const visible = visibleFiles();
+    const allSelected = visible.length > 0 && visible.every(file => state.selected.has(file.id));
     byId('selection').hidden = !count;
     byId('selection-count').textContent = count+' ausgewählt';
+    byId('select-all').textContent = allSelected ? 'Alle abwählen' : 'Alle auswählen';
+    byId('select-all').setAttribute('aria-pressed',String(allSelected));
+    byId('select-all').disabled = visible.length === 0;
 }
 
 function renderGallery() {
     const files = visibleFiles();
+    const visibleIds = new Set(files.map(file => file.id));
+    for (const id of state.selected) if (!visibleIds.has(id)) state.selected.delete(id);
+    if (!visibleIds.has(lastSelected)) lastSelected = null;
     if (!files.some(file => file.id === state.file)) state.file = files[0]?.id ?? null;
     byId('files').replaceChildren(...(files.length ? files.map(galleryCard)
         : [node('p',{className:'muted'},byId('search').value ? 'Keine passenden Dateien.' : 'Hier sind noch keine Dateien.')]));
@@ -555,7 +581,22 @@ function renderFile() {
             notify('Datei gelöscht.');
         }
     });
-    pane.replaceChildren(media(file),node('h3',{},file.name),node('div',{className:'file-actions'},download),more);
+    const copy = node('button',{type:'button',disabled:!file.prompt},'Prompt kopieren');
+    copy.onclick = () => safe(async () => {
+        await navigator.clipboard.writeText(file.prompt);
+        notify('Prompt kopiert.');
+    });
+    const details = node('section',{className:'file-metadata'},
+        node('h3',{},'Details'),
+        node('dl',{},
+            node('dt',{},'Modell'),node('dd',{},state.models[file.model]?.name || file.model),
+            node('dt',{},'Modell-ID'),node('dd',{},file.model),
+            node('dt',{},'Auftrag gestartet'),node('dd',{},new Date(file.created*1000).toLocaleString('de-DE')),
+            node('dt',{},'Projekt'),node('dd',{},state.projects.find(item => item.id === file.project)?.name || 'Ohne Projekt'),
+            node('dt',{},'Format'),node('dd',{},file.mime)),
+        node('div',{className:'metadata-heading'},node('strong',{},'Prompt'),copy),
+        node('pre',{className:'file-prompt'},file.prompt || 'Kein Textprompt gespeichert.'));
+    pane.replaceChildren(media(file),node('h3',{},file.name),node('div',{className:'file-actions'},download),details,more);
 }
 
 function useReference(file,tab,role) {
@@ -766,8 +807,48 @@ all('.filters button').forEach(button => button.onclick = () => {
     renderGallery();
 });
 byId('search').oninput = renderGallery;
+byId('select-all').onclick = () => {
+    const files = visibleFiles();
+    const allSelected = files.every(file => state.selected.has(file.id));
+    for (const file of files) {
+        if (allSelected) state.selected.delete(file.id);
+        else state.selected.add(file.id);
+    }
+    lastSelected = null;
+    updateMarks();
+    renderSelection();
+};
 byId('move-selected').onclick = () => safe(() => moveDialog([...state.selected]));
-byId('clear-selection').onclick = () => { state.selected.clear(); renderGallery(); };
+byId('clear-selection').onclick = () => { state.selected.clear(); lastSelected = null; updateMarks(); renderSelection(); };
+byId('delete-selected').onclick = () => safe(async () => {
+    const ids = [...state.selected];
+    if (!ids.length || !await dialog('Dateien löschen',node('p',{},ids.length+' ausgewählte Dateien dauerhaft löschen?'),'Löschen')) return;
+    await api('delete-many',{ids});
+    state.selected.clear();
+    await load();
+    notify(ids.length+' Dateien gelöscht.');
+});
+byId('download-selected').onclick = () => {
+    const ids = [...state.selected];
+    if (!ids.length) return;
+    const form = node('form',{method:'post',action:'archive.php',target:'_blank',hidden:true},
+        node('input',{type:'hidden',name:'token',value:csrf}),
+        node('input',{type:'hidden',name:'ids',value:JSON.stringify(ids)}));
+    document.body.append(form);
+    form.submit();
+    form.remove();
+};
+byId('history-clear').onclick = () => safe(async () => {
+    const select = node('select',{},node('option',{value:state.category},'Aktueller Bereich: '+labels[state.category]),
+        node('option',{value:'all'},'Alle Generierungsbereiche'));
+    if (!await dialog('Verlauf leeren',node('div',{},
+        node('p',{},'Abgeschlossene und fehlgeschlagene Aufträge aus dem Verlauf ausblenden? Dateien, Prompts und Verbrauch bleiben erhalten. Laufende und unbestätigte Aufträge bleiben sichtbar.'),
+        node('label',{},'Bereich',select)),'Verlauf leeren')) return;
+    await api('clear-history',{category:select.value});
+    state.preview = null;
+    await load();
+    notify('Verlauf geleert.');
+});
 byId('usage-days').onchange = loadUsage;
 byId('usage-category').onchange = loadUsage;
 byId('compact-open').onclick = () => {
