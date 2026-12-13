@@ -6,7 +6,7 @@
  let revision=config.revision||0,csrf='',timer=0,saving=false,dirty=false,blocked=false;
  let stored=config.fields||{},loaded=false;
  const selector='input:not([type="hidden"]):not([type="password"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]),textarea,select,[contenteditable="true"]';
- const eligible=()=>[...document.querySelectorAll(selector)].filter(el=>!el.closest('[data-hw-ui]')&&!el.disabled&&!el.readOnly);
+ const eligible=()=>[...document.querySelectorAll(selector)].filter(el=>!el.closest('[data-hw-ui],[data-hw-transient]')&&!el.disabled&&!el.readOnly);
  function fields(){
   const seen=new Map();
   return eligible().map((el,index)=>{
@@ -110,7 +110,7 @@
   if(dirty&&!blocked)return flush();
  }
  function changed(event){
-  if(!loaded||event.target.closest('[data-hw-ui]')||!event.target.matches(selector))return;
+  if(!loaded||event.target.closest('[data-hw-ui],[data-hw-transient]')||!event.target.matches(selector))return;
   dirty=true;status.textContent='Ungespeicherte Eingaben';clearTimeout(timer);timer=setTimeout(()=>flush().catch(()=>{}),650);
  }
  document.addEventListener('input',changed);document.addEventListener('change',changed);
