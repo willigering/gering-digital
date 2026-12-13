@@ -1,0 +1,62 @@
+name: GD AI Studio KIE-Key
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/gdai-kie.yml
+      - scripts/gdai_kie_setup.*
+      - tests/gdai_kie_setup_test.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/gdai-kie.yml
+      - scripts/gdai_kie_setup.*
+      - tests/gdai_kie_setup_test.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: python3 tests/gdai_kie_setup_test.py
+
+  connect:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 5
+    concurrency:
+      group: strato-production-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install SFTP client
+        run: python3 -m pip install --disable-pip-version-check 'paramiko>=3.4,<5'
+      - name: Connect KIE from the server and verify the credit endpoint
+        env:
+          KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+          STRATO_HOST: ${{ secrets.STRATO_HOST }}
+          STRATO_PORT: ${{ secrets.STRATO_PORT }}
+          STRATO_USER: ${{ secrets.STRATO_USER }}
+          STRATO_PASSWORD: ${{ secrets.STRATO_PASSWORD }}
+          STRATO_REMOTE_PATH: ${{ secrets.STRATO_REMOTE_PATH }}
+          STRATO_KNOWN_HOSTS: ${{ secrets.STRATO_KNOWN_HOSTS }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            python3 scripts/gdai_kie_setup.py --if-unset
+          else
+            python3 scripts/gdai_kie_setup.py
+          fi

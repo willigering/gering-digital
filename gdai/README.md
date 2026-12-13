@@ -22,6 +22,17 @@ langes Passwort fest. Die Medien und Projekte gehören zu diesem gemeinsamen Stu
 Dieser Weg setzt den aktuellen Stand der Studio-Anmeldung auf dem Hosting voraus.
 Ein bereits per Serverkonfiguration gesetztes Passwort hat Vorrang.
 
+## KIE-Schlüssel über GitHub einrichten
+
+Den KIE-Schlüssel als Repository-Secret `KIE_API_KEY` unter
+[Actions Secrets](https://github.com/willigering/gering-digital/settings/secrets/actions)
+hinterlegen. Unter [GD AI Studio KIE-Key](https://github.com/willigering/gering-digital/actions/workflows/gdai-kie.yml)
+auf **Run workflow** klicken und `main` verwenden. Der Workflow prüft den
+Schlüssel vom Webserver aus über den Guthabenendpunkt und speichert ihn in
+`gdai-private/kie.key` außerhalb des öffentlichen Webverzeichnisses. Die Prüfung
+startet keine Generierung. Zum Ersetzen eines Schlüssels das Secret aktualisieren
+und den Workflow erneut starten.
+
 ## Hosting einrichten
 
 PHP 8.2 oder neuer mit PDO SQLite, cURL und Fileinfo. Der Webserver muss
