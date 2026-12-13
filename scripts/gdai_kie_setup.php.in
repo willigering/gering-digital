@@ -1,0 +1,93 @@
+<?php
+declare(strict_types=1);
+
+ini_set('display_errors', '0');
+header('Cache-Control: no-store');
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+
+const TOKEN_HASH = '@@TOKEN_HASH@@';
+const EXPIRES_AT = @@EXPIRES_AT@@;
+const INITIAL_ONLY = @@INITIAL_ONLY@@;
+
+function report(string $status, int $code): never
+{
+    http_response_code($code);
+    echo json_encode(['status' => $status], JSON_THROW_ON_ERROR);
+    exit;
+}
+
+$token = $_SERVER['HTTP_X_GDAI_SETUP'] ?? '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || time() > EXPIRES_AT
+    || !is_string($token) || strlen($token) !== 64
+    || !hash_equals(TOKEN_HASH, hash('sha256', $token))) {
+    report('not_found', 404);
+}
+
+$key = file_get_contents('php://input', false, null, 0, 4097);
+if (!is_string($key) || !preg_match('/\A[\x21-\x7e]{1,4096}\z/D', $key)) {
+    report('invalid_key', 400);
+}
+
+require_once __DIR__.'/store.php';
+if (INITIAL_ONLY && gdai_key() !== '') {
+    report('already_configured', 200);
+}
+if ((getenv('KIE_API_KEY') ?: '') !== '' || (getenv('GDAI_KEY_FILE') ?: '') !== '') {
+    report('server_override', 409);
+}
+
+$site = realpath(dirname(__DIR__));
+$root = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+if (!$site || !$root) {
+    report('private_path_unavailable', 503);
+}
+$directory = dirname(__DIR__, 2).'/gdai-private';
+foreach ([$site, $root] as $public) {
+    if ($directory === $public || str_starts_with($directory, rtrim($public, '/').'/')) {
+        report('private_path_unavailable', 503);
+    }
+}
+umask(0077);
+if ((!is_dir($directory) && !@mkdir($directory, 0700))
+    || @realpath($directory) !== $directory || !is_writable($directory)) {
+    report('private_path_unavailable', 503);
+}
+
+if (!function_exists('curl_init')) {
+    report('kie_unavailable', 503);
+}
+$connection = curl_init('https://api.kie.ai/api/v1/chat/credit');
+curl_setopt_array($connection, [
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer '.$key, 'Accept: application/json'],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FOLLOWLOCATION => false,
+    CURLOPT_CONNECTTIMEOUT => 5,
+    CURLOPT_TIMEOUT => 15,
+    CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+]);
+$body = curl_exec($connection);
+$http = (int)curl_getinfo($connection, CURLINFO_RESPONSE_CODE);
+curl_close($connection);
+$balance = is_string($body) ? json_decode($body, true) : null;
+if ($http !== 200 || (int)($balance['code'] ?? 0) !== 200 || !is_numeric($balance['data'] ?? null)) {
+    $rejected = in_array($http, [401, 403], true) || in_array((int)($balance['code'] ?? 0), [401, 403], true);
+    report($rejected ? 'kie_access_denied' : 'kie_unavailable', $rejected ? 422 : 502);
+}
+
+$temporary = $directory.'/.kie-'.bin2hex(random_bytes(12));
+$handle = @fopen($temporary, 'xb');
+if (!$handle) {
+    report('write_failed', 503);
+}
+$written = fwrite($handle, $key."\n");
+fclose($handle);
+if ($written !== strlen($key)+1 || !@chmod($temporary, 0600)
+    || !@rename($temporary, $directory.'/kie.key')) {
+    @unlink($temporary);
+    report('write_failed', 503);
+}
+if (!hash_equals($key, gdai_key())) {
+    report('readback_failed', 503);
+}
+report('connected', 200);
