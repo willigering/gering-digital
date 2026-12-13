@@ -1,11 +1,24 @@
 <?php
 declare(strict_types=1);
 
+function gdai_catalog(): array
+{
+    static $catalog;
+    if ($catalog === null) {
+        $catalog = json_decode((string)file_get_contents(__DIR__.'/catalog.json'), true, 32, JSON_THROW_ON_ERROR);
+    }
+    return $catalog;
+}
+
 function gdai_models(): array
 {
+    static $models;
+    if ($models !== null) {
+        return $models;
+    }
     $ratios = ['9:16','16:9','1:1','4:3','3:4'];
     $image = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
-    return [
+    $curated = [
         'nano-banana-2'=>['category'=>'image','name'=>'Nano Banana 2','task'=>'Text / Bild zu Bild','max'=>4000,
             'references'=>['reference'=>['label'=>'Referenzbilder','types'=>$image,'max'=>4]],
             'fields'=>['aspect_ratio'=>['Format','choice',array_merge(['auto'], $ratios),'auto'],
@@ -34,21 +47,45 @@ function gdai_models(): array
             'fields'=>['instrumental'=>['Instrumental','boolean',[],false]],
             'pricing'=>null],
     ];
+    $catalog = gdai_catalog();
+    foreach ($curated as $id=>&$model) {
+        $info = $catalog['models'][$id] ?? [];
+        $model['family'] = $info['family'] ?? 'KIE AI';
+        $model['url'] = $info['url'] ?? 'https://docs.kie.ai/market/quickstart';
+    }
+    unset($model);
+    return $models = $curated + $catalog['models'];
 }
 
 function gdai_options(array $model, array $raw): array
 {
     $options = [];
-    foreach ($model['fields'] as $name=>[$label,$kind,$values,$default]) {
+    foreach ($model['fields'] as $name=>$field) {
+        [$label,$kind,$values,$default] = $field;
+        $rules = $field[4] ?? ['required'=>true];
         $value = $raw[$name] ?? $default;
-        if ($kind === 'boolean') {
-            if (!is_bool($value)) {
-                throw new GdaiError(422, 'Ungültige Einstellung: '.$label);
+        if ($value === null || $value === '') {
+            if ($rules['required']) {
+                throw new GdaiError(422, 'Bitte ergänze: '.$label);
             }
-        } elseif (!is_scalar($value) || !in_array((string)$value, $kind === 'voice' ? array_keys($values) : $values, true)) {
+            continue;
+        }
+        $valid = match ($kind) {
+            'boolean'=>is_bool($value),
+            'number','integer'=>is_int($value) || is_float($value),
+            'text'=>is_string($value) && preg_match('/^.{0,'.($rules['max'] ?? 5000).'}$/suD', $value) === 1,
+            'voice','choice','seconds'=>is_scalar($value) && (in_array($value, $kind === 'voice' ? array_keys($values) : $values, true)
+                || ($kind === 'seconds' && in_array((string)$value, $values, true))),
+            default=>false,
+        };
+        if ($valid && in_array($kind, ['number','integer'], true)) {
+            $valid = is_finite((float)$value) && ($kind !== 'integer' || floor((float)$value) === (float)$value)
+                && (!isset($rules['min']) || $value >= $rules['min']) && (!isset($rules['max']) || $value <= $rules['max']);
+        }
+        if (!$valid) {
             throw new GdaiError(422, 'Ungültige Einstellung: '.$label);
         }
-        $options[$name] = $kind === 'seconds' ? (int)$value : $value;
+        $options[$name] = in_array($kind, ['integer','seconds'], true) ? (int)$value : $value;
     }
     return $options;
 }
@@ -64,6 +101,19 @@ function gdai_price(array $model, array $options): ?float
 
 function gdai_kie_payload(string $model, string $prompt, array $options, array $uploads): array
 {
+    $definition = gdai_models()[$model] ?? throw new GdaiError(422, 'Unbekanntes Modell.');
+    if (isset($definition['providerModel'])) {
+        $input = ($definition['fixed'] ?? []) + $options;
+        if ($definition['promptField'] && $prompt !== '') {
+            $input[$definition['promptField']] = $prompt;
+        }
+        foreach ($definition['references'] as $name=>$reference) {
+            if (!empty($uploads[$name])) {
+                $input[$name] = $reference['array'] ? array_values($uploads[$name]) : $uploads[$name][0];
+            }
+        }
+        return ['model'=>$definition['providerModel'],'input'=>(object)$input];
+    }
     if ($model === 'nano-banana-2') {
         $input = ['prompt'=>$prompt,'image_input'=>$uploads['reference'] ?? []] + $options;
     } elseif (str_starts_with($model, 'bytedance/')) {
@@ -78,7 +128,7 @@ function gdai_kie_payload(string $model, string $prompt, array $options, array $
         if ($options['language_code'] !== 'auto') {
             $input['language_code'] = $options['language_code'];
         }
-    } else {
+    } elseif ($model === 'suno/v6') {
         $model = 'ai-music-api/generate';
         $input = ['prompt'=>$prompt,'instrumental'=>$options['instrumental'],'custom_mode'=>false,'model'=>'V6'];
     }

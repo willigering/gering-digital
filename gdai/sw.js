@@ -1,5 +1,5 @@
-const cacheName = 'gdai-shell-v1';
-const publicShell = ['./studio.css', './mark.svg', './icon.svg', './offline.html'];
+const cacheName = 'gdai-shell-v2';
+const publicShell = ['./studio.css', './gd-logo.webp', './icon-192-gd.png', './offline.html'];
 const offlineUrl = new URL('./offline.html', self.location).href;
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(publicShell)).then(() => self.skipWaiting()));

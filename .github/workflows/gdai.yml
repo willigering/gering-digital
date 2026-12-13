@@ -31,6 +31,7 @@ jobs:
         run: |
           find gdai -name '*.php' -print0 | xargs -0 -n1 php -l
           node --input-type=module --check < gdai/studio.js
+          node --input-type=module --check < gdai/usage.js
           node --check gdai/sw.js
           node --check gdai/pwa.js
           python3 tests/guard_private_deploy.py

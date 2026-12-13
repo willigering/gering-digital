@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/../gdai/actions.php';
+require_once __DIR__.'/../gdai/usage.php';
 
 function verify(bool $condition, string $message): void
 {
@@ -20,6 +21,24 @@ verify($payload['input']['first_frame_url'] === 'https://example.com/start.png'
 verify(gdai_price($video, $options) === 58.5, 'Duration is absent from the estimate.');
 verify(gdai_kie_payload('suno/v6', 'Acoustic folk.', ['instrumental'=>true], [])['model'] === 'ai-music-api/generate',
     'Suno request is sent to the wrong model.');
+verify(count(gdai_catalog()['index'])>200 && count($models)>180, 'The public catalogue was not loaded.');
+$banana = $models['nano-banana-3'];
+$params = gdai_options($banana, ['resolution'=>'4K','background'=>'transparent','output_format'=>'png']);
+$bananaPayload = gdai_kie_payload('nano-banana-3', 'A transparent asset.', $params,
+    ['image_input'=>['https://example.com/reference.png']]);
+verify($bananaPayload['model']==='nano-banana-3' && $bananaPayload['input']->resolution==='4K'
+    && $bananaPayload['input']->image_input===['https://example.com/reference.png'], 'Mapped schema options were dropped.');
+$upscale = $models['nano-banana-3-upscale'];
+$upscalePayload = gdai_kie_payload('nano-banana-3-upscale', '', gdai_options($upscale, []), ['image_url'=>['https://example.com/asset.png']]);
+verify(!isset($upscalePayload['input']->prompt) && is_string($upscalePayload['input']->image_url), 'Prompt-free model payload is invalid.');
+verify(gdai_kie_payload('suno/v6_mini', 'A synth track.', ['instrumental'=>true], [])['input']->model==='V6_MINI',
+    'Suno variant was lost.');
+try {
+    gdai_options($banana, ['resolution'=>'32K']);
+    throw new RuntimeException('An undocumented resolution was accepted.');
+} catch (GdaiError $error) {
+    verify($error->status===422, 'Invalid catalog option was not rejected.');
+}
 verify(gdai_results(['resultJson'=>'{"resultUrls":["https://example.com/result.png"]}']) === ['https://example.com/result.png'],
     'An official market result could not be decoded.');
 try {
@@ -34,6 +53,13 @@ gdai_query("INSERT INTO jobs(id,owner,request_id,project,category,model,prompt,o
     VALUES(1,1,'fixture-1',NULL,'image','nano-banana-2','Eine Halle bei Nacht',?,'done',?)", [
     json_encode(['aspect_ratio'=>'9:16','resolution'=>'1K','output_format'=>'png'], JSON_THROW_ON_ERROR), time(),
 ]);
+gdai_query('UPDATE jobs SET spent=8,estimate=12 WHERE id=1');
+gdai_query("INSERT INTO jobs(id,owner,request_id,category,model,prompt,options,status,estimate,created)
+    VALUES(2,1,'fixture-2','video','bytedance/seedance-2-fast','Studio-Test für Verbrauch','{}','done',58.5,?)", [time()-86400]);
+$usage = gdai_usage(1, 7, '');
+verify(count($usage['days'])===7 && $usage['total']['jobs']===2
+    && $usage['total']['spent']===8.0 && $usage['total']['estimate']===58.5
+    && gdai_usage(1, 7, 'video')['total']['spent']===0.0, 'Usage sums or category filters are incorrect.');
 foreach (['Nebel.png','Stadt.png','Ruhe.png'] as $index=>$name) {
     $id = $index+1;
     $storage = str_repeat((string)$id,40);

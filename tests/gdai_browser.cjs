@@ -51,6 +51,19 @@ async function main() {
         await page.getByLabel('Studio-Passwort').fill(testPassword);
         await page.getByRole('button',{name:'Studio öffnen'}).click();
         await page.getByRole('heading',{name:'Text / Bild zu Video'}).waitFor();
+        await page.locator('.brand img[src="gd-logo.webp"]').waitFor();
+        await page.getByRole('button',{name:'Im KIE-Modellkatalog suchen'}).click();
+        await page.getByLabel('Modell suchen').fill('Seedance 2.5 Flash');
+        await page.getByRole('button',{name:'Auswählen',exact:true}).click();
+        assert.equal(await page.locator('#model').inputValue(),'bytedance/seedance-2-5-flash');
+        await page.locator('#model').selectOption('bytedance/seedance-2-fast');
+        await page.getByRole('button',{name:'Verbrauch',exact:true}).click();
+        await page.getByRole('img',{name:'Gemeldete und geschätzte Credits pro Tag'}).waitFor();
+        assert.match(await page.locator('#usage-totals dd').first().textContent(), /^8 Credits/);
+        await page.locator('#usage-category').selectOption('video');
+        await page.locator('#usage-totals dd').nth(1).filter({hasText:'≈ 58,5 Credits'}).waitFor();
+        assert(await page.locator('#usage-models').getByText('Seedance 2.0 Fast',{exact:true}).isVisible());
+        await page.getByRole('button',{name:'Video',exact:true}).click();
         const csrf = await page.locator('meta[name=gdai-csrf]').getAttribute('content');
         const protectedRequest = await context.request.post(url+'api.php?action=project',{data:{name:'Unauthorized'}});
         assert.equal(protectedRequest.status(),403,'missing CSRF token');
@@ -93,7 +106,7 @@ async function main() {
         await page.getByRole('heading',{name:'Text / Bild zu Video'}).waitFor();
         assert.equal(await page.locator('#target option:checked').innerText(),'Neue Ideen');
         await page.evaluate(() => navigator.serviceWorker.ready);
-        const cacheUrls = await page.evaluate(async () => (await (await caches.open('gdai-shell-v1')).keys()).map(r=>r.url));
+        const cacheUrls = await page.evaluate(async () => (await (await caches.open('gdai-shell-v2')).keys()).map(r=>r.url));
         assert(cacheUrls.length>0 && cacheUrls.every(path => !path.includes('.php')));
         await page.setViewportSize({width:568,height:820});
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),'no horizontal overflow at small desktop width');
