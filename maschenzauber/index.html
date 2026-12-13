@@ -252,6 +252,10 @@ body.leer #c{cursor:default}
 .jeForm input[type=number],.jeForm input[type=text]{background:#26282b;color:#efe9d8;border:1px solid #3b3e42;border-radius:6px;padding:6px 8px}
 #jeInfo.jefehler{color:#e8a27e}.jeText{font-size:12.5px;line-height:1.5;color:#e9e3d3;background:#232528;border:1px solid #3b3e42;border-radius:8px;padding:8px 10px;margin:4px 0 10px}
 .zusReihe .zl.warn{color:#e8a27e}
+#joinEd.frei{position:fixed;right:12px;bottom:12px;left:auto;top:auto;margin:0;max-width:390px;max-height:64vh;overflow:auto;z-index:30;box-shadow:0 8px 28px #000a}
+@media(max-width:700px){#joinEd.frei{left:6px;right:6px;bottom:6px;max-width:none;max-height:52vh}}
+.jeNudge{align-items:center;margin:6px 0}#jeTech summary{cursor:pointer;color:#a3b899;font-size:12px;margin:8px 0}
+body.sztap #cv{cursor:crosshair}
 
 </style>
 </head>
@@ -285,10 +289,12 @@ body.leer #c{cursor:default}
 <div id="szTools"><h3 class="gruppe-t">Zusammenbau</h3><div class="aktionen">
 <button id="szMove" class="akt" aria-pressed="true" title="Teil anklicken und ziehen (V)"><svg class="ic"><use href="#i-pfeil"/></svg><span>Verschieben</span><kbd>V</kbd></button>
 <button id="szRot" class="akt" aria-pressed="false" title="Teil anklicken und ziehen, um zu drehen (D oder Strg beim Ziehen)"><svg class="ic"><use href="#i-wechsel"/></svg><span>Drehen</span><kbd>D</kbd></button>
+<button id="szVerb" class="akt" aria-pressed="false" title="Ausgewähltes Teil verbinden: angedockte Stelle übernehmen oder Ansatzstelle antippen (B)"><svg class="ic"><use href="#i-puzzle"/></svg><span>Verbinden</span><kbd>B</kbd></button>
+<button id="szMagnet" class="akt" aria-pressed="true" title="Magnet: Kanten rasten beim Ziehen an anderen Teilen ein (M)"><svg class="ic"><use href="#i-pfeil"/></svg><span>🧲 Magnet</span><kbd>M</kbd></button>
 <button id="szAuto" class="akt"><svg class="ic"><use href="#i-puzzle"/></svg><span>Automatisch anordnen</span></button>
 <button id="szReset1" class="akt"><svg class="ic"><use href="#i-reset"/></svg><span>Teil zurück an Platz</span></button>
 <button id="szFit" class="akt"><svg class="ic"><use href="#i-fit"/></svg><span>Alles zeigen</span></button>
-</div><p class="mut klein-text" style="margin:8px 16px 0">Teil anklicken und ziehen. Leere Fläche ziehen = Ansicht drehen. Das Auge in der Teile-Liste blendet Teile aus.</p></div>
+</div><p class="mut klein-text" style="margin:8px 16px 0">Teil ziehen = Teil bewegen (mit Magnet rastet die Kante ein). Leere Fläche ziehen = Ansicht drehen. Alternativ: Teil antippen → „Verbinden“ → Ansatzstelle antippen. Das Auge in der Teile-Liste blendet Teile aus.</p></div>
 <h3 class="gruppe-t">Aktionen</h3>
 <div id="start" class="aktionen"><button id="ring2" class="akt"><svg class="ic"><use href="#i-ring"/></svg><span>Magic Ring legen</span></button><button id="lm2" class="akt"><svg class="ic"><use href="#i-lm"/></svg><span>Luftmaschen-Ring</span></button><button id="kett2" class="akt"><svg class="ic"><use href="#i-reihe"/></svg><span>Anschlagkette (Reihen)</span></button></div>
 <div id="werkbank" class="aktionen" hidden>
@@ -367,7 +373,7 @@ body.leer #c{cursor:default}
 <button id="joinNeu" class="knopf voll">Verbindung hinzufügen</button></div>
 </div></details>
 <details class="sek" id="sekEig"><summary><svg class="ic h"><use href="#i-regler"/></svg><span>Eigenschaften &amp; Material</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
-<h4>Ausgewähltes Teil</h4><div id="eigInfo" class="mut"></div>
+<h4>Ausgewähltes Teil</h4><div id="eigInfo" class="mut"></div><div id="szDockInfo" class="mut klein-text"></div>
 <div id="eigTrans"></div>
 <h4>Teile verwalten</h4><ul class="liste" id="teileListe"></ul>
 <h4>Material</h4>
@@ -400,15 +406,22 @@ body.leer #c{cursor:default}
 
 <dialog id="joinEd"><form method="dialog" id="joinEdForm" class="jeForm">
 <h2 id="jeKopf">Verbindung festlegen</h2>
-<div class="jeZeile"><label class="feld">Art<select id="jeArt"><option value="kante">Zwei Kanten verbinden</option><option value="ansatz">Teil an einer Stelle ansetzen (z. B. Ohr am Kopf)</option></select></label>
-<label class="feld">Technik<select id="jeTyp"><option value="naehen">annähen (Matratzenstich)</option><option value="haekeln">zusammenhäkeln (fM durch beide Lagen)</option></select></label></div>
+<p id="jeKurz" class="jeText"></p>
+<div class="jeZeile"><label class="feld">Wie verbinden?<select id="jeTyp"><option value="naehen">annähen (Matratzenstich)</option><option value="haekeln">zusammenhäkeln (fM durch beide Lagen)</option></select></label></div>
+<div id="jeNudge" class="jeZeile jeNudge"><span class="mut klein-text">Stelle am Modell anpassen:</span>
+<button type="button" id="jeLinks" class="knopf klein" title="Bereich um 1 Masche nach links">◀</button><button type="button" id="jeRechts" class="knopf klein" title="Bereich um 1 Masche nach rechts">▶</button>
+<button type="button" id="jeWeniger" class="knopf klein" title="Bereich um 1 Masche kleiner">−</button><button type="button" id="jeMehr" class="knopf klein" title="Bereich um 1 Masche größer">+</button>
+<button type="button" id="jeDreh" class="knopf klein" title="Teil um 180° drehen (gleichsinnig ↔ gegenläufig)">⟲ 180°</button></div>
+<div id="jeSpiegel" hidden><button type="button" id="jeSpiegelBtn" class="knopf klein">Spiegelbildlich ansetzen</button></div>
+<details id="jeTech"><summary>Technische Angaben (Runde, Maschenbereich, Ausrichtung)</summary>
+<div class="jeZeile"><label class="feld">Art<select id="jeArt"><option value="kante">Zwei Kanten verbinden</option><option value="ansatz">Teil an einer Stelle ansetzen (z. B. Ohr am Kopf)</option></select></label></div>
 <fieldset><legend id="jeALeg"></legend><div class="jeZeile"><label class="feld">Runde/Reihe<input id="jeAr" type="number" min="1" max="200"></label><label class="feld">ab Masche<input id="jeAv" type="number" min="1" max="2000"></label><label class="feld">Anzahl<input id="jeAn" type="number" min="1" max="2000"></label><label class="feld">Ausrichtung<select id="jeAd"></select></label></div></fieldset>
-<fieldset><legend id="jeBLeg"></legend><div class="jeZeile"><label class="feld">Runde/Reihe<input id="jeBr" type="number" min="1" max="200"></label><label class="feld">ab Masche<input id="jeBv" type="number" min="1" max="2000"></label><label class="feld">Anzahl<input id="jeBn" type="number" min="1" max="2000"></label><label class="feld">Ausrichtung<select id="jeBd"></select></label></div>
-<div id="jeSpiegel" hidden><button type="button" id="jeSpiegelBtn" class="knopf klein">Spiegelbildlich zur anderen Ansatzstelle setzen</button></div></fieldset>
-<div id="jeInfo" class="mut klein-text"></div>
+<fieldset><legend id="jeBLeg"></legend><div class="jeZeile"><label class="feld">Runde/Reihe<input id="jeBr" type="number" min="1" max="200"></label><label class="feld">ab Masche<input id="jeBv" type="number" min="1" max="2000"></label><label class="feld">Anzahl<input id="jeBn" type="number" min="1" max="2000"></label><label class="feld">Ausrichtung<select id="jeBd"></select></label></div></fieldset>
 <div id="jeVertBox" hidden><p id="jeVertInfo" class="mut klein-text"></p><label class="feld">Zusätzliche Einstiche (Nummern, durch Komma getrennt)<input id="jeSonder" type="text" placeholder="leer = Vorschlag verwenden"></label><button type="button" id="jeVorschlag" class="knopf klein">Vorschlag übernehmen</button></div>
+</details>
+<div id="jeInfo" class="mut klein-text"></div>
 <h3 class="gruppe-t">So steht es in der Anleitung</h3><p id="jeText" class="jeText"></p>
-<div class="reihe"><button type="button" id="jeOk" class="knopf prim">Übernehmen</button><button type="button" id="jeAb" class="knopf">Abbrechen</button></div>
+<div class="reihe"><button type="button" id="jeOk" class="knopf prim">Verbindung übernehmen</button><button type="button" id="jeAb" class="knopf">Abbrechen</button></div>
 </form></dialog>
 <dialog id="joinDlg"><form method="dialog" id="joinForm">
 <h2>Teile verbinden</h2>
@@ -1126,14 +1139,14 @@ function szeneWaehle(id){
   if(typeof szeneUI==="function")szeneUI();
 }
 // Welches Teil liegt unter dem Mauszeiger? (nächste Masche am Sehstrahl)
-const szRay=new THREE.Raycaster(),szV=V(0,0,0);
+const szRay=new THREE.Raycaster(),szV=V(0,0,0);let szTreffI=0;
 function szeneTreffer(cx,cy){
   const r=cv.getBoundingClientRect(),nd=new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);
   const k=ANSICHT.ortho?orthoK:kamera;k.updateMatrixWorld(true);szRay.setFromCamera(nd,k);
   szGr.updateMatrixWorld(true);let best=null,bd=1e9;
   szTeile.forEach(p=>{if(!p.grp.visible)return;const M=p.grp.matrixWorld,st=3*Math.max(1,Math.floor(p.pts.length/3/900));
     for(let i=0;i<p.pts.length;i+=st){szV.set(p.pts[i],p.pts[i+1],p.pts[i+2]).applyMatrix4(M);
-      const d=szRay.ray.distanceSqToPoint(szV);if(d<.9){const t=szV.distanceToSquared(szRay.ray.origin);if(t<bd){bd=t;best=p}}}});
+      const d=szRay.ray.distanceSqToPoint(szV);if(d<.9){const t=szV.distanceToSquared(szRay.ray.origin);if(t<bd){bd=t;best=p;szTreffI=i/3}}}});
   return best;
 }
 function szeneSchieben(p,dx,dy,drehen){
@@ -1158,13 +1171,14 @@ function szeneMarkieren(liste){
   if(!szenenModus||!liste)return;
   liste.forEach(q=>{
     const p=szTeile.find(x=>x.id===q.teilId);if(!p)return;
-    const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:q.farbe,transparent:true,opacity:.9,depthTest:false});
-    for(let i=0;i<p.ids.length;i++){
+    const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:q.farbe,transparent:true,opacity:q.dezent?.6:.9,depthTest:false}),rad=q.dezent?.34:.42;
+    const mach=i=>{const m=new THREE.Mesh(new THREE.SphereGeometry(rad,10,8),mat);m.position.set(p.pts[i*3],p.pts[i*3+1],p.pts[i*3+2]);m.renderOrder=20;g.add(m)};
+    if(q.idx){q.idx.forEach(mach)}
+    else for(let i=0;i<p.ids.length;i++){
       const [ri,k]=p.ids[i].split(":").map(Number);
       const hoch=q.rich==="senkrecht";
       const imBereich=hoch?(ri>=q.runde-1&&ri<q.runde-1+q.anz&&k===q.von-1):(ri===q.runde-1&&k>=q.von-1&&k<q.von-1+q.anz);
-      if(!imBereich)continue;
-      const m=new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),mat);m.position.set(p.pts[i*3],p.pts[i*3+1],p.pts[i*3+2]);m.renderOrder=20;g.add(m);
+      if(imBereich)mach(i);
     }
     if(g.children.length){p.grp.add(g);szMarker.push(g)}
   });
@@ -1296,6 +1310,7 @@ function bereinigeProjekt(p){
     const o={id,name:String(t.name||"Teil "+(i+1)).slice(0,40),log:bereinigeLog(t.log)};
     if(t.pl&&typeof t.pl==="object"){const pl={};let ok=true;for(const k of["x","y","z","rx","ry","rz"]){const v=+t.pl[k];if(!Number.isFinite(v)){ok=false;break}pl[k]=Math.max(-200,Math.min(200,v))}if(ok)o.pl=pl}
     if(t.aus===true)o.aus=true;
+    if(t.dock&&typeof t.dock==="object"&&typeof t.dock.z==="string"&&(t.dock.art==="kante"||t.dock.art==="ansatz")){const dk={z:t.dock.z.replace(/[^a-z0-9]/gi,"").slice(0,12),art:t.dock.art,sp:Math.max(-20,Math.min(20,+t.dock.sp||0))};dk.i=typeof t.dock.i==="string"&&/^\d{1,4}:\d{1,4}$/.test(t.dock.i)?t.dock.i:null;o.dock=dk}
     if(typeof t.notiz==="string"&&t.notiz.trim())o.notiz=t.notiz.slice(0,2000);
     if(t.rn&&typeof t.rn==="object"){const rn={};Object.keys(t.rn).slice(0,120).forEach(k=>{if(/^\d{1,3}$/.test(k)&&typeof t.rn[k]==="string"&&t.rn[k].trim())rn[k]=t.rn[k].slice(0,400)});if(Object.keys(rn).length)o.rn=rn}
     return o;
@@ -2200,9 +2215,10 @@ function szeneAn(an){
     szenenModus=true;document.body.classList.add("szene");szeneBauen();
     if(!szSel||!projekt.teile.some(t=>t.id===szSel))szSel=projekt.aktiv;
     szePlatzieren();szeneUI();zoom=1;ANSICHT.panX=ANSICHT.panY=0;zentrum.copy(szenenMitte);abstand=(szenenGroesse+.6)/Math.sin(15*Math.PI/180)/Math.min(1,kamera.aspect);
-    meldung("Zusammenbau: Teil anklicken und ziehen – Verschieben oder Drehen links in der Leiste");
+    szZu=[];szVor=[];szUndoUI();szeneDockZeigen();
+    meldung("Zusammenbau: Teil ziehen – die Kante rastet am Zielteil ein. „Verbinden“ übernimmt es in die Anleitung");
   }else{
-    szenenModus=false;document.body.classList.remove("szene");szGr.visible=false;
+    szTapAn(false);szeneMarkieren(null);szenenModus=false;document.body.classList.remove("szene");szGr.visible=false;if($("joinEd").open)$("joinEd").close();try{neuZeichnen(false)}catch(e){}
   }
   $("mHaekeln").setAttribute("aria-pressed",!an);$("mSzene").setAttribute("aria-pressed",!!an);
   renderKarten();
@@ -2210,9 +2226,13 @@ function szeneAn(an){
 $("mHaekeln").onclick=()=>szeneAn(false);$("mSzene").onclick=()=>szeneAn(true);
 function szWz(w){szWerkzeug=w;$("szMove").setAttribute("aria-pressed",w==="move");$("szRot").setAttribute("aria-pressed",w==="rot")}
 $("szMove").onclick=()=>szWz("move");$("szRot").onclick=()=>szWz("rot");
-$("szAuto").onclick=()=>{szeneAnordnen(true);szePlatzieren();szeneRahmen();szeneUI();geaendert();meldung("Teile neu angeordnet")};
+function szMagnetSetzen(an){szMagnet=an;try{localStorage.setItem("mz-magnet",an?"1":"0")}catch(e){}$("szMagnet").setAttribute("aria-pressed",an);meldung(an?"Magnet an – Kanten rasten an Teilen ein":"Magnet aus – Teile lassen sich frei platzieren")}
+$("szMagnet").onclick=()=>szMagnetSetzen(!szMagnet);
+$("szVerb").onclick=szVerbinden;
+{const u=$("undo").onclick,r=$("redo").onclick;$("undo").onclick=()=>{if(szenenModus)szUndo();else u()};$("redo").onclick=()=>{if(szenenModus)szRedo();else r()}}
+$("szAuto").onclick=()=>{szMerkeZ();szeneAnordnen(true);szePlatzieren();szeneRahmen();szeneUI();geaendert();meldung("Teile neu angeordnet")};
 $("szFit").onclick=()=>{szeneRahmen();zoom=1;ANSICHT.panX=ANSICHT.panY=0};
-$("szReset1").onclick=()=>{const p=szTeile.find(x=>x.id===szSel);if(!p)return;const t=projekt.teile[p.ti];
+$("szReset1").onclick=()=>{szMerkeZ();const p=szTeile.find(x=>x.id===szSel);if(!p)return;const t=projekt.teile[p.ti];
   const keep=Object.assign({},t.pl);t.pl=null;const alt0=projekt.teile.map(x=>x.pl);szeneAnordnen(true);const neu=t.pl;
   projekt.teile.forEach((x,i)=>{if(x!==t)x.pl=alt0[i]});t.pl=neu||keep;szePlatzieren();szeneRahmen();szeneUI();geaendert()};
 // Zahlenfelder für das ausgewählte Teil
@@ -2222,6 +2242,7 @@ function szeneUI(){
   if(!szenenModus||!p||!t||!t.pl){return}
   $("sekEig").open=true;
   $("eigInfo").textContent=t.name+(t.aus?" (ausgeblendet)":"");
+  szDockInfoZeigen(t);
   const feld=(lab,key,grad)=>{
     const l=document.createElement("label");l.className="trf";const s=document.createElement("small");s.textContent=lab;
     const i=document.createElement("input");i.type="number";i.step=grad?5:.5;i.value=grad?Math.round(t.pl[key]*180/Math.PI):(+t.pl[key]).toFixed(1);
@@ -2234,38 +2255,49 @@ function szeneUI(){
   const h1=document.createElement("small");h1.className="mut";h1.textContent="Position";const h2=document.createElement("small");h2.className="mut";h2.textContent="Drehung";
   box.append(h1,g1,h2,g2);
 }
-// Maus in der Szene: Teil greifen = verschieben/drehen (Strg = drehen), sonst Ansicht drehen
-let szZiehen=null;
+// Maus/Finger in der Szene: Teil greifen = verschieben (mit Magnet-Snap), Hintergrund = Ansicht drehen, Antippen mit „Verbinden“ = Ansatzstelle wählen
+let szZiehen=null,szBewegt=false;
 const _pd=cv.onpointerdown,_pm=cv.onpointermove,_pu=cv.onpointerup;
 cv.onpointerdown=e=>{
   if(szenenModus&&e.button===0&&!e.shiftKey&&!finger.size){
     const p=szeneTreffer(e.clientX,e.clientY);
-    if(p){hideMenus();cv.setPointerCapture(e.pointerId);finger.set(e.pointerId,[e.clientX,e.clientY]);weit=0;navModus="teil";szZiehen=p;
-      if(szSel!==p.id){szSel=p.id;szePlatzieren();szeneUI();renderKarten()}return}
+    if(p&&szTap&&p.id!==szSel){hideMenus();cv.setPointerCapture(e.pointerId);finger.set(e.pointerId,[e.clientX,e.clientY]);weit=0;navModus="tap";szZiehen=p;return}
+    if(p){hideMenus();cv.setPointerCapture(e.pointerId);finger.set(e.pointerId,[e.clientX,e.clientY]);weit=0;navModus="teil";szZiehen=p;szBewegt=false;
+      if(szSel!==p.id){szSel=p.id;szePlatzieren();szeneUI();szeneDockZeigen();renderKarten()}
+      szZiehStart(p);return}
   }
   _pd(e);
 };
 cv.onpointermove=e=>{
+  if(szZiehen&&navModus==="tap"){const a=finger.get(e.pointerId);if(a){weit+=Math.abs(e.clientX-a[0])+Math.abs(e.clientY-a[1]);finger.set(e.pointerId,[e.clientX,e.clientY])}return}
   if(szZiehen&&navModus==="teil"){
     const a=finger.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];
     finger.set(e.pointerId,[e.clientX,e.clientY]);weit+=Math.abs(dx)+Math.abs(dy);
-    szeneSchieben(szZiehen,dx,dy,szWerkzeug==="rot"||e.ctrlKey);return;
+    if(weit>3){szBewegt=true;szZiehen2(szZiehen,dx,dy,szWerkzeug==="rot"||e.ctrlKey)}return;
   }
   _pm(e);
 };
 cv.onpointerup=e=>{
+  if(szZiehen&&navModus==="tap"){
+    finger.delete(e.pointerId);const p0=szZiehen;szZiehen=null;navModus="orbit";
+    if(weit<8){const q=szeneTreffer(e.clientX,e.clientY),i=szTreffI,mp=szTeile.find(x=>x.id===szSel);if(q&&mp&&q!==mp)szTapZiel(mp,q,i)}
+    return;
+  }
   if(szZiehen&&navModus==="teil"){
-    finger.delete(e.pointerId);szZiehen=null;navModus="orbit";szeneRahmen();szeneUI();geaendert();return;
+    finger.delete(e.pointerId);const p=szZiehen;szZiehen=null;navModus="orbit";
+    szZiehEnde(p,szBewegt);szBewegt=false;if(!szVorher)return;szeneRahmen();szeneUI();return;
   }
   const klick=szenenModus&&finger.size===1&&weit<8&&navModus==="orbit";
   _pu(e);
-  if(klick&&!szeneTreffer(e.clientX,e.clientY)){szSel=null;szePlatzieren();szeneUI();renderKarten()}
+  if(klick&&!szeneTreffer(e.clientX,e.clientY)){if(szTap)szTapAn(false);szSel=null;szePlatzieren();szeneUI();szeneMarkieren(null);renderKarten()}
 };
 // Tastatur
 addEventListener("keydown",e=>{
   if(!szenenModus||e.target.tagName==="INPUT"||document.querySelector("dialog[open]"))return;
   if(e.key==="Delete"||e.key==="Backspace")return;
+  if(e.key==="Escape"&&szTap){szTapAn(false);return}
   if(e.key.toLowerCase()==="v"){szWz("move");e.preventDefault()}else if(e.key.toLowerCase()==="d"){szWz("rot");e.preventDefault()}
+  else if(e.key.toLowerCase()==="m"){szMagnetSetzen(!szMagnet);e.preventDefault()}else if(e.key.toLowerCase()==="b"){szVerbinden();e.preventDefault()}
 });
 /* ---- Zurücksetzen mit Warnung ---- */
 $("resetBtn").onclick=()=>{
@@ -2288,6 +2320,16 @@ $("resetOk").onclick=()=>{
   addEventListener("keyup",e=>{if(e.code!=="Space")return;if(!tippt(e))e.preventDefault();leerHalten=false;document.body.classList.remove("leer")},true);
   addEventListener("blur",()=>{leerHalten=false;document.body.classList.remove("leer")});
 })();
+
+function szDockInfoZeigen(t){
+  const e=$("szDockInfo");if(!e)return;
+  const dk=t&&t.dock,q=dk&&projekt.teile.find(x=>x.id===dk.z);
+  if(!q){e.textContent=t?"Nicht angedockt (frei platziert). Platzierung allein ändert die Anleitung nicht.":"";return}
+  const j=projekt.joins.find(x=>x.a===t.id&&x.b===q.id&&x.ka&&x.kb);
+  const dr=dk.i?+dk.i.split(":")[0]+1:null,dkk=dk.i?+dk.i.split(":")[1]:null;
+  const passt=j&&(dk.art==="kante"||(dr===j.kb.runde&&dkk>=j.kb.von-1&&dkk<j.kb.von-1+j.kb.anz));
+  e.textContent="Angedockt an „"+q.name+"“"+(passt?" – verbunden (Rd "+j.kb.runde+", Masche "+j.kb.von+"–"+(j.kb.von+j.kb.anz-1)+").":j?" – bestehende Verbindung zeigt auf eine andere Stelle (Rd "+j.kb.runde+"). „Verbinden“ aktualisiert sie.":" – noch nicht verbunden.");
+}
 
 /* ============ Maschenprobe (Garn, Nadel), Maße, Notizen ============ */
 // [Name, Fadendicke mm (grob), empfohlene Nadel mm]
@@ -2492,17 +2534,23 @@ function jeStandard(p,rolle,art){
   return{runde:r,von:1,anz:Math.max(1,Math.min(Nr||1,art==="ansatz"?Math.max(2,Math.round(Nr/4)):Nr||1)),rich:art==="ansatz"?"waagerecht":"gegenlaeufig",n:Nr};
 }
 const ratArt=(a,b)=>/ohr|arm|bein|schwanz|schwänz|nase|auge|tasche|flügel|fluegel/i.test(a.name)?"ansatz":"kante";
-function joinBearbeiten(i){
-  const j=projekt.joins[i];if(!j)return;
-  const a=projekt.teile.find(t=>t.id===j.a),b=projekt.teile.find(t=>t.id===j.b);if(!a||!b)return;
-  jeIdx=i;jeD=JSON.parse(JSON.stringify(j));
+let jeSpin=0;
+function joinBearbeiten(i,entwurf){
+  const j0=entwurf||projekt.joins[i];if(!j0)return;
+  const a=projekt.teile.find(t=>t.id===j0.a),b=projekt.teile.find(t=>t.id===j0.b);if(!a||!b)return;
+  if(i==null)i=projekt.joins.length;
+  jeIdx=i;jeD=JSON.parse(JSON.stringify(entwurf?{...(projekt.joins[i]||{}),...entwurf}:j0));jeSpin=0;
   jeD.art=jeD.art||ratArt(a,b);
   if(!jeD.ka)jeD.ka=jeStandard(a,"a",jeD.art);if(!jeD.kb)jeD.kb=jeStandard(b,"b",jeD.art);
-  $("jeKopf").textContent="„"+a.name+"“ ↔ „"+b.name+"“ – Stelle festlegen";
+  $("jeKopf").textContent="„"+a.name+"“ ↔ „"+b.name+"“ verbinden";
   $("jeArt").value=jeD.art;$("jeTyp").value=jeD.typ;$("jeSonder").value=(jeD.sonder||[]).join(", ");
   $("jeALeg").textContent="Seite A: "+a.name+(jeD.art==="ansatz"?" (Ansatzkante)":" (Kante)");
   $("jeBLeg").textContent="Seite B: "+b.name+(jeD.art==="ansatz"?" (Fläche, markierte Stelle)":" (Kante)");
-  jeFelder();jeVorschau();$("joinEd").showModal();jeMarkieren();
+  jeFelder();jeVorschau();
+  const e=$("joinEd");e.classList.toggle("frei",!!szenenModus);
+  if(e.open)e.close();
+  if(szenenModus)e.show();else e.showModal();
+  jeMarkieren();
 }
 function jeFelder(){
   [["A","ka"],["B","kb"]].forEach(([S,f])=>{
@@ -2530,8 +2578,9 @@ function jeVorschau(){
   info.push("A: "+a.name+" hat in "+rundeWort(pa.d||{})+" "+pa.r+" "+pa.N+" Maschen"+" · B: "+b.name+" hat in "+rundeWort(pb.d||{})+" "+pb.r+" "+pb.N+" Maschen");
   $("jeInfo").className=fehler.length?"jefehler":"";
   $("jeInfo").innerHTML=esc(info.join(" "))+(fehler.length?"<br>⚠ "+fehler.map(esc).join("<br>⚠ "):"");
-  const tmp=projekt.joins[jeIdx];projekt.joins[jeIdx]=jeD;let t="";try{t=joinText(jeD)}finally{projekt.joins[jeIdx]=tmp}
+  const had=jeIdx<projekt.joins.length,tmp=projekt.joins[jeIdx];projekt.joins[jeIdx]=jeD;let t="";try{t=joinText(jeD)}finally{if(had)projekt.joins[jeIdx]=tmp;else projekt.joins.length=jeIdx}
   $("jeText").textContent=t;
+  $("jeKurz").textContent=fehler.length?"Diese Stelle passt nicht – Bereich am Modell oder in den technischen Angaben anpassen.":"„"+a.name+"“ wird "+(jeD.typ==="haekeln"?"zusammengehäkelt":"angenäht")+(jeD.art==="ansatz"?" an „"+b.name+"“ bei Runde "+jeD.kb.runde+", Masche "+jeD.kb.von+"–"+(jeD.kb.von+jeD.kb.anz-1):" mit „"+b.name+"“ (Kante, "+jeD.kb.anz+" Maschen)")+".";
   const z=zuordnung(jeD.ka.anz,jeD.kb.anz,jeD.sonder);
   $("jeVertBox").hidden=z.d===0;
   $("jeVertInfo").textContent=z.d?"Die Kanten sind unterschiedlich lang ("+jeD.ka.anz+" ↔ "+jeD.kb.anz+"). Vorschlag für die zusätzlichen Einstiche der längeren Seite: "+vorschlagSonder(z.L,z.d).join(", ")+".":"";
@@ -2542,7 +2591,11 @@ function jeVorschau(){
 function jeMarkieren(){
   if(typeof szeneMarkieren!=="function")return;
   if(!szenenModus){szeneMarkieren(null);return}
-  const l=[];[["ka",jeD.a,0x86a96d],["kb",jeD.b,0xe8885c]].forEach(([f,tid,farbe])=>{const q=jeD[f],a=projekt.teile.find(t=>t.id===tid);if(!a||!q)return;const r=seitePruefen(a,q);if(r.f.length)return;l.push({teilId:tid,runde:r.r,von:q.von,anz:q.anz,rich:q.rich,farbe})});
+  const l=[],pa=szTeile.find(x=>x.id===jeD.a),pb=szTeile.find(x=>x.id===jeD.b);
+  [["ka",jeD.a,0x9fd08a,pa],["kb",jeD.b,0xf0a060,pb]].forEach(([f,tid,farbe,sp])=>{const q=jeD[f],a=projekt.teile.find(t=>t.id===tid);if(!a||!q||!sp)return;const r=seitePruefen(a,q);if(r.f.length)return;
+    const k=szKante(sp);
+    if(k&&((f==="ka"&&q.runde===teilDaten(a).zaehl.length)||(f==="kb"&&jeD.art==="kante"&&q.runde===teilDaten(a).zaehl.length)))l.push({teilId:tid,idx:k.idx,farbe});
+    else l.push({teilId:tid,runde:r.r,von:q.von,anz:q.anz,rich:q.rich,farbe})});
   szeneMarkieren(l);
 }
 // Spiegelbildliche Ansatzstelle: Masche k ↔ N+2−k, gleiche Runde
@@ -2552,7 +2605,8 @@ function jeSpiegelQuelle(){
   return null;
 }
 function jeSpiegeln(){
-  const s=jeSpiegelQuelle();if(!s)return;const b=projekt.teile.find(t=>t.id===jeD.b),r=seitePruefen(b,s.o.kb),N=r.N;if(!N)return;
+  const s=jeSpiegelQuelle();if(!s)return;
+  if(jeSpiegelGeo()){jeFelder();jeVorschau();jeMarkieren();return}const b=projekt.teile.find(t=>t.id===jeD.b),r=seitePruefen(b,s.o.kb),N=r.N;if(!N)return;
   if(s.o.kb.rich==="senkrecht"){jeD.kb={...s.o.kb,von:Math.max(1,N+2-s.o.kb.von)}}
   else{let v=N+3-s.o.kb.von-s.o.kb.anz;if(v<1)v+=N;jeD.kb={...s.o.kb,von:v,rich:s.o.kb.rich}}
   jeD.ka={...jeD.ka,rich:s.o.ka&&s.o.ka.rich==="gegenlaeufig"?"gleichsinnig":"gegenlaeufig"};
@@ -2563,18 +2617,248 @@ function jeOk(){
   const a=projekt.teile.find(t=>t.id===jeD.a),b=projekt.teile.find(t=>t.id===jeD.b);
   jeD.ka.n=seitePruefen(a,jeD.ka).N;jeD.kb.n=seitePruefen(b,jeD.kb).N;
   if(!jeD.sonder)delete jeD.sonder;
-  projekt.joins[jeIdx]=jeD;$("joinEd").close();renderTeile();geaendert();entwurfUI();
+  if(szenenModus)szMerkeZ();
+  projekt.joins[jeIdx]=jeD;$("joinEd").close();renderTeile();geaendert();entwurfUI();if(szenenModus){szeneUI();szeneDockZeigen()}
   if(typeof szeneMarkieren==="function")szeneMarkieren(null);
   meldung("Verbindung festgelegt – die Einstiche stehen in der Anleitung");
 }
 ["jeAr","jeAv","jeAn","jeBr","jeBv","jeBn","jeAd","jeBd","jeSonder","jeArt","jeTyp"].forEach(id=>{
-  const e=$(id);e.oninput=e.onchange=()=>{jeLesen();if(id==="jeArt"){jeD.ka=jeStandard(projekt.teile.find(t=>t.id===jeD.a),"a",jeD.art);jeD.kb=jeStandard(projekt.teile.find(t=>t.id===jeD.b),"b",jeD.art);$("jeALeg").textContent="Seite A: "+projekt.teile.find(t=>t.id===jeD.a).name+(jeD.art==="ansatz"?" (Ansatzkante)":" (Kante)");$("jeBLeg").textContent="Seite B: "+projekt.teile.find(t=>t.id===jeD.b).name+(jeD.art==="ansatz"?" (Fläche, markierte Stelle)":" (Kante)");jeFelder()}jeVorschau();jeMarkieren()};
+  const e=$(id);e.oninput=e.onchange=()=>{jeLesen();if(id==="jeArt"){jeD.ka=jeStandard(projekt.teile.find(t=>t.id===jeD.a),"a",jeD.art);jeD.kb=jeStandard(projekt.teile.find(t=>t.id===jeD.b),"b",jeD.art);$("jeALeg").textContent="Seite A: "+projekt.teile.find(t=>t.id===jeD.a).name+(jeD.art==="ansatz"?" (Ansatzkante)":" (Kante)");$("jeBLeg").textContent="Seite B: "+projekt.teile.find(t=>t.id===jeD.b).name+(jeD.art==="ansatz"?" (Fläche, markierte Stelle)":" (Kante)");jeFelder()}jeVorschau();if(id==="jeAd"&&szenenModus&&jeD.ka.rich!==jeRichAlt){jeSpin+=Math.PI}if(szenenModus&&/^je[AB][rvn]$|jeArt|jeAd/.test(id)){jePose(null,jeSpin);jeVorschau()}jeRichAlt=jeD.ka.rich;jeMarkieren()};
 });
+let jeRichAlt="";
+function jeSchritt(dv,da){ // Bereich am Modell nachjustieren
+  jeLesen();const q=jeD.kb,N=q.n||1;
+  q.anz=Math.max(1,Math.min(N,q.anz+da));q.von=Math.max(1,Math.min(N-q.anz+1,q.von+dv));
+  jeFelder();if(szenenModus)jePose(null,jeSpin);jeVorschau();jeMarkieren();
+}
+$("jeLinks").onclick=()=>jeSchritt(-1,0);$("jeRechts").onclick=()=>jeSchritt(1,0);$("jeMehr").onclick=()=>jeSchritt(0,1);$("jeWeniger").onclick=()=>jeSchritt(0,-1);
+$("jeDreh").onclick=()=>{jeSpin+=Math.PI;jeLesen();jeD.ka.rich=jeD.ka.rich==="gleichsinnig"?"gegenlaeufig":"gleichsinnig";jeFelder();if(szenenModus)jePose(null,jeSpin);jeVorschau();jeMarkieren()};
 $("jeVorschlag").onclick=()=>{const z=zuordnung(jeD.ka.anz,jeD.kb.anz,null);$("jeSonder").value=z.X.join(", ");jeLesen();jeVorschau()};
 $("jeSpiegelBtn").onclick=jeSpiegeln;
 $("jeOk").onclick=jeOk;
 $("jeAb").onclick=()=>$("joinEd").close();
-$("joinEd").addEventListener("close",()=>{if(typeof szeneMarkieren==="function")szeneMarkieren(null)});
+$("joinEd").addEventListener("close",()=>{$("joinEd").classList.remove("frei");if(typeof szeneMarkieren==="function")szeneMarkieren(null)});
+
+/* ============ Zusammenbau: Snap, Andocken, Verbinden am Modell ============ */
+const SZ_IN=2.2,SZ_OUT=4.6;            // Einrasten / Lösen (Hysterese)
+let szMagnet=true;try{szMagnet=localStorage.getItem("mz-magnet")!=="0"}catch(e){}
+let szZu=[],szVor=[],szSn=null,szTap=false,szSnKey="";
+// ---- Rückgängig für Platzierung und Verbindungen ----
+const szZustand=()=>JSON.stringify({t:projekt.teile.map(t=>({id:t.id,pl:t.pl,dock:t.dock||null,aus:!!t.aus})),j:projekt.joins});
+function szMerkeZ(s){szZu.push(s||szZustand());if(szZu.length>80)szZu.shift();szVor.length=0;szUndoUI()}
+function szStelle(s){const o=JSON.parse(s);o.t.forEach(x=>{const t=projekt.teile.find(y=>y.id===x.id);if(!t)return;t.pl=x.pl;if(x.dock)t.dock=x.dock;else delete t.dock;if(x.aus)t.aus=true;else delete t.aus});
+  projekt.joins=o.j;szSn=null;szePlatzieren();szeneRahmen();szeneMarkieren(null);szeneDockZeigen();szeneUI();renderTeile();geaendert();entwurfUI();szUndoUI()}
+function szUndoUI(){if(!szenenModus)return;$("undo").disabled=!szZu.length;$("redo").disabled=!szVor.length;if($("mUndo")){$("mUndo").disabled=$("undo").disabled;$("mRedo").disabled=$("redo").disabled}}
+function szUndo(){if(!szZu.length)return meldung("Nichts rückgängig zu machen");szVor.push(szZustand());szStelle(szZu.pop())}
+function szRedo(){if(!szVor.length)return meldung("Nichts zu wiederholen");szZu.push(szZustand());szStelle(szVor.pop())}
+
+// ---- Geometrie ----
+const szP=(p,i,out)=>(out||V(0,0,0)).set(p.pts[i*3],p.pts[i*3+1],p.pts[i*3+2]).applyQuaternion(p.grp.quaternion).add(p.grp.position);
+function szKante(p){ // offene Kante des Teils: Maschen, Mitte, Achse (Kante → Körper)
+  if(p.kante!==undefined)return p.kante;
+  const idx=[];let max=-1;
+  p.ids.forEach((id,i)=>{if(id[0]==="z")idx.push(i);else{const r=+id.split(":")[0];if(r>max)max=r}});
+  if(!idx.length)p.ids.forEach((id,i)=>{if(id[0]!=="z"&&+id.split(":")[0]===max)idx.push(i)});
+  if(!idx.length||idx.length>p.ids.length*.85)return p.kante=null;
+  const c=V(0,0,0),cen=V(0,0,0),v=V(0,0,0);
+  idx.forEach(i=>c.add(v.set(p.pts[i*3],p.pts[i*3+1],p.pts[i*3+2])));c.multiplyScalar(1/idx.length);
+  for(let i=0;i<p.ids.length;i++)cen.add(v.set(p.pts[i*3],p.pts[i*3+1],p.pts[i*3+2]));cen.multiplyScalar(1/p.ids.length);
+  const a=cen.clone().sub(c);if(a.length()<.05)return p.kante=null;a.normalize();
+  return p.kante={idx,set:new Set(idx),c,a};
+}
+// Nächster möglicher Andockpunkt am freien Teil (Kantenmitte p → Masche/Kante eines anderen Teils)
+function szKandidat(p,pos,quat){
+  const k=szKante(p);if(!k)return null;
+  const ec=k.c.clone().applyQuaternion(quat).add(pos),v=V(0,0,0);let best=null;
+  const kam=ANSICHT.ortho?orthoK:kamera;kam.updateMatrixWorld(true);szGr.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(szGr.matrixWorld).invert(),cw=ec.clone().applyMatrix4(szGr.matrixWorld);
+  let strahl=null;{const cp=kam.getWorldPosition(V(0,0,0)),r=ANSICHT.ortho?kam.getWorldDirection(V(0,0,0)):cw.clone().sub(cp).normalize(),o=ANSICHT.ortho?cw.clone().addScaledVector(r,-200):cp;
+    strahl={o:o.applyMatrix4(inv),r:r.transformDirection(inv)}}
+  szTeile.forEach(q=>{
+    if(q===p||!q.grp.visible)return;
+    const kq=szKante(q);let bd=1e9,bi=-1;
+    const st=Math.max(1,Math.floor(q.ids.length/700));
+    for(let i=0;i<q.ids.length;i+=st){const d=ec.distanceToSquared(szP(q,i,v));if(d<bd){bd=d;bi=i}}
+    if(bi<0)return;
+    if(st>1){for(let i=Math.max(0,bi-st);i<Math.min(q.ids.length,bi+st);i++){const d=ec.distanceToSquared(szP(q,i,v));if(d<bd){bd=d;bi=i}}}
+    // Sehstrahl durch die Kantenmitte: vorderste Masche unter dem Zeiger (dort, wo man hinzieht)
+    if(strahl){let rb=-1,rt=1e9;
+      for(let i=0;i<q.ids.length;i+=1){szP(q,i,v);const w=v.clone().sub(strahl.o),t=w.dot(strahl.r),pp=w.addScaledVector(strahl.r,-t).lengthSq();if(pp<1.1&&t<rt){rt=t;rb=i}}
+      if(rb>=0){const dr=ec.distanceTo(szP(q,rb,v));if(dr<=6&&dr*.4<Math.sqrt(bd)){bi=rb;bd=(dr*.4)*(dr*.4)}}}
+    let art="ansatz",d=Math.sqrt(bd);
+    if(kq){const eq=kq.c.clone().applyQuaternion(q.grp.quaternion).add(q.grp.position),de=ec.distanceTo(eq);
+      if(kq.set.has(bi)||de<=d+.6){art="kante";d=Math.min(d,de)}}
+    if(!best||d<best.d)best={q,i:bi,art,d};
+  });
+  return best;
+}
+// Lage des Teils p, wenn seine Kante an Kandidat c einrastet. qFrei = freie Ausrichtung (hält die natürliche Drehlage), spin = Drehung um den Andockpunkt
+function szAndock(p,c,qFrei,spin){
+  const k=szKante(p),q=c.q,kq=szKante(q);let T,D;
+  if(c.art==="kante"&&kq){T=kq.c.clone().applyQuaternion(q.grp.quaternion).add(q.grp.position);D=kq.a.clone().applyQuaternion(q.grp.quaternion).negate()}
+  else{const t=V(q.pts[c.i*3],q.pts[c.i*3+1],q.pts[c.i*3+2]),h=q.size.map(s=>s/2);
+    T=t.clone().applyQuaternion(q.grp.quaternion).add(q.grp.position);
+    D=V(t.x/(h[0]*h[0]),t.y/(h[1]*h[1]),t.z/(h[2]*h[2])).applyQuaternion(q.grp.quaternion).normalize()}
+  const aw=k.a.clone().applyQuaternion(qFrei);
+  let q2=new THREE.Quaternion().setFromUnitVectors(aw,D).multiply(qFrei);
+  if(c.art==="kante"&&kq){ // erste Masche auf erste Masche ausrichten
+    const e0=V(p.pts[k.idx[0]*3],p.pts[k.idx[0]*3+1],p.pts[k.idx[0]*3+2]).sub(k.c).applyQuaternion(q2);
+    const t0=V(q.pts[kq.idx[0]*3],q.pts[kq.idx[0]*3+1],q.pts[kq.idx[0]*3+2]).sub(kq.c).applyQuaternion(q.grp.quaternion);
+    e0.addScaledVector(D,-e0.dot(D));t0.addScaledVector(D,-t0.dot(D));
+    if(e0.length()>.05&&t0.length()>.05){const w=Math.atan2(V(0,0,0).crossVectors(e0,t0).dot(D),e0.dot(t0));q2.premultiply(new THREE.Quaternion().setFromAxisAngle(D,w))}
+  }
+  if(spin)q2.premultiply(new THREE.Quaternion().setFromAxisAngle(D,spin));
+  const pos=T.clone().addScaledVector(D,-.1).sub(k.c.clone().applyQuaternion(q2));
+  return{pos,quat:q2,T,D};
+}
+// Runde/Maschenbereich/Ausrichtung aus der aktuellen Lage ableiten
+function szSeiten(p,c){
+  const a=projekt.teile[p.ti],q=c.q,b=projekt.teile[q.ti],k=szKante(p),kq=szKante(q);
+  const da=teilDaten(a),db=teilDaten(b),na=Math.max(1,randAnzahl(a)||1),Na=Math.max(1,da.zaehl.length);
+  const ka={runde:Na,von:1,anz:na,rich:"gleichsinnig",n:da.zaehl[Na-1]||na};let kb;
+  const e0=szP(p,k.idx[0],V(0,0,0)),e1=szP(p,k.idx[Math.min(1,k.idx.length-1)],V(0,0,0)),ev=e1.sub(e0);
+  if(c.art==="kante"&&kq){
+    const nb=Math.max(1,randAnzahl(b)||1),Nb=Math.max(1,db.zaehl.length);
+    kb={runde:Nb,von:1,anz:nb,rich:"gegenlaeufig",n:db.zaehl[Nb-1]||nb};
+    const t0=szP(q,kq.idx[0],V(0,0,0)),t1=szP(q,kq.idx[Math.min(1,kq.idx.length-1)],V(0,0,0));
+    ka.rich=ev.dot(t1.sub(t0))>=0?"gleichsinnig":"gegenlaeufig";
+  }else{
+    const [ri,kk]=q.ids[c.i].split(":").map(Number),N=db.zaehl[ri]||1,anz=Math.min(na,N);
+    let von=kk+1-Math.floor(anz/2);von=Math.max(1,Math.min(N-anz+1,von));
+    kb={runde:ri+1,von,anz,rich:"waagerecht",n:N};
+    const j=q.ids.indexOf(ri+":"+Math.min(N-1,kk+1)),i0=q.ids.indexOf(ri+":"+Math.min(kk,N-2<0?0:N-2)),i1=j>=0?j:c.i;
+    const t0=szP(q,i0>=0?i0:c.i,V(0,0,0)),t1=szP(q,i1,V(0,0,0));
+    ka.rich=ev.dot(t1.sub(t0))>=0?"gleichsinnig":"gegenlaeufig";
+  }
+  return{ka,kb};
+}
+function szIdxBereich(q,s){ // Punktindizes eines Bereichs am Zielteil
+  const kq=szKante(q);if(s.kb&&s.art==="kante"&&kq)return kq.idx;
+  const r=[];q.ids.forEach((id,i)=>{const [ri,k]=id.split(":").map(Number);if(ri===s.kb.runde-1&&k>=s.kb.von-1&&k<s.kb.von-1+s.kb.anz)r.push(i)});return r;
+}
+function szeneZeigeSnap(p,c){
+  const key=p.id+"|"+c.q.id+"|"+c.i+"|"+c.art;if(key===szSnKey)return;szSnKey=key;
+  const s=szSeiten(p,c),k=szKante(p);
+  szeneMarkieren([{teilId:p.id,idx:k.idx,farbe:0x9fd08a,dezent:true},{teilId:c.q.id,idx:szIdxBereich(c.q,{kb:s.kb,art:c.art}),farbe:0xf0a060,dezent:true}]);
+}
+function szeneKeinSnap(){szSnKey="";szeneMarkieren(null)}
+// gespeicherte Andockstelle des gewählten Teils markieren
+function szeneDockZeigen(){
+  szSnKey="";if(!szenenModus)return;
+  const p=szTeile.find(x=>x.id===szSel),t=p&&projekt.teile[p.ti];if(!t||!t.dock){szeneMarkieren(null);return}
+  const q=szTeile.find(x=>x.id===t.dock.z);if(!q||!szKante(p)){szeneMarkieren(null);return}
+  const c=szDockKand(t.dock,q);if(!c){szeneMarkieren(null);return}
+  const s=szSeiten(p,c);szeneMarkieren([{teilId:p.id,idx:szKante(p).idx,farbe:0x9fd08a},{teilId:q.id,idx:szIdxBereich(q,{kb:s.kb,art:c.art}),farbe:0xf0a060}]);
+}
+function szDockKand(dk,q){const i=dk.i?q.ids.indexOf(dk.i):-1;if(dk.art==="ansatz"&&i<0)return null;return{q,i:i<0?0:i,art:dk.art}}
+
+// ---- Ziehen mit Snap ----
+let szVorher=null;
+function szZiehStart(p){
+  const g=p.grp;p.frei={pos:g.position.clone(),quat:g.quaternion.clone()};szSn=null;szSnKey="";szVorher=szZustand();
+  const t=projekt.teile[p.ti];if(t.dock){const q=szTeile.find(x=>x.id===t.dock.z);const c=q&&szDockKand(t.dock,q);if(c)szSn={c,spin:t.dock.sp||0}}
+}
+function szZiehen2(p,dx,dy,drehen){
+  const f=p.frei,inv=new THREE.Matrix4().copy(dreher.matrixWorld).invert(),kq=kamera.quaternion;
+  const rechts=V(1,0,0).applyQuaternion(kq).transformDirection(inv),oben=V(0,1,0).applyQuaternion(kq).transformDirection(inv);
+  if(drehen){
+    if(szSn)szSn.spin+=dx*.02;
+    else{const q=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),dx*.012);q.premultiply(new THREE.Quaternion().setFromAxisAngle(rechts,dy*.012));f.quat.premultiply(q)}
+  }else{
+    const dist=p.grp.getWorldPosition(V(0,0,0)).distanceTo(kamera.position),k=2*dist*Math.tan(15*Math.PI/180)/Math.max(1,cv.clientHeight);
+    f.pos.addScaledVector(rechts,dx*k).addScaledVector(oben,-dy*k);
+  }
+  szAnwenden(p);
+}
+function szAnwenden(p){
+  const f=p.frei,k=szKante(p);let c=null;
+  if(szMagnet&&k){
+    const cand=szKandidat(p,f.pos,f.quat);
+    if(szSn){
+      const cur=szSn.c,ec=k.c.clone().applyQuaternion(f.quat).add(f.pos);
+      const A=szAndock(p,cur,f.quat,szSn.spin),dcur=ec.distanceTo(A.T);
+      if(cand&&(cand.q!==cur.q||cand.i!==cur.i)&&cand.d+.4<dcur&&cand.d<=SZ_OUT)szSn.c=cand;
+      else if(dcur>SZ_OUT&&(!cand||cand.d>SZ_OUT))szSn=null;
+    }else if(cand&&cand.d<=SZ_IN)szSn={c:cand,spin:0};
+  }else szSn=null;
+  const g=p.grp;
+  if(szSn){const A=szAndock(p,szSn.c,f.quat,szSn.spin);g.position.copy(A.pos);g.quaternion.copy(A.quat);g.rotation.setFromQuaternion(A.quat,"XYZ");szeneZeigeSnap(p,szSn.c)}
+  else{g.position.copy(f.pos);g.quaternion.copy(f.quat);g.rotation.setFromQuaternion(f.quat,"XYZ");if(szSnKey)szeneKeinSnap()}
+}
+function szPlSpeichern(p){const t=projekt.teile[p.ti],g=p.grp;t.pl={x:+g.position.x.toFixed(2),y:+g.position.y.toFixed(2),z:+g.position.z.toFixed(2),rx:g.rotation.x,ry:g.rotation.y,rz:g.rotation.z}}
+function szZiehEnde(p,bewegt){
+  if(!bewegt){return}
+  szZu.push(szVorher);if(szZu.length>80)szZu.shift();szVor.length=0;
+  szPlSpeichern(p);const t=projekt.teile[p.ti];
+  if(szSn){const q=szSn.c.q;t.dock={z:q.id,i:szSn.c.art==="ansatz"?q.ids[szSn.c.i]:null,art:szSn.c.art,sp:+szSn.spin.toFixed(2)}}
+  else delete t.dock;
+  szSn=null;szSnKey="";szeneRahmen();szeneUI();szeneDockZeigen();szUndoUI();geaendert();
+  if(t.dock)meldung("Angedockt an „"+projekt.teile.find(x=>x.id===t.dock.z).name+"“ – noch nicht verbunden. „Verbinden“ übernimmt es in die Anleitung.");
+}
+
+// ---- Tippen: Teil → Ansatzstelle ----
+function szTapAn(an){
+  szTap=an;document.body.classList.toggle("sztap",an);$("szVerb").setAttribute("aria-pressed",an);
+  if(an)meldung("Tippe jetzt die Ansatzstelle an einem anderen Teil an (Esc bricht ab)");
+}
+function szTapZiel(p,q,idx){
+  const k=szKante(p);if(!k)return meldung("„"+projekt.teile[p.ti].name+"“ hat noch keine offene Kante zum Ansetzen");
+  const kq=szKante(q),art=kq&&kq.set.has(idx)?"kante":"ansatz",c={q,i:idx,art};
+  const f=p.frei={pos:p.grp.position.clone(),quat:p.grp.quaternion.clone()},A=szAndock(p,c,f.quat,0);
+  szMerkeZ();p.grp.position.copy(A.pos);p.grp.quaternion.copy(A.quat);p.grp.rotation.setFromQuaternion(A.quat,"XYZ");
+  szPlSpeichern(p);const t=projekt.teile[p.ti];t.dock={z:q.id,i:art==="ansatz"?q.ids[idx]:null,art,sp:0};
+  szTapAn(false);szeneRahmen();szeneUI();szeneDockZeigen();geaendert();verbindenAusDock(p);
+}
+// ---- Verbinden ----
+function szVerbinden(){
+  const p=szTeile.find(x=>x.id===szSel);if(!p)return meldung("Wähle zuerst ein Teil");
+  const t=projekt.teile[p.ti];
+  if(t.dock&&szTeile.find(x=>x.id===t.dock.z))return verbindenAusDock(p);
+  szTapAn(!szTap);
+}
+function verbindenAusDock(p){
+  const t=projekt.teile[p.ti],dk=t.dock;if(!dk)return;
+  const q=szTeile.find(x=>x.id===dk.z);if(!q)return;
+  const c=szDockKand(dk,q);if(!c||!szKante(p))return meldung("Dieses Teil hat keine offene Kante zum Verbinden");
+  const s=szSeiten(p,c),b=projekt.teile[q.ti];
+  const vorhanden=projekt.joins.findIndex(j=>j.a===t.id&&j.b===b.id);
+  const d={a:t.id,b:b.id,typ:"naehen",hinweis:"",art:c.art,ka:s.ka,kb:s.kb};
+  joinBearbeiten(vorhanden>=0?vorhanden:null,d);
+}
+// Teil nach Änderung im Editor an die neue Stelle setzen
+function jePose(qBase,spin){
+  if(!szenenModus||!jeD)return false;
+  const pa=szTeile.find(x=>x.id===jeD.a),pb=szTeile.find(x=>x.id===jeD.b);if(!pa||!pb||!szKante(pa))return false;
+  let c;
+  if(jeD.art==="kante")c={q:pb,i:0,art:"kante"};
+  else{const kb=jeD.kb,N=kb.n||0,k=Math.min((N||1)-1,kb.von-1+Math.floor(kb.anz/2));const i=pb.ids.indexOf((kb.runde-1)+":"+k);if(i<0)return false;c={q:pb,i,art:"ansatz"}}
+  const A=szAndock(pa,c,qBase||pa.grp.quaternion.clone(),spin||0);
+  pa.grp.position.copy(A.pos);pa.grp.quaternion.copy(A.quat);pa.grp.rotation.setFromQuaternion(A.quat,"XYZ");
+  szPlSpeichern(pa);const t=projekt.teile[pa.ti];
+  t.dock={z:pb.id,i:c.art==="ansatz"?pb.ids[c.i]:null,art:c.art,sp:+(spin||0).toFixed(2)};
+  szeneRahmen();szeneUI();return true;
+}
+// Spiegelbild der Ansatzstelle eines anderen Teils am selben Zielteil (Spiegelebene = Mittelebene des Zielteils)
+function jeSpiegelGeo(){
+  if(!szenenModus||jeD.art!=="ansatz")return false;
+  const pb=szTeile.find(x=>x.id===jeD.b);if(!pb)return false;
+  const s=jeSpiegelQuelle();if(!s)return false;
+  const po=szTeile.find(x=>x.id===s.o.a),to=projekt.teile[po.ti];if(!to.dock)return false;
+  const ci=to.dock.i?pb.ids.indexOf(to.dock.i):-1;if(ci<0)return false;
+  const T=szP(pb,ci,V(0,0,0));T.x=2*pb.grp.position.x-T.x;
+  const [ri]=pb.ids[ci].split(":").map(Number);let bi=-1,bd=1e9;
+  pb.ids.forEach((id,i)=>{if(+id.split(":")[0]!==ri)return;const d=szP(pb,i,V(0,0,0)).distanceToSquared(T);if(d<bd){bd=d;bi=i}});
+  if(bi<0)return false;
+  const k=+pb.ids[bi].split(":")[1],N=jeD.kb.n||s.o.kb.n,anz=jeD.kb.anz;
+  jeD.kb={...jeD.kb,runde:ri+1,von:Math.max(1,Math.min(N-anz+1,k+1-Math.floor(anz/2))),n:N};
+  const qo=po.grp.quaternion,qm=new THREE.Quaternion(qo.x,-qo.y,-qo.z,qo.w);
+  jePose(qm,0);
+  const pa=szTeile.find(x=>x.id===jeD.a),c=szDockKand(projekt.teile[pa.ti].dock,pb);
+  if(c){const sd=szSeiten(pa,c);jeD.ka.rich=sd.ka.rich}
+  return true;
+}
+
+$("szMagnet").setAttribute("aria-pressed",szMagnet);
 
 /* ============ Start ============ */
 (function start(){
