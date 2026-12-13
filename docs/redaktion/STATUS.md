@@ -352,3 +352,8 @@ Prüfung: Chromium-Browsertest für beide Zeichenrichtungen, Altprojekt, Positio
 - Die Werkstatt bietet vier Chen-und-Codd-Szenen unter „Design“ an. Neue Zeichnungen starten ohne Bild. Die Auswahl wird beim Projekt gespeichert und liegt als abgedunkelte Ebene unter dem Diagramm. In Chromium sind Rastereinrasten beim Loslassen, Hintergrundauswahl, Wiederherstellen und Entfernen geprüft.
 - Designänderungen sichern den aktuellen Arbeitsstand bei angemeldeten Lernenden automatisch als Kontoprojekt. Der Chromium-Test prüft Hintergrund und Rastereinrasten beim Speichern, Öffnen ohne Browserdaten und erneuten Ändern.
 - Die Deckkraft der Motive ist von 0 bis 100 Prozent einstellbar. PNG-, SVG- und PDF-Export übernehmen das Motiv auf Wunsch in der gewählten Deckkraft. Chromium prüft den Export mit und ohne Bild und das Wiederherstellen der Deckkraft.
+
+
+### HomeWork / IT V · Lernbuch (13.12.2026)
+
+Import und Design-/Navigationsüberarbeitung nach bestätigtem Graphit-Mint-Mockup. Inhalt, 13 Kapitelüberschriften, 236 Lösungsschlüssel und 278 Abbildungen erhalten; keine fachliche oder redaktionelle Neubewertung beauftragt. PHP-Syntax, vorhandene HomeWork-HTTP-Integration, einmalige Installation ohne Überschreiben und Löschverhalten geprüft. Browserprüfung: Reiter, Kapitel, Suche, Auswertung, Autosave/Reload, HTML-Kapitelexport, PDF, 390/360 px, reduzierte Bewegung und private Zugriffssperren erfolgreich. Details: `homework-lessons/README.md`. Status: technisch geprüft; Veröffentlichung über den bestehenden Workflow, Liveprüfung nach Deployment.
