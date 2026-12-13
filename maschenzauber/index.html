@@ -256,6 +256,19 @@ body.leer #c{cursor:default}
 @media(max-width:700px){#joinEd.frei{left:6px;right:6px;bottom:6px;max-width:none;max-height:52vh}}
 .jeNudge{align-items:center;margin:6px 0}#jeTech summary{cursor:pointer;color:#a3b899;font-size:12px;margin:8px 0}
 body.sztap #cv{cursor:crosshair}
+.fort{margin:4px 0 2px;font-size:13px;font-weight:600;color:#e9e3d3}
+.fortBar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:92%;background:#1d1f22cc;border:1px solid #3b3e42;border-radius:999px;padding:5px 14px;font-size:12.5px;color:#efe9d8;pointer-events:none;z-index:5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gestenBtn{position:absolute;left:10px;bottom:10px;z-index:6;width:28px;height:28px;border-radius:50%}
+.gestenInfo{position:absolute;left:10px;bottom:46px;max-width:min(420px,86%);background:#1d1f22ee;border:1px solid #3b3e42;border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.45;color:#efe9d8;z-index:6}
+.rapport input.bad{border-color:#e8885c}.rapport input{width:100%;box-sizing:border-box;background:#26282b;color:#efe9d8;border:1px solid #3b3e42;border-radius:6px;padding:6px 8px}
+@media(max-width:700px){.fortBar{white-space:normal;border-radius:12px;font-size:12px;bottom:44px}}
+.panelBtn{display:none}
+@media(max-width:700px){
+ .panelBtn{display:block;position:absolute;right:8px;top:8px;z-index:7;background:#1d1f22ee;color:#efe9d8;border:1px solid #3b3e42;border-radius:999px;padding:6px 12px;font-size:12.5px}
+ body.sheet.rechts-zu #rechts{display:block;position:fixed;left:62px;right:0;bottom:30px;height:56vh;z-index:40;overflow:auto;border-top:2px solid var(--sage,#86a96d);box-shadow:0 -8px 24px #000a}
+ body.sheet .fortBar{display:none}
+}
+@media(max-width:700px){#hinweis,.hinweisbox{display:none}}
 
 </style>
 </head>
@@ -321,8 +334,9 @@ body.sztap #cv{cursor:crosshair}
 <div id="status"></div>
 <div id="hinweis"></div>
 <canvas id="gizmo" width="220" height="220" aria-label="Achsen und Ansichten"></canvas>
-<div id="zoomleiste"><button class="ib" id="zIn" title="Hineinzoomen"><svg class="ic"><use href="#i-plus"/></svg></button><button class="ib" id="zOut" title="Herauszoomen"><svg class="ic"><use href="#i-minus"/></svg></button><button class="ib" id="zFit" title="Auf Auswahl fokussieren (.)"><svg class="ic"><use href="#i-fit"/></svg></button><button class="ib" id="zReset" title="Ansicht zurücksetzen"><svg class="ic"><use href="#i-reset"/></svg></button><button class="ib" id="ansicht" title="Ansicht zurück"><svg class="ic"><use href="#i-home"/></svg></button></div>
-<div id="zeit"><button id="undo"><svg class="ic"><use href="#i-undo"/></svg><span>Zurück</span></button><button id="redo"><svg class="ic"><use href="#i-redo"/></svg><span>Vor</span></button><button id="rundezurueck"><svg class="ic"><use href="#i-wdh"/></svg><span>Runde auftrennen</span></button><button id="wenden" title="Ansicht umdrehen – dreht nur die Kamera, am Häkelstand ändert sich nichts"><svg class="ic"><use href="#i-reset"/></svg><span>Ansicht umdrehen</span></button><button id="voll"><svg class="ic"><use href="#i-full"/></svg><span>Vollbild</span></button></div>
+<button id="panelBtn" class="panelBtn" aria-expanded="false" title="Runde, Rapport und Anleitung ein-/ausblenden">☰ Runde &amp; Anleitung</button><div id="fortBar" class="fortBar" aria-hidden="true"></div><button id="gestenBtn" class="ib gestenBtn" title="Bedienung: Maus und Touch" aria-label="Bedienung anzeigen" aria-expanded="false">?</button><div id="gestenInfo" class="gestenInfo" hidden></div>
+<div id="zoomleiste"><button class="ib" id="zIn" title="Ansicht hineinzoomen"><svg class="ic"><use href="#i-plus"/></svg></button><button class="ib" id="zOut" title="Ansicht herauszoomen"><svg class="ic"><use href="#i-minus"/></svg></button><button class="ib" id="zFit" title="Auf Auswahl fokussieren (.)"><svg class="ic"><use href="#i-fit"/></svg></button><button class="ib" id="zReset" title="Ansicht zurücksetzen"><svg class="ic"><use href="#i-reset"/></svg></button><button class="ib" id="ansicht" title="Ansicht zurück"><svg class="ic"><use href="#i-home"/></svg></button></div>
+<div id="zeit"><button id="undo" title="Häkelschritt rückgängig (Strg+Z)"><svg class="ic"><use href="#i-undo"/></svg><span>Zurück</span></button><button id="redo"><svg class="ic"><use href="#i-redo"/></svg><span>Vor</span></button><button id="rundezurueck"><svg class="ic"><use href="#i-wdh"/></svg><span>Runde auftrennen</span></button><button id="wenden" title="Ansicht umdrehen – dreht nur die Kamera, am Häkelstand ändert sich nichts"><svg class="ic"><use href="#i-reset"/></svg><span>Ansicht umdrehen</span></button><button id="voll"><svg class="ic"><use href="#i-full"/></svg><span>Vollbild</span></button></div>
 <div id="bruPop" class="pop" hidden role="dialog" aria-label="Luftmaschen"><div class="popkopf"><b>Luftmaschen</b><button class="x" id="bruZu" aria-label="Schließen">✕</button></div>
 <div class="reihe" style="margin:2px 0 8px"><button class="knopf klein" id="bruModBr" aria-pressed="true">Brücke (befestigt)</button><button class="knopf klein" id="bruModFr" aria-pressed="false">Freie Kette</button></div>
 <p class="mut klein-text" style="margin:2px 0 8px">Luftmaschen an der aktuellen Stelle der Runde: als Brücke quer über die Öffnung (Kettmasche am Ende) oder als freie Kette für Schlaufe, Henkel oder Stiel.</p>
@@ -352,8 +366,11 @@ body.sztap #cv{cursor:crosshair}
 </div></details>
 <details class="sek" open><summary><svg class="ic h"><use href="#i-runde"/></svg><span>Runde</span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
 <div class="rundenzeile"><span class="badge" id="rLabel">–</span><span class="badge gruen" id="rMaschen">0 Maschen</span></div>
+<p id="rFort" class="fort" role="status" aria-live="polite">–</p><p id="rNext" class="mut klein-text"></p>
 <div id="modusBox" class="modusBox" hidden><label class="feld">Arbeitsweise dieses Teils<select id="modusSel"><option value="s">Spiralrunden (ohne Rundenschluss)</option><option value="g">Geschlossene Runden (Km zum Schließen)</option><option value="r" disabled>Reihen (Anschlagkette)</option></select></label><label class="chk"><input type="checkbox" id="almChk"> Anfangs-Lm zu Rundenbeginn (zählt nicht als Masche)</label></div>
-<div class="reihe"><button id="rAuf" class="knopf klein"><svg class="ic s"><use href="#i-edit"/></svg> Runde auftrennen</button><button id="rWdh" class="knopf klein"><svg class="ic s"><use href="#i-copy"/></svg> Wiederholen</button><button id="rFuell" class="knopf klein"><svg class="ic s"><use href="#i-fuellen"/></svg> Füllen</button></div>
+<div class="reihe"><button id="rAuf" class="knopf klein"><svg class="ic s"><use href="#i-edit"/></svg> Runde auftrennen</button><button id="rWdh" class="knopf klein"><svg class="ic s"><use href="#i-copy"/></svg> Wiederholen</button><button id="rFuell" class="knopf klein" title="Setzt in jeden übrigen Einstich der Runde 1 fM"><svg class="ic s"><use href="#i-fuellen"/></svg> 1 fM in jeden übrigen Einstich</button></div>
+<label class="feld rapport">Rapport für diese Runde<input id="rapIn" type="text" maxlength="200" placeholder="(1 fM, 1 Zun) × 6" autocomplete="off" spellcheck="false" aria-describedby="rapInfo"></label>
+<div class="reihe"><small id="rapInfo" class="mut">Einstiche eingeben, z. B. „(1 fM, 1 Zun) × 6“ – die Vorschau folgt sofort.</small><button id="rapOk" class="knopf klein" disabled>Anwenden</button></div>
 </div></details>
 <details class="sek" open id="sekAnl"><summary><svg class="ic h"><use href="#i-buch"/></svg><span>Anleitung: <b id="aTeilName"></b></span><svg class="ic s pf"><use href="#i-chev"/></svg></summary><div class="sekin">
 <div id="entwurfBanner" class="entwurf" role="status" hidden></div>
@@ -560,7 +577,7 @@ function tu(liste){
 function sonder(t){merke();log.push({t});neuZeichnen()}
 
 /* ============ 3D-Form aus dem Häkelstand ============ */
-let bruecken=[],maschen=[],ziel=null,mitte=[0,0,0],groesse=4,foldModus="falten";
+let bruecken=[],maschen=[],ziel=null,ziel2=null,mitte=[0,0,0],groesse=4,foldModus="falten";
 /* Scheibe (wächst jede Runde) = in der Mitte falten (Halbkreis); Schale/Röhre = flach zusammenlegen */
 const scheibe=rs=>rs.every((r,i)=>!i||r.st.length>rs[i-1].st.length);
 const TDICK=.5;
@@ -621,19 +638,20 @@ function form(){
     neu.push({id:"z:"+k,p:schlussPos(k,cnt),phi:dr||S.reihen?Math.PI/2:phi,th:dr||S.reihen?-Math.PI/2:ts[L],c:m.c,breite:S.reihen?W:Math.PI*R/cnt,start:false,aktuell:false,klapp:false});
   });
   maschen=neu;
-  ziel=null;
+  ziel=null;ziel2=null;
   if(S.reihen){
     const n=S.lm;bruecken.push({id:"kette:"+n+":"+farbHex(rs[0]&&rs[0].st[0]?rs[0].st[0].c:farbe),a:[-n*W/2,0,0],b:[n*W/2,0,0],n,c:rs[0]&&rs[0].st[0]?rs[0].st[0].c:farbe,gerade:true});
-    if(!S.fertig){const i=S.runden.length,a=S.akt.eltern,x=(S.pos+.5-a/2)*W*(i%2?-1:1);ziel=[x,i*H+.3,0]}
+    if(!S.fertig){const i=S.runden.length,a=S.akt.eltern,x=(S.pos+.5-a/2)*W*(i%2?-1:1);ziel=[x,i*H+.3,0];if(S.pos+1<a)ziel2=[x+W*(i%2?-1:1),i*H+.3,0]}
   }else
   if(S.ring&&!S.fertig){
     if(!S.zu){const phi=2*Math.PI*(S.akt.st.length+.5)/Math.max(6,S.akt.st.length+1);ziel=[.55*Math.cos(phi),0,.55*Math.sin(phi)]}
-    else if(S.fold){ziel=schlussPos(S.pos,S.akt.eltern)}
+    else if(S.fold){ziel=schlussPos(S.pos,S.akt.eltern);if(S.pos+1<S.akt.eltern)ziel2=schlussPos(S.pos+1,S.akt.eltern)}
     else if(!S.runden.length){ // Luftmaschen-Ring: erste Runde in den Ring
-      const n=S.akt.eltern,rr=n*W/(2*Math.PI),phi=2*Math.PI*(S.pos+.5)/n;ziel=[rr*Math.cos(phi),ys[0]??0,rr*Math.sin(phi)];
+      const n=S.akt.eltern,rr=n*W/(2*Math.PI),phi=2*Math.PI*(S.pos+.5)/n;ziel=[rr*Math.cos(phi),ys[0]??0,rr*Math.sin(phi)];{const p2=2*Math.PI*(S.pos+1.5)/n;if(S.pos+1<n)ziel2=[rr*Math.cos(p2),ys[0]??0,rr*Math.sin(p2)]}
     }else{
       const i=S.runden.length-1,n=S.runden[i].st.length,phi=2*Math.PI*(S.pos+.5)/n;
       ziel=[radius[i]*Math.cos(phi),ys[i]+H*Math.cos(ts[i])/2,radius[i]*Math.sin(phi)];
+      if(S.pos+1<n){const p2=2*Math.PI*(S.pos+1.5)/n;ziel2=[radius[i]*Math.cos(p2),ys[i]+H*Math.cos(ts[i])/2,radius[i]*Math.sin(p2)]}
     }
   }
   // Ausschnitt für die Kamera (gefaltet: hintere Hälfte nach vorne spiegeln)
@@ -856,6 +874,9 @@ nadel.add(new THREE.Mesh(glatt([[1.4,1.61,0],[2.1,2.23,0],[2.8,2.85,0]],.19,10),
 const marker=new THREE.Mesh(new THREE.TorusGeometry(.42,.09,10,30),new THREE.MeshStandardMaterial({color:0xe0457f,roughness:.35}));werk.add(marker);
 const punkt=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),new THREE.MeshBasicMaterial({color:0xffd23f,depthTest:false,transparent:true}));
 punkt.renderOrder=9;szene.add(punkt);
+// zweiter Einstich bei der Abnahme (beide Einstiche werden gezeigt)
+const punkt2=new THREE.Mesh(new THREE.TorusGeometry(.2,.05,8,20),new THREE.MeshBasicMaterial({color:0xffd23f,depthTest:false,transparent:true}));
+punkt2.renderOrder=9;punkt2.visible=false;szene.add(punkt2);
 
 const startSicht=()=>new THREE.Quaternion().setFromEuler(new THREE.Euler(-.55,.35,0,"YXZ"));
 const achse=(x,y,z,w)=>new THREE.Quaternion().setFromAxisAngle(V(x,y,z),w);
@@ -981,6 +1002,7 @@ function bild(zeit){
   }
   renderer.render(szene,aktK);gizmoZeichnen();
   if(typeof statusAktualisieren==="function")statusAktualisieren();
+  {const z2=!!ziel2&&!!ziel&&werkzeug==="abn"&&!szenenModus;punkt2.visible=z2;if(z2){punkt2.position.copy(werk.localToWorld(W3(ziel2)));punkt2.quaternion.copy(kamera.quaternion);punkt2.scale.setScalar(1+Math.sin(zeit/260)*.2)}}
   if(ziel){const q=punkt.position.clone().project(kamera);zielXY=[(q.x+1)*w/2,(1-q.y)*h/2]}
   requestAnimationFrame(bild);
 }
@@ -1977,6 +1999,9 @@ $("voll").onclick=()=>fokusModus();
 $("ansicht").onclick=()=>ansichtZurueck();
 $("rundezurueck").onclick=()=>{ // angefangene oder zuletzt fertige Runde auftrennen
   merke();
+  {const begonnen=S.zu&&S.pos>0&&!S.fertig,nr=S.runden.length+(begonnen?1:0);
+   if(S.fold)meldung("Zuhäkeln aufgetrennt – „Zurück“ stellt es wieder her");
+   else if(S.zu)meldung((S.fertig||!begonnen?"Fertige Rd "+S.runden.length:"Begonnene Rd "+nr)+" aufgetrennt – „Zurück“ stellt sie wieder her");}
   const fi=log.map(e=>e.t).lastIndexOf("fold");
   if(S.fold&&fi>=0){log=log.slice(0,fi);neuZeichnen();return}
   const z=S.zu?(S.pos>0&&!S.fertig?S.runden.length:S.runden.length-1):0;
@@ -2080,7 +2105,7 @@ cv.onpointerup=e=>{
   const rk=e.button===2&&e.pointerType==="mouse"&&weit<6&&finger.size===1;
   finger.delete(e.pointerId);if(rk)kontextMenue(e);
   const r=cv.getBoundingClientRect();
-  if(weit<8&&zielXY&&Math.hypot(e.clientX-r.left-zielXY[0],e.clientY-r.top-zielXY[1])<36)tu([werkzeug]);
+  if(e.button===0&&!e.shiftKey&&e.pointerType!=="pen"&&(navModus==="orbit"||navModus==="werkzeug")&&!finger.size&&weit<8&&zielXY&&Math.hypot(e.clientX-r.left-zielXY[0],e.clientY-r.top-zielXY[1])<36)tu([werkzeug]);
 };
 cv.onpointercancel=e=>finger.delete(e.pointerId);
 cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.25,Math.min(6,zoom*(e.deltaY<0?1.1:.9)))};
@@ -2092,8 +2117,8 @@ try{Object.assign(layout,JSON.parse(localStorage.getItem(LAYOUT_KEY))||{})}catch
 const layoutSichern=()=>{try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(layout))}catch(e){}};
 const root=document.documentElement,B=document.body;
 function layoutAnwenden(){
-  root.style.setProperty("--lw",layout.lw+"px");root.style.setProperty("--rw",layout.rw+"px");
-  B.classList.toggle("tausch",layout.tausch);B.classList.toggle("links-zu",layout.linksZu);B.classList.toggle("rechts-zu",layout.rechtsZu);
+  const eng=innerWidth<=820;root.style.setProperty("--lw",(eng?62:layout.lw)+"px");root.style.setProperty("--rw",(eng?(innerWidth<=700?220:260):layout.rw)+"px");
+  B.classList.toggle("tausch",layout.tausch);B.classList.toggle("links-zu",layout.linksZu);B.classList.toggle("rechts-zu",layout.rechtsZu||innerWidth<=700);
   if(layout.linksZu)root.style.setProperty("--lw","62px");
 }
 function hideMenus(){document.querySelectorAll(".menue.offen").forEach(m=>m.classList.remove("offen"));const k=$("kontext");if(k)k.hidden=true}
@@ -2193,6 +2218,7 @@ function statusAktualisieren(){
   $("sbTeil").textContent="Teil: "+(szenenModus?(szSel&&projekt.teile.find(t=>t.id===szSel)?projekt.teile.find(t=>t.id===szSel).name:"–"):(teil()?teil().name:"–"));
   $("sbZoom").textContent="Zoom: "+Math.round(zoom*100)+" %";
   $("sbPerspT").textContent="Ansicht: "+(ANSICHT.ortho?"Orthografisch":"Perspektive");
+  fortschrittAnzeigen();
   $("rLabel").textContent=S.ring?"Runde "+rn:"–";$("rMaschen").textContent=(S.ring&&S.akt?S.akt.st.length:0)+" Maschen";
   $("mUndo").disabled=$("undo").disabled;$("mRedo").disabled=$("redo").disabled;
   $("rAuf").disabled=$("rundezurueck").disabled;$("rWdh").disabled=$("wdh").disabled||$("wdh").hidden;$("rFuell").disabled=$("rest").disabled||$("rest").hidden;
@@ -2415,6 +2441,53 @@ glFallback();
 $("konfOk").onclick=()=>{const f=konfliktDialog.ok;konfliktDialog.fertig=true;$("konfDlg").close();f&&f()};
 $("konfAb").onclick=()=>{$("konfDlg").close()};
 $("konfDlg").addEventListener("close",()=>{if(!konfliktDialog.fertig&&konfliktDialog.ab)konfliktDialog.ab()});
+
+/* ============ Steuerung: Fortschritt, nächster Einstich, Rapport, Bedienhinweis ============ */
+function fortschrittInfo(){
+  if(!S.ring)return{kurz:"Noch kein Anfang gelegt",next:""};
+  const rd=S.reihen?"Reihe":"Rd",n=S.runden.length;
+  if(S.fertig)return{kurz:"Teil fertig · "+n+" "+(S.reihen?"Reihen":"Runden"),next:""};
+  const a=S.akt,belegt=S.pos,eltern=a.eltern,entstanden=a.st.length;
+  if(S.fold)return{kurz:"Zuhäkeln · "+belegt+" von "+eltern+" Einstichen belegt · "+(eltern-belegt)+" offen · "+entstanden+" Maschen entstanden",next:werkzeugEinstich(belegt,eltern)};
+  if(!S.zu&&!n)return{kurz:rd+" 1 · "+entstanden+" Maschen im Ring",next:"Nächste Masche kommt in den Ring"};
+  return{kurz:rd+" "+(n+1)+" · "+belegt+" von "+eltern+" Einstichen belegt · "+(eltern-belegt)+" offen · "+entstanden+" Maschen entstanden",next:werkzeugEinstich(belegt,eltern)};
+}
+function werkzeugEinstich(pos,eltern){
+  if(pos>=eltern)return"Alle Einstiche belegt – Runde abschließen";
+  if(werkzeug==="abn")return pos+2<=eltern?"Nächste Einstiche: Nr. "+(pos+1)+" und "+(pos+2)+" (Abnahme, 2 Einstiche → 1 Masche)":"Abnahme braucht 2 freie Einstiche – hier nicht möglich";
+  if(werkzeug==="zun")return"Nächster Einstich: Nr. "+(pos+1)+" von "+eltern+" (Zunahme, 2 Maschen in 1 Einstich)";
+  return"Nächster Einstich: Nr. "+(pos+1)+" von "+eltern+" (1 Masche)";
+}
+function fortschrittAnzeigen(){
+  const f=fortschrittInfo(),a=$("rFort"),b=$("rNext"),bar=$("fortBar");
+  if(a.textContent!==f.kurz)a.textContent=f.kurz;if(b.textContent!==f.next)b.textContent=f.next;
+  const t=szenenModus?(szSel&&projekt.teile.find(x=>x.id===szSel)?"Ziehen am Teil bewegt „"+projekt.teile.find(x=>x.id===szSel).name+"“ · Hintergrund ziehen dreht die Ansicht":"Teil ziehen oder antippen · Hintergrund ziehen dreht die Ansicht"):f.kurz+(f.next?" · "+f.next.replace(/ \(.*\)/,""):"");
+  if(bar.textContent!==t)bar.textContent=t;bar.hidden=!t;
+}
+// Rapport: aktuelle Runde mit Einstichbedarf vorab prüfen
+let rapOps=null;
+function rapPruefen(){
+  const t=$("rapIn").value,i=$("rapInfo"),ok=$("rapOk");rapOps=null;ok.disabled=true;$("rapIn").classList.remove("bad");
+  if(!t.trim()){i.textContent="Einstiche eingeben, z. B. „(1 fM, 1 Zun) × 6“ – die Vorschau folgt sofort.";return}
+  if(!S.ring||S.fertig||S.fold||(!S.zu&&!S.runden.length)){i.textContent="Für diese Runde nicht möglich (Anfang noch offen oder Teil fertig).";return}
+  const r=parseOps(t,[{c:farbe}]);
+  if(r.fehler){i.textContent=r.fehler;$("rapIn").classList.add("bad");return}
+  const verb=r.ops.reduce((x,o)=>x+opVerbrauch(o),0),ma=r.ops.reduce((x,o)=>x+opMaschen(o),0),frei=S.akt.eltern-S.pos;
+  if(verb>frei){i.textContent="Braucht "+verb+" Einstiche, es sind nur "+frei+" offen (Rd "+(S.runden.length+1)+").";$("rapIn").classList.add("bad");return}
+  const rest=frei-verb;
+  i.textContent="Braucht "+verb+" von "+frei+" offenen Einstichen · ergibt "+ma+" Maschen"+(rest?" · danach "+rest+" Einstich"+(rest===1?"":"e")+" offen":" · Runde danach voll")+".";
+  rapOps=r.ops.map(o=>o.t);ok.disabled=false;
+}
+$("rapIn").addEventListener("input",rapPruefen);
+$("rapIn").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"&&rapOps){e.preventDefault();$("rapOk").click()}});
+$("rapOk").onclick=()=>{if(!rapOps)return;tu(rapOps);$("rapIn").value="";rapPruefen();meldung("Rapport angewendet – Rückgängig nimmt ihn zurück")};
+// Bedienhinweis
+function gestenText(){return szenenModus
+  ?"Teil ziehen = Teil bewegen (Magnet rastet Kanten ein) · freie Fläche ziehen = Ansicht drehen · Mausrad / zwei Finger = Zoom · Teil antippen → Verbinden → Ansatzstelle antippen"
+  :"Maus: links ziehen = frei drehen · Mitte = schieben · rechts = achsfest drehen · Rad = Zoom · Leertaste halten = Drehen mit links aus · Touch: 1 Finger drehen, 2 Finger zoomen · gelber Punkt = nächster Einstich, rosa Ring = Rundenanfang"}
+$("gestenBtn").onclick=()=>{const g=$("gestenInfo"),an=g.hidden;g.hidden=!an;g.textContent=gestenText();$("gestenBtn").setAttribute("aria-expanded",an)};
+
+$("panelBtn").onclick=()=>{const an=!document.body.classList.contains("sheet");document.body.classList.toggle("sheet",an);$("panelBtn").setAttribute("aria-expanded",an);$("panelBtn").textContent=an?"✕ Schließen":"☰ Runde & Anleitung"};
 
 /* ============ Verbindungen: Kante↔Kante und Teil an Fläche ansetzen ============ */
 // Seite einer Verbindung: {runde (1-basiert, null = letzte), von (1-basiert), anz, rich, n (Maschenzahl der Runde bei Festlegung)}
