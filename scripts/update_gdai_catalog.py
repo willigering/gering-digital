@@ -96,12 +96,16 @@ def reference(key, spec, category):
     maximum = max(1,min(14,int(spec.get("maxItems") or 4))) if array else 1
     minimum = max(1,min(maximum,int(spec.get("minItems") or 1)))
     types = {mime: ext for kind in kinds for mime, ext in MEDIA[kind].items()}
-    return {"label":label(key),"types":types,"max":maximum,"min":minimum,"array":array}
+    return {"label":label(key),"types":types,"max":maximum,"min":minimum,"array":array,
+            "description":str(spec.get("description","")).strip()[:5000]}
 
 def field(key, spec, required):
     kind=spec.get("type")
     default=spec.get("default")
     extra={"required":required}
+    description=spec.get("description")
+    if isinstance(description,str) and description.strip():
+        extra["description"]=description.strip()[:5000]
     enum=spec.get("enum")
     if enum and kind in ("string","integer","number"):
         choices=[v for v in enum if isinstance(v,(str,int,float)) and not isinstance(v,bool)]

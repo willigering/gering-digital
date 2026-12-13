@@ -1,4 +1,5 @@
 import { paintUsage } from './usage.js';
+import { fieldPresentation, choiceLabel, voiceInfo } from './model-help.js?v=1';
 
 const byId = id => document.getElementById(id);
 const one = selector => document.querySelector(selector);
@@ -204,6 +205,7 @@ function renderModel() {
     const d = draft();
     const model = selectedModel();
     const fields = byId('fields');
+    fields.querySelectorAll('audio').forEach(audio=>{audio.pause();audio.removeAttribute('src');audio.load();});
     fields.replaceChildren();
     byId('references').replaceChildren();
     if (!model) return;
@@ -219,14 +221,26 @@ function renderModel() {
         image:'Beschreibe Motiv, Stil und Licht …',video:'Beschreibe die Szene und die Bewegung …',
         audio:'Gib Text oder eine Audioanweisung ein …',music:'Beschreibe Stil, Stimmung und Instrumente …',
     })[model.category];
+    const advancedFields = node('div',{className:'advanced-fields'});
+    const advancedPanel = node('details',{className:'advanced-settings'},node('summary',{},'Erweiterte Einstellungen'),advancedFields);
+    const previousAdvanced = d.advancedOpen ?? false;
+    advancedPanel.open = previousAdvanced;
+    advancedPanel.ontoggle = () => { d.advancedOpen = advancedPanel.open; };
     for (const [key,[label,type,values,defaultValue,rules = {}]] of Object.entries(model.fields)) {
+        const presentation = fieldPresentation(model,key,label,type,rules,defaultValue);
+        const title = node('span',{className:'parameter-title'},presentation.name,
+            node('small',{className:'parameter-required'},presentation.required?'Pflicht':'Optional'));
+        const block = node('div',{className:'parameter-block'});
+        const labelId = 'field-label-'+key;
+        title.id = labelId;
         if (!Object.hasOwn(d.options,key)) d.options[key] = defaultValue;
         const field = node('label');
         if (type === 'boolean' && defaultValue !== null) {
             field.className = 'check';
             const check = node('input',{type:'checkbox',checked:d.options[key]});
             check.onchange = () => { d.options[key] = check.checked; };
-            field.append(check,label);
+            check.setAttribute('aria-labelledby',labelId);
+            field.append(check,title);
         } else if (['text','number','integer'].includes(type)) {
             const input = node('input',{type:type === 'text' ? 'text' : 'number',
                 value:d.options[key] ?? '',required:Boolean(rules.required)});
@@ -237,23 +251,62 @@ function renderModel() {
             }
             if (type !== 'text') input.step = rules.step || 'any';
             input.oninput = () => { d.options[key] = input.value === '' ? null : type === 'text' ? input.value : input.valueAsNumber; };
-            field.append(label,input);
+            input.setAttribute('aria-labelledby',labelId);
+            if (key==='language_code' && type==='text') input.placeholder = 'z. B. de oder en';
+            field.append(title,input);
         } else {
-            const choices = type === 'boolean' ? [[null,'Standard'],[true,'An'],[false,'Aus']]
-                : type === 'voice' ? Object.entries(values) : values.map(value => [value,
-                    type === 'seconds' ? value+' s' : ({auto:'Automatisch',de:'Deutsch',en:'Englisch'})[value] || String(value)]);
-            if (type !== 'boolean' && defaultValue === null && !rules.required) choices.unshift([null,'Standard']);
-            const select = node('select',{},...choices.map(([value,name]) => node('option',{value:value === null ? '' : String(value)},name)));
+            const choices = type === 'boolean' ? [[null,'Anbieterstandard'],[true,'An'],[false,'Aus']]
+                : type === 'voice' ? Object.entries(values).map(([id,name])=>[id,presentation.eleven&&voiceInfo(id)?choiceLabel(model,key,type,id):name])
+                : values.map(value => [value,choiceLabel(model,key,type,value)]);
+            if (type !== 'boolean' && defaultValue === null && !rules.required) choices.unshift([null,'Anbieterstandard']);
+            const select = node('select',{'aria-labelledby':labelId},...choices.map(([value,name]) => node('option',{value:value === null ? '' : String(value),title:String(value ?? '')},name)));
             select.value = d.options[key] === null ? '' : String(d.options[key]);
             select.onchange = () => {
                 const value = choices.find(([choice]) => String(choice ?? '') === select.value)?.[0] ?? null;
                 d.options[key] = type === 'seconds' ? Number(value) : value;
                 renderEstimate();
             };
-            field.append(label,select);
+            field.append(title,select);
+            if (key==='voice' && presentation.eleven) {
+                const listen = node('button',{type:'button',className:'voice-listen'},'▶ Hörprobe');
+                const stop = node('button',{type:'button',hidden:true},'Stopp');
+                const audio = node('audio',{preload:'none',hidden:true});
+                const status = node('small',{className:'voice-status',role:'status'});
+                const reset = () => {
+                    audio.pause(); audio.removeAttribute('src'); audio.load();
+                    listen.disabled = !voiceInfo(select.value);
+                    stop.hidden = true;
+                    status.textContent = '';
+                };
+                select.addEventListener('change',reset);
+                listen.onclick = async () => {
+                    const voice = voiceInfo(select.value);
+                    if (!voice) return;
+                    audio.src = voice.preview;
+                    try { await audio.play(); stop.hidden=false; status.textContent='Hörprobe: '+voice.name; }
+                    catch { status.textContent='Hörprobe nicht erreichbar. Bitte Anbieter-Dokumentation öffnen.'; }
+                };
+                stop.onclick = reset;
+                audio.onended = () => { stop.hidden = true; status.textContent = ''; };
+                listen.disabled = !voiceInfo(select.value);
+                block.append(field,node('div',{className:'voice-preview'},listen,stop,audio,status));
+            }
         }
-        fields.append(field);
+        if (!block.contains(field)) block.append(field);
+        if (presentation.help) block.append(node('p',{className:'parameter-help'},presentation.help));
+        const meta = [presentation.bounds,presentation.defaultText?'Vorgabe: '+choiceLabel(model,key,type,defaultValue):''].filter(Boolean).join(' · ');
+        if (meta) block.append(node('small',{className:'parameter-meta'},meta));
+        const original = node('details',{className:'parameter-source'},node('summary',{},'API-Details'),
+            node('p',{},'API-Feld: '+key),
+            node('p',{},presentation.sourceHelp || 'Keine modellspezifische Erklärung im gespeicherten Katalog. Siehe Anbieter-Dokumentation.'));
+        block.append(original);
+        (presentation.advanced ? advancedFields : fields).append(block);
     }
+    if (advancedFields.childElementCount) fields.append(advancedPanel);
+    if (model.url && /^https:\/\/docs\.kie\.ai\//.test(model.url)) {
+        fields.append(node('a',{className:'model-documentation',href:model.url,target:'_blank',rel:'noopener noreferrer'},'Offizielle Modell-Dokumentation ↗'));
+    }
+    if (model.pricing===null) fields.append(node('a',{className:'model-documentation',href:'https://kie.ai/pricing',target:'_blank',rel:'noopener noreferrer'},'Aktuelle KIE-Preise ↗'));
     renderRefs();
     renderEstimate();
 }

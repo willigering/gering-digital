@@ -57,6 +57,18 @@ async function main() {
         await page.getByRole('button',{name:'Auswählen',exact:true}).click();
         assert.equal(await page.locator('#model').inputValue(),'bytedance/seedance-2-5-flash');
         await page.locator('#model').selectOption('bytedance/seedance-2-fast');
+        await page.getByRole('button',{name:'Audio',exact:true}).click();
+        await page.locator('#model').selectOption('elevenlabs/text-to-speech-multilingual-v2');
+        const voices = page.locator('#fields select').first();
+        assert.equal(await voices.locator('option').count(),20);
+        assert.equal(await voices.locator('option').first().getAttribute('value'),'pNInz6obpgDQGcFmaJgB');
+        assert.match(await voices.locator('option').first().textContent(),/^Adam/);
+        await voices.selectOption('nPczCjzI2devNBz1zQrb');
+        assert.match(await voices.locator('option:checked').textContent(),/^Brian/);
+        assert(await page.getByRole('button',{name:'Hörprobe'}).isEnabled());
+        await page.locator('.advanced-settings summary').click();
+        await page.getByText('Stimmstabilität',{exact:true}).waitFor();
+        await page.getByRole('button',{name:'Video',exact:true}).first().click();
         await page.getByRole('button',{name:'Verbrauch',exact:true}).click();
         await page.getByRole('img',{name:'Gemeldete und geschätzte Credits pro Tag'}).waitFor();
         assert.match(await page.locator('#usage-totals dd').first().textContent(), /^8 Credits/);

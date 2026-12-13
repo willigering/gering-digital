@@ -129,3 +129,14 @@ hinaus Nutzung außerhalb des Studios.
 - [Seedance-Kosten](https://kie.ai/seedance-2-0)
 - [ElevenLabs V4](https://docs.kie.ai/market/elevenlabs/text-to-speech-v4)
 - [Suno](https://docs.kie.ai/suno-api/generate-music/)
+
+### Verständliche Modelleinstellungen
+
+Die Oberfläche trennt technische API-Werte von deutschen Anzeigenamen.
+Optionale fortgeschrittene Parameter lassen sich einklappen. Wertebereiche,
+Vorgaben und die ursprüngliche Anbieterbeschreibung (bei künftigen
+Katalogimporten) bleiben zugänglich. Fehlende Beschreibungen werden als
+solche gekennzeichnet. Die ElevenLabs-Stimmen aus den von KIE dokumentierten
+Listen haben Namen und verlinkte MP3-Hörproben; es werden keine neuen
+Stimmen-IDs zu einem Modell hinzugefügt. Die Hörproben werden erst auf Klick
+vom dokumentierten CDN geladen und lösen keinen Generierungsauftrag aus.

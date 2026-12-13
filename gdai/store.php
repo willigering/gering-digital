@@ -16,7 +16,7 @@ function gdai_headers(): void
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: same-origin');
     header('X-Frame-Options: DENY');
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: https://static.aiquickdraw.com/elevenlabs/voice/; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 }
 
 function gdai_json(array $data, int $status = 200): never
