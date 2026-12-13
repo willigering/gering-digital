@@ -1,0 +1,97 @@
+name: GD AI Studio
+on:
+  pull_request:
+    paths: ['gdai/**', 'windows/gdai/**', 'tests/gdai*', '.github/workflows/gdai.yml']
+  push:
+    branches: [main]
+    paths: ['gdai/**', 'windows/gdai/**', 'tests/gdai*', '.github/workflows/gdai.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gdai-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, curl, fileinfo
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate PHP, JavaScript and private deployment rules
+        run: |
+          find gdai -name '*.php' -print0 | xargs -0 -n1 php -l
+          node --input-type=module --check < gdai/studio.js
+          node --check gdai/sw.js
+          node --check gdai/pwa.js
+          python3 tests/guard_private_deploy.py
+      - name: Test studio login, uploads, media and project workflow without KIE spending
+        run: |
+          npm install --prefix "$RUNNER_TEMP/gdai-tests" --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/gdai-tests/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/gdai-tests/node_modules" node tests/gdai_browser.cjs
+
+  windows:
+    runs-on: windows-latest
+    needs: web
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish Windows application
+        shell: pwsh
+        run: |
+          dotnet publish windows/gdai/GdAiStudio.csproj -c Release -r win-x64 --self-contained true -o out/gdai
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Test-Path out/gdai/GdAiStudio.exe)) { throw 'Application missing' }
+      - name: Package per-user Windows installer and update feed
+        id: package
+        shell: pwsh
+        run: |
+          [xml] $project = Get-Content windows/gdai/GdAiStudio.csproj
+          $version = $project.Project.PropertyGroup.Version.Trim()
+          $tool = $project.Project.ItemGroup.PackageReference | Where-Object Include -eq 'Velopack' | Select-Object -ExpandProperty Version
+          dotnet tool install --tool-path out/tools vpk --version $tool
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          out/tools/vpk pack --packId GeringDigital.AiStudio --packTitle 'GD AI Studio' --packVersion $version --packDir out/gdai --mainExe GdAiStudio.exe --channel gdai-win-x64 --framework webview2 --icon windows/gdai/studio.ico --outputDir out/releases
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Test-Path out/releases/releases.gdai-win-x64.json)) { throw 'Update feed missing' }
+          "tag=gdai-v$version" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GD-AI-Studio-Windows-x64
+          path: out/releases/
+          if-no-files-found: error
+      - name: Publish Windows release for this version
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.package.outputs.tag }}
+        shell: pwsh
+        run: |
+          gh release view $env:RELEASE_TAG --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) { exit 0 }
+          $assets = Get-ChildItem out/releases -File | Where-Object { $_.Extension -in '.nupkg','.exe','.json','.zip' }
+          $paths = $assets.FullName
+          gh release create $env:RELEASE_TAG @paths --target $env:GITHUB_SHA --latest=false --title "GD AI Studio $env:RELEASE_TAG" --notes "Windows x64. Installiere die Setup-EXE. Die App öffnet https://geringdigital.de/gdai/ und prüft auf spätere Updates."
+          exit $LASTEXITCODE
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: web
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-strato.yml
+    secrets: inherit

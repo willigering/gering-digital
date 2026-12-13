@@ -1,0 +1,84 @@
+# GD AI Studio
+
+Private Studio-Web-App unter [geringdigital.de/gdai/](https://geringdigital.de/gdai/).
+Der Zugang erfolgt über ein gemeinsames Studiopasswort. Lege dafür ein eigenes,
+langes Passwort fest. Die Medien und Projekte gehören zu diesem gemeinsamen Studio.
+
+## Hosting einrichten
+
+PHP 8.2 oder neuer mit PDO SQLite, cURL und Fileinfo. Der Webserver muss
+in `data/gdai/` schreiben können. Das vorhandene `data/` wird über die
+Apache-Regeln vor HTTP-Zugriff geschützt. PHP-Uploads bis zur gewünschten
+Dateigröße zulassen. Das Studio erlaubt höchstens 10 MB je Referenzbild.
+Für mehrere Dateien muss `post_max_size` entsprechend größer sein.
+
+1. Per SSH im **übergeordneten Ordner des öffentlichen Webverzeichnisses** den
+   Ordner `gdai-private` anlegen. PHP muss diesen Ordner lesen können.
+2. Auf dem Hosting eine Passwort-Datei mit PHP erzeugen. Das Passwort wird
+   beim Tippen ausgeblendet und als Hash in der Datei gespeichert.
+
+   ```bash
+   umask 077
+   mkdir -p gdai-private
+   read -rs -p 'Studio-Passwort: ' studio_password
+   printf '%s' "$studio_password" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT), PHP_EOL;' > gdai-private/password.hash
+   unset studio_password
+   ```
+
+3. In KIE AI einen eigenen Schlüssel für das Studio erstellen. Den Schlüssel
+   als einzige Zeile in `gdai-private/kie.key` speichern. Die Datei über die
+   Hosting-Oberfläche oder einen Editor auf dem Server erstellen.
+4. Bei abweichenden Pfaden `GDAI_PASSWORD_FILE` und `GDAI_KEY_FILE` als absolute
+   Pfade für PHP setzen. Alternativ können `GDAI_PASSWORD_HASH` und
+   `KIE_API_KEY` direkt als Umgebungsvariablen gesetzt werden.
+5. Die Seite öffnen und anmelden. Bei erfolgreicher KIE-Verbindung erscheint
+   das aktuelle Guthaben oben rechts. Das Abrufen des Guthabens startet keine
+   Generierung.
+
+Die Dateien mit Zugangsdaten gehören außerhalb des Webroots. Das Studio
+verweigert Schlüssel- und Passwortdateien innerhalb des öffentlichen
+Verzeichnisses. Die Umgebungsvariablen müssen PHP-FPM und einem optionalen
+CLI-Aufruf zur Verfügung stehen. Bei einer Testdomain
+`GDAI_PUBLIC_URL=https://test.example/gdai/` setzen, damit KIE seinen
+Benachrichtigungseinstieg am richtigen Ort aufruft.
+
+Für Aufträge prüft das Studio die offiziell dokumentierten Kosten von
+Nano Banana 2 und Seedance 2.0 (Fast) als Schätzung. Andere Kosten werden
+vor dem Start als unbekannt angezeigt. Der endgültige Preis ergibt sich
+bei KIE. In KIE kann für den Schlüssel ein verbindliches Ausgabenlimit
+gesetzt werden. Optionale Studiolimits:
+`GDAI_PARALLEL_JOBS` (3), `GDAI_DAILY_JOBS` (20),
+`GDAI_DAILY_ESTIMATED_CREDITS` (500). Das Schätzlimit kann Kosten bei
+Modellen mit unbekanntem Preis erst nach der Rückmeldung erfassen.
+
+Für dauerhaftes Abrufen offener Aufträge bei geschlossenem Studio kann
+das Hosting ergänzend alle zwei Minuten `php /absoluter/webroot/gdai/worker.php`
+starten. KIE-Benachrichtigungen funktionieren auch bei geschlossenem Studio.
+Die Oberfläche fragt offene Aufträge beim Besuch ebenfalls ab.
+
+## Windows
+
+In Edge lässt sich das Studio über **Apps → Diese Website als App installieren**
+als PWA installieren. Für das native Fenster steht nach dem ersten
+Windows-Release die Setup-EXE in den GitHub Releases bereit, erkennbar am Tag
+`gdai-v…`. Das x64-Paket verwendet Microsoft Edge WebView2 und speichert
+sein Profil lokal. Die Downloads landen über den Speicherdialog auf dem PC.
+Projekte und Generierungen liegen auf dem Hosting.
+
+Das Projekt in `windows/gdai/` verwendet Velopack. Der Installer installiert
+pro Nutzer. Die App prüft beim Start und alle vier Stunden auf eine neue
+Windows-Version und lädt sie automatisch. Beim Schließen wird eine
+bereitstehende Version installiert. Änderungen auf der Website erscheinen
+unabhängig von Updates der EXE. Für ein neues Windows-Release in der
+Projektdatei `Version` erhöhen und den GitHub Workflow ausführen. Er verwendet
+den Kanal `gdai-win-x64`. Das erste Setup ist ohne bereitgestelltes
+Code-Signing-Zertifikat unsigniert und kann einen SmartScreen-Hinweis zeigen.
+
+## Provider-Dokumentation
+
+- [KIE Task-Status](https://docs.kie.ai/market/common/get-task-detail)
+- [Nano Banana 2](https://docs.kie.ai/market/google/nanobanana2)
+- [Seedance 2.0](https://docs.kie.ai/32356532e0)
+- [Seedance-Kosten](https://kie.ai/seedance-2-0)
+- [ElevenLabs V4](https://docs.kie.ai/market/elevenlabs/text-to-speech-v4)
+- [Suno](https://docs.kie.ai/suno-api/generate-music/)
