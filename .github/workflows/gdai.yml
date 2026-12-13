@@ -65,7 +65,7 @@ jobs:
           $tool = $project.Project.ItemGroup.PackageReference | Where-Object Include -eq 'Velopack' | Select-Object -ExpandProperty Version
           dotnet tool install --tool-path out/tools vpk --version $tool
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          out/tools/vpk pack --packId GeringDigital.AiStudio --packTitle 'GD AI Studio' --packVersion $version --packDir out/gdai --mainExe GdAiStudio.exe --channel gdai-win-x64 --framework webview2 --icon windows/gdai/studio.ico --outputDir out/releases
+          out/tools/vpk pack --packId GeringDigital.AiStudio --packTitle 'GD AI Studio' --packVersion $version --packDir out/gdai --mainExe GdAiStudio.exe --channel gdai-win-x64 --runtime win-x64 --framework webview2 --icon windows/gdai/studio.ico --outputDir out/releases
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if (!(Test-Path out/releases/releases.gdai-win-x64.json)) { throw 'Update feed missing' }
           "tag=gdai-v$version" >> $env:GITHUB_OUTPUT
