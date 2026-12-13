@@ -2,6 +2,10 @@ name: Deploy Gering Digital to STRATO (SFTP)
 
 on:
   workflow_call:
+    inputs:
+      scope:
+        type: string
+        default: full
   workflow_dispatch:
 
 permissions:
@@ -17,6 +21,7 @@ jobs:
     timeout-minutes: 25
     environment: production
     env:
+      DEPLOY_SCOPE: ${{ inputs.scope || 'full' }}
       STRATO_HOST: ${{ secrets.STRATO_HOST }}
       STRATO_PORT: ${{ secrets.STRATO_PORT }}
       STRATO_USER: ${{ secrets.STRATO_USER }}
@@ -32,6 +37,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Restore NERD FM audio from verified binary parts
+        if: inputs.scope != 'lastflight' && inputs.scope != 'zombies'
         shell: bash
         run: |
           python - <<'PY'
@@ -57,6 +63,7 @@ jobs:
           PY
 
       - name: Build the self-hosted PDF editor (pinned npm version)
+        if: inputs.scope != 'lastflight' && inputs.scope != 'zombies'
         shell: bash
         run: |
           npm install --prefix "$RUNNER_TEMP/gd-pdf-editor" --no-save --ignore-scripts --no-package-lock --no-audit --no-fund pdf-lib@1.17.1
@@ -82,6 +89,7 @@ jobs:
           import posixpath
           import subprocess
           import tempfile
+          import sys
 
           import paramiko
 
@@ -108,6 +116,9 @@ jobs:
                               '.svg', '.gif', '.ico', '.woff', '.woff2',
                               '.ttf', '.otf', '.txt', '.xml', '.webmanifest',
                               '.map', '.wasm', '.mp4', '.mp3', '.wav', '.ogg', '.m4a'}
+          scope = os.environ.get('DEPLOY_SCOPE', 'full')
+          if scope not in ('full', 'lastflight', 'zombies'):
+              raise SystemExit('Unknown deployment scope: ' + scope)
           tracked = subprocess.check_output(['git', 'ls-files', '-z']).split(b'\0')
           deploy_files = []
           for raw in tracked:
@@ -115,6 +126,10 @@ jobs:
                   continue
               relative = pathlib.PurePosixPath(os.fsdecode(raw))
               parts = relative.parts
+              if scope != 'full' and (
+                      parts[0] != scope or relative.suffix.lower() not in allowed_suffixes - {'.php'}
+                      or any(p.startswith('.') for p in parts)):
+                  continue
               if (relative.is_absolute() or '..' in parts
                       or any(p in blocked_dirs or p.lower().endswith('uploads') for p in parts[:-1])
                       or any(p.startswith('.') for p in parts[:-1])
@@ -128,18 +143,19 @@ jobs:
                   continue
               deploy_files.append((path, relative.as_posix()))
 
-          # Runtime-built, pinned, self-hosted library. Never load third-party JS
-          # directly on pages handling private application documents.
-          pdf_editor = pathlib.Path('assets/lib/pdf-lib.min.js')
-          if not pdf_editor.is_file() or pdf_editor.stat().st_size < 100000:
-              raise SystemExit('PDF library missing; refusing broken application deployment')
-          deploy_files.append((pdf_editor, pdf_editor.as_posix()))
+          if scope == 'full':
+              # Runtime-built, pinned, self-hosted library. Never load third-party JS
+              # directly on pages handling private application documents.
+              pdf_editor = pathlib.Path('assets/lib/pdf-lib.min.js')
+              if not pdf_editor.is_file() or pdf_editor.stat().st_size < 100000:
+                  raise SystemExit('PDF library missing; refusing broken application deployment')
+              deploy_files.append((pdf_editor, pdf_editor.as_posix()))
 
-          # The NERD FM MP3 is losslessly assembled above from tracked parts; deploy it
-          # alongside the tracked files while keeping the parts off the public server.
-          assembled_audio = pathlib.Path('dau-to-pro/audio/nerd-fm/deja-vu.mp3')
-          if assembled_audio.is_file() and not any(relative == assembled_audio.as_posix() for _, relative in deploy_files):
-              deploy_files.append((assembled_audio, assembled_audio.as_posix()))
+              # The NERD FM MP3 is losslessly assembled above from tracked parts; deploy it
+              # alongside the tracked files while keeping the parts off the public server.
+              assembled_audio = pathlib.Path('dau-to-pro/audio/nerd-fm/deja-vu.mp3')
+              if assembled_audio.is_file() and not any(relative == assembled_audio.as_posix() for _, relative in deploy_files):
+                  deploy_files.append((assembled_audio, assembled_audio.as_posix()))
 
           # Install additive XP dependencies before PHP entry points can reference them.
           # The compatibility guard in xp_lib.php lets old/new achievement code coexist during upload.
@@ -148,6 +164,13 @@ jobs:
                    'dau-to-pro/api/profile.php']
           priority = {name: i for i, name in enumerate(first)}
           deploy_files.sort(key=lambda item: (priority.get(item[1], len(first)), item[1]))
+          if scope != 'full':
+              deploy_files.sort(key=lambda item: (item[1].endswith('/index.html'), item[1]))
+              required_files = {scope + '/index.html'}
+              if scope == 'lastflight':
+                  required_files.add('lastflight/game.js')
+              if not required_files.issubset({name for _, name in deploy_files}):
+                  raise SystemExit('Game entry point or code missing: ' + scope)
 
           if not deploy_files:
               raise SystemExit('No deployable website files found; refusing empty deployment')
@@ -188,8 +211,22 @@ jobs:
                                       except OSError:
                                           sftp.mkdir(current)
                                       directories.add(current)
-                          sftp.put(str(local), target, confirm=True)
+                          if scope != 'full':
+                              temp_target = target + '.ci-tmp'
+                              sftp.put(str(local), temp_target, confirm=True)
+                              sftp.posix_rename(temp_target, target)
+                          else:
+                              sftp.put(str(local), target, confirm=True)
                           print('Uploaded:', relative)
+                      if scope != 'full':
+                          for relative in sorted(required_files):
+                              local_hash = hashlib.sha256(pathlib.Path(relative).read_bytes()).digest()
+                              with sftp.open(posixpath.join(remote_root, relative), 'rb') as uploaded:
+                                  remote_hash = hashlib.sha256(uploaded.read()).digest()
+                              if remote_hash != local_hash:
+                                  raise SystemExit('Upload verification failed: ' + relative)
+                          print('Verified scoped release: ' + scope + '; no other projects touched.')
+                          sys.exit(0)
                       # Publish the activation receipt LAST, atomically. Partial uploads never activate modules.
                       manifest_path = pathlib.Path('lernmodule/manifest.json')
                       manifest = json.loads(manifest_path.read_text())
