@@ -1,0 +1,4 @@
+DirectoryIndex index.php
+<FilesMatch "^(actions|auth|kie|models|store|worker)\.php$">
+    Require all denied
+</FilesMatch>

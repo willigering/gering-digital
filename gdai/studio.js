@@ -1,0 +1,666 @@
+const byId = id => document.getElementById(id);
+const one = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const labels = {image:'Bild',video:'Video',audio:'Audio',music:'Musik',projects:'Projekte'};
+const statuses = {submitting:'Wird gesendet',queued:'Wartend',running:'Wird verarbeitet',archiving:'Wird gespeichert',
+    done:'Fertig',failed:'Fehlgeschlagen',unknown:'Bestätigung fehlt'};
+const inProgress = new Set(['submitting','queued','running','archiving']);
+const state = {
+    models:{},projects:[],jobs:[],files:[],configured:false,credit:null,category:'video',folder:'all',filter:'all',
+    target:localStorage.getItem('gdai-target') || '',preview:null,file:null,selected:new Set(),drafts:{},busy:false,
+};
+const csrf = one('[name="gdai-csrf"]').content;
+let requested = 0;
+let messageTimer;
+let dragIds = [];
+let lastCreditCheck = 0;
+
+function node(tag, props = {}, ...children) {
+    const element = document.createElement(tag);
+    for (const [key,value] of Object.entries(props)) {
+        if (key in element) element[key] = value;
+        else element.setAttribute(key, value);
+    }
+    element.append(...children);
+    return element;
+}
+
+function notify(message, error = false) {
+    const banner = byId('message');
+    banner.textContent = message;
+    banner.classList.toggle('error', error);
+    banner.hidden = false;
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => { banner.hidden = true; }, error ? 10000 : 4500);
+}
+
+async function api(action = 'snapshot', body) {
+    const init = {cache:'no-store',credentials:'same-origin',headers:{Accept:'application/json'}};
+    if (body !== undefined) {
+        init.method = 'POST';
+        init.headers['X-GDAI-CSRF'] = csrf;
+        if (body instanceof FormData) {
+            init.body = body;
+        } else {
+            init.headers['Content-Type'] = 'application/json';
+            init.body = JSON.stringify(body);
+        }
+    }
+    const response = await fetch('api.php?action='+encodeURIComponent(action), init);
+    if (response.status === 401) {
+        location.reload();
+        throw new Error('Bitte melde dich erneut an.');
+    }
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Der Server konnte die Anfrage nicht abschließen.');
+    return result;
+}
+
+const safe = async task => {
+    try { return await task(); }
+    catch (error) { notify(error.message, true); }
+};
+
+function setTarget(id) {
+    state.target = String(id ?? '');
+    localStorage.setItem('gdai-target', state.target);
+    byId('target').value = state.target;
+    renderFolders();
+}
+
+function projectOptions(select, selected = '', allowNew = false) {
+    select.replaceChildren(node('option',{value:''},'Ohne Projekt'),
+        ...state.projects.map(p => node('option',{value:String(p.id)},p.name)));
+    if (allowNew) select.append(node('option',{value:'new'},'+ Neues Projekt'));
+    select.value = String(selected ?? '');
+}
+
+function modelChoices() {
+    return Object.entries(state.models).filter(([,model]) => model.category === state.category);
+}
+
+function draft() {
+    if (!state.drafts[state.category]?.model) {
+        state.drafts[state.category] = {model:modelChoices()[0]?.[0],prompt:'',options:{},refs:{}};
+    }
+    return state.drafts[state.category];
+}
+
+function setTab(tab) {
+    state.category = tab;
+    const projectPage = tab === 'projects';
+    byId('generator').hidden = projectPage;
+    byId('projects-page').hidden = !projectPage;
+    byId('compact').hidden = true;
+    all('.tabs button').forEach(button => {
+        if (button.dataset.tab === tab) button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+    });
+    if (projectPage) {
+        renderProjects();
+    } else {
+        byId('model').replaceChildren(...modelChoices().map(([id,value]) => node('option',{value:id},value.name)));
+        byId('model').value = draft().model ?? '';
+        byId('prompt').value = draft().prompt;
+        renderModel();
+        renderJobs();
+        renderStage(true);
+    }
+}
+
+function selectedModel() {
+    return state.models[draft().model];
+}
+
+function renderModel() {
+    const d = draft();
+    const model = selectedModel();
+    const fields = byId('fields');
+    fields.replaceChildren();
+    byId('references').replaceChildren();
+    if (!model) return;
+    byId('job-mode').textContent = model.task;
+    const prompt = byId('prompt');
+    byId('prompt-label').textContent = model.category === 'audio' ? 'Sprechtext' : 'Prompt';
+    prompt.maxLength = model.max;
+    prompt.placeholder = ({
+        image:'Beschreibe Motiv, Stil und Licht …',video:'Beschreibe die Szene und die Bewegung …',
+        audio:'Gib den Text ein, der gesprochen werden soll …',music:'Beschreibe Stil, Stimmung und Instrumente …',
+    })[model.category];
+    for (const [key,[label,type,values,defaultValue]] of Object.entries(model.fields)) {
+        d.options[key] ??= defaultValue;
+        const field = node('label');
+        if (type === 'boolean') {
+            field.className = 'check';
+            const check = node('input',{type:'checkbox',checked:d.options[key]});
+            check.onchange = () => { d.options[key] = check.checked; };
+            field.append(check,label);
+        } else {
+            const choices = type === 'voice' ? Object.entries(values) : values.map(value => [value,
+                type === 'seconds' ? value+' s' : ({auto:'Automatisch',de:'Deutsch',en:'Englisch'})[value] || value]);
+            const select = node('select',{},...choices.map(([value,name]) => node('option',{value},name)));
+            select.value = String(d.options[key]);
+            select.onchange = () => {
+                d.options[key] = type === 'seconds' ? Number(select.value) : select.value;
+                renderEstimate();
+            };
+            field.append(label,select);
+        }
+        fields.append(field);
+    }
+    renderRefs();
+    renderEstimate();
+}
+
+function clearRefs(d) {
+    for (const files of Object.values(d.refs)) {
+        for (const item of files) if (item.file) URL.revokeObjectURL(item.url);
+    }
+    d.refs = {};
+}
+
+function addRefs(role, files) {
+    const d = draft();
+    const rule = selectedModel().references[role];
+    const refs = d.refs[role] ??= [];
+    for (const file of files) {
+        if (refs.length >= rule.max) {
+            notify('Maximal '+rule.max+' Datei(en) für „'+rule.label+'“.',true);
+            break;
+        }
+        if (!Object.hasOwn(rule.types,file.type) || file.size > 10*1024*1024) {
+            notify('Bitte verwende JPG, PNG oder WebP mit höchstens 10 MB je Datei.',true);
+            continue;
+        }
+        refs.push({file,name:file.name,url:URL.createObjectURL(file)});
+    }
+    renderRefs();
+    renderStage();
+}
+
+function renderRefs() {
+    const refs = byId('references');
+    const d = draft();
+    refs.replaceChildren();
+    for (const [role,rule] of Object.entries(selectedModel()?.references ?? {})) {
+        const input = node('input',{type:'file',multiple:rule.max>1,accept:Object.keys(rule.types).join(','),
+            'aria-label':rule.label});
+        input.onchange = () => addRefs(role,[...input.files]);
+        const target = node('label',{className:'drop-zone'},rule.label,input);
+        target.ondragover = event => {
+            if (!event.dataTransfer.types.includes('Files')) return;
+            event.preventDefault();
+            target.classList.add('over');
+        };
+        target.ondragleave = () => target.classList.remove('over');
+        target.ondrop = event => {
+            event.preventDefault();
+            target.classList.remove('over');
+            addRefs(role,[...event.dataTransfer.files]);
+        };
+        const section = node('div',{className:'reference'},target);
+        for (const [index,item] of (d.refs[role] ?? []).entries()) {
+            const remove = node('button',{type:'button',className:'icon','aria-label':item.name+' entfernen'},'×');
+            remove.onclick = () => {
+                if (item.file) URL.revokeObjectURL(item.url);
+                d.refs[role].splice(index,1);
+                renderRefs();
+                renderStage();
+            };
+            section.append(node('div',{className:'ref-item'},node('img',{src:item.url,alt:''}),node('span',{},item.name),remove));
+        }
+        refs.append(section);
+    }
+}
+
+function estimate() {
+    const model = selectedModel();
+    if (!model?.pricing) return null;
+    const r = model.pricing;
+    return r.rates[draft().options[r.field]] * (r.multiplier ? draft().options[r.multiplier] : 1);
+}
+
+const creditsText = value => new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(value)+' Credits';
+
+function renderEstimate() {
+    const estimateValue = state.category === 'projects' ? null : estimate();
+    const lowBalance = estimateValue !== null && state.credit !== null && estimateValue > state.credit;
+    const label = byId('estimate');
+    label.textContent = !state.configured ? 'KIE-Schlüssel fehlt' : estimateValue === null ? 'Kosten unbekannt' : 'Ca. '+creditsText(estimateValue);
+    if (lowBalance) label.textContent += ' · Guthaben zu niedrig';
+    label.classList.toggle('feedback',lowBalance);
+    byId('generate').disabled = state.busy || !state.configured || !navigator.onLine || lowBalance || !modelChoices().length;
+}
+
+function mediaUrl(file, download = false) {
+    return 'media.php?id='+encodeURIComponent(file.id)+(download ? '&download=1' : '');
+}
+
+function media(file, thumbnail = false) {
+    const source = mediaUrl(file)+(thumbnail && file.category === 'video' ? '#t=0.1' : '');
+    if (file.category === 'image') return node('img',{src:source,alt:file.name,loading:thumbnail ? 'lazy' : 'eager'});
+    if (file.category === 'video') return node('video',{src:source,controls:!thumbnail,muted:thumbnail,preload:'metadata',playsInline:true,'aria-label':file.name});
+    if (thumbnail) return node('span',{},labels[file.category]);
+    return node('audio',{src:source,controls:true,preload:'metadata','aria-label':file.name});
+}
+
+function showJob(job) {
+    state.preview = job.id;
+    renderJobs();
+    renderStage(true);
+}
+
+function renderStage(force = false) {
+    if (state.category === 'projects') return;
+    const stage = byId('stage');
+    const job = state.jobs.find(j => j.id === state.preview && j.category === state.category);
+    const files = job ? state.files.filter(f => f.job === job.id) : [];
+    const ref = Object.values(draft().refs).flat()[0];
+    const signature = JSON.stringify([job?.id,job?.status,job?.progress,job?.message,files.map(f=>f.id),ref?.url,state.category]);
+    if (!force && signature === stage.dataset.state) return;
+    stage.dataset.state = signature;
+    if (files.length) {
+        stage.replaceChildren(media(files[files.length-1]));
+    } else if (job) {
+        const status = node('div',{className:'stage-info'},
+            node('h2',{},statuses[job.status] || job.status),node('p',{className:'muted'},job.message || job.prompt));
+        if (job.progress !== null && inProgress.has(job.status)) {
+            status.append(node('progress',{value:job.progress,max:100,'aria-label':'Fortschritt'}));
+        }
+        const restore = node('button',{type:'button'},'Prompt und Einstellungen übernehmen');
+        restore.onclick = () => reuseJob(job);
+        status.append(restore);
+        stage.replaceChildren(status);
+    } else if (ref) {
+        stage.replaceChildren(node('img',{src:ref.url,alt:ref.name}));
+    } else {
+        stage.replaceChildren(node('div',{className:'empty'},node('img',{src:'mark.svg',alt:'',width:44,height:32}),
+            node('h2',{},'Vorschau'),node('p',{},'Deine Ergebnisse erscheinen hier.')));
+    }
+}
+
+function renderJobs() {
+    const jobs = state.jobs.filter(job => job.category === state.category);
+    byId('jobs').replaceChildren(...(jobs.length ? jobs.map(job => {
+        const button = node('button',{className:'job'+(job.id===state.preview ? ' selected' : ''),type:'button',title:job.prompt},
+            node('strong',{},job.prompt),node('small',{},(statuses[job.status] || job.status)+(job.spent !== null ? ' · '+creditsText(job.spent) : '')));
+        button.onclick = () => showJob(job);
+        return button;
+    }) : [node('p',{className:'muted'},'Noch keine Aufträge.')]));
+    const running = state.jobs.filter(job => inProgress.has(job.status));
+    byId('compact-jobs').replaceChildren(...(running.length ? running.map(job => node('div',{className:'job'},
+        node('strong',{},job.prompt),node('small',{},statuses[job.status]))) : [node('p',{className:'muted'},'Keine laufenden Aufträge.')]));
+}
+
+function reuseJob(job) {
+    const previous = state.drafts[job.category];
+    if (previous) clearRefs(previous);
+    state.drafts[job.category] = {model:job.model,prompt:job.prompt,options:{...job.options},refs:{}};
+    for (const file of job.references) {
+        (state.drafts[job.category].refs[file.role] ??= []).push({id:file.id,name:file.name,url:mediaUrl(file)});
+    }
+    state.preview = null;
+    setTab(job.category);
+    notify('Prompt und Einstellungen übernommen.');
+    byId('prompt').focus();
+}
+
+function folderList() {
+    return [{id:'all',name:'Alle Dateien'},{id:'none',name:'Ohne Projekt'},...state.projects.map(p => ({id:String(p.id),name:p.name}))];
+}
+
+function renderFolders() {
+    const folders = folderList();
+    const current = folders.find(p => p.id === state.folder) || folders[0];
+    byId('folder-heading').textContent = current.name;
+    byId('activate-project').hidden = current.id === 'all';
+    byId('activate-project').textContent = current.id !== 'none' && current.id === state.target ? 'Projekt aktiv' : 'Zum Generieren aktivieren';
+    byId('folders').replaceChildren(...folders.map(folder => {
+        const active = folder.id === state.target;
+        const button = node('button',{type:'button',className:'folder'+(folder.id===current.id ? ' selected' : '')+(active ? ' active-project' : ''),
+            'aria-pressed':folder.id===current.id,title:active ? 'Aktives Projekt: '+folder.name : folder.name},folder.name);
+        button.onclick = () => {
+            state.folder = folder.id;
+            state.file = null;
+            state.selected.clear();
+            renderProjects();
+        };
+        if (folder.id !== 'all') {
+            button.ondragover = event => {
+                if (!dragIds.length) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+                button.classList.add('over');
+            };
+            button.ondragleave = () => button.classList.remove('over');
+            button.ondrop = event => {
+                event.preventDefault();
+                button.classList.remove('over');
+                const ids = [...dragIds];
+                dragIds = [];
+                if (ids.length) safe(() => move(ids,folder.id === 'none' ? '' : folder.id,folder.name));
+            };
+        }
+        return button;
+    }));
+}
+
+function visibleFiles() {
+    const query = byId('search').value.trim().toLocaleLowerCase('de');
+    return state.files.filter(file => (state.folder === 'all' || (state.folder === 'none' && !file.project) || String(file.project) === state.folder)
+        && (state.filter === 'all' || file.category === state.filter) && file.name.toLocaleLowerCase('de').includes(query));
+}
+
+function galleryCard(file) {
+    const title = file.favorite ? '★ '+file.name : file.name;
+    const open = node('button',{className:'file-open',type:'button',title:file.name},
+        node('div',{className:'thumb'},media(file,true)),node('span',{className:'file-caption'},
+            node('strong',{},title),node('small',{},labels[file.category]+' · '+file.mime.split('/')[1].toUpperCase())));
+    const card = node('article',{className:'file-card'+(state.file===file.id ? ' selected' : ''),draggable:true},open);
+    const checkbox = node('input',{type:'checkbox',checked:state.selected.has(file.id),'aria-label':file.name+' auswählen'});
+    card.append(checkbox);
+    open.onclick = () => {
+        state.file = file.id;
+        all('.file-card').forEach(item => item.classList.toggle('selected',item === card));
+        renderFile();
+    };
+    checkbox.onchange = () => {
+        if (checkbox.checked) state.selected.add(file.id);
+        else state.selected.delete(file.id);
+        renderSelection();
+    };
+    card.ondragstart = event => {
+        dragIds = state.selected.has(file.id) ? [...state.selected] : [file.id];
+        event.dataTransfer.setData('text/plain',file.name);
+        event.dataTransfer.effectAllowed = 'move';
+        card.classList.add('dragging');
+    };
+    card.ondragend = () => {
+        dragIds = [];
+        card.classList.remove('dragging');
+        all('.folder.over').forEach(folder => folder.classList.remove('over'));
+    };
+    return card;
+}
+
+function renderSelection() {
+    const count = state.selected.size;
+    byId('selection').hidden = !count;
+    byId('selection-count').textContent = count+' ausgewählt';
+}
+
+function renderGallery() {
+    const files = visibleFiles();
+    if (!files.some(file => file.id === state.file)) state.file = files[0]?.id ?? null;
+    byId('files').replaceChildren(...(files.length ? files.map(galleryCard)
+        : [node('p',{className:'muted'},byId('search').value ? 'Keine passenden Dateien.' : 'Hier sind noch keine Dateien.')]));
+    renderSelection();
+    renderFile();
+}
+
+function renderProjects() {
+    renderFolders();
+    renderGallery();
+}
+
+function renderFile() {
+    const pane = byId('file-detail');
+    const file = state.files.find(item => item.id === state.file);
+    if (!file) {
+        pane.replaceChildren(node('p',{className:'muted'},'Wähle eine Datei aus.'));
+        return;
+    }
+    const job = state.jobs.find(item => item.id === file.job);
+    const download = node('a',{className:'primary',href:mediaUrl(file,true),download:file.name},'Herunterladen');
+    const operations = node('div',{className:'file-operations'});
+    const more = node('details',{},node('summary',{},'Datei verwalten'),operations);
+    const option = (title,action) => {
+        const button = node('button',{type:'button'},title);
+        button.onclick = () => safe(action);
+        operations.append(button);
+    };
+    option('Verschieben nach …',() => moveDialog([file.id]));
+    option('Umbenennen',async () => {
+        const value = await askText('Datei umbenennen','Dateiname',file.name);
+        if (value) { await api('rename',{id:file.id,name:value}); await load(); }
+    });
+    option(file.favorite ? 'Aus Favoriten entfernen' : 'Als Favorit markieren',async () => {
+        await api('favorite',{id:file.id});
+        await load();
+    });
+    if (job) option('Prompt und Einstellungen übernehmen',() => reuseJob(job));
+    if (file.category === 'image') {
+        option('Als Bildreferenz verwenden',() => useReference(file,'image','reference'));
+        option('Als Startbild für Video verwenden',() => useReference(file,'video','first'));
+    }
+    option('Datei löschen …',async () => {
+        if (await dialog('Datei löschen',node('p',{},'„'+file.name+'“ dauerhaft löschen?'),'Löschen')) {
+            await api('delete',{id:file.id});
+            state.selected.delete(file.id);
+            await load();
+            notify('Datei gelöscht.');
+        }
+    });
+    pane.replaceChildren(media(file),node('h3',{},file.name),node('div',{className:'file-actions'},download),more);
+}
+
+function useReference(file,tab,role) {
+    setTab(tab);
+    const refs = draft().refs[role] ??= [];
+    const max = selectedModel().references[role].max;
+    if (refs.length>=max) {
+        notify('Entferne zuerst eine vorhandene Referenz.',true);
+        return;
+    }
+    refs.push({id:file.id,name:file.name,url:mediaUrl(file)});
+    state.preview = null;
+    renderRefs();
+    renderStage(true);
+}
+
+function dialog(title,content,submit = 'Speichern') {
+    const modal = byId('dialog');
+    byId('dialog-title').textContent = title;
+    byId('dialog-content').replaceChildren(content);
+    byId('dialog-submit').textContent = submit;
+    modal.returnValue = 'cancel';
+    return new Promise(resolve => {
+        modal.addEventListener('close',() => resolve(modal.returnValue === 'ok'),{once:true});
+        modal.showModal();
+    });
+}
+
+async function askText(title,label,value = '') {
+    const input = node('input',{type:'text',required:true,maxLength:130,value});
+    const accept = await dialog(title,node('label',{},label,input));
+    return accept ? input.value.trim() : null;
+}
+
+async function createProject(activate = false) {
+    const name = await askText('Neues Projekt','Projektname');
+    if (!name) return;
+    const result = await api('project',{name});
+    await load();
+    if (activate) setTarget(result.id);
+    else {
+        state.folder = String(result.id);
+        state.selected.clear();
+        renderProjects();
+    }
+    notify('Projekt erstellt.');
+}
+
+async function moveDialog(ids) {
+    const select = node('select');
+    projectOptions(select);
+    if (await dialog('Dateien verschieben',node('label',{},'Zielordner',select),'Verschieben')) {
+        await move(ids,select.value,select.selectedOptions[0].textContent);
+    }
+}
+
+async function move(ids,project,name) {
+    await api('move',{ids,project});
+    state.selected.clear();
+    await load();
+    notify(ids.length===1 ? 'Datei nach „'+name+'“ verschoben.' : ids.length+' Dateien nach „'+name+'“ verschoben.');
+}
+
+async function load(sync = false) {
+    const sequence = ++requested;
+    const data = await (sync ? api('sync',{}) : api());
+    if (sequence !== requested) return;
+    Object.assign(state,data);
+    if (!state.projects.some(p => String(p.id) === state.target)) setTarget('');
+    projectOptions(byId('target'),state.target,true);
+    if (state.category==='projects') {
+        renderProjects();
+    } else {
+        renderJobs();
+        renderStage();
+        renderEstimate();
+    }
+}
+
+async function updateCredit() {
+    const creditLabel = byId('credit');
+    if (!state.configured || !navigator.onLine) {
+        creditLabel.textContent = navigator.onLine ? 'KIE AI · Nicht verbunden' : 'Offline';
+        creditLabel.classList.remove('connected');
+        byId('compact-credit').textContent = creditLabel.textContent;
+        renderEstimate();
+        return;
+    }
+    try {
+        lastCreditCheck = Date.now();
+        const result = await api('credit',{});
+        state.credit = result.credit;
+        creditLabel.textContent = 'KIE AI · '+(state.credit === null ? 'Guthaben unbekannt' : creditsText(state.credit));
+        creditLabel.classList.toggle('connected',state.credit !== null);
+    } catch (error) {
+        state.credit = null;
+        creditLabel.textContent = 'KIE AI · Verbindungsfehler';
+        creditLabel.title = error.message;
+        creditLabel.classList.remove('connected');
+    }
+    byId('compact-credit').textContent = creditLabel.textContent;
+    renderEstimate();
+}
+
+let unresolved = null;
+async function generate(event) {
+    event.preventDefault();
+    if (state.busy || !state.configured) return;
+    state.busy = true;
+    renderEstimate();
+    try {
+        const d = draft();
+        const form = new FormData();
+        const reuse = {};
+        for (const [role,items] of Object.entries(d.refs)) {
+            reuse[role] = items.filter(item => item.id).map(item => item.id);
+            items.filter(item => item.file).forEach(item => form.append('ref_'+role+'[]',item.file));
+        }
+        const body = {model:d.model,prompt:d.prompt,options:{...d.options},project:state.target,reuse};
+        const fingerprint = JSON.stringify(body)+JSON.stringify([...form].map(([key,file]) => [key,file.name,file.size,file.lastModified]));
+        if (unresolved && unresolved.fingerprint !== fingerprint) {
+            throw new Error('Ein vorheriger Start wurde nicht bestätigt. Prüfe den Verlauf oder die KIE-Logs und lade das Studio neu.');
+        }
+        if (estimate() === null && !unresolved) {
+            if (!await dialog('Kostenpflichtigen Auftrag starten',
+                node('p',{},'Die genauen Kosten sind unbekannt. KIE berechnet den Auftrag deinem Guthaben.'),'Generieren')) return;
+        }
+        body.acceptUnknown = estimate() === null;
+        body.request = unresolved?.id ?? crypto.randomUUID();
+        unresolved = {fingerprint,id:body.request};
+        form.set('request',JSON.stringify(body));
+        let result;
+        try {
+            result = await api('generate',form);
+        } catch (error) {
+            if (!(error instanceof TypeError)) unresolved = null;
+            throw error;
+        }
+        unresolved = null;
+        state.preview = result.job.id;
+        await load();
+        if (result.job.status === 'failed' || result.job.status === 'unknown') notify(result.job.message,true);
+        else notify('Auftrag gestartet.');
+        void updateCredit();
+    } finally {
+        state.busy = false;
+        renderEstimate();
+    }
+}
+
+function togglePanel(panel,button) {
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded',String(!panel.hidden));
+    byId('workbench').classList.toggle(panel.id==='history' ? 'history-hidden' : 'settings-hidden',panel.hidden);
+}
+
+all('.tabs button').forEach(button => button.onclick = () => setTab(button.dataset.tab));
+byId('model').onchange = event => {
+    const d = draft();
+    clearRefs(d);
+    d.model = event.target.value;
+    d.options = {};
+    state.preview = null;
+    renderModel();
+    renderStage(true);
+};
+byId('prompt').oninput = event => { draft().prompt = event.target.value; };
+byId('target').onchange = event => {
+    if (event.target.value === 'new') {
+        event.target.value = state.target;
+        safe(() => createProject(true));
+    } else setTarget(event.target.value);
+};
+byId('composer').onsubmit = event => safe(() => generate(event));
+byId('history-toggle').onclick = () => togglePanel(byId('history'),byId('history-toggle'));
+byId('history-close').onclick = () => togglePanel(byId('history'),byId('history-toggle'));
+byId('settings-toggle').onclick = () => togglePanel(byId('controls'),byId('settings-toggle'));
+byId('new-project').onclick = () => safe(() => createProject());
+byId('activate-project').onclick = () => {
+    setTarget(state.folder === 'none' ? '' : state.folder);
+    const name = folderList().find(p => p.id === state.folder)?.name;
+    notify('Speicherziel: '+name);
+};
+all('.filters button').forEach(button => button.onclick = () => {
+    state.filter = button.dataset.filter;
+    all('.filters button').forEach(item => item.setAttribute('aria-pressed',String(item === button)));
+    renderGallery();
+});
+byId('search').oninput = renderGallery;
+byId('move-selected').onclick = () => safe(() => moveDialog([...state.selected]));
+byId('clear-selection').onclick = () => { state.selected.clear(); renderGallery(); };
+byId('compact-open').onclick = () => {
+    one('.settings').open = false;
+    byId('generator').hidden = true;
+    byId('projects-page').hidden = true;
+    byId('compact').hidden = false;
+};
+byId('compact-close').onclick = () => setTab(state.category);
+window.addEventListener('offline',updateCredit);
+window.addEventListener('online',() => { void updateCredit(); void safe(() => load()); });
+
+await safe(async () => {
+    await load();
+    setTab('video');
+    void updateCredit();
+});
+
+let polling = false;
+setInterval(async () => {
+    if (polling || state.busy || document.hidden || !navigator.onLine || !state.configured) return;
+    polling = true;
+    try {
+        if (state.jobs.some(job => inProgress.has(job.status))) {
+            await load(true);
+        }
+        if (Date.now()-lastCreditCheck>60000) void updateCredit();
+    } catch {
+        // A brief outage does not erase the last known state; polling resumes.
+    } finally {
+        polling = false;
+    }
+}, 11000);
