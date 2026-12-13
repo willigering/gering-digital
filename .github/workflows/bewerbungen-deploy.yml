@@ -3,6 +3,10 @@ name: Bewerbungsseite prüfen und auf STRATO deployen
 on:
   pull_request:
     paths:
+      - 'homework-lessons.php'
+      - 'homework-lessons/**'
+      - 'tests/homework_book_*'
+      - 'homework-storage.php'
       - 'b.html'
       - 'bewerbungen-*.js'
       - 'bewerbungen-*.php'
@@ -13,6 +17,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'homework-lessons.php'
+      - 'homework-lessons/**'
+      - 'tests/homework_book_*'
+      - 'homework-storage.php'
       - 'b.html'
       - 'HA.html'
       - 'homework-api.php'
@@ -62,6 +70,7 @@ jobs:
           php tests/bewerbungen_addresses_test.php
           php tests/bewerbungen_mail_test.php
           php tests/homework_smoke.php
+          php tests/homework_book_install.php
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -75,6 +84,7 @@ jobs:
           cp "$RUNNER_TEMP/application-browser/node_modules/pdf-lib/dist/pdf-lib.min.js" assets/lib/pdf-lib.min.js
           node tests/bewerbungen_pdf.cjs
           node tests/bewerbungen_browser.cjs
+          node tests/homework_book_browser.cjs
       - name: Test HomeWork login, chunk upload, reload, status and return link over HTTP
         run: python3 tests/homework_integration.py
 
@@ -83,3 +93,4 @@ jobs:
     needs: verify
     uses: ./.github/workflows/deploy-strato.yml
     secrets: inherit
+

@@ -41,6 +41,10 @@ function hw_db(): PDO {
     }
     require_once __DIR__.'/homework-workbook.php';
     hw_workbook_schema($db);
+    if (is_file(__DIR__.'/homework-lessons.php')) {
+        require_once __DIR__.'/homework-lessons.php';
+        hw_install_lessons($db);
+    }
     return $db;
 }
 
@@ -76,3 +80,4 @@ function hw_backgrounds(): array {
     }
     return $items;
 }
+
