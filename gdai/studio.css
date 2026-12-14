@@ -197,19 +197,28 @@ dialog h2 { margin-bottom: 14px }
 .usage-table th { color: var(--muted); font-size: .83rem }
 
 #model-catalog-open { width: 100%; margin-bottom: 12px; font-size: .86rem; text-align: left }
-#model-catalog { width: min(94vw,800px); max-height: 85dvh }
+#model-catalog { width: min(95vw,1120px); max-height: 85dvh }
 .catalog-filters { display: grid; grid-template-columns: minmax(0,1fr) minmax(125px,25%); gap: 9px; margin-bottom: 10px }
 .catalog-filters input,.catalog-filters select { min-width: 0; width: 100% }
-.catalog-results { display: grid; gap: 4px; max-height: 49dvh; overflow-y: auto; margin-top: 8px }
-.catalog-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere }
-.catalog-row button { min-height: 31px; font-size: .85rem }
-.catalog-row a,.catalog-row .muted,.catalog-description small { color: var(--muted); font-size: .8rem }
+.catalog-results { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,235px),1fr)); gap: 12px; max-height: 60dvh; overflow-y: auto; margin-top: 8px; align-items: start }
+.catalog-card { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; overflow-wrap: anywhere }
+.catalog-card button { min-height: 34px; font-size: .85rem }
+.catalog-links { display: flex; flex-wrap: wrap; gap: 6px 12px }
+.catalog-links a,.catalog-description small,.catalog-provider,.catalog-media-error { color: var(--muted); font-size: .8rem }
+.catalog-provider { display: flex; align-items: center; gap: 7px }
+.catalog-provider-icon { display: grid; place-items: center; width: 25px; height: 25px; flex: none; border: 1px solid var(--line); border-radius: 4px; color: var(--text); font-weight: 700 }
+.catalog-provider-icon img { filter: invert(1); display: block }
+.catalog-media { position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 4px; background: var(--stage) }
+.catalog-media img,.catalog-media video { display: block; width: 100%; height: 100%; object-fit: cover }
+.catalog-media video { object-fit: contain }
+.catalog-image,.catalog-play { display: block; width: 100%; height: 100%; padding: 0; border: 0 }
+.catalog-play span,.catalog-media-error { position: absolute; bottom: 8px; left: 8px; padding: 4px 8px; border-radius: 4px; background: var(--bg) }
+.catalog-media :focus-visible { outline-offset: -3px }
 .catalog-description { display: grid; gap: 2px }
 .ref-item video { width: 36px; height: 36px; object-fit: cover; border-radius: 4px }
 .ref-audio { color: var(--teal); font-size: .7rem }
 @media (max-width: 480px) {
-  .catalog-row { grid-template-columns: minmax(0,1fr) auto }
-  .catalog-row a { grid-column: 1/-1 }
+  .catalog-filters { grid-template-columns: 1fr }
 }
 
 /* Batch selection and persistent file information */

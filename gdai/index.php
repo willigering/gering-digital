@@ -40,9 +40,9 @@ session_write_close();
   <meta name="gdai-csrf" content="<?= $token ?>">
   <link rel="icon" href="icon-192-gd.png" type="image/png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="studio.css?v=previews1">
+  <link rel="stylesheet" href="studio.css?v=catalog3">
   <script defer src="pwa.js"></script>
-  <?php if ($signedIn): ?><script type="module" src="studio.js?v=history2"></script><?php endif ?>
+  <?php if ($signedIn): ?><script type="module" src="studio.js?v=catalog3"></script><?php endif ?>
   <title>GD AI Studio</title>
 </head>
 <body>
