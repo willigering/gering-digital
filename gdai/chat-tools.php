@@ -52,6 +52,18 @@ function gdai_chat_tools(): array
     ];
 }
 
+function gdai_chat_file_host(string $host, array $additionalHosts): bool
+{
+    if (in_array($host,$additionalHosts,true)) {
+        return true;
+    }
+    // ChatGPT file URLs use dedicated storage account and CDN host families.
+    return preg_match('~^(?:files\.oaiusercontent\.com'
+        .'|sdmntpr[a-z0-9-]*\.oaiusercontent\.com'
+        .'|oaisd(?:mnt|sor)pr[a-z0-9]*\.blob\.core\.windows\.net'
+        .'|oaisdmntpr[a-z0-9-]*aws\.s3\.[a-z0-9-]+\.amazonaws\.com)$~D',$host)===1;
+}
+
 function gdai_chat_run(string $tool, array $args, array $config): array
 {
     if ($tool === 'video_status') {
@@ -89,11 +101,12 @@ function gdai_chat_run(string $tool, array $args, array $config): array
     }
     $paths = [];
     $references = [];
+    $allowHost = fn(string $host): bool => gdai_chat_file_host($host,$config['file_hosts']);
     try {
         foreach ($images as $image) {
             $url = is_array($image) ? ($image['download_url'] ?? null) : null;
             $host = is_string($url) && strlen($url) <= 8192 ? parse_url($url, PHP_URL_HOST) : null;
-            if (!is_string($host) || !in_array(strtolower($host), $config['file_hosts'], true)) {
+            if (!is_string($host) || !$allowHost(strtolower($host))) {
                 throw new GdaiError(422, 'Der Bildlink kommt nicht von einem konfigurierten ChatGPT-Dateihost.');
             }
             $path = tempnam(gdai_directory(), 'chat-');
@@ -101,7 +114,7 @@ function gdai_chat_run(string $tool, array $args, array $config): array
                 throw new RuntimeException('Cannot create temporary reference');
             }
             $paths[] = $path;
-            $mime = gdai_download($url, $path, 10 * 1024 * 1024, $config['file_hosts']);
+            $mime = gdai_download($url, $path, 10 * 1024 * 1024, $allowHost);
             $types = gdai_models()[GDAI_CHAT_MODEL]['references']['reference_image_urls']['types'];
             if (!isset($types[$mime]) || !@getimagesize($path)) {
                 throw new GdaiError(422, 'Die Referenz muss ein PNG-, JPEG- oder WebP-Bild sein.');

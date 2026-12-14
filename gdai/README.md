@@ -160,7 +160,7 @@ die Zugangsdaten erzeugen. Das Client-Secret erscheint einmalig. Zugangsdaten
 direkt in die OAuth-Einstellungen von ChatGPT eintragen. Das Studio
 speichert nur den Hash. Eine neue Einrichtung ersetzt den bisherigen
 Studio-Client samt bestehenden Freigaben. Der Studio-Client erlaubt die
-Dateiübernahme von `files.oaiusercontent.com`.
+Dateiübernahme von den in der Anbindung hinterlegten ChatGPT-Dateihosts.
 
 Für Hosting-Konfigurationen mit weiteren Dateihosts steht alternativ die
 unten beschriebene private Konfigurationsdatei zur Verfügung. Sie hat
@@ -178,8 +178,9 @@ Konfiguration als private `chat-mcp.json` neben `kie.key` oder über
 - `client_id`: Zufällige Client-ID mit 8 bis 80 Zeichen.
 - `client_secret_hash`: Klein geschriebener hexadezimaler SHA-256-Hash.
 - `redirect_uri`: Exakte OAuth-Weiterleitungs-URL aus der ChatGPT-Konfiguration.
-- `file_hosts`: Liste exakter, kleingeschriebener ChatGPT-Dateihosts, die der
-  installierte Client nutzt. Weiterleitungen unterliegen derselben Liste.
+- `file_hosts`: Optionale zusätzliche, exakte, kleingeschriebene Dateihosts. Die
+  eingebauten ChatGPT-Dateihosts sind immer verfügbar. Weiterleitungen
+  unterliegen derselben Prüfung.
 - `max_credits`: Obergrenze für die geschätzten KIE-Credits pro Start.
 
 Als MCP-URL `https://geringdigital.de/gdai/mcp.php` und OAuth mit
