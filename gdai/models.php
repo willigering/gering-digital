@@ -16,6 +16,9 @@ function gdai_models(): array
     if ($models !== null) {
         return $models;
     }
+    $catalog = gdai_catalog();
+    // KIE v4 and v4 Turbo use the same 20 built-in voices as the multilingual catalog.
+    $voices = $catalog['models']['elevenlabs/text-to-speech-multilingual-v2']['fields']['voice'][2];
     $ratios = ['9:16','16:9','1:1','4:3','3:4'];
     $image = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
     $curated = [
@@ -40,21 +43,25 @@ function gdai_models(): array
                 'generate_audio'=>['Ton erzeugen','boolean',[],false]],
             'pricing'=>['field'=>'resolution','rates'=>['480p'=>19,'720p'=>41,'1080p'=>102],'multiplier'=>'duration']],
         'elevenlabs/text-to-speech-v4'=>['category'=>'audio','name'=>'ElevenLabs V4','task'=>'Text zu Sprache','max'=>5000,'references'=>[],
-            'fields'=>['voice'=>['Stimme','voice',['TX3LPaxmHKxFdv7VOQHJ'=>'Liam','cgSgspJ2msm6clMCkdW9'=>'Jessica'],'TX3LPaxmHKxFdv7VOQHJ'],
+            'fields'=>['voice'=>['Stimme','choice',$voices,'TX3LPaxmHKxFdv7VOQHJ'],
                 'language_code'=>['Sprache','choice',['auto','de','en'],'auto']],
             'pricing'=>null],
         'suno/v6'=>['category'=>'music','name'=>'Suno V6','task'=>'Text zu Musik','max'=>3000,'references'=>[],
             'fields'=>['instrumental'=>['Instrumental','boolean',[],false]],
             'pricing'=>null],
     ];
-    $catalog = gdai_catalog();
     foreach ($curated as $id=>&$model) {
         $info = $catalog['models'][$id] ?? [];
         $model['family'] = $info['family'] ?? 'KIE AI';
         $model['url'] = $info['url'] ?? 'https://docs.kie.ai/market/quickstart';
     }
     unset($model);
-    return $models = $curated + $catalog['models'];
+    $models = $curated + $catalog['models'];
+    if (isset($models['elevenlabs/text-to-speech-v4-turbo']['fields']['voice'])) {
+        $models['elevenlabs/text-to-speech-v4-turbo']['fields']['voice'][1] = 'choice';
+        $models['elevenlabs/text-to-speech-v4-turbo']['fields']['voice'][2] = $voices;
+    }
+    return $models;
 }
 
 function gdai_options(array $model, array $raw): array

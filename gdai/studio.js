@@ -154,13 +154,17 @@ function showCatalogResults() {
     const dialog = byId('model-catalog');
     const rows = matching.slice(catalogPage*pageSize,(catalogPage+1)*pageSize).map(entry => {
         const model = state.models[entry.id];
+        const examples = state.files.filter(file => file.model === entry.id && visualFile(file));
         const description = node('span',{className:'catalog-description'},node('strong',{},entry.name),
             node('small',{},[labels[entry.category],entry.family].filter(Boolean).join(' · ')));
         const link = node('a',{href:entry.url,target:'_blank',rel:'noopener'}, 'API-Doku ↗');
         if (!model) return node('div',{className:'catalog-row'},description,node('span',{className:'muted'},'Nur API-Doku'),link);
         const use = node('button',{type:'button'},'Auswählen');
         use.onclick = () => { dialog.close(); chooseModel(entry.id); };
-        return node('div',{className:'catalog-row'},description,use,link);
+        const preview = examples.length ? node('button',{type:'button'},'Eigene Beispiele') : null;
+        if (preview) preview.onclick = () => openMediaViewer(examples,examples[0]);
+        return node('div',{className:'catalog-row'},description,
+            node('div',{className:'catalog-actions'},...(preview ? [preview] : []),use),link);
     });
     byId('catalog-results').replaceChildren(...(rows.length ? rows : [node('p',{className:'muted'},'Keine passenden Modelle.')]));
     byId('catalog-results').scrollTop = 0;
@@ -199,6 +203,70 @@ function setTab(tab) {
 
 function selectedModel() {
     return state.models[draft().model];
+}
+
+function openVoicePicker(voices, select, playSelected = false) {
+    const dialog = byId('voice-picker');
+    const audio = byId('voice-audio');
+    const search = byId('voice-search');
+    const status = byId('voice-status');
+    let active = null;
+    const stop = () => {
+        if (active) active.textContent = '▶ Hörprobe';
+        active = null;
+        audio.removeAttribute('src');
+        audio.load();
+        status.textContent = '';
+    };
+    const render = () => {
+        stop();
+        const query = search.value.trim().toLocaleLowerCase('de');
+        const entries = voices.filter(([id,name]) =>
+            [name,voiceInfo(id)?.description].join(' ').toLocaleLowerCase('de').includes(query));
+        const rows = entries.map(([id,label]) => {
+            const voice = voiceInfo(id);
+            const name = voice?.name || label;
+            const description = node('span',{className:'catalog-description'},
+                node('strong',{},name),node('small',{},voice?.description || ''));
+            const listen = node('button',{type:'button',disabled:!voice},'▶ Hörprobe');
+            listen.onclick = async () => {
+                const wasPlaying = active === listen;
+                stop();
+                if (wasPlaying) return;
+                active = listen;
+                audio.src = voice.preview;
+                listen.textContent = '■ Stopp';
+                status.textContent = 'Hörprobe: '+name;
+                try {
+                    await audio.play();
+                } catch (error) {
+                    if (active !== listen || error.name === 'AbortError') return;
+                    stop();
+                    status.textContent = 'Die Hörprobe ist gerade nicht erreichbar.';
+                }
+            };
+            const use = node('button',{type:'button',disabled:id===select.value},id===select.value?'Aktiv':'Auswählen');
+            use.onclick = () => {
+                select.value = id;
+                select.dispatchEvent(new Event('change'));
+                dialog.close();
+            };
+            const row = node('div',{className:'voice-row'},description,listen,use);
+            row.dataset.voiceId = id;
+            return row;
+        });
+        byId('voice-results').replaceChildren(...(rows.length ? rows : [node('p',{},'Keine passende Stimme gefunden.')]));
+    };
+    audio.onended = stop;
+    dialog.onclose = stop;
+    search.oninput = render;
+    search.value = '';
+    render();
+    dialog.showModal();
+    if (playSelected) {
+        const row = [...byId('voice-results').children].find(item => item.dataset.voiceId === select.value);
+        row?.querySelector('button').click();
+    }
 }
 
 function renderModel() {
@@ -268,28 +336,14 @@ function renderModel() {
             };
             field.append(title,select);
             if (key==='voice' && presentation.eleven) {
-                const listen = node('button',{type:'button',className:'voice-listen'},'▶ Hörprobe');
-                const stop = node('button',{type:'button',hidden:true},'Stopp');
-                const audio = node('audio',{preload:'none',hidden:true});
-                const status = node('small',{className:'voice-status',role:'status'});
-                const reset = () => {
-                    audio.pause(); audio.removeAttribute('src'); audio.load();
-                    listen.disabled = !voiceInfo(select.value);
-                    stop.hidden = true;
-                    status.textContent = '';
-                };
-                select.addEventListener('change',reset);
-                listen.onclick = async () => {
-                    const voice = voiceInfo(select.value);
-                    if (!voice) return;
-                    audio.src = voice.preview;
-                    try { await audio.play(); stop.hidden=false; status.textContent='Hörprobe: '+voice.name; }
-                    catch { status.textContent='Hörprobe nicht erreichbar. Bitte Anbieter-Dokumentation öffnen.'; }
-                };
-                stop.onclick = reset;
-                audio.onended = () => { stop.hidden = true; status.textContent = ''; };
-                listen.disabled = !voiceInfo(select.value);
-                block.append(field,node('div',{className:'voice-preview'},listen,stop,audio,status));
+                const browse = node('button',{type:'button'},'Stimmen entdecken');
+                browse.onclick = () => openVoicePicker(choices, select);
+                const listen = node('button',{type:'button'},'▶ Hörprobe');
+                const updateListen = () => { listen.disabled = !voiceInfo(select.value); };
+                select.addEventListener('change',updateListen);
+                listen.onclick = () => openVoicePicker(choices, select, true);
+                updateListen();
+                block.append(field,node('div',{className:'voice-preview'},browse,listen));
             }
         }
         if (!block.contains(field)) block.append(field);
@@ -412,6 +466,48 @@ function media(file, thumbnail = false) {
     return node('audio',{src:source,controls:true,preload:'metadata','aria-label':file.name});
 }
 
+const visualFile = file => file.category === 'image' || file.category === 'video';
+
+function openMediaViewer(files, selected) {
+    const dialog = byId('media-viewer');
+    const body = byId('media-body');
+    const prev = byId('media-prev');
+    const next = byId('media-next');
+    const download = byId('media-download');
+    let index = files.findIndex(file => file.id === selected.id);
+    const render = () => {
+        const file = files[index];
+        const player = media(file);
+        player.onerror = () => player.replaceWith(node('p',{role:'status'},'Diese Vorschau konnte nicht geladen werden.'));
+        body.replaceChildren(player);
+        byId('media-heading').textContent = file.name;
+        byId('media-position').textContent = (index+1)+' / '+files.length;
+        prev.disabled = index === 0;
+        next.disabled = index === files.length-1;
+        download.href = mediaUrl(file,true);
+        download.download = file.name;
+    };
+    prev.onclick = () => { index--; render(); };
+    next.onclick = () => { index++; render(); };
+    dialog.onkeydown = event => {
+        if (event.target.closest('video, audio') || event.altKey || event.ctrlKey || event.metaKey) return;
+        const button = event.key === 'ArrowLeft' ? prev : event.key === 'ArrowRight' ? next : null;
+        if (button && !button.disabled) {
+            event.preventDefault();
+            button.click();
+        }
+    };
+    dialog.onclose = () => body.replaceChildren();
+    render();
+    dialog.showModal();
+}
+
+function previewButton(files, file) {
+    const button = node('button',{type:'button'},'Groß ansehen');
+    button.onclick = () => openMediaViewer(files,file);
+    return button;
+}
+
 function showJob(job) {
     state.preview = job.id;
     renderJobs();
@@ -428,7 +524,10 @@ function renderStage(force = false) {
     if (!force && signature === stage.dataset.state) return;
     stage.dataset.state = signature;
     if (files.length) {
-        stage.replaceChildren(media(files[files.length-1]));
+        const file = files[files.length-1];
+        const visual = files.filter(visualFile);
+        stage.replaceChildren(media(file));
+        if (visualFile(file)) stage.append(node('div',{className:'stage-tools'},previewButton(visual,file)));
     } else if (job) {
         const status = node('div',{className:'stage-info'},
             node('h2',{},statuses[job.status] || job.status),node('p',{className:'muted'},job.message || job.prompt || state.models[job.model]?.name || job.model));
@@ -529,6 +628,11 @@ function galleryCard(file) {
     const checkbox = node('input',{type:'checkbox',checked:state.selected.has(file.id),'aria-label':file.name+' auswählen'});
     card.dataset.fileId = String(file.id);
     card.append(checkbox);
+    if (visualFile(file)) {
+        const preview = node('button',{type:'button',className:'file-enlarge','aria-label':file.name+' groß ansehen'},'⤢');
+        preview.onclick = () => openMediaViewer(visibleFiles().filter(visualFile),file);
+        card.append(preview);
+    }
     open.onclick = () => {
         state.file = file.id;
         all('.file-card').forEach(item => item.classList.toggle('selected',item === card));
@@ -649,7 +753,7 @@ function renderFile() {
             node('dt',{},'Format'),node('dd',{},file.mime)),
         node('div',{className:'metadata-heading'},node('strong',{},'Prompt'),copy),
         node('pre',{className:'file-prompt'},file.prompt || 'Kein Textprompt gespeichert.'));
-    pane.replaceChildren(media(file),node('h3',{},file.name),node('div',{className:'file-actions'},download),details,more);
+    pane.replaceChildren(media(file),node('h3',{},file.name),node('div',{className:'file-actions'},download,...(visualFile(file) ? [previewButton(visibleFiles().filter(visualFile),file)] : [])),details,more);
 }
 
 function useReference(file,tab,role) {
