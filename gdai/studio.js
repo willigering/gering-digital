@@ -19,6 +19,7 @@ let dragIds = [];
 let lastSelected = null;
 let lastCreditCheck = 0;
 let usageRequest = 0;
+const studioChanges = typeof BroadcastChannel === 'function' ? new BroadcastChannel('gdai-changes') : null;
 
 const generatorOpen = () => Object.hasOwn({image:1,video:1,audio:1,music:1}, state.category);
 async function loadUsage() {
@@ -497,6 +498,7 @@ function openMediaViewer(files, selected) {
             button.click();
         }
     };
+    dialog.dataset.fileIds = JSON.stringify(files.map(file => file.id));
     dialog.onclose = () => body.replaceChildren();
     render();
     dialog.showModal();
@@ -734,7 +736,7 @@ function renderFile() {
         if (await dialog('Datei löschen',node('p',{},'„'+file.name+'“ dauerhaft löschen?'),'Löschen')) {
             await api('delete',{id:file.id});
             state.selected.delete(file.id);
-            await load();
+            await refreshAfterRemoval();
             notify('Datei gelöscht.');
         }
     });
@@ -827,11 +829,20 @@ async function load(sync = false) {
     const sequence = ++requested;
     const data = await (sync ? api('sync',{}) : api());
     if (sequence !== requested) return;
+    const projectChanged = state.category === 'projects' && (
+        JSON.stringify(state.projects) !== JSON.stringify(data.projects)
+        || JSON.stringify(state.files) !== JSON.stringify(data.files)
+        || JSON.stringify(state.jobs) !== JSON.stringify(data.jobs));
     Object.assign(state,data);
+    const viewer = byId('media-viewer');
+    if (viewer.open) {
+        const ids = new Set(state.files.map(file => file.id));
+        if (JSON.parse(viewer.dataset.fileIds).some(id => !ids.has(id))) viewer.close();
+    }
     if (!state.projects.some(p => String(p.id) === state.target)) setTarget('');
     projectOptions(byId('target'),state.target,true);
     if (state.category==='projects') {
-        renderProjects();
+        if (projectChanged) renderProjects();
     } else if (state.category==='usage') {
         if (sync) void loadUsage();
     } else {
@@ -839,6 +850,11 @@ async function load(sync = false) {
         renderStage();
         renderEstimate();
     }
+}
+
+async function refreshAfterRemoval() {
+    studioChanges?.postMessage('refresh');
+    await load();
 }
 
 async function updateCredit() {
@@ -982,7 +998,7 @@ byId('delete-selected').onclick = () => safe(async () => {
     if (!ids.length || !await dialog('Dateien löschen',node('p',{},ids.length+' ausgewählte Dateien dauerhaft löschen?'),'Löschen')) return;
     await api('delete-many',{ids});
     state.selected.clear();
-    await load();
+    await refreshAfterRemoval();
     notify(ids.length+' Dateien gelöscht.');
 });
 byId('download-selected').onclick = () => {
@@ -999,11 +1015,11 @@ byId('history-clear').onclick = () => safe(async () => {
     const select = node('select',{},node('option',{value:state.category},'Aktueller Bereich: '+labels[state.category]),
         node('option',{value:'all'},'Alle Generierungsbereiche'));
     if (!await dialog('Verlauf leeren',node('div',{},
-        node('p',{},'Abgeschlossene und fehlgeschlagene Aufträge aus dem Verlauf ausblenden? Dateien, Prompts und Verbrauch bleiben erhalten. Laufende und unbestätigte Aufträge bleiben sichtbar.'),
+        node('p',{},'Alle bisherigen Aufträge im gewählten Bereich dauerhaft ausblenden? Laufende Aufträge werden weiter verarbeitet. Ergebnisse bleiben in Projekte, bis du die Dateien dort löschst.'),
         node('label',{},'Bereich',select)),'Verlauf leeren')) return;
     await api('clear-history',{category:select.value});
     state.preview = null;
-    await load();
+    await refreshAfterRemoval();
     notify('Verlauf geleert.');
 });
 byId('usage-days').onchange = loadUsage;
@@ -1016,6 +1032,14 @@ byId('compact-open').onclick = () => {
     byId('compact').hidden = false;
 };
 byId('compact-close').onclick = () => setTab(state.category);
+const refreshVisibleStudio = () => {
+    if (!document.hidden && navigator.onLine) void safe(() => load());
+};
+studioChanges?.addEventListener('message',refreshVisibleStudio);
+document.addEventListener('visibilitychange',refreshVisibleStudio);
+window.addEventListener('pageshow',event => {
+    if (event.persisted) refreshVisibleStudio();
+});
 window.addEventListener('offline',updateCredit);
 window.addEventListener('online',() => { void updateCredit(); void safe(() => load()); });
 
@@ -1027,13 +1051,11 @@ await safe(async () => {
 
 let polling = false;
 setInterval(async () => {
-    if (polling || state.busy || document.hidden || !navigator.onLine || !state.configured) return;
+    if (polling || state.busy || document.hidden || !navigator.onLine) return;
     polling = true;
     try {
-        if (state.jobs.some(job => inProgress.has(job.status))) {
-            await load(true);
-        }
-        if (Date.now()-lastCreditCheck>60000) void updateCredit();
+        await load(Boolean(state.configured && state.hasPending));
+        if (state.configured && Date.now()-lastCreditCheck>60000) void updateCredit();
     } catch {
         // A brief outage does not erase the last known state; polling resumes.
     } finally {

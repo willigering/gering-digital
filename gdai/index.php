@@ -42,7 +42,7 @@ session_write_close();
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="studio.css?v=previews1">
   <script defer src="pwa.js"></script>
-  <?php if ($signedIn): ?><script type="module" src="studio.js?v=previews1"></script><?php endif ?>
+  <?php if ($signedIn): ?><script type="module" src="studio.js?v=history2"></script><?php endif ?>
   <title>GD AI Studio</title>
 </head>
 <body>

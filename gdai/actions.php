@@ -221,7 +221,7 @@ function gdai_clear_history(int $owner, mixed $category): void
         throw new GdaiError(422, 'Ungültiger Verlaufsbereich.');
     }
     $sql = "INSERT OR IGNORE INTO hidden_history(job) SELECT id FROM jobs
-        WHERE owner=? AND status IN ('done','failed')";
+        WHERE owner=?";
     $values = [$owner];
     if ($category !== 'all') {
         $sql .= ' AND category=?';
