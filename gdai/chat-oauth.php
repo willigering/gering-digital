@@ -4,20 +4,21 @@ declare(strict_types=1);
 require_once __DIR__.'/chat-auth.php';
 
 gdai_headers();
-$config = gdai_chat_config();
+$urls = gdai_chat_public_urls();
 $endpoint = $_GET['endpoint'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
-$base = $config['issuer'].'/chat-oauth.php?endpoint=';
+$base = $urls['issuer'].'/chat-oauth.php?endpoint=';
 $scope = 'gdai.video';
 if ($endpoint === 'metadata' && $method === 'GET') {
     gdai_json([
-        'issuer'=>$config['issuer'],'authorization_endpoint'=>$base.'authorize','token_endpoint'=>$base.'token',
+        'issuer'=>$urls['issuer'],'authorization_endpoint'=>$base.'authorize','token_endpoint'=>$base.'token',
         'scopes_supported'=>[$scope],'response_types_supported'=>['code'],'grant_types_supported'=>['authorization_code'],
         'code_challenge_methods_supported'=>['S256'],
         'token_endpoint_auth_methods_supported'=>['client_secret_basic','client_secret_post'],
     ]);
 }
 
+$config = gdai_chat_config();
 if ($endpoint === 'token' && $method === 'POST') {
     $id = (string)($_POST['client_id'] ?? '');
     $secret = (string)($_POST['client_secret'] ?? '');
