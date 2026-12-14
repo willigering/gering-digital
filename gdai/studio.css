@@ -265,3 +265,6 @@ dialog h2 { margin-bottom: 14px }
 .stage-tools { position: absolute; bottom: 10px; right: 10px }
 #stage:has(video) .stage-tools { bottom: auto; top: 10px }
 .file-enlarge { position: absolute; top: 8px; right: 8px; min-height: 32px; min-width: 32px }
+
+.chat-setup-fields { display: grid; gap: 12px }
+.chat-setup-fields label,.login-box > label { display: grid; gap: 4px; min-width: 0 }

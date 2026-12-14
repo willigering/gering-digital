@@ -3,14 +3,37 @@ declare(strict_types=1);
 
 require_once __DIR__.'/auth.php';
 
+function gdai_chat_private_config(): string
+{
+    return gdai_secret('GDAI_CHAT_CONFIG', 'GDAI_CHAT_CONFIG_FILE', 'chat-mcp.json');
+}
+
+function gdai_chat_client_settings(): PDO
+{
+    $db = gdai_db();
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_client_settings (id INTEGER PRIMARY KEY CHECK(id=1), settings TEXT NOT NULL)');
+    return $db;
+}
+
+function gdai_chat_valid_redirect(mixed $uri): bool
+{
+    return is_string($uri) && preg_match(
+        '~^https://chatgpt\.com/(?:connector/oauth/[a-zA-Z0-9_-]{1,128}|connector_platform_oauth_redirect)$~D', $uri
+    )===1;
+}
+
 function gdai_chat_config(): array
 {
-    $config = json_decode(gdai_secret('GDAI_CHAT_CONFIG', 'GDAI_CHAT_CONFIG_FILE', 'chat-mcp.json'), true);
+    $raw = gdai_chat_private_config();
+    if ($raw === '') {
+        gdai_chat_client_settings();
+        $raw = (string)gdai_query('SELECT settings FROM chat_client_settings WHERE id=1')->fetchColumn();
+    }
+    $config = json_decode($raw, true);
     if (!is_array($config)
         || !preg_match('/^[a-zA-Z0-9_-]{8,80}$/D', (string)($config['client_id'] ?? ''))
         || !preg_match('/^[a-f0-9]{64}$/D', (string)($config['client_secret_hash'] ?? ''))
-        || !preg_match('~^https://chatgpt\.com/(?:connector/oauth/[a-zA-Z0-9_-]+|connector_platform_oauth_redirect)$~D',
-            (string)($config['redirect_uri'] ?? ''))
+        || !gdai_chat_valid_redirect($config['redirect_uri'] ?? null)
         || !is_array($config['file_hosts'] ?? null)
         || !is_numeric($config['max_credits'] ?? null)) {
         gdai_json(['error'=>'Die Chat-Anbindung ist noch nicht eingerichtet.'], 503);

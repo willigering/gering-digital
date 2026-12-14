@@ -75,6 +75,7 @@ session_write_close();
       <div class="menu">
         <button id="install" type="button" hidden>Web-App installieren</button>
         <a href="https://github.com/willigering/gering-digital/releases?q=gdai-v" target="_blank" rel="noopener">Windows-App</a>
+        <a href="chat-setup.php">ChatGPT verbinden</a>
         <button id="compact-open" type="button">Kompakte Ansicht</button>
         <form method="post"><input type="hidden" name="token" value="<?= $token ?>"><button name="logout" value="1">Abmelden</button></form>
       </div>
