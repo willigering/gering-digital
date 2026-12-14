@@ -72,3 +72,19 @@ foreach (['Nebel.png','Stadt.png','Ruhe.png'] as $index=>$name) {
     gdai_query("INSERT INTO files(id,owner,project,job,slot,category,name,mime,storage)
         VALUES(?,1,NULL,1,?,'image',?,'image/png',?)", [$id,'result:'.$index,$name,$storage]);
 }
+
+// Clearing a running job must hide it both before and after the provider finishes.
+gdai_db()->exec('SAVEPOINT history_regression');
+gdai_query("UPDATE jobs SET status='running' WHERE id=1");
+gdai_clear_history(1, 'image');
+$cleared = gdai_snapshot(1);
+verify($cleared['hasPending'] && array_column($cleared['jobs'], 'id') === [2],
+    'A cleared running job reappeared or could no longer be polled.');
+gdai_query("UPDATE jobs SET status='done' WHERE id=1");
+verify(array_column(gdai_snapshot(1)['jobs'], 'id') === [2], 'A cleared job returned after completion.');
+gdai_query('UPDATE files SET deleted=1 WHERE id=2');
+gdai_archive(['id'=>1], ['unused', 'unused', 'unused']);
+verify(array_column(gdai_snapshot(1)['files'], 'id') === [3,1],
+    'A repeat archive published a deleted result again.');
+gdai_db()->exec('ROLLBACK TO history_regression');
+gdai_db()->exec('RELEASE history_regression');

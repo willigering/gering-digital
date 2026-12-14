@@ -165,12 +165,15 @@ function gdai_job(int $owner, int $id): ?array
 
 function gdai_snapshot(int $owner): array
 {
-    $jobs = gdai_query("SELECT id FROM jobs WHERE owner=? AND (
-        status IN ('submitting','queued','running','archiving','unknown') OR id IN (
-            SELECT id FROM jobs WHERE owner=? AND id NOT IN (SELECT job FROM hidden_history)
-            ORDER BY id DESC LIMIT 100
-        )) ORDER BY id DESC", [$owner,$owner])->fetchAll(PDO::FETCH_COLUMN);
+    $jobs = gdai_query("SELECT id FROM jobs WHERE owner=?
+        AND id NOT IN (SELECT job FROM hidden_history) AND (
+            status IN ('submitting','queued','running','archiving','unknown') OR id IN (
+                SELECT id FROM jobs WHERE owner=? AND id NOT IN (SELECT job FROM hidden_history)
+                ORDER BY id DESC LIMIT 100
+            )) ORDER BY id DESC", [$owner,$owner])->fetchAll(PDO::FETCH_COLUMN);
     return [
+        'hasPending'=> (bool)gdai_query("SELECT 1 FROM jobs WHERE owner=?
+            AND status IN ('queued','running','archiving') LIMIT 1", [$owner])->fetchColumn(),
         'projects'=>gdai_query('SELECT id,name FROM projects WHERE owner=? ORDER BY name COLLATE NOCASE', [$owner])->fetchAll(),
         'jobs'=>array_map(fn($id)=>gdai_job($owner, (int)$id), $jobs),
         'files'=>gdai_query("SELECT f.id,f.project,f.job,f.category,f.name,f.mime,f.favorite,
