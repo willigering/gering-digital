@@ -15,11 +15,16 @@ function gdai_chat_config(): array
         || !is_numeric($config['max_credits'] ?? null)) {
         gdai_json(['error'=>'Die Chat-Anbindung ist noch nicht eingerichtet.'], 503);
     }
+    return array_merge($config,gdai_chat_public_urls());
+}
+
+function gdai_chat_public_urls(): array
+{
     $studio = rtrim(getenv('GDAI_PUBLIC_URL') ?: 'https://geringdigital.de/gdai/', '/');
     if (!preg_match('~^https://[a-z0-9.-]+/gdai$~iD', $studio)) {
         gdai_json(['error'=>'Die öffentliche Studio-Adresse ist ungültig.'], 503);
     }
-    return array_merge($config,['studio'=>$studio.'/','issuer'=>$studio,'resource'=>$studio.'/mcp.php']);
+    return ['studio'=>$studio.'/','issuer'=>$studio,'resource'=>$studio.'/mcp.php'];
 }
 
 function gdai_chat_database(): PDO

@@ -21,6 +21,7 @@ async function main() {
     const php = process.env.PHP_BIN || 'php';
     const testPassword = 'local-studio-test-password!';
     const env = {...process.env,GDAI_DATA_DIR:dir,KIE_API_KEY:'',GDAI_KEY_FILE:join(dir,'key'),
+        GDAI_CHAT_CONFIG:'', GDAI_CHAT_CONFIG_FILE:join(dir,'missing-mcp-config'),
         GDAI_PASSWORD_HASH:execFileSync(php,['-r','echo password_hash($argv[1], PASSWORD_DEFAULT);',testPassword],{encoding:'utf8'})};
     const root = resolve(__dirname,'..');
     const address = '127.0.0.1:'+await port();
@@ -39,6 +40,17 @@ async function main() {
         assert.equal((await fetch(url+'api.php')).status,401,'private API without login');
         assert.equal((await fetch(url+'media.php?id=1')).status,401,'private media without login');
         assert.equal((await fetch(url+'callback.php?job=1&token='+('a'.repeat(64)),{method:'POST'})).status,404,'callback requires valid token');
+        const discovery = await fetch(url+'mcp.php?metadata=resource');
+        assert.equal(discovery.status,200,'MCP metadata is public before OAuth setup');
+        const resource = await discovery.json();
+        const oauthDiscovery = await fetch(url+'chat-oauth.php?endpoint=metadata');
+        assert.equal(oauthDiscovery.status,200,'OAuth metadata is public before client setup');
+        assert.deepEqual(resource.authorization_servers,[(await oauthDiscovery.json()).issuer]);
+        const challenge = await fetch(url+'mcp.php',{method:'POST'});
+        assert.equal(challenge.status,401,'Unlinked MCP requests cannot invoke tools');
+        assert.match(challenge.headers.get('www-authenticate'),/resource_metadata=/);
+        assert.equal((await fetch(url+'chat-oauth.php?endpoint=token',{method:'POST'})).status,503,
+            'OAuth cannot issue tokens before private client setup');
         browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
         const context = await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
         const page = await context.newPage();

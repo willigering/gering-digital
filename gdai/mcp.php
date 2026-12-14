@@ -5,10 +5,10 @@ require_once __DIR__.'/chat-tools.php';
 require_once __DIR__.'/chat-auth.php';
 
 gdai_headers();
-$config = gdai_chat_config();
+$urls = gdai_chat_public_urls();
 $method = $_SERVER['REQUEST_METHOD'];
 if ($method === 'GET' && ($_GET['metadata'] ?? null) === 'resource') {
-    gdai_json(['resource'=>$config['resource'],'authorization_servers'=>[$config['issuer']],
+    gdai_json(['resource'=>$urls['resource'],'authorization_servers'=>[$urls['issuer']],
         'scopes_supported'=>[GDAI_CHAT_SCOPE],'bearer_methods_supported'=>['header']]);
 }
 if ($method !== 'POST') {
@@ -19,8 +19,14 @@ $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($origin !== '' && !in_array($origin,['https://chatgpt.com','https://chat.openai.com'],true)) {
     gdai_json(['error'=>'Origin not allowed'], 403);
 }
+$challenge = 'WWW-Authenticate: Bearer resource_metadata="'.$urls['resource'].'?metadata=resource", scope="'.GDAI_CHAT_SCOPE.'"';
+if (!preg_match('/^Bearer [a-f0-9]{64}$/D', gdai_chat_bearer_header())) {
+    header($challenge);
+    gdai_json(['error'=>'OAuth access token required'], 401);
+}
+$config = gdai_chat_config();
 if (!gdai_chat_auth($config)) {
-    header('WWW-Authenticate: Bearer resource_metadata="'.$config['resource'].'?metadata=resource", scope="'.GDAI_CHAT_SCOPE.'"');
+    header($challenge);
     gdai_json(['error'=>'OAuth access token required'], 401);
 }
 $raw = file_get_contents('php://input', false, null, 0, 131073);
