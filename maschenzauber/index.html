@@ -2066,6 +2066,7 @@ addEventListener("keydown",e=>{
 });
 // Dreh-Steuerung
 const finger=new Map();let weit=0;
+const DREHTEMPO=.003; // rad pro Pixel Mausweg (vorher .008 = zu schnell)
 let navModus="orbit",achseSperre=null,achseSumme=[0,0];
 let letzterZeiger="mouse",leerHalten=false;
 cv.oncontextmenu=e=>{e.preventDefault();if(letzterZeiger!=="mouse"&&weit<6)kontextMenue(e)}; // Maus: Menü erst beim Loslassen ohne Ziehen (siehe pointerup)
@@ -2080,12 +2081,12 @@ cv.onpointerdown=e=>{letzterZeiger=e.pointerType;hideMenus();if(e.button===1)e.p
   finger.set(e.pointerId,[e.clientX,e.clientY])};
 function achseDreh(d){ // waagerecht = um die senkrechte Weltachse (Drehteller), senkrecht = nach oben/unten kippen
   const h=achseSperre==="h";
-  if(ANSICHT.raum){if(h)mYaw+=d*.008;else mPitch+=d*.008;return}
-  if(h)sicht.premultiply(achse(0,1,0,-d*.008)).normalize();else sicht.multiply(achse(1,0,0,-d*.008)).normalize();
+  if(ANSICHT.raum){if(h)mYaw+=d*DREHTEMPO;else mPitch+=d*DREHTEMPO;return}
+  if(h)sicht.premultiply(achse(0,1,0,-d*DREHTEMPO)).normalize();else sicht.multiply(achse(1,0,0,-d*DREHTEMPO)).normalize();
 }
 function umlauf(dx,dy){ // freies Drehen rundherum (auch über Pole und von unten)
-  if(ANSICHT.raum){mYaw+=dx*.008;mPitch+=dy*.008;return}
-  sicht.multiply(achse(0,1,0,-dx*.008)).multiply(achse(1,0,0,-dy*.008)).normalize();
+  if(ANSICHT.raum){mYaw+=dx*DREHTEMPO;mPitch+=dy*DREHTEMPO;return}
+  sicht.multiply(achse(0,1,0,-dx*DREHTEMPO)).multiply(achse(1,0,0,-dy*DREHTEMPO)).normalize();
 }
 cv.onpointermove=e=>{
   const a=finger.get(e.pointerId);if(!a)return;
