@@ -8,6 +8,7 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
 RewriteCond %{SERVER_PORT} !^443$
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteRule ^\.well-known/oauth-authorization-server/gdai/?$ gdai/chat-oauth.php?endpoint=metadata [L]
 # Never expose private databases, learner data or API credentials, even if data/.htaccess is missing.
 RewriteRule ^data(?:/|$) - [F,L,NC]
 RewriteRule ^__preview/([a-z0-9][a-z0-9-]{2,59})/?$ admin/html_preview.php?slug=$1 [L,QSA]

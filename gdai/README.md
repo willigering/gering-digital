@@ -140,3 +140,42 @@ solche gekennzeichnet. Die ElevenLabs-Stimmen aus den von KIE dokumentierten
 Listen haben Namen und verlinkte MP3-Hörproben; es werden keine neuen
 Stimmen-IDs zu einem Modell hinzugefügt. Die Hörproben werden erst auf Klick
 vom dokumentierten CDN geladen und lösen keinen Generierungsauftrag aus.
+
+### Private ChatGPT-Anbindung (MCP)
+
+`/gdai/mcp.php` stellt eine Kostenschätzung, das Starten eines ausdrücklich
+freigegebenen Seedance-2.0-Mini-Auftrags und dessen Status bereit. Der Clip wird
+im Studio archiviert. Das Status-Tool gibt einen Link zum Studio zurück.
+Es gibt keine öffentliche Datei-URL und keinen GIF-Export aus dem MCP-Tool.
+
+Die Anbindung ist ohne private Konfiguration deaktiviert. Das Studio
+ist selbst der OAuth-Server. Es verwendet die vorhandene Anmeldung,
+eine eigene Verbindungsfreigabe und Authorization Code mit PKCE S256.
+Zugriffstokens gelten zwölf Stunden. Das Ändern des Studio-Passworts
+oder des Client-Secrets macht sämtliche bisherigen Tokens ungültig.
+
+Eine zufällige Client-ID und ein mindestens 32 Byte langes zufälliges
+Client-Secret außerhalb der Website erzeugen. Das Secret wird in
+ChatGPT bei der OAuth-Verbindung hinterlegt. In der privaten
+Datei liegt nur sein SHA-256-Hash. Die exakte ChatGPT-Weiterleitungs-URL
+aus der Plugin-Konfiguration übernehmen.
+
+Konfiguration als private `chat-mcp.json` neben `kie.key` oder über
+`GDAI_CHAT_CONFIG_FILE` außerhalb des Webroots hinterlegen. Die Felder:
+
+- `client_id`: Zufällige Client-ID mit 8 bis 80 Zeichen.
+- `client_secret_hash`: Klein geschriebener hexadezimaler SHA-256-Hash.
+- `redirect_uri`: Exakte OAuth-Weiterleitungs-URL aus der ChatGPT-Konfiguration.
+- `file_hosts`: Liste exakter, kleingeschriebener ChatGPT-Dateihosts, die der
+  installierte Client nutzt. Weiterleitungen unterliegen derselben Liste.
+- `max_credits`: Obergrenze für die geschätzten KIE-Credits pro Start.
+
+Als MCP-URL `https://geringdigital.de/gdai/mcp.php` und OAuth mit
+statischer Client-ID und Client-Secret einrichten. Die OAuth-Metadaten
+liegen unter `/.well-known/oauth-authorization-server/gdai`.
+
+Der Scope lautet `gdai.video`. Freigabe und Limit beziehen sich auf die
+Schätzung, da KIE den tatsächlichen Preis abrechnet. Der vorhandene KIE-Key
+bleibt serverseitig. KIE-Tarif für 480p ohne Video-Referenz: 3,8 Credits pro
+Sekunde, siehe [Preise](https://kie.ai/seedance-2-0-MINI). Bei Änderungen
+Tarif in `chat-tools.php` aktualisieren.
