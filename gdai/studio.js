@@ -221,10 +221,11 @@ function openVoicePicker(voices, select, playSelected = false) {
     const render = () => {
         stop();
         const query = search.value.trim().toLocaleLowerCase('de');
-        const entries = Object.entries(voices).filter(([id,name]) =>
+        const entries = voices.filter(([id,name]) =>
             [name,voiceInfo(id)?.description].join(' ').toLocaleLowerCase('de').includes(query));
-        const rows = entries.map(([id,name]) => {
+        const rows = entries.map(([id,label]) => {
             const voice = voiceInfo(id);
+            const name = voice?.name || label;
             const description = node('span',{className:'catalog-description'},
                 node('strong',{},name),node('small',{},voice?.description || ''));
             const listen = node('button',{type:'button',disabled:!voice},'▶ Hörprobe');
@@ -336,11 +337,11 @@ function renderModel() {
             field.append(title,select);
             if (key==='voice' && presentation.eleven) {
                 const browse = node('button',{type:'button'},'Stimmen entdecken');
-                browse.onclick = () => openVoicePicker(values, select);
+                browse.onclick = () => openVoicePicker(choices, select);
                 const listen = node('button',{type:'button'},'▶ Hörprobe');
                 const updateListen = () => { listen.disabled = !voiceInfo(select.value); };
                 select.addEventListener('change',updateListen);
-                listen.onclick = () => openVoicePicker(values, select, true);
+                listen.onclick = () => openVoicePicker(choices, select, true);
                 updateListen();
                 block.append(field,node('div',{className:'voice-preview'},browse,listen));
             }

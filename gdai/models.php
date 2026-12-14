@@ -43,7 +43,7 @@ function gdai_models(): array
                 'generate_audio'=>['Ton erzeugen','boolean',[],false]],
             'pricing'=>['field'=>'resolution','rates'=>['480p'=>19,'720p'=>41,'1080p'=>102],'multiplier'=>'duration']],
         'elevenlabs/text-to-speech-v4'=>['category'=>'audio','name'=>'ElevenLabs V4','task'=>'Text zu Sprache','max'=>5000,'references'=>[],
-            'fields'=>['voice'=>['Stimme','voice',$voices,'TX3LPaxmHKxFdv7VOQHJ'],
+            'fields'=>['voice'=>['Stimme','choice',$voices,'TX3LPaxmHKxFdv7VOQHJ'],
                 'language_code'=>['Sprache','choice',['auto','de','en'],'auto']],
             'pricing'=>null],
         'suno/v6'=>['category'=>'music','name'=>'Suno V6','task'=>'Text zu Musik','max'=>3000,'references'=>[],
@@ -58,6 +58,7 @@ function gdai_models(): array
     unset($model);
     $models = $curated + $catalog['models'];
     if (isset($models['elevenlabs/text-to-speech-v4-turbo']['fields']['voice'])) {
+        $models['elevenlabs/text-to-speech-v4-turbo']['fields']['voice'][1] = 'choice';
         $models['elevenlabs/text-to-speech-v4-turbo']['fields']['voice'][2] = $voices;
     }
     return $models;

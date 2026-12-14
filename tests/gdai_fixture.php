@@ -12,6 +12,11 @@ function verify(bool $condition, string $message): void
 }
 
 $models = gdai_models();
+foreach (['elevenlabs/text-to-speech-v4','elevenlabs/text-to-speech-v4-turbo'] as $modelId) {
+    $voice = 'nPczCjzI2devNBz1zQrb';
+    $voiceOptions = gdai_options($models[$modelId], ['voice'=>$voice]);
+    verify($voiceOptions['voice'] === $voice, 'An ElevenLabs voice ID was not accepted.');
+}
 $video = $models['bytedance/seedance-2-fast'];
 $options = gdai_options($video, ['duration'=>5]);
 $payload = gdai_kie_payload('bytedance/seedance-2-fast', 'A camera moves.', $options,
