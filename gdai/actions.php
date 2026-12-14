@@ -82,7 +82,7 @@ function gdai_send_references(array $job, array $references): array
     return $urls;
 }
 
-function gdai_start(int $owner, array $body): array
+function gdai_start(int $owner, array $body, ?array $validatedReferences = null, ?float $priceOverride = null): array
 {
     $modelId = (string)($body['model'] ?? '');
     $model = gdai_models()[$modelId] ?? null;
@@ -102,12 +102,12 @@ function gdai_start(int $owner, array $body): array
     }
     $project = gdai_project($owner, $body['project'] ?? null);
     $options = gdai_options($model, is_array($body['options'] ?? null) ? $body['options'] : []);
-    $estimate = gdai_price($model, $options);
+    $estimate = $priceOverride ?? gdai_price($model, $options);
     if ($estimate === null && ($body['acceptUnknown'] ?? null) !== true) {
         throw new GdaiError(422, 'Bitte bestätige, dass KIE die Kosten für diesen Auftrag berechnet.');
     }
 
-    $references = gdai_references($owner, $model, is_array($body['reuse'] ?? null) ? $body['reuse'] : [], $_FILES);
+    $references = $validatedReferences ?? gdai_references($owner, $model, is_array($body['reuse'] ?? null) ? $body['reuse'] : [], $_FILES);
     try {
         $credits = gdai_credit();
     } catch (GdaiKieError $error) {

@@ -140,3 +140,36 @@ solche gekennzeichnet. Die ElevenLabs-Stimmen aus den von KIE dokumentierten
 Listen haben Namen und verlinkte MP3-Hörproben; es werden keine neuen
 Stimmen-IDs zu einem Modell hinzugefügt. Die Hörproben werden erst auf Klick
 vom dokumentierten CDN geladen und lösen keinen Generierungsauftrag aus.
+
+### Private ChatGPT-Anbindung (MCP)
+
+`/gdai/mcp.php` stellt eine Kostenschätzung, das Starten eines ausdrücklich
+freigegebenen Seedance-2.0-Mini-Auftrags und dessen Status bereit. Der Clip wird
+im Studio archiviert. Das Status-Tool gibt einen Link zum Studio zurück.
+Es gibt keine öffentliche Datei-URL und keinen GIF-Export aus dem MCP-Tool.
+
+Die Anbindung ist ohne Konfiguration deaktiviert. Für die Aktivierung einen
+privaten OAuth-Client mit Authorization Code und PKCE S256 verwenden. Der
+OAuth-Server muss die MCP-Resource als Audience akzeptieren und ein
+RFC-7662-Introspection-Endpunkt mit HTTPS und HTTP Basic bereitstellen.
+Die Introspection muss `active`, `iss`, `sub`, `aud`, `client_id`, `scope`
+und `exp` liefern. Als Redirect-URI die genaue URL aus der ChatGPT-Plugin-
+Konfiguration eintragen. Das MCP-Plugin muss in ChatGPT verbunden werden.
+
+Konfiguration als private `chat-mcp.json` neben `kie.key` oder über
+`GDAI_CHAT_CONFIG_FILE` außerhalb des Webroots hinterlegen. Die Felder:
+
+- `issuer`, `introspection`: HTTPS-URLs des OAuth-Servers.
+- `client_id`, `client_secret`: OAuth-Client für Plugin und Introspection.
+- `subject`: Exakte OAuth-Kennung des autorisierten Studio-Inhabers.
+- `resource`: Öffentliche HTTPS-URL zu `/gdai/mcp.php`, ohne Query-Parameter.
+- `studio`: Öffentliche HTTPS-URL zum Studio.
+- `file_hosts`: Liste exakter, kleingeschriebener ChatGPT-Dateihosts, die der
+  installierte Client nutzt. Weiterleitungen unterliegen derselben Liste.
+- `max_credits`: Obergrenze für die geschätzten KIE-Credits pro Start.
+
+Der Scope lautet `gdai.video`. Freigabe und Limit beziehen sich auf die
+Schätzung, da KIE den tatsächlichen Preis abrechnet. Der vorhandene KIE-Key
+bleibt serverseitig. KIE-Tarif für 480p ohne Video-Referenz: 3,8 Credits pro
+Sekunde, siehe [Preise](https://kie.ai/seedance-2-0-MINI). Bei Änderungen
+Tarif in `chat-tools.php` aktualisieren.

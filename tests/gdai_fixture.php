@@ -3,12 +3,22 @@ declare(strict_types=1);
 
 require_once __DIR__.'/../gdai/actions.php';
 require_once __DIR__.'/../gdai/usage.php';
+require_once __DIR__.'/../gdai/chat-tools.php';
 
 function verify(bool $condition, string $message): void
 {
     if (!$condition) {
         throw new RuntimeException($message);
     }
+}
+
+$quote = gdai_chat_run('quote_video', ['seconds'=>6], []);
+verify($quote['estimated_credits'] === 22.8, 'The image-reference quote uses the wrong KIE tariff.');
+try {
+    gdai_chat_run('start_video', ['seconds'=>6,'approved_credits'=>14.4], ['max_credits'=>30]);
+    throw new RuntimeException('The chat bridge accepted an insufficient budget.');
+} catch (GdaiError $error) {
+    verify($error->status===422, 'Invalid quote approval status.');
 }
 
 $models = gdai_models();
