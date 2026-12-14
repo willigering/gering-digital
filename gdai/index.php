@@ -40,9 +40,9 @@ session_write_close();
   <meta name="gdai-csrf" content="<?= $token ?>">
   <link rel="icon" href="icon-192-gd.png" type="image/png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="studio.css?v=modelhelp1">
+  <link rel="stylesheet" href="studio.css?v=previews1">
   <script defer src="pwa.js"></script>
-  <?php if ($signedIn): ?><script type="module" src="studio.js?v=modelhelp1"></script><?php endif ?>
+  <?php if ($signedIn): ?><script type="module" src="studio.js?v=previews1"></script><?php endif ?>
   <title>GD AI Studio</title>
 </head>
 <body>
@@ -213,6 +213,31 @@ session_write_close();
   <div id="catalog-results" class="catalog-results"></div>
   <div id="catalog-pages" class="dialog-actions">
     <button id="catalog-prev" type="button">Zurück</button><button id="catalog-next" type="button">Weiter</button>
+  </div>
+</dialog>
+
+<dialog id="voice-picker" aria-labelledby="voice-heading">
+  <header class="panel-heading">
+    <h2 id="voice-heading">Stimmen entdecken</h2>
+    <form method="dialog"><button class="icon" aria-label="Stimmauswahl schließen">×</button></form>
+  </header>
+  <label>Stimme suchen<input id="voice-search" type="search" autofocus placeholder="Name oder Klang"></label>
+  <p id="voice-status" class="muted" role="status"></p>
+  <div id="voice-results" class="voice-results"></div>
+  <audio id="voice-audio" preload="none" hidden></audio>
+</dialog>
+
+<dialog id="media-viewer" aria-labelledby="media-heading">
+  <header class="panel-heading">
+    <h2 id="media-heading">Medienvorschau</h2>
+    <form method="dialog"><button class="icon" aria-label="Vorschau schließen" autofocus>×</button></form>
+  </header>
+  <div id="media-body"></div>
+  <div class="viewer-actions">
+    <button id="media-prev" type="button" aria-label="Vorherige Datei">←</button>
+    <span id="media-position" aria-live="polite"></span>
+    <button id="media-next" type="button" aria-label="Nächste Datei">→</button>
+    <a id="media-download" class="primary">Herunterladen</a>
   </div>
 </dialog>
 

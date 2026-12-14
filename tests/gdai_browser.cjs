@@ -68,6 +68,17 @@ async function main() {
         assert(await page.getByRole('button',{name:'Hörprobe'}).isEnabled());
         await page.locator('.advanced-settings summary').click();
         await page.getByText('Stimmstabilität',{exact:true}).waitFor();
+        for (const id of ['elevenlabs/text-to-speech-v4','elevenlabs/text-to-speech-v4-turbo']) {
+            await page.locator('#model').selectOption(id);
+            assert.equal(await voices.locator('option').count(),20);
+            await page.getByRole('button',{name:'Stimmen entdecken',exact:true}).click();
+            const picker = page.locator('#voice-picker');
+            assert.equal(await picker.locator('.voice-row').count(),20);
+            await picker.getByLabel('Stimme suchen').fill('beruhigend');
+            assert.equal(await picker.locator('.voice-row').count(),1);
+            await picker.getByRole('button',{name:'Auswählen',exact:true}).click();
+            assert.equal(await voices.inputValue(),'nPczCjzI2devNBz1zQrb');
+        }
         await page.getByRole('button',{name:'Video',exact:true}).first().click();
         await page.getByRole('button',{name:'Verbrauch',exact:true}).click();
         await page.getByRole('img',{name:'Gemeldete und geschätzte Credits pro Tag'}).waitFor();
@@ -87,9 +98,9 @@ async function main() {
         assert.equal(await page.getByRole('button',{name:'Generieren',exact:true}).isEnabled(),false,'generation disabled without key');
         await page.getByRole('button',{name:'Projekte',exact:true}).click();
         await page.getByRole('button',{name:'Ohne Projekt',exact:true}).click();
-        await page.getByRole('button',{name:'Nebel.png'}).dragTo(page.getByRole('button',{name:'Nachtaufnahmen',exact:true}));
+        await page.locator('.file-open').filter({hasText:'Nebel.png'}).dragTo(page.getByRole('button',{name:'Nachtaufnahmen',exact:true}));
         await page.getByText('Datei nach „Nachtaufnahmen“ verschoben.').waitFor();
-        assert.equal(await page.getByRole('button',{name:'Nebel.png'}).count(),0);
+        assert.equal(await page.locator('.file-open').filter({hasText:'Nebel.png'}).count(),0);
         await page.getByLabel('Stadt.png auswählen').check();
         await page.getByLabel('Ruhe.png auswählen').check();
         await page.getByRole('button',{name:'Verschieben nach …',exact:true}).click();
@@ -103,6 +114,15 @@ async function main() {
         assert.equal(media.status(),206);
         assert.equal((await media.body()).length,8);
         await page.getByRole('button',{name:'Spielgrafiken',exact:true}).click();
+        await page.getByRole('button',{name:'Stadt.png groß ansehen',exact:true}).click();
+        const viewer = page.locator('#media-viewer');
+        await viewer.locator('img[alt="Stadt.png"]').waitFor();
+        const nextFile = viewer.getByRole('button',{name:'Nächste Datei'});
+        const direction = await nextFile.isEnabled() ? 'ArrowRight' : 'ArrowLeft';
+        await page.keyboard.press(direction);
+        await viewer.locator('img[alt="Ruhe.png"]').waitFor();
+        await page.keyboard.press('Escape');
+        await viewer.waitFor({state:'hidden'});
         await page.getByRole('button',{name:'Alle auswählen',exact:true}).click();
         assert.equal(await page.locator('#selection-count').textContent(),'2 ausgewählt');
         assert.equal(await page.locator('.file-card.marked').count(),2);
