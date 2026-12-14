@@ -34,8 +34,7 @@ function gdai_chat_config(): array
         || !preg_match('/^[a-zA-Z0-9_-]{8,80}$/D', (string)($config['client_id'] ?? ''))
         || !preg_match('/^[a-f0-9]{64}$/D', (string)($config['client_secret_hash'] ?? ''))
         || !gdai_chat_valid_redirect($config['redirect_uri'] ?? null)
-        || !is_array($config['file_hosts'] ?? null)
-        || !is_numeric($config['max_credits'] ?? null)) {
+        || !is_array($config['file_hosts'] ?? null)) {
         gdai_json(['error'=>'Die Chat-Anbindung ist noch nicht eingerichtet.'], 503);
     }
     return array_merge($config,gdai_chat_public_urls());

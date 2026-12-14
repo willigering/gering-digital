@@ -16,7 +16,7 @@ function verify(bool $condition, string $message): void
 $quote = gdai_chat_run('quote_video', ['seconds'=>6], []);
 verify($quote['estimated_credits'] === 22.8, 'The image-reference quote uses the wrong KIE tariff.');
 try {
-    gdai_chat_run('start_video', ['seconds'=>6,'approved_credits'=>14.4], ['max_credits'=>30]);
+    gdai_chat_run('start_video', ['seconds'=>6,'approved_credits'=>14.4], []);
     throw new RuntimeException('The chat bridge accepted an insufficient budget.');
 } catch (GdaiError $error) {
     verify($error->status===422, 'Invalid quote approval status.');

@@ -180,13 +180,12 @@ Konfiguration als private `chat-mcp.json` neben `kie.key` oder über
 - `redirect_uri`: Exakte OAuth-Weiterleitungs-URL aus der ChatGPT-Konfiguration.
 - `file_hosts`: Liste exakter, kleingeschriebener ChatGPT-Dateihosts, die der
   installierte Client nutzt. Weiterleitungen unterliegen derselben Liste.
-- `max_credits`: Obergrenze für die geschätzten KIE-Credits pro Start.
 
 Als MCP-URL `https://geringdigital.de/gdai/mcp.php` und OAuth mit
 statischer Client-ID und Client-Secret einrichten. Die OAuth-Metadaten
 liegen unter `/.well-known/oauth-authorization-server/gdai`.
 
-Der Scope lautet `gdai.video`. Freigabe und Limit beziehen sich auf die
+Der Scope lautet `gdai.video`. Die Auftragsfreigabe bezieht sich auf die
 Schätzung, da KIE den tatsächlichen Preis abrechnet. Der vorhandene KIE-Key
 bleibt serverseitig. KIE-Tarif für 480p ohne Video-Referenz: 3,8 Credits pro
 Sekunde, siehe [Preise](https://kie.ai/seedance-2-0-MINI). Bei Änderungen
