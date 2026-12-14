@@ -148,25 +148,31 @@ freigegebenen Seedance-2.0-Mini-Auftrags und dessen Status bereit. Der Clip wird
 im Studio archiviert. Das Status-Tool gibt einen Link zum Studio zurück.
 Es gibt keine öffentliche Datei-URL und keinen GIF-Export aus dem MCP-Tool.
 
-Die Anbindung ist ohne Konfiguration deaktiviert. Für die Aktivierung einen
-privaten OAuth-Client mit Authorization Code und PKCE S256 verwenden. Der
-OAuth-Server muss die MCP-Resource als Audience akzeptieren und ein
-RFC-7662-Introspection-Endpunkt mit HTTPS und HTTP Basic bereitstellen.
-Die Introspection muss `active`, `iss`, `sub`, `aud`, `client_id`, `scope`
-und `exp` liefern. Als Redirect-URI die genaue URL aus der ChatGPT-Plugin-
-Konfiguration eintragen. Das MCP-Plugin muss in ChatGPT verbunden werden.
+Die Anbindung ist ohne private Konfiguration deaktiviert. Das Studio
+ist selbst der OAuth-Server. Es verwendet die vorhandene Anmeldung,
+eine eigene Verbindungsfreigabe und Authorization Code mit PKCE S256.
+Zugriffstokens gelten zwölf Stunden. Das Ändern des Studio-Passworts
+oder des Client-Secrets macht sämtliche bisherigen Tokens ungültig.
+
+Eine zufällige Client-ID und ein mindestens 32 Byte langes zufälliges
+Client-Secret außerhalb der Website erzeugen. Das Secret wird in
+ChatGPT bei der OAuth-Verbindung hinterlegt. In der privaten
+Datei liegt nur sein SHA-256-Hash. Die exakte ChatGPT-Weiterleitungs-URL
+aus der Plugin-Konfiguration übernehmen.
 
 Konfiguration als private `chat-mcp.json` neben `kie.key` oder über
 `GDAI_CHAT_CONFIG_FILE` außerhalb des Webroots hinterlegen. Die Felder:
 
-- `issuer`, `introspection`: HTTPS-URLs des OAuth-Servers.
-- `client_id`, `client_secret`: OAuth-Client für Plugin und Introspection.
-- `subject`: Exakte OAuth-Kennung des autorisierten Studio-Inhabers.
-- `resource`: Öffentliche HTTPS-URL zu `/gdai/mcp.php`, ohne Query-Parameter.
-- `studio`: Öffentliche HTTPS-URL zum Studio.
+- `client_id`: Zufällige Client-ID mit 8 bis 80 Zeichen.
+- `client_secret_hash`: Klein geschriebener hexadezimaler SHA-256-Hash.
+- `redirect_uri`: Exakte OAuth-Weiterleitungs-URL aus der ChatGPT-Konfiguration.
 - `file_hosts`: Liste exakter, kleingeschriebener ChatGPT-Dateihosts, die der
   installierte Client nutzt. Weiterleitungen unterliegen derselben Liste.
 - `max_credits`: Obergrenze für die geschätzten KIE-Credits pro Start.
+
+Als MCP-URL `https://geringdigital.de/gdai/mcp.php` und OAuth mit
+statischer Client-ID und Client-Secret einrichten. Die OAuth-Metadaten
+liegen unter `/.well-known/oauth-authorization-server/gdai`.
 
 Der Scope lautet `gdai.video`. Freigabe und Limit beziehen sich auf die
 Schätzung, da KIE den tatsächlichen Preis abrechnet. Der vorhandene KIE-Key

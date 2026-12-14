@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../gdai/actions.php';
 require_once __DIR__.'/../gdai/usage.php';
 require_once __DIR__.'/../gdai/chat-tools.php';
+require_once __DIR__.'/../gdai/chat-auth.php';
 
 function verify(bool $condition, string $message): void
 {
@@ -20,6 +21,24 @@ try {
 } catch (GdaiError $error) {
     verify($error->status===422, 'Invalid quote approval status.');
 }
+
+$oauthConfig = [
+    'client_id'=>'fixture-chat','client_secret_hash'=>hash('sha256','fixture-client-secret'),
+    'resource'=>'https://example.com/gdai/mcp.php',
+];
+$verifier = str_repeat('r', 64);
+$challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+$code = gdai_chat_grant($oauthConfig, $challenge, 120);
+verify(gdai_chat_exchange($oauthConfig,$code,str_repeat('x',64)) === null, 'OAuth accepted an incorrect PKCE verifier.');
+$access = gdai_chat_exchange($oauthConfig,$code,$verifier);
+verify(is_string($access) && gdai_chat_exchange($oauthConfig,$code,$verifier) === null, 'OAuth code was not single use.');
+$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer '.$access;
+verify(gdai_chat_auth($oauthConfig), 'OAuth access token was not accepted.');
+verify(!gdai_chat_auth(array_replace($oauthConfig,['client_secret_hash'=>hash('sha256','rotated')])),
+    'OAuth accepted a token after client credential rotation.');
+verify(!gdai_chat_auth(array_replace($oauthConfig,['resource'=>'https://example.org/gdai/mcp.php'])),
+    'OAuth accepted a token for a different MCP resource.');
+unset($_SERVER['HTTP_AUTHORIZATION']);
 
 $models = gdai_models();
 foreach (['elevenlabs/text-to-speech-v4','elevenlabs/text-to-speech-v4-turbo'] as $modelId) {

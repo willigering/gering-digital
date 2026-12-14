@@ -15,39 +15,6 @@ function gdai_chat_estimate(int $seconds): float
     return round($seconds * 3.8, 1);
 }
 
-function gdai_chat_auth(array $config): bool
-{
-    $header = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
-    if (!is_string($header) || !preg_match('/^Bearer ([A-Za-z0-9._~+\/=-]{16,8192})$/D', $header, $matches)) {
-        return false;
-    }
-    $request = curl_init($config['introspection']);
-    curl_setopt_array($request, [
-        CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>http_build_query(['token'=>$matches[1]]),
-        CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],
-        CURLOPT_HTTPAUTH=>CURLAUTH_BASIC, CURLOPT_USERPWD=>$config['client_id'].':'.$config['client_secret'],
-        CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS, CURLOPT_FOLLOWLOCATION=>false,
-        CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>8, CURLOPT_CONNECTTIMEOUT=>4,
-    ]);
-    try {
-        $raw = curl_exec($request);
-        $status = curl_getinfo($request, CURLINFO_RESPONSE_CODE);
-    } finally {
-        curl_close($request);
-    }
-    if ($status !== 200 || !is_string($raw)) {
-        return false;
-    }
-    $token = json_decode($raw, true);
-    return ($token['active'] ?? null) === true
-        && ($token['iss'] ?? null) === $config['issuer']
-        && ($token['sub'] ?? null) === $config['subject']
-        && ($token['client_id'] ?? null) === $config['client_id']
-        && is_int($token['exp'] ?? null) && $token['exp'] > time()
-        && in_array($config['resource'], (array)($token['aud'] ?? []), true)
-        && in_array(GDAI_CHAT_SCOPE, explode(' ', (string)($token['scope'] ?? '')), true);
-}
-
 function gdai_chat_tools(): array
 {
     $schema = static fn(array $properties, array $required): array =>

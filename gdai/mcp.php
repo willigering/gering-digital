@@ -2,23 +2,10 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/chat-tools.php';
+require_once __DIR__.'/chat-auth.php';
 
 gdai_headers();
-$config = json_decode(gdai_secret('GDAI_CHAT_CONFIG', 'GDAI_CHAT_CONFIG_FILE', 'chat-mcp.json'), true);
-foreach (['issuer','introspection','client_id','client_secret','subject','resource','studio'] as $setting) {
-    if (!is_array($config) || !is_string($config[$setting] ?? null) || $config[$setting] === '') {
-        gdai_json(['error'=>'Die Chat-Anbindung ist noch nicht eingerichtet.'], 503);
-    }
-}
-foreach (['issuer','introspection','resource','studio'] as $setting) {
-    if (!str_starts_with($config[$setting], 'https://') || !filter_var($config[$setting], FILTER_VALIDATE_URL)) {
-        gdai_json(['error'=>'Die Chat-Anbindung ist noch nicht eingerichtet.'], 503);
-    }
-}
-if (!is_array($config['file_hosts'] ?? null) || !is_numeric($config['max_credits'] ?? null)) {
-    gdai_json(['error'=>'Die Chat-Anbindung ist noch nicht eingerichtet.'], 503);
-}
-
+$config = gdai_chat_config();
 $method = $_SERVER['REQUEST_METHOD'];
 if ($method === 'GET' && ($_GET['metadata'] ?? null) === 'resource') {
     gdai_json(['resource'=>$config['resource'],'authorization_servers'=>[$config['issuer']],
