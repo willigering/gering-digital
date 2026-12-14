@@ -1,3 +1,4 @@
+import { modelExamples, providerIcon } from './model-previews/examples.js';
 import { paintUsage } from './usage.js';
 import { fieldPresentation, choiceLabel, voiceInfo } from './model-help.js?v=1';
 
@@ -133,6 +134,50 @@ function chooseModel(id) {
     renderStage(true);
 }
 
+function catalogProvider(family) {
+    const name = family || 'KIE AI';
+    const initials = name.split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase();
+    const fallback = node('span',{'aria-hidden':'true'},initials);
+    const icon = providerIcon(name);
+    const mark = node('span',{className:'catalog-provider-icon','aria-hidden':'true'},fallback);
+    if (icon) {
+        const image = node('img',{src:icon,alt:'',width:16,height:16});
+        image.onerror = () => mark.replaceChildren(fallback);
+        mark.replaceChildren(image);
+    }
+    return node('span',{className:'catalog-provider'},mark,name);
+}
+
+function catalogSample(entry, sample) {
+    const poster = 'model-previews/'+sample.poster+'.webp';
+    const frame = node('div',{className:'catalog-media'});
+    const image = node('img',{src:poster,loading:'lazy',alt:sample.cover?'Modellmotiv':'Modellbeispiel'});
+    const source = node('a',{href:sample.source,target:'_blank',rel:'noopener'},
+        (sample.cover?'Modellseite':'Beispiel von '+sample.credit)+' ↗');
+    if (!sample.video) {
+        frame.append(node('a',{className:'catalog-image',href:poster,target:'_blank',rel:'noopener',
+            'aria-label':entry.name+' – Bild groß ansehen'},image));
+    } else {
+        const play = node('button',{className:'catalog-play',type:'button',
+            'aria-label':entry.name+' – Beispielvideo abspielen'},image,node('span',{},'▶ Beispiel ansehen'));
+        play.onclick = () => {
+            const video = node('video',{src:sample.video,poster,controls:true,playsInline:true,muted:true,
+                'aria-label':entry.name+' – Beispielvideo'});
+            const fallback = () => {
+                if (!video.isConnected) return;
+                frame.replaceChildren(play,node('span',{className:'catalog-media-error',role:'status'},'Video gerade nicht verfügbar.'));
+                play.focus();
+            };
+            video.onerror = fallback;
+            frame.replaceChildren(video);
+            video.focus();
+            void video.play().catch(fallback);
+        };
+        frame.append(play);
+    }
+    return [frame,source];
+}
+
 let catalogPage = 0;
 const pageSize = 18;
 
@@ -153,20 +198,41 @@ function showCatalogResults() {
     byId('catalog-next').disabled = catalogPage+1 >= pages;
     byId('catalog-pages').hidden = pages <= 1;
     const dialog = byId('model-catalog');
-    const rows = matching.slice(catalogPage*pageSize,(catalogPage+1)*pageSize).map(entry => {
-        const model = state.models[entry.id];
-        const examples = state.files.filter(file => file.model === entry.id && visualFile(file));
-        const description = node('span',{className:'catalog-description'},node('strong',{},entry.name),
-            node('small',{},[labels[entry.category],entry.family].filter(Boolean).join(' · ')));
-        const link = node('a',{href:entry.url,target:'_blank',rel:'noopener'}, 'API-Doku ↗');
-        if (!model) return node('div',{className:'catalog-row'},description,node('span',{className:'muted'},'Nur API-Doku'),link);
-        const use = node('button',{type:'button'},'Auswählen');
-        use.onclick = () => { dialog.close(); chooseModel(entry.id); };
-        const preview = examples.length ? node('button',{type:'button'},'Eigene Beispiele') : null;
-        if (preview) preview.onclick = () => openMediaViewer(examples,examples[0]);
-        return node('div',{className:'catalog-row'},description,
-            node('div',{className:'catalog-actions'},...(preview ? [preview] : []),use),link);
-    });
+    const rows = matching
+        .sort((first,second) => Number(Object.hasOwn(modelExamples,second.id))-Number(Object.hasOwn(modelExamples,first.id)))
+        .slice(catalogPage*pageSize,(catalogPage+1)*pageSize).map(entry => {
+            const model = state.models[entry.id];
+            const examples = state.files.filter(file => file.model === entry.id && visualFile(file));
+            const sample = Object.hasOwn(modelExamples,entry.id) ? modelExamples[entry.id] : null;
+            const description = node('div',{className:'catalog-description'},catalogProvider(entry.family),
+                node('strong',{},entry.name),node('small',{},[labels[entry.category],model?.task].filter(Boolean).join(' · ')));
+            const links = node('div',{className:'catalog-links'},
+                node('a',{href:entry.url,target:'_blank',rel:'noopener'}, 'API-Doku ↗'));
+            const card = node('article',{className:'catalog-card'},description);
+            if (sample) {
+                const [frame,source] = catalogSample(entry,sample);
+                card.append(frame);
+                links.prepend(source);
+            }
+            const actions = node('div',{className:'catalog-actions'});
+            if (model) {
+                const use = node('button',{type:'button',className:'primary'},'Auswählen');
+                use.onclick = () => { dialog.close(); chooseModel(entry.id); };
+                actions.append(use);
+            } else {
+                actions.append(node('span',{className:'muted'},'Nur API-Doku'));
+            }
+            if (examples.length) {
+                const preview = node('button',{type:'button'},'Eigene Beispiele');
+                preview.onclick = () => {
+                    card.querySelector('video')?.pause();
+                    openMediaViewer(examples,examples[0]);
+                };
+                actions.append(preview);
+            }
+            card.append(actions,links);
+            return card;
+        });
     byId('catalog-results').replaceChildren(...(rows.length ? rows : [node('p',{className:'muted'},'Keine passenden Modelle.')]));
     byId('catalog-results').scrollTop = 0;
 }
@@ -951,6 +1017,14 @@ byId('model-catalog-open').onclick = () => {
     byId('model-catalog').showModal();
     byId('catalog-search').focus();
 };
+byId('model-catalog').onclose = () => {
+    byId('catalog-results').replaceChildren();
+};
+byId('catalog-results').addEventListener('play',event => {
+    for (const video of byId('catalog-results').querySelectorAll('video')) {
+        if (video !== event.target) video.pause();
+    }
+},true);
 byId('catalog-search').oninput = byId('catalog-category').onchange = () => {
     catalogPage = 0;
     showCatalogResults();

@@ -53,6 +53,14 @@ async function main() {
         await page.getByRole('heading',{name:'Text / Bild zu Video'}).waitFor();
         await page.locator('.brand img[src="gd-logo.webp"]').waitFor();
         await page.getByRole('button',{name:'Im KIE-Modellkatalog suchen'}).click();
+        const catalog = page.locator('#model-catalog');
+        await catalog.getByLabel('Modell suchen').fill('kling 3.0');
+        const clip = catalog.getByRole('button',{name:'Kling 3.0 – Beispielvideo abspielen',exact:true});
+        await clip.waitFor();
+        assert.equal(await clip.locator('img').getAttribute('src'),'model-previews/kling.webp');
+        await page.route('**/model-previews/kling.mp4',route => route.abort());
+        await clip.click();
+        await catalog.getByText('Video gerade nicht verfügbar.').waitFor();
         await page.getByLabel('Modell suchen').fill('Seedance 2.5 Flash');
         await page.getByRole('button',{name:'Auswählen',exact:true}).click();
         assert.equal(await page.locator('#model').inputValue(),'bytedance/seedance-2-5-flash');
