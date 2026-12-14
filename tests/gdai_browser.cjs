@@ -66,7 +66,7 @@ async function main() {
         await voices.selectOption('nPczCjzI2devNBz1zQrb');
         assert.match(await voices.locator('option:checked').textContent(),/^Brian/);
         assert(await page.getByRole('button',{name:'Hörprobe'}).isEnabled());
-        await page.locator('.advanced-settings summary').click();
+        await page.locator('.advanced-settings > summary').click();
         await page.getByText('Stimmstabilität',{exact:true}).waitFor();
         for (const id of ['elevenlabs/text-to-speech-v4','elevenlabs/text-to-speech-v4-turbo']) {
             await page.locator('#model').selectOption(id);
