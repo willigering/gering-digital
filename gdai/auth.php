@@ -51,7 +51,7 @@ function gdai_csrf(mixed $token): void
     }
 }
 
-function gdai_login(string $password): void
+function gdai_verify_password(string $password): string
 {
     $hash = gdai_password_hash();
     if ($hash === '') {
@@ -71,8 +71,14 @@ function gdai_login(string $password): void
         throw new GdaiError(401, 'Das Passwort stimmt nicht.');
     }
     gdai_query('DELETE FROM login_attempts WHERE ip=?', [$ip]);
+    return $hash;
+}
+
+function gdai_login(string $password): void
+{
+    $hash = gdai_verify_password($password);
     session_regenerate_id(true);
     $_SESSION['token'] = bin2hex(random_bytes(32));
     $_SESSION['studio_login'] = hash('sha256', $hash);
-    $_SESSION['studio_until'] = $now + 43200;
+    $_SESSION['studio_until'] = time() + 43200;
 }
