@@ -64,6 +64,26 @@ async function main() {
         await page.getByRole('button',{name:'Studio öffnen'}).click();
         await page.getByRole('heading',{name:'Text / Bild zu Video'}).waitFor();
         await page.locator('.brand img[src="gd-logo.webp"]').waitFor();
+        const unauthenticatedSetup = await fetch(url+'chat-setup.php',{redirect:'manual'});
+        assert.equal(unauthenticatedSetup.status,303,'chat setup requires studio login');
+        const setup = await context.newPage();
+        const redirect = 'https://chatgpt.com/connector/oauth/studio-fixture';
+        await setup.goto(url+'chat-setup.php?redirect_uri='+encodeURIComponent(redirect));
+        assert.equal(await setup.getByLabel('ChatGPT-Weiterleitungs-URL').inputValue(),redirect);
+        await setup.getByLabel('Studio-Passwort').fill(testPassword);
+        await setup.getByRole('button',{name:'OAuth-Zugangsdaten erstellen'}).click();
+        const clientId = await setup.getByLabel('Client-ID').inputValue();
+        const secret = await setup.getByLabel('Client-Secret').inputValue();
+        assert.match(clientId,/^gdai-[a-f0-9]{24}$/);
+        assert.match(secret,/^[a-f0-9]{64}$/);
+        const token = await fetch(url+'chat-oauth.php?endpoint=token',{method:'POST',
+            body:new URLSearchParams({client_id:clientId,client_secret:secret,grant_type:'authorization_code',
+                redirect_uri:redirect,code:'invalid',code_verifier:'invalid'})});
+        assert.equal(token.status,400);
+        assert.equal((await token.json()).error,'invalid_grant','trusted client still requires a valid code');
+        await setup.goto(url+'chat-setup.php');
+        assert.equal(await setup.getByLabel('Client-Secret').count(),0,'client secret is only shown at creation');
+        await setup.close();
         await page.getByRole('button',{name:'Im KIE-Modellkatalog suchen'}).click();
         const catalog = page.locator('#model-catalog');
         await catalog.getByLabel('Modell suchen').fill('kling 3.0');

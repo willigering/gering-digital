@@ -154,6 +154,18 @@ eine eigene Verbindungsfreigabe und Authorization Code mit PKCE S256.
 Zugriffstokens gelten zwölf Stunden. Das Ändern des Studio-Passworts
 oder des Client-Secrets macht sämtliche bisherigen Tokens ungültig.
 
+Unter **Studio-Menü → ChatGPT verbinden** kann der Studio-Inhaber die
+exakte Weiterleitungs-URL eintragen, sein Studio-Passwort bestätigen und
+die Zugangsdaten erzeugen. Das Client-Secret erscheint einmalig. Zugangsdaten
+direkt in die OAuth-Einstellungen von ChatGPT eintragen. Das Studio
+speichert nur den Hash. Eine neue Einrichtung ersetzt den bisherigen
+Studio-Client samt bestehenden Freigaben. Der Studio-Client erlaubt die
+Dateiübernahme von `files.oaiusercontent.com`.
+
+Für Hosting-Konfigurationen mit weiteren Dateihosts steht alternativ die
+unten beschriebene private Konfigurationsdatei zur Verfügung. Sie hat
+Vorrang vor der Einrichtung im Studio.
+
 Eine zufällige Client-ID und ein mindestens 32 Byte langes zufälliges
 Client-Secret außerhalb der Website erzeugen. Das Secret wird in
 ChatGPT bei der OAuth-Verbindung hinterlegt. In der privaten
