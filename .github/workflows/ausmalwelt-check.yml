@@ -1,0 +1,71 @@
+name: Ausmalwelt browser checks
+on:
+  pull_request:
+    paths: ['ausmalwelt/**', '.github/workflows/ausmalwelt-check.yml']
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Gallery and responsive browser checks
+        run: |
+          python3 -m http.server 8765 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          (async()=>{
+            const catalog=JSON.parse(fs.readFileSync('ausmalwelt/motives.json'));
+            assert.equal(catalog.length,169);
+            for(const m of catalog) for(const [dir,ext] of [['motive','png'],['thumb','webp']])
+              assert(fs.existsSync('ausmalwelt/'+dir+'/'+m.id+'.'+ext));
+            const b=await chromium.launch();
+            const p=await b.newPage();
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.goto('http://localhost:8765/ausmalwelt/');
+            await p.waitForFunction(()=>document.querySelectorAll('.card').length===169);
+            await p.waitForFunction(()=>document.querySelector('.hero').classList.contains('has-scene'));
+            for(const width of [1440,1024,768,390,320]){
+              await p.setViewportSize({width,height:1000});
+              assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+width);
+              await p.screenshot({path:'ausmalwelt-'+width+'.png'});
+            }
+            await p.locator('#query').fill('Katze');
+            assert(await p.locator('.card').count()>0);
+            assert(await p.locator('.card').count()<169);
+            await p.locator('#query').fill('');
+            await p.locator('.heart').first().click();
+            await p.locator('#favorites').click();
+            assert.equal(await p.locator('.card').count(),1);
+            await p.reload();
+            await p.waitForSelector('.card');
+            await p.locator('#favorites').click();
+            assert.equal(await p.locator('.card').count(),1);
+            await p.locator('.open').first().click();
+            await p.waitForFunction(()=>!document.querySelector('#print').disabled);
+            assert(await p.locator('#download').getAttribute('href'));
+            await p.locator('#basket-add').click();
+            await p.locator('#detail .close').click();
+            await p.locator('#basket-open').click();
+            assert.equal(await p.locator('#basket-list li').count(),1);
+            await p.evaluate(()=>{window.print=()=>window.printCalled=true});
+            await p.locator('#basket-print').click();
+            await p.waitForFunction(()=>window.printCalled);
+            assert.equal(await p.locator('.print-sheet').count(),1);
+            await p.locator('#basket-list button').click();
+            assert(await p.locator('#basket-print').isDisabled());
+            assert.deepEqual(errors,[]);
+            await b.close();
+            console.log('169 originals and thumbnails, responsive layouts, search, persistent favorites, preview, download and basket printing passed');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ausmalwelt-browser-previews
+          path: ausmalwelt-*.png
