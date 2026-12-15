@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Besser spät als nie! · IT V Probe-EK 02/03</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#17242d;--panel2:#13202a;--line:#354956;--ink:#e7edf0;--muted:#a9bcc5;--accent:#70d1bd;--sand:#e6d28a;--warn:#eeaa90;--code:#0b141c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 85% 0,#223e47 0,transparent 45%),var(--bg);color:var(--ink);font:16.5px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px 80px}
+.hero{border:1px solid var(--line);background:linear-gradient(135deg,#1a2c36,#14212a);padding:clamp(22px,4vw,44px);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border:1px solid #70d1bd33;border-radius:50%}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:var(--sand);font-size:13px;font-weight:700;margin:0}
+h1{font-size:clamp(34px,5.5vw,60px);line-height:1.08;margin:10px 0 14px;letter-spacing:-.01em}
+.lead{font-size:clamp(17px,2vw,20px);color:#d6e2e7;max-width:760px;margin:0 0 14px}
+.meta{color:var(--muted);font-size:14.5px;margin:0}
+.notice{margin:18px 0 0;padding:12px 16px;border-left:3px solid var(--sand);background:#1b2a33;color:#dbe5ea;font-size:15px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 8px;padding:0;list-style:none}
+.toc a{display:inline-block;padding:7px 12px;border:1px solid var(--line);background:var(--panel2);text-decoration:none;color:var(--ink);font-size:14.5px}
+.toc a:hover{border-color:var(--accent)}
+section.card{margin-top:26px;border:1px solid var(--line);background:var(--panel);padding:clamp(18px,3vw,34px)}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.25;margin:0 0 14px;padding-left:14px;border-left:5px solid var(--accent)}
+h3{font-size:19px;margin:26px 0 8px;color:#f1f6f8}
+h4{font-size:16.5px;margin:18px 0 6px;color:var(--sand)}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:24px}
+li{margin:4px 0}
+code{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.93em;color:var(--sand);background:#0e1a22;padding:1px 5px;border-radius:3px}
+pre{background:var(--code);border:1px solid var(--line);padding:14px 16px;overflow:auto;font:15px/1.6 ui-monospace,Consolas,"Courier New",monospace;margin:8px 0 14px;white-space:pre}
+pre code{background:none;padding:0;color:#dcebf5}
+.tablewrap{overflow-x:auto;margin:10px 0 16px}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+th,td{text-align:left;border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+th{background:#233a46;font-weight:650}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.total td{font-weight:700;background:#1b2c36}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.box{border:1px solid var(--line);background:var(--panel2);padding:14px 16px}
+.box h4{margin-top:0}
+.tip{border-left:3px solid var(--accent);background:#152730;padding:12px 16px;margin:12px 0 16px}
+.trap{border-left:3px solid var(--warn);background:#221f22;padding:12px 16px;margin:12px 0 16px}
+.answer{border-left:3px solid var(--sand);background:#1a2934;padding:12px 16px;margin:8px 0 16px}
+.answer strong.lbl,.tip strong.lbl,.trap strong.lbl{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.answer strong.lbl{color:var(--sand)}.tip strong.lbl{color:var(--accent)}.trap strong.lbl{color:var(--warn)}
+details{border:1px solid var(--line);background:var(--panel2);margin:8px 0 14px}
+summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--accent)}
+details>div{padding:0 14px 12px}
+.kicker{font-style:italic;color:var(--muted)}
+footer{margin-top:30px;color:var(--muted);font-size:14px;text-align:center}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}.wrap{padding:16px 10px 60px}body{font-size:16px}table{font-size:14px}}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff!important;color:#111;font-size:11pt}
+ .wrap{max-width:none;padding:0}
+ .hero,section.card,.box,details,.answer,.tip,.trap,.notice{background:#fff!important;border-color:#bbb;color:#111}
+ .hero:after,.toc{display:none}
+ h1,h2,h3,h4,.lead,.meta,footer,.kicker{color:#111!important}
+ .eyebrow,.answer strong.lbl,.tip strong.lbl,.trap strong.lbl{color:#444!important}
+ code{color:#111;background:#f2f2f2}
+ pre{background:#f6f6f6!important;border-color:#bbb}pre code{color:#111}
+ th{background:#e8e8e8!important;color:#111}
+ tr.total td{background:#eee!important}
+ td,th{border-color:#bbb}
+ a{color:#111;text-decoration:none}
+ details>div{display:block!important}
+ details{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ pre,table,.answer{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<p class="eyebrow">IT V · HomeWork · Lernhilfe</p>
+<h1>Besser spät als nie!</h1>
+<p class="lead">Zwei Probe-Klausuren, 56 Teilaufgaben, 200 Punkte – und die Erkenntnis, dass der Index bei 0 anfängt, obwohl man doch bei 1 zählen gelernt hat. Hier steht, was abgefragt wird, wie du antworten solltest und wo die Punkte liegen.</p>
+<p class="meta">Grundlage: Probe-EK 02 (C# · Methoden, Arrays und Textverarbeitung) und Probe-EK 03 (C# · Methoden, Arrays und Klassen), jeweils 4 Aufgaben, 90 Minuten, 100 Punkte.</p>
+<p class="notice"><strong>Ehrlichkeits-Hinweis:</strong> Alles hier stützt sich nur auf diese beiden Probe-EKs. Sie sind selbst erstellte Übungen und keine offizielle IHK-Prüfung. Was in der echten Klausur drankommt, lässt sich daraus nicht sicher sagen. Ein drittes PDF (Probe-EK 04, „Geräteverleih“) war beschädigt; davon ist nur das Deckblatt lesbar.</p>
+</header>
+
+<nav aria-label="Inhalt"><ul class="toc">
+<li><a href="#abgefragt">1 · Was wird abgefragt?</a></li>
+<li><a href="#punkte">2 · Was bringt die meisten Punkte?</a></li>
+<li><a href="#strategie">3 · Strategie &amp; Zeitplan</a></li>
+<li><a href="#schwerpunkte">4 · Was verstärkt lernen?</a></li>
+<li><a href="#sprache">5 · Formulierungen</a></li>
+<li><a href="#erkennen">6 · Erkennen &amp; benennen</a></li>
+<li><a href="#schreiben">7 · Code schreiben</a></li>
+<li><a href="#fallen">8 · Typische Fallen</a></li>
+<li><a href="#diagramme">9 · Aktivitätsdiagramme</a></li>
+<li><a href="#beispiele">10 · Beispielantworten</a></li>
+<li><a href="#uebungen">11 · Mini-Übungen</a></li>
+<li><a href="#checkliste">12 · Checkliste</a></li>
+</ul></nav>
+
+<section class="card" id="abgefragt">
+<h2>1 · Was wird abgefragt?</h2>
+<p>Beide Probe-EKs haben denselben Aufbau: vier Aufgaben mit je 24 bis 26 Punkten. Die Aufgaben 1 bis 3 sind in beiden fast identisch, nur Aufgabe 4 unterscheidet sich.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Aufgabe</th><th>Thema</th><th class="num">EK 02</th><th class="num">EK 03</th><th>Richtzeit</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Methoden und Aufrufe</td><td class="num">24 P</td><td class="num">25 P</td><td>20 min</td></tr>
+<tr><td>2</td><td>Rückgabewerte</td><td class="num">25 P</td><td class="num">26 P</td><td>22 min</td></tr>
+<tr><td>3</td><td>Arrays und Schleifen</td><td class="num">25 P</td><td class="num">25 P</td><td>21 min</td></tr>
+<tr><td>4</td><td>EK 02: Text mit <code>Split</code> zerlegen<br>EK 03: Klassen und Objekte</td><td class="num">26 P</td><td class="num">24 P</td><td>19 min</td></tr>
+<tr class="total"><td colspan="2">Gesamt (davon 8 min zum Einlesen und Kontrollieren)</td><td class="num">100 P</td><td class="num">100 P</td><td>90 min</td></tr>
+</tbody></table></div>
+
+<h3>Alle Teilaufgaben im Überblick</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Nr.</th><th>Operator</th><th>Was verlangt wird</th><th class="num">EK 02</th><th class="num">EK 03</th></tr></thead>
+<tbody>
+<tr><td>1a</td><td>Nennen</td><td>Methodenname, Parametername, Datentyp des Parameters aus <code>static void Drucken(int anzahl)</code></td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td>1b</td><td>Angeben + Erklären</td><td>Konsolenausgabe; wie der Wert vom Argument <code>fach</code> zum Parameter <code>nummer</code> gelangt</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>1c</td><td>Beschreiben</td><td>Was beim Aufruf einer Methode ohne Rückgabewert passiert und wo es danach weitergeht</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>1d</td><td>Schreiben</td><td>Aufrufzeile <code>Bestellen("Tisch", 3);</code></td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>1e</td><td>Eintragen / Schreiben</td><td>EK 02: Parameterwerte für zwei Aufrufe in eine Tabelle · EK 03: Methodenkopf <code>Markieren</code> schreiben</td><td class="num">2</td><td class="num">3</td></tr>
+<tr><td>1f</td><td>Angeben (Diagramm)</td><td>Vier Konsolenzeilen in der Reihenfolge der Aufrufe</td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td>1g</td><td>Angeben + Erklären + Schreiben</td><td>Vertauschte Argumente: welcher Parameter welchen Wert bekommt, warum falsch, richtiger Aufruf</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>2a</td><td>Angeben</td><td>Rückgabetyp von vier Methodenköpfen („keiner“ bei <code>void</code>)</td><td class="num">2</td><td class="num">2</td></tr>
+<tr><td>2b</td><td>Vergleichen</td><td><code>return wert;</code> gegenüber <code>Console.WriteLine(wert);</code></td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>2c</td><td>Angeben / Schreiben</td><td>EK 02: Rückgabewerte von drei Aufrufen · EK 03: vollständige Methode <code>MitZugabe</code> schreiben</td><td class="num">3</td><td class="num">4</td></tr>
+<tr><td>2d</td><td>Ergänzen</td><td>Rückgabewert in einer Variablen speichern: <code>betrag = Kosten(3);</code></td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>2e</td><td>Eintragen</td><td>Rückgabewerte von vier Aufrufen mit zwei Parametern</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>2f</td><td>Eintragen (Diagramm)</td><td>Rückgabepreis je nach Bedingung (<code>&lt; 100</code> / <code>&gt;= 100</code>)</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>2g</td><td>Angeben + Erklären</td><td><code>return</code> mitten in der Schleife: tatsächliche Ausgabe und Ursache</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>3a</td><td>Nennen</td><td>Datentyp, Name und Startwerte eines Arrays</td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td>3b</td><td>Erklären</td><td>Unterschied <code>Length</code> und Index, Beginn der Zählung</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>3c</td><td>Angeben + Begründen</td><td><code>new int[5]</code>: Länge und Anfangswert 0</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>3d</td><td>Eintragen</td><td>Werte zu vier Indexzugriffen</td><td class="num">2</td><td class="num">2</td></tr>
+<tr><td>3e</td><td>Eintragen</td><td>Summenschleife Schritt für Schritt als Tabelle</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>3f</td><td>Angeben (Diagramm)</td><td>Ausgaben einer Schleife und Wert von <code>i</code> am Ende</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>3g</td><td>Erklären + Angeben</td><td>Zugriff auf <code>cm[3]</code> bei 3 Elementen, korrigierter Zugriff</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>4a</td><td>Beschreiben / Nennen</td><td>EK 02: Was <code>Split</code> macht · EK 03: Klassenname und Variablen zweier Objekte</td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td>4b</td><td>Nennen / Erklären</td><td>EK 02: Zeilenvariable, Ergebnisvariable, Trennzeichen · EK 03: wann der Konstruktor läuft und wozu</td><td class="num">3</td><td class="num">2</td></tr>
+<tr><td>4c</td><td>Erklären / Nennen</td><td>EK 02: mindestens nötige Teile für <code>teile[1]</code> · EK 03: Eigenschaften mit Datentyp</td><td class="num">4</td><td class="num">3</td></tr>
+<tr><td>4d</td><td>Angeben / Schreiben</td><td>EK 02: vier Ausgaben nach <code>Split</code> · EK 03: Objekt mit <code>new</code> erzeugen und speichern</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>4e</td><td>Angeben / Ergänzen</td><td>EK 02: <code>Split</code> mit leerem letzten Teil · EK 03: zwei Zuweisungen im Konstruktor</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>4f</td><td>Eintragen (Diagramm)</td><td>EK 02: Zeile auf genau zwei Teile prüfen · EK 03: Rückgabewerte und Konstruktoraufrufe verfolgen</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>4g</td><td>Erklären (+ Schreiben)</td><td>EK 02: falsches Trennzeichen · EK 03: <code>"8"</code> statt <code>8</code> im Konstruktoraufruf, korrigierte Zeile</td><td class="num">4</td><td class="num">4</td></tr>
+</tbody></table></div>
+
+<h3>Die Aufgabentypen</h3>
+<div class="grid2">
+<div class="box"><h4>A · Code lesen und Ergebnis angeben</h4><p>Ausgabe vorhersagen, Tabellen mit Parameterwerten, Rückgabewerten oder Schleifendurchläufen füllen. Hier zählt genaues Verfolgen Zeile für Zeile.</p></div>
+<div class="box"><h4>B · Fachbegriffe nennen</h4><p>Methode, Parameter, Datentyp, Rückgabetyp, Index, <code>Length</code>, Trennzeichen, Klasse, Eigenschaft. Kurze Stichwörter reichen.</p></div>
+<div class="box"><h4>C · Erklären und begründen</h4><p>Warum etwas passiert oder schiefgeht. Ein bis zwei kurze Sätze mit den richtigen Fachbegriffen.</p></div>
+<div class="box"><h4>D · Code schreiben oder korrigieren</h4><p>Aufrufzeile, Methodenkopf, ganze Methode, Zuweisung, <code>new</code>-Aufruf, Konstruktor-Zuweisungen, korrigierte Zeile.</p></div>
+<div class="box"><h4>E · Aktivitätsdiagramme lesen</h4><p>Ablauf am schwarzen Startpunkt beginnen, Pfeilen folgen, an Rauten die passende Bedingung wählen, Ergebnis in eine Tabelle eintragen.</p></div>
+<div class="box"><h4>F · Fehler finden</h4><p>Vertauschte Argumente, <code>return</code> in der Schleife, Index gleich <code>Length</code>, falsches Trennzeichen, Text statt Zahl.</p></div>
+</div>
+<p>Laut Bearbeitungshinweisen gilt: <em>„Für Angaben reichen Stichwörter. Bei Erklärungen genügen ein bis zwei kurze Sätze.“</em> Konsolenausgaben gibst du <strong>ohne Anführungszeichen</strong> an. Hilfsmittel: keine.</p>
+</section>
+
+<section class="card" id="punkte">
+<h2>2 · Was bringt mir die meisten Punkte?</h2>
+<p>Die vier Aufgaben sind fast gleich viel wert. Es gibt also kein einzelnes Thema, das man weglassen könnte. Interessanter ist die Verteilung nach Antwortart:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Antwortart</th><th>Teilaufgaben</th><th class="num">EK 02</th><th class="num">EK 03</th></tr></thead>
+<tbody>
+<tr><td>Code verfolgen und Werte/Ausgaben angeben (inkl. Diagramme)</td><td>1b*, 1e (EK 02), 1f, 2c (EK 02), 2e, 2f, 2g*, 3d, 3e, 3f, 4d (EK 02), 4e (EK 02), 4f</td><td class="num">≈ 40</td><td class="num">≈ 29</td></tr>
+<tr><td>Erklären, Beschreiben, Begründen</td><td>1b*, 1c, 1g*, 2b, 2g*, 3b, 3c, 3g*, Teile von 4a–4c, 4g*</td><td class="num">≈ 36</td><td class="num">≈ 34</td></tr>
+<tr><td>Fachbegriffe nennen</td><td>1a, 2a, 3a, Nennen-Teile von 4a–4c</td><td class="num">≈ 12</td><td class="num">≈ 12</td></tr>
+<tr><td>Code schreiben, ergänzen oder korrigieren</td><td>1d, 1e (EK 03), 1g (Korrektur), 2c (EK 03), 2d, 3g (Korrektur), EK 03: 4d, 4e, 4g</td><td class="num">≈ 12</td><td class="num">≈ 25</td></tr>
+</tbody></table></div>
+<p class="kicker">* Teilaufgaben mit zwei Operatoren (z. B. „Geben Sie die Ausgabe an. Erklären Sie …“) sind auf zwei Arten verteilt; die Zahlen sind deshalb gerundet und als Größenordnung zu lesen.</p>
+<div class="tip"><strong class="lbl">Fazit</strong>
+<ul>
+<li><strong>Code im Kopf ausführen</strong> ist die größte Einzelquelle: rund 30 bis 40 Punkte. Wer Ablauf, Indizes und Parameter sicher verfolgt, hat schon einen großen Teil der Klausur.</li>
+<li><strong>Erklärungen</strong> bringen zusammen gut ein Drittel der Punkte. Hier entscheidet die Fachsprache, ob der Satz als richtig erkannt wird.</li>
+<li><strong>Code schreiben</strong> wiegt in EK 03 mit rund 25 Punkten deutlich schwerer als in EK 02 (rund 12), weil dort Klassen dazukommen. Rechne damit, dass beides drankommen kann.</li>
+<li><strong>Diagramme</strong> stecken in je 4 Teilaufgaben mit zusammen 15 Punkten pro Probe-EK.</li>
+<li>Reines Benennen bringt etwa 12 Punkte – schnelle, sichere Punkte, wenn die Begriffe sitzen.</li>
+</ul></div>
+</section>
+
+<section class="card" id="strategie">
+<h2>3 · Wie komme ich am besten durch die Klausur?</h2>
+<h3>Zeitplan für 90 Minuten (nach den Richtzeiten der Probe-EKs)</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Phase</th><th>Zeit</th><th>Was du tust</th></tr></thead>
+<tbody>
+<tr><td>Einlesen</td><td>0–3 min</td><td>Alle Aufgaben überfliegen, Punkte und Operatoren markieren. Schauen, ob Aufgabe 4 <code>Split</code> oder Klassen ist.</td></tr>
+<tr><td>Aufgabe 1</td><td>3–23 min</td><td>Methoden und Aufrufe. Bei 1g alle drei Teile beantworten: Zuordnung, Erklärung, Korrektur.</td></tr>
+<tr><td>Aufgabe 2</td><td>23–45 min</td><td>Rückgabewerte. Diagramm 2f an der Grenze 100 genau prüfen.</td></tr>
+<tr><td>Aufgabe 3</td><td>45–66 min</td><td>Arrays und Schleifen. Indizes klein über das Array schreiben (0, 1, 2 …).</td></tr>
+<tr><td>Aufgabe 4</td><td>66–85 min</td><td><code>Split</code> oder Klassen. Bei <code>Split</code> die Teile nummerieren, bei <code>new</code> die Reihenfolge des Konstruktors prüfen.</td></tr>
+<tr><td>Kontrolle</td><td>85–90 min</td><td>Leere Felder suchen, Semikolons und Klammern prüfen, Anführungszeichen bei Ausgaben entfernen.</td></tr>
+</tbody></table></div>
+<h3>Strategie beim Antworten</h3>
+<ol>
+<li><strong>Operator lesen.</strong> „Nennen/Angeben“ = Stichwort. „Erklären/Beschreiben/Begründen“ = ein bis zwei Sätze mit Ursache. „Schreiben“ = C#-Code mit Semikolon.</li>
+<li><strong>Jede Teilfrage beantworten.</strong> Viele Aufgaben haben zwei oder drei Teile (angeben + erklären + korrigieren). Wer nur die Ausgabe hinschreibt, verschenkt die Erklärungspunkte.</li>
+<li><strong>Erst selbst nachvollziehen, dann aufschreiben.</strong> Bei Tabellen jede Zeile einzeln durchgehen.</li>
+<li><strong>Bei Code auf Syntax achten:</strong> Semikolon am Ende, runde Klammern, richtige Reihenfolge der Argumente, Texte in doppelten Anführungszeichen.</li>
+<li><strong>Lieber eine begründete Antwort als keine.</strong> Auch wenn du unsicher bist: Fachbegriffe verwenden und den Ablauf beschreiben.</li>
+<li><strong>Nicht an einer Aufgabe festbeißen.</strong> Markieren, weitermachen, in der Kontrollzeit zurückkommen.</li>
+</ol>
+</section>
+
+<section class="card" id="schwerpunkte">
+<h2>4 · Was soll ich verstärkt lernen?</h2>
+<ol>
+<li><strong>Parameterübergabe:</strong> Argumente werden in der Reihenfolge an die Parameter übergeben. Sind beide vom gleichen Typ, merkt der Compiler vertauschte Werte nicht (1g).</li>
+<li><strong>Rückgabewert vs. Ausgabe:</strong> <code>return</code> liefert den Wert an die Aufrufstelle und beendet die Methode. <code>WriteLine</code> zeigt nur etwas an (2b, 2d).</li>
+<li><strong><code>return</code> beendet sofort:</strong> Steht <code>return</code> in der Schleife, läuft nur der erste Durchlauf (2g).</li>
+<li><strong>Arrays:</strong> Index beginnt bei 0, letztes Element ist <code>a[a.Length - 1]</code>, neue <code>int</code>-Arrays enthalten überall 0 (3b, 3c, 3g).</li>
+<li><strong>Schleifen Schritt für Schritt</strong> als Tabelle verfolgen, inklusive Wert von <code>i</code> nach dem Ende (3e, 3f).</li>
+<li><strong><code>Split</code>:</strong> Ergebnis ist ein <code>string[]</code>; das Trennzeichen muss passen; ein Trennzeichen am Ende erzeugt einen leeren letzten Teil (EK 02, Aufgabe 4).</li>
+<li><strong>Klassen und Objekte:</strong> Klasse, Objekt, Eigenschaft, Konstruktor, <code>new</code>, Reihenfolge und Datentypen beim Konstruktoraufruf (EK 03, Aufgabe 4).</li>
+<li><strong>Aktivitätsdiagramme</strong> lesen: Start, Ende, Raute mit Bedingung, Schleife.</li>
+</ol>
+<p>Auf dem Deckblatt von Probe-EK 04 stehen die Themen „Variablen und Aufrufe“ (26 P), „Rückgaben und Klassen“ (25 P), „Arrays und Schleifen“ (25 P) und „Datenmodell und S…“ (24 P). Die Aufgaben selbst sind nicht lesbar. Das spricht dafür, dass Methoden, Rückgaben, Arrays und Klassen weiter wichtig bleiben; mehr lässt sich daraus nicht ableiten.</p>
+</section>
+
+<section class="card" id="sprache">
+<h2>5 · Wie drücke ich mich aus? Welche Formulierungen muss ich beherrschen?</h2>
+<p>Die Probe-EKs benutzen feste Fachbegriffe. Wenn du sie selbst benutzt, zeigst du, dass du den Ablauf verstanden hast. Diese Musterformulierungen kannst du fast wörtlich übernehmen:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Thema</th><th>Musterformulierung</th></tr></thead>
+<tbody>
+<tr><td>Parameter / Argument</td><td>„Beim Aufruf wird der Wert des Arguments <code>fach</code> an den Parameter <code>nummer</code> übergeben. <code>nummer</code> hat dadurch den Wert 7.“</td></tr>
+<tr><td>Parameter vs. Argument</td><td>„Der <strong>Parameter</strong> steht im Methodenkopf, das <strong>Argument</strong> ist der konkrete Wert beim Aufruf.“</td></tr>
+<tr><td>Aufruf ohne Rückgabewert</td><td>„Das Programm springt zur Methode und führt ihre Anweisungen aus. Danach kehrt es zur Aufrufstelle zurück und macht mit der nächsten Anweisung weiter.“</td></tr>
+<tr><td>Reihenfolge der Argumente</td><td>„Die Argumente werden der Reihe nach zugeordnet: 90 geht an <code>anzahl</code>, 4 geht an <code>laenge</code>. Beide Parameter sind <code>int</code>, deshalb erkennt der Compiler den Fehler nicht.“</td></tr>
+<tr><td>Rückgabetyp</td><td>„Der Rückgabetyp steht im Methodenkopf vor dem Methodennamen. Bei <code>void</code> gibt die Methode keinen Wert zurück.“</td></tr>
+<tr><td><code>return</code> vs. <code>WriteLine</code></td><td>„<code>return wert;</code> gibt den Wert an die Aufrufstelle zurück und beendet die Methode. <code>Console.WriteLine(wert);</code> gibt den Wert nur auf der Konsole aus; die Methode läuft danach weiter.“</td></tr>
+<tr><td>Rückgabewert speichern</td><td>„Der Rückgabewert von <code>Kosten(3)</code> wird der Variablen <code>betrag</code> zugewiesen.“</td></tr>
+<tr><td><code>return</code> in der Schleife</td><td>„Nach dem ersten Durchlauf beendet <code>return summe;</code> die Methode. Die restlichen Elemente werden nicht mehr addiert.“</td></tr>
+<tr><td><code>Length</code> und Index</td><td>„<code>Length</code> ist die Anzahl der Elemente. Der Index ist die Position eines Elements und beginnt bei 0. Der letzte gültige Index ist <code>Length - 1</code>.“</td></tr>
+<tr><td>Neues <code>int</code>-Array</td><td>„<code>new int[5]</code> legt 5 Elemente an. Jedes Element erhält den Standardwert 0.“</td></tr>
+<tr><td>Index außerhalb</td><td>„Das Array hat 3 Elemente mit den gültigen Indizes 0, 1 und 2. Index 3 gibt es nicht, deshalb bricht das Programm ab.“</td></tr>
+<tr><td><code>Split</code></td><td>„<code>Split</code> zerlegt den Text an jedem Trennzeichen. Das Trennzeichen selbst ist nicht Teil der Ergebnistexte. Das Ergebnis ist ein <code>string</code>-Array.“</td></tr>
+<tr><td>Leerer letzter Teil</td><td>„Hinter dem letzten Trennzeichen steht nichts mehr, deshalb entsteht ein leerer letzter Teil. Er wird bei <code>Length</code> mitgezählt.“</td></tr>
+<tr><td>Klasse / Objekt</td><td>„Die Klasse ist der Bauplan. Ein Objekt wird mit <code>new</code> erzeugt und über eine Variable angesprochen.“</td></tr>
+<tr><td>Konstruktor</td><td>„Der Konstruktor wird beim Erzeugen eines Objekts mit <code>new</code> ausgeführt. Er weist den Eigenschaften die übergebenen Startwerte zu.“</td></tr>
+<tr><td>Falscher Datentyp</td><td>„Der Konstruktor erwartet als zweiten Parameter einen <code>int</code>. Übergeben wird <code>"8"</code>, also ein <code>string</code>. Deshalb lehnt der Compiler die Zeile ab.“</td></tr>
+</tbody></table></div>
+<div class="tip"><strong class="lbl">Satzbau für Erklärungen</strong>Nenne zuerst, <em>was</em> passiert, dann <em>warum</em>: „Die Ausgabe ist 10, weil <code>return</code> im ersten Schleifendurchlauf die Methode beendet.“ So hast du beide Teile in ein bis zwei Sätzen.</div>
+</section>
+
+<section class="card" id="erkennen">
+<h2>6 · Was muss ich erkennen und benennen können?</h2>
+<div class="grid2">
+<div class="box"><h4>Im Methodenkopf</h4><pre><code>static void Bestellen(string name, int anzahl)</code></pre><ul><li>Rückgabetyp: <code>void</code> (keiner)</li><li>Methodenname: <code>Bestellen</code></li><li>Parameter: <code>name</code> (<code>string</code>), <code>anzahl</code> (<code>int</code>)</li><li><code>static</code> darf laut Aufgabenstellung ignoriert werden.</li></ul></div>
+<div class="box"><h4>Beim Aufruf</h4><pre><code>Bestellen("Tisch", 3);</code></pre><ul><li>Aufrufstelle im Hauptprogramm</li><li>Argumente: <code>"Tisch"</code> und <code>3</code></li><li>Zuordnung nach Position: <code>name</code> = "Tisch", <code>anzahl</code> = 3</li></ul></div>
+<div class="box"><h4>Im Array</h4><pre><code>int[] brett = { 35, 50, 75, 90 };</code></pre><ul><li>Datentyp der Variablen: <code>int[]</code></li><li>Name: <code>brett</code></li><li><code>brett.Length</code> = 4, Indizes 0 bis 3</li><li><code>brett[2]</code> = 75</li></ul></div>
+<div class="box"><h4>Bei <code>Split</code></h4><pre><code>string eingabe = "Tisch:Eiche";
+string[] daten = eingabe.Split(':');</code></pre><ul><li>Ursprüngliche Zeile: <code>eingabe</code></li><li>Ergebnis: <code>daten</code></li><li>Trennzeichen: <code>:</code></li><li><code>daten[0]</code> = Tisch, <code>daten[1]</code> = Eiche</li></ul></div>
+<div class="box"><h4>Bei Klassen</h4><pre><code>Kiste links = new Kiste("A1", 6);</code></pre><ul><li>Klasse: <code>Kiste</code></li><li>Variable für das Objekt: <code>links</code></li><li><code>new</code> erzeugt das Objekt und ruft den Konstruktor auf</li></ul></div>
+<div class="box"><h4>Eigenschaften</h4><pre><code>public string Lieferant { get; set; }
+public int Menge { get; set; }</code></pre><ul><li>Eigenschaft <code>Lieferant</code> vom Typ <code>string</code></li><li>Eigenschaft <code>Menge</code> vom Typ <code>int</code></li><li>Eigenschaft großgeschrieben, Parameter kleingeschrieben</li></ul></div>
+</div>
+</section>
+
+<section class="card" id="schreiben">
+<h2>7 · Was muss ich schreiben können?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Baustein</th><th>Muster</th><th>Vorkommen</th></tr></thead>
+<tbody>
+<tr><td>Aufrufzeile</td><td><pre><code>Bestellen("Tisch", 3);</code></pre></td><td>1d, 1g (Korrektur)</td></tr>
+<tr><td>Methodenkopf</td><td><pre><code>static void Markieren(int[] nummern, string farbe)</code></pre></td><td>EK 03, 1e</td></tr>
+<tr><td>Ganze Methode mit <code>return</code></td><td><pre><code>static int MitZugabe(int cm)
+{
+    return cm + 2;
+}</code></pre></td><td>EK 03, 2c</td></tr>
+<tr><td>Rückgabewert speichern</td><td><pre><code>betrag = Kosten(3);</code></pre></td><td>2d</td></tr>
+<tr><td>Objekt erzeugen und speichern</td><td><pre><code>Bestellung auftrag = new Bestellung(kunde, artikel, stueck);</code></pre></td><td>EK 03, 4d</td></tr>
+<tr><td>Zuweisungen im Konstruktor</td><td><pre><code>Breite = breite;
+Hoehe = hoehe;</code></pre></td><td>EK 03, 4e</td></tr>
+<tr><td>Korrigierter Konstruktoraufruf</td><td><pre><code>Paket rest = new Paket("Griff", 8);</code></pre></td><td>EK 03, 4g</td></tr>
+<tr><td>Korrigierter Array-Zugriff</td><td><pre><code>cm[2]   bzw.   cm[cm.Length - 1]</code></pre></td><td>3g</td></tr>
+</tbody></table></div>
+<h3>Gut zu können, auch wenn es in EK 02/03 nicht direkt geschrieben werden musste</h3>
+<p>Die Summenschleife kommt als Lese- und Fehleraufgabe vor. Wer sie selbst schreiben kann, versteht auch die Tabellen schneller:</p>
+<pre><code>static int Summe(int[] zahlen)
+{
+    int summe = 0;
+    for (int i = 0; i &lt; zahlen.Length; i++)
+    {
+        summe = summe + zahlen[i];
+    }
+    return summe;   // erst NACH der Schleife
+}
+
+// größter Wert
+int max = zahlen[0];
+for (int i = 1; i &lt; zahlen.Length; i++)
+{
+    if (zahlen[i] &gt; max) max = zahlen[i];
+}
+
+// foreach: jedes Element einmal
+foreach (int z in zahlen)
+{
+    Console.WriteLine(z);
+}
+
+// Split und Teile prüfen
+string[] teile = zeile.Split(';');
+if (teile.Length == 2)
+{
+    Console.WriteLine(teile[1]);
+}</code></pre>
+<p class="kicker"><code>foreach</code> und Maximum kommen in den beiden Probe-EKs nicht vor; sie sind nur als Absicherung gedacht.</p>
+</section>
+
+<section class="card" id="fallen">
+<h2>8 · Typische Fallen</h2>
+<div class="trap"><strong class="lbl">Split mit leerem letzten Teil (EK 02, 4e)</strong><pre><code>string zeile = "Regal;Buche;";
+string[] teile = zeile.Split(';');
+Console.WriteLine(teile.Length);          // 3
+Console.WriteLine(teile[1]);             // Buche
+Console.WriteLine("[" + teile[2] + "]"); // []
+Console.WriteLine(zeile);                // Regal;Buche;</code></pre>Der letzte Teil ist leer, zählt aber mit. Die Originalzeile bleibt unverändert, Trennzeichen inklusive.</div>
+<div class="trap"><strong class="lbl">Falsches Trennzeichen (EK 02, 4g)</strong><pre><code>string text = "Bank;Fichte";
+string[] teile = text.Split(':');   // trennt am ':'
+Console.WriteLine(teile.Length);    // 1</code></pre>Im Text gibt es kein <code>:</code>, also bleibt alles ein Teil. Richtig wäre <code>Split(';')</code>.</div>
+<div class="trap"><strong class="lbl">Array-Index (3g)</strong><pre><code>int[] cm = { 10, 40, 25 };
+Console.WriteLine(cm[3]);   // Fehler: gültig sind 0, 1, 2
+Console.WriteLine(cm[2]);   // 25</code></pre></div>
+<div class="trap"><strong class="lbl"><code>return</code> in der Schleife (2g)</strong><pre><code>for (int i = 0; i &lt; zahlen.Length; i++)
+{
+    summe = summe + zahlen[i];
+    return summe;   // beendet die Methode schon nach i = 0
+}</code></pre>Ausgabe: 10 statt 60.</div>
+<div class="trap"><strong class="lbl">Vertauschte Argumente (1g)</strong><pre><code>Zeige(90, 4);   // anzahl = 90, laenge = 4 → "90 Stück mit je 4 cm"
+Zeige(4, 90);   // richtig</code></pre></div>
+<div class="trap"><strong class="lbl">Falscher Datentyp im Konstruktoraufruf (EK 03, 4g)</strong><pre><code>public Paket(string artikel, int anzahl)
+Paket rest = new Paket("Griff", "8");   // "8" ist Text, erwartet wird int
+Paket rest = new Paket("Griff", 8);     // richtig</code></pre></div>
+<div class="trap"><strong class="lbl">Reihenfolge beim <code>new</code>-Aufruf (EK 03, 4d)</strong><pre><code>public Bestellung(string kunde, string artikel, int anzahl)
+int stueck = 2;
+string artikel = "Regal";
+string kunde = "Berg";
+Bestellung auftrag = new Bestellung(kunde, artikel, stueck);</code></pre>Maßgeblich ist die Reihenfolge im Konstruktor, nicht die Reihenfolge, in der die Variablen im Programm stehen.</div>
+<div class="trap"><strong class="lbl">Rückgabewert nicht gespeichert (2d)</strong><p>Ein Aufruf wie <code>Kosten(3);</code> allein speichert nichts. Die Variable <code>betrag</code> bliebe 0. Richtig: <code>betrag = Kosten(3);</code>. Eine eigene Aufgabe „Rückgabewert wird verworfen“ gibt es in EK 02/03 nicht; 2d prüft aber genau dieses Speichern.</p></div>
+<div class="trap"><strong class="lbl">Grenze im Diagramm (2f)</strong><p>Bei <code>Länge &lt; 100</code> und <code>Länge &gt;= 100</code> gehört 100 zur zweiten Bedingung.</p></div>
+</section>
+
+<section class="card" id="diagramme">
+<h2>9 · Aktivitätsdiagramme</h2>
+<p>Regeln aus den Bearbeitungshinweisen: Start am schwarzen Punkt, den Pfeilen folgen. Ein Punkt im Kreis ist das Ende. Bei einer Raute mit zwei Ausgängen gilt der Pfeil mit der passenden Bedingung. Eine Raute mit nur einem Ausgang führt Wege zusammen.</p>
+<div class="grid2">
+<div class="box"><h4>1f · Reihenfolge der Aufrufe (beide)</h4><p>Start → Aufruf <code>Etikett("A")</code> → Aufruf <code>Etikett("B")</code> → Ende. <code>Etikett</code> gibt „Fach“, ein Leerzeichen und den Buchstaben aus.</p><div class="answer"><strong class="lbl">Lösung</strong>Start<br>Fach A<br>Fach B<br>Ende</div></div>
+<div class="box"><h4>2f · Rückgabe der Methode Preis (beide)</h4><p>Länge entgegennehmen → Raute: <code>[Länge &lt; 100]</code> → Rückgabe 5; <code>[Länge &gt;= 100]</code> → Rückgabe 8.</p><div class="answer"><strong class="lbl">Lösung</strong>80 → 5 · 100 → 8 · 120 → 8 · 99 → 5</div></div>
+<div class="box"><h4>3f · Werte ausgeben (beide)</h4><p><code>i = 0</code> → Raute (Zusammenführung) → Raute: <code>[i &lt; 3]</code> Ausgabe von <code>werte[i]</code>, dann <code>i = i + 1</code> und zurück; <code>[i &gt;= 3]</code> → Ende. Werte: 8, 3, 6.</p><div class="answer"><strong class="lbl">Lösung</strong>Ausgaben: 8, 3, 6 · <code>i</code> am Ende: 3</div></div>
+<div class="box"><h4>EK 02, 4f · Eine Zeile prüfen</h4><p>Zeile am Zeichen <code>;</code> trennen → Raute: <code>[genau 2 Teile]</code> Ausgabe des zweiten Teils; <code>[sonst]</code> Ausgabe „Prüfen“.</p><div class="answer"><strong class="lbl">Lösung</strong>Bett;Kiefer → Kiefer<br>Stuhl → Prüfen<br>Schrank;Esche;Hell → Prüfen<br>Bank;Eiche → Eiche</div></div>
+<div class="box"><h4>EK 03, 4f · Vom Zuschnitt zu zwei Brettern</h4><p><code>a = Kuerzen(85)</code>, <code>b = Kuerzen(62)</code> → <code>boden = new Brett("Buche", b)</code> → <code>seite = new Brett("Eiche", a)</code>. <code>Kuerzen</code> zieht 5 cm ab; ein Brett speichert zuerst Holzart, dann Länge.</p><div class="answer"><strong class="lbl">Lösung</strong>boden: Buche, 57 cm<br>seite: Eiche, 80 cm<br><span class="kicker">Achtung: boden bekommt b, seite bekommt a.</span></div></div>
+</div>
+</section>
+
+<section class="card" id="beispiele">
+<h2>10 · Beispielantworten zu allen Teilaufgaben</h2>
+<p>Das sind Musterlösungen, keine offiziellen Lösungen. Andere Formulierungen sind richtig, wenn sie fachlich dasselbe sagen.</p>
+
+<h3>Aufgabe 1 · Methoden und Aufrufe</h3>
+<div class="answer"><strong class="lbl">1a</strong>Methode: <code>Drucken</code> · Parameter: <code>anzahl</code> · Datentyp: <code>int</code></div>
+<div class="answer"><strong class="lbl">1b</strong>Ausgabe: 7<br>Beim Aufruf <code>Zeigen(fach)</code> wird der Wert des Arguments <code>fach</code>, also 7, an den Parameter <code>nummer</code> übergeben. <code>nummer</code> hat dann den Wert 7 und wird ausgegeben.</div>
+<div class="answer"><strong class="lbl">1c</strong>Beim Aufruf springt das Programm in die Methode und führt deren Anweisungen aus. Danach kehrt es zur Aufrufstelle zurück und läuft im Hauptprogramm mit der nächsten Anweisung weiter.</div>
+<div class="answer"><strong class="lbl">1d</strong><pre><code>Bestellen("Tisch", 3);</code></pre></div>
+<div class="answer"><strong class="lbl">1e (EK 02)</strong><code>Zuschnitt(80, 2)</code>: laenge = 80, anzahl = 2 · <code>Zuschnitt(120, 5)</code>: laenge = 120, anzahl = 5</div>
+<div class="answer"><strong class="lbl">1e (EK 03)</strong><pre><code>static void Markieren(int[] nummern, string farbe)</code></pre></div>
+<div class="answer"><strong class="lbl">1f</strong>Start / Fach A / Fach B / Ende</div>
+<div class="answer"><strong class="lbl">1g</strong>Der Parameter <code>anzahl</code> erhält 90, der Parameter <code>laenge</code> erhält 4. Die Argumente sind vertauscht. Der Compiler meldet keinen Fehler, weil beide Parameter <code>int</code> sind und die Typen deshalb passen.<pre><code>Zeige(4, 90);</code></pre></div>
+
+<h3>Aufgabe 2 · Rückgabewerte</h3>
+<div class="answer"><strong class="lbl">2a</strong><code>int</code> · keiner · <code>double</code> · keiner</div>
+<div class="answer"><strong class="lbl">2b</strong><code>return wert;</code> gibt den Wert an die Aufrufstelle zurück und beendet die Methode. <code>Console.WriteLine(wert);</code> gibt den Wert nur auf der Konsole aus; danach läuft die Methode mit der nächsten Anweisung weiter.</div>
+<div class="answer"><strong class="lbl">2c (EK 02)</strong><code>MitZugabe(20)</code> → 22 · <code>MitZugabe(35)</code> → 37 · <code>MitZugabe(100)</code> → 102</div>
+<div class="answer"><strong class="lbl">2c (EK 03)</strong><pre><code>static int MitZugabe(int cm)
+{
+    return cm + 2;
+}</code></pre></div>
+<div class="answer"><strong class="lbl">2d</strong><pre><code>betrag = Kosten(3);</code></pre></div>
+<div class="answer"><strong class="lbl">2e</strong>60 · 120 · 45 · 100</div>
+<div class="answer"><strong class="lbl">2f</strong>80 → 5 · 100 → 8 · 120 → 8 · 99 → 5</div>
+<div class="answer"><strong class="lbl">2g</strong>Ausgabe: 10<br>Im ersten Durchlauf wird <code>summe = 0 + 10 = 10</code> berechnet. Danach führt <code>return summe;</code> innerhalb der Schleife dazu, dass die Methode sofort beendet wird. 20 und 30 werden nicht mehr addiert.</div>
+
+<h3>Aufgabe 3 · Arrays und Schleifen</h3>
+<div class="answer"><strong class="lbl">3a</strong>Datentyp: <code>int[]</code> · Name: <code>laengen</code> · Startwerte: 12, 25, 40</div>
+<div class="answer"><strong class="lbl">3b</strong><code>Length</code> ist die Anzahl der Elemente im Array. Ein Index ist die Position eines einzelnen Elements. Die Zählung der Indizes beginnt bei 0.</div>
+<div class="answer"><strong class="lbl">3c</strong>Länge: 5 · Anfangswert: 0<br>Ein neues <code>int</code>-Array wird mit dem Standardwert 0 für jedes Element angelegt.</div>
+<div class="answer"><strong class="lbl">3d</strong><code>brett[2]</code> = 75 · <code>brett[0]</code> = 35 · <code>brett[3]</code> = 90 · <code>brett[1]</code> = 50</div>
+<div class="answer"><strong class="lbl">3e</strong>i = 0 → 20 · i = 1 → 35 · i = 2 → 65 · i = 3 → 70</div>
+<div class="answer"><strong class="lbl">3f</strong>Ausgaben: 8, 3, 6 · <code>i</code> am Ende: 3 (nach der letzten Ausgabe wird <code>i</code> noch einmal erhöht, dann ist <code>i &lt; 3</code> falsch).</div>
+<div class="answer"><strong class="lbl">3g</strong>Das Array hat 3 Elemente, die gültigen Indizes sind 0, 1 und 2. <code>cm[3]</code> greift auf ein Element zu, das es nicht gibt, deshalb bricht das Programm ab. Korrektur: <code>cm[2]</code> (oder <code>cm[cm.Length - 1]</code>).</div>
+
+<h3>Aufgabe 4 (EK 02) · Text mit Split zerlegen</h3>
+<div class="answer"><strong class="lbl">4a</strong><code>Split</code> zerlegt eine Textzeile an jedem Vorkommen des Trennzeichens in einzelne Teile. Das Trennzeichen bestimmt, wo getrennt wird, und gehört selbst nicht zu den Teilen. Das Ergebnis liegt als <code>string</code>-Array vor.</div>
+<div class="answer"><strong class="lbl">4b</strong>Ursprüngliche Zeile: <code>eingabe</code> · Ergebnis: <code>daten</code> · Trennzeichen: <code>:</code></div>
+<div class="answer"><strong class="lbl">4c</strong>Mindestens 2 Teile. Die Indizes beginnen bei 0, <code>teile[1]</code> ist also der zweite Teil.</div>
+<div class="answer"><strong class="lbl">4d</strong>3<br>Eiche<br>Tisch<br>Natur</div>
+<div class="answer"><strong class="lbl">4e</strong>3<br>Buche<br>[]<br>Regal;Buche;</div>
+<div class="answer"><strong class="lbl">4f</strong>Kiefer · Prüfen · Prüfen · Eiche</div>
+<div class="answer"><strong class="lbl">4g</strong>Die Ausgabe ist 1, weil <code>Split(':')</code> am Doppelpunkt trennt. Im Text kommt kein <code>:</code> vor, deshalb bleibt die ganze Zeile ein Teil. Das passende Trennzeichen ist <code>;</code>.</div>
+
+<h3>Aufgabe 4 (EK 03) · Klassen und Objekte</h3>
+<div class="answer"><strong class="lbl">4a</strong>Klasse: <code>Kiste</code> · Variablen: <code>links</code> und <code>rechts</code></div>
+<div class="answer"><strong class="lbl">4b</strong>Der Konstruktor wird ausgeführt, wenn mit <code>new</code> ein neues Objekt der Klasse erzeugt wird. Er gibt dem neuen Objekt seine Startwerte.</div>
+<div class="answer"><strong class="lbl">4c</strong><code>Lieferant</code>: <code>string</code> · <code>Holzart</code>: <code>string</code> · <code>Menge</code>: <code>int</code></div>
+<div class="answer"><strong class="lbl">4d</strong><pre><code>Bestellung auftrag = new Bestellung(kunde, artikel, stueck);</code></pre></div>
+<div class="answer"><strong class="lbl">4e</strong><pre><code>Breite = breite;
+Hoehe = hoehe;</code></pre></div>
+<div class="answer"><strong class="lbl">4f</strong>boden: Buche, 57 · seite: Eiche, 80</div>
+<div class="answer"><strong class="lbl">4g</strong>Der Konstruktor erwartet als zweiten Parameter einen <code>int</code> (<code>anzahl</code>). Übergeben wird <code>"8"</code>, das ist ein <code>string</code>. Deshalb lehnt der Compiler die Zeile ab.<pre><code>Paket rest = new Paket("Griff", 8);</code></pre></div>
+</section>
+
+<section class="card" id="uebungen">
+<h2>11 · Mini-Übungen</h2>
+<p>Erst selbst lösen, dann die Lösung aufklappen. (Beim Drucken sind alle Lösungen sichtbar.)</p>
+
+<h4>Übung 1 · Methodenkopf lesen</h4>
+<pre><code>static double Preis(int menge, double einzelpreis)</code></pre>
+<p>Nenne Methodenname, Rückgabetyp und alle Parameter mit Datentyp.</p>
+<details><summary>Lösung</summary><div>Methode: <code>Preis</code> · Rückgabetyp: <code>double</code> · Parameter: <code>menge</code> (<code>int</code>), <code>einzelpreis</code> (<code>double</code>)</div></details>
+
+<h4>Übung 2 · Aufruf schreiben</h4>
+<pre><code>static void Etikett(string text, int anzahl)</code></pre>
+<p>Schreibe den Aufruf, der 5 Etiketten mit dem Text „Lager“ bestellt.</p>
+<details><summary>Lösung</summary><div><pre><code>Etikett("Lager", 5);</code></pre></div></details>
+
+<h4>Übung 3 · Rückgabewert speichern</h4>
+<pre><code>static int Rabatt(int preis)
+{
+    return preis - 3;
+}
+int endpreis = 0;
+// fehlende Zeile: Rückgabewert von Rabatt(20) in endpreis speichern</code></pre>
+<details><summary>Lösung</summary><div><pre><code>endpreis = Rabatt(20);</code></pre>Danach ist <code>endpreis</code> 17.</div></details>
+
+<h4>Übung 4 · Schleife verfolgen</h4>
+<pre><code>int[] w = { 4, 9, 2, 7 };
+int summe = 0;
+for (int i = 0; i &lt; w.Length; i++)
+{
+    summe = summe + w[i];
+}</code></pre>
+<p>Trage <code>summe</code> nach jedem Durchlauf ein. Welchen Wert hat <code>i</code> nach der Schleife?</p>
+<details><summary>Lösung</summary><div>i = 0 → 4 · i = 1 → 13 · i = 2 → 15 · i = 3 → 22 · <code>i</code> danach: 4</div></details>
+
+<h4>Übung 5 · Index-Falle</h4>
+<pre><code>string[] namen = { "Ann", "Ben", "Cem", "Dana", "Emil" };
+Console.WriteLine(namen[5]);</code></pre>
+<p>Erkläre, warum das Programm abbricht, und gib den Zugriff auf das letzte Element an.</p>
+<details><summary>Lösung</summary><div>Das Array hat 5 Elemente mit den gültigen Indizes 0 bis 4. Index 5 gibt es nicht. Letztes Element: <code>namen[4]</code> bzw. <code>namen[namen.Length - 1]</code>.</div></details>
+
+<h4>Übung 6 · Split</h4>
+<pre><code>string s = "PC;Monitor;Maus;";
+string[] t = s.Split(';');
+Console.WriteLine(t.Length);
+Console.WriteLine(t[2]);
+Console.WriteLine("[" + t[3] + "]");</code></pre>
+<details><summary>Lösung</summary><div>4<br>Maus<br>[]<br>Das Semikolon am Ende erzeugt einen leeren vierten Teil.</div></details>
+
+<h4>Übung 7 · return in der Schleife</h4>
+<pre><code>static int ErsteZahl(int[] z)
+{
+    for (int i = 0; i &lt; z.Length; i++)
+    {
+        return z[i];
+    }
+    return 0;
+}
+Console.WriteLine(ErsteZahl(new int[] { 8, 3, 6 }));</code></pre>
+<details><summary>Lösung</summary><div>Ausgabe: 8. <code>return</code> beendet die Methode schon im ersten Durchlauf.</div></details>
+
+<h4>Übung 8 · Konstruktor</h4>
+<pre><code>public class Auftrag
+{
+    public string Kunde { get; set; }
+    public int Menge { get; set; }
+    public Auftrag(string kunde, int menge)
+    {
+        // zwei Zuweisungen ergänzen
+    }
+}
+// im Hauptprogramm:
+string name = "Berg";
+int stueck = 4;
+// Auftrag a erzeugen und speichern</code></pre>
+<details><summary>Lösung</summary><div><pre><code>Kunde = kunde;
+Menge = menge;
+
+Auftrag a = new Auftrag(name, stueck);</code></pre>Falsch wäre <code>new Auftrag(name, "4")</code>, weil <code>"4"</code> ein <code>string</code> ist.</div></details>
+
+<h4>Übung 9 · Erklärung schreiben</h4>
+<p>Erkläre in ein bis zwei Sätzen den Unterschied zwischen <code>return wert;</code> und <code>Console.WriteLine(wert);</code>.</p>
+<details><summary>Lösung</summary><div><code>return wert;</code> gibt den Wert an die Aufrufstelle zurück und beendet die Methode. <code>Console.WriteLine(wert);</code> zeigt den Wert nur auf der Konsole an; die Methode läuft danach weiter.</div></details>
+</section>
+
+<section class="card" id="checkliste">
+<h2>12 · Checkliste für den Abend vorher</h2>
+<ul>
+<li>Ich kann im Methodenkopf Rückgabetyp, Methodenname, Parameter und deren Datentypen benennen.</li>
+<li>Ich kann erklären, wie ein Argument zum Parameter wird und warum die Reihenfolge zählt.</li>
+<li>Ich kann <code>return</code> und <code>Console.WriteLine</code> unterscheiden und einen Rückgabewert speichern.</li>
+<li>Ich kann einen Methodenkopf, eine kurze Methode und eine Aufrufzeile schreiben.</li>
+<li>Ich kenne Index 0, <code>Length</code>, <code>Length - 1</code> und den Standardwert 0.</li>
+<li>Ich kann eine Schleife in einer Tabelle Schritt für Schritt verfolgen.</li>
+<li>Ich kann <code>Split</code> erklären und leere Teile und falsche Trennzeichen erkennen.</li>
+<li>Ich kann Klasse, Objekt, Eigenschaft und Konstruktor erklären und ein Objekt mit <code>new</code> erzeugen.</li>
+<li>Ich kann Aktivitätsdiagramme vom Start bis zum Ende verfolgen.</li>
+<li>Ich schreibe bei jeder Teilfrage alle geforderten Teile hin: angeben, erklären, korrigieren.</li>
+</ul>
+<p class="kicker">Besser spät als nie. Und falls es doch knapp wird: Der Index fängt bei 0 an. Das allein ist schon ein paar Punkte wert.</p>
+</section>
+<footer>IT V · HomeWork · Besser spät als nie! · Auswertung von Probe-EK 02 und Probe-EK 03</footer>
+</div>
+</body>
+</html>
