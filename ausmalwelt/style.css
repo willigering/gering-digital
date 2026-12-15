@@ -181,3 +181,10 @@ dialog::backdrop { background: #29213fb8; }
 @media screen and (max-width:650px) {
   .hero.has-scene .hero-scene { height:auto; aspect-ratio:1.75; object-fit:cover; }
 }
+
+@media screen and (max-width:650px) {
+  .top { flex-wrap:wrap; gap:.3rem .6rem; }
+  .gallery-toolbar .detail-actions { flex-shrink:1; min-width:0; }
+  .search, .search input, .hero-copy { min-width:0; }
+  .card strong, .card .category { overflow-wrap:anywhere; }
+}
