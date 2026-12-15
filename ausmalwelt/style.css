@@ -173,3 +173,11 @@ dialog::backdrop { background: #29213fb8; }
   }
   @media(prefers-reduced-motion:reduce) { .card,.categories .chip { transition:none; } .card:hover,.card:focus-within,.categories .chip:hover { transform:none; } }
 }
+
+/* Keep Mila, Maja and Lumi together in the narrow hero crop. */
+@media screen and (max-width:1050px) {
+  .hero.has-scene .hero-scene { object-fit:cover; object-position:left center; aspect-ratio:1.75; height:auto; align-self:center; }
+}
+@media screen and (max-width:650px) {
+  .hero.has-scene .hero-scene { height:auto; aspect-ratio:1.75; object-fit:cover; }
+}
