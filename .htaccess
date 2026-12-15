@@ -12,8 +12,9 @@ RewriteRule ^\.well-known/oauth-protected-resource/gdai/mcp\.php/?$ gdai/mcp.php
 RewriteRule ^\.well-known/oauth-authorization-server/gdai/?$ gdai/chat-oauth.php?endpoint=metadata [L]
 # Never expose private databases, learner data or API credentials, even if data/.htaccess is missing.
 RewriteRule ^data(?:/|$) - [F,L,NC]
-# HomeWork: canonical short URL, keep relative assets rooted at /ha.
-RewriteRule ^ha/?$ /HA.html [L]
+# HomeWork: use the short URL without a trailing slash so relative assets resolve correctly.
+RewriteRule ^ha/$ /ha [R=302,L]
+RewriteRule ^ha$ /HA.html [L]
 RewriteRule ^__preview/([a-z0-9][a-z0-9-]{2,59})/?$ admin/html_preview.php?slug=$1 [L,QSA]
 RewriteRule ^__preview/([a-z0-9][a-z0-9-]{2,59})/(.+)$ admin/html_preview.php?slug=$1&file=$2 [L,QSA]
 # Serve protected lesson HTML only through the learner-session check.
