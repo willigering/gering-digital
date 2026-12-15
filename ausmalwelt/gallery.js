@@ -2,6 +2,22 @@
 
 const get = (id) => document.getElementById(id);
 const gallery = get("gallery");
+const scene = document.querySelector(".hero-scene");
+if (scene) {
+  const activateScene = () => {
+    if (!scene.naturalWidth) return;
+    scene.hidden = false;
+    scene.closest(".hero").classList.add("has-scene");
+  };
+  scene.addEventListener("load", activateScene);
+  if (scene.complete) activateScene();
+}
+const categoryIcons = {
+  "": "✦", "Bauernhof": "🚜", "Dinosaurier": "🦕", "Fahrzeuge": "🚗",
+  "Fantasie": "🪄", "Landschaft": "🏔️", "Mila & Maja": "🎨",
+  "Mila, Maja und Fiona": "🧸", "Natur": "🍃", "Sonstiges": "⭐",
+  "Tiere": "🐾", "Weltraum & Technik": "🚀", "Winter": "❄️"
+};
 const detail = get("detail");
 const preview = get("detail-image");
 const printButton = get("print");
@@ -216,7 +232,13 @@ async function start() {
     button.type = "button";
     button.className = "chip";
     button.dataset.category = name;
-    button.textContent = name || "Alle";
+    const icon = document.createElement("span");
+    icon.className = "category-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = categoryIcons[name] || "✦";
+    const label = document.createElement("span");
+    label.textContent = name || "Alle";
+    button.append(icon, label);
     button.addEventListener("click", () => {
       category = name;
       render();
