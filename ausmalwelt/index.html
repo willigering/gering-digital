@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ausmalwelt von Gering Digital. Entdecke Ausmalbilder und drucke deine Lieblingsmotive aus.">
+  <title>Ausmalwelt – Ausmalbilder zum Ausdrucken</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./gallery.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="./"><span aria-hidden="true">✦</span> Ausmalwelt</a>
+    <a class="home" href="/">Gering Digital ↗</a>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">MALSPASS AUF PAPIER</p>
+        <h1>Ausmalwelt<span>.</span></h1>
+        <p>Such dir ein Motiv aus, druck es aus und bring Farbe aufs Papier.</p>
+        <a class="primary" href="#motive">Motive entdecken <span aria-hidden="true">↓</span></a>
+      </div>
+      <div id="hero-art" class="hero-art" aria-hidden="true"></div>
+    </section>
+    <section id="motive" aria-labelledby="gallery-title">
+      <div class="gallery-heading">
+        <h2 id="gallery-title">Ausmalbilder</h2>
+        <div class="detail-actions">
+          <button id="favorites" class="chip" type="button" aria-pressed="false">♡ Favoriten</button>
+          <button id="basket-open" class="chip" type="button">Druckkorb (0)</button>
+        </div>
+      </div>
+      <label class="search">Motiv suchen <input id="query" type="search" placeholder="z. B. Katze oder Weltraum"></label>
+      <div id="categories" class="categories" role="group" aria-label="Kategorien"></div>
+      <p id="status" role="status">Die Motive werden geladen …</p>
+      <div id="gallery" class="gallery"></div>
+      <noscript>Aktiviere JavaScript, um den Motivkatalog zu öffnen.</noscript>
+    </section>
+  </main>
+  <footer><a href="/">Gering Digital</a> · <a href="/impressum.php">Impressum</a> · <a href="/datenschutz.php">Datenschutz</a></footer>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="detail-heading"><h2 id="detail-title"></h2><form method="dialog"><button class="close" aria-label="Vorschau schließen" autofocus>×</button></form></div>
+    <p id="detail-status" role="status"></p>
+    <img id="detail-image" alt="">
+    <div class="detail-actions"><button id="print" class="primary" type="button" disabled>Drucken</button><button id="basket-add" class="chip" type="button">In den Druckkorb</button><a id="download" class="chip" download>PNG herunterladen</a></div>
+  </dialog>
+  <dialog id="basket" aria-labelledby="basket-title">
+    <div class="detail-heading"><h2 id="basket-title">Druckkorb</h2><form method="dialog"><button class="close" aria-label="Druckkorb schließen" autofocus>×</button></form></div>
+    <ul id="basket-list"></ul>
+    <p id="basket-status" role="status"></p>
+    <button id="basket-print" class="primary" type="button" disabled>Druckkorb drucken</button>
+  </dialog>
+  <div id="print-page" aria-hidden="true"></div>
+</body>
+</html>
