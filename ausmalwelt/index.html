@@ -5,33 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ausmalwelt von Gering Digital. Entdecke Ausmalbilder und drucke deine Lieblingsmotive aus.">
   <title>Ausmalwelt – Ausmalbilder zum Ausdrucken</title>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./gallery.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script src="./gallery.js?v=2" defer></script>
 </head>
 <body>
   <header class="top">
-    <a class="wordmark" href="./"><span aria-hidden="true">✦</span> Ausmalwelt</a>
+    <a class="wordmark" href="./"><span aria-hidden="true">★</span> Ausmalwelt</a>
     <a class="home" href="/">Gering Digital ↗</a>
   </header>
   <main>
     <section class="hero">
-      <div>
+      <img class="hero-scene" src="./ausmalwelt-hero.webp" alt="" fetchpriority="high" hidden>
+      <div class="hero-copy">
         <p class="eyebrow">MALSPASS AUF PAPIER</p>
-        <h1>Ausmalwelt<span>.</span></h1>
-        <p>Such dir ein Motiv aus, druck es aus und bring Farbe aufs Papier.</p>
+        <h1>Ausmalwelt</h1>
+        <p>Entdecke, suche und drucke fantasievolle Ausmalbilder für kleine Künstlerinnen und Künstler.</p>
         <a class="primary" href="#motive">Motive entdecken <span aria-hidden="true">↓</span></a>
       </div>
       <div id="hero-art" class="hero-art" aria-hidden="true"></div>
     </section>
     <section id="motive" aria-labelledby="gallery-title">
-      <div class="gallery-heading">
-        <h2 id="gallery-title">Ausmalbilder</h2>
+      <h2 id="gallery-title" class="sr-only">Ausmalbilder</h2>
+      <div class="gallery-toolbar">
+        <label class="search"><span class="sr-only">Motiv suchen</span><span class="search-icon" aria-hidden="true">⌕</span><input id="query" type="search" placeholder="z. B. Katze oder Weltraum"></label>
         <div class="detail-actions">
           <button id="favorites" class="chip" type="button" aria-pressed="false">♡ Favoriten</button>
           <button id="basket-open" class="chip" type="button">Druckkorb (0)</button>
         </div>
       </div>
-      <label class="search">Motiv suchen <input id="query" type="search" placeholder="z. B. Katze oder Weltraum"></label>
       <div id="categories" class="categories" role="group" aria-label="Kategorien"></div>
       <p id="status" role="status">Die Motive werden geladen …</p>
       <div id="gallery" class="gallery"></div>
