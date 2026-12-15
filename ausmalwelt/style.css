@@ -196,3 +196,5 @@ dialog::backdrop { background: #29213fb8; }
   .categories { gap:.45rem; }
   .categories .chip { flex:1 1 80px; min-width:0; }
 }
+
+@media screen and (min-width:1051px) { .hero.has-scene { aspect-ratio:auto; width:100%; } .categories .chip { overflow-wrap:anywhere; } }
