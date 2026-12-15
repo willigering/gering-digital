@@ -74,8 +74,8 @@ function gdai_chat_run(string $tool, array $args, array $config): array
     $prompt = $args['prompt'] ?? null;
     $request = $args['request_id'] ?? null;
     $images = $args['images'] ?? null;
-    if ((!is_int($budget) && !is_float($budget)) || $budget < $estimate || $config['max_credits'] < $estimate) {
-        throw new GdaiError(422, 'Die Schätzung liegt über dem freigegebenen Limit.');
+    if ((!is_int($budget) && !is_float($budget)) || $budget < $estimate) {
+        throw new GdaiError(422, 'Die aktuelle Kostenschätzung wurde für diesen Auftrag noch nicht freigegeben.');
     }
     if (!is_string($prompt) || !preg_match('/^.{3,20000}$/suD', trim($prompt))
         || !is_string($request) || !preg_match('/^[a-zA-Z0-9-]{20,72}$/D', $request)
