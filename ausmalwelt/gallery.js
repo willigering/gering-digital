@@ -23,7 +23,11 @@ const preview = get("detail-image");
 const printButton = get("print");
 const download = get("download");
 const storageKey = "ausmalwelt.favorites.v1";
+const basketKey = "ausmalwelt.basket.v1";
+const maxCopies = 20;
+// id -> { motif, copies }
 const basket = new Map();
+let pendingBasket = [];
 const basketDialog = get("basket");
 const basketOpen = get("basket-open");
 const basketAdd = get("basket-add");
@@ -33,6 +37,76 @@ let motives = [];
 let category = "";
 let showFavorites = false;
 let activeMotif;
+let detailCopies = 1;
+
+const clampCopies = (value) => {
+  const number = Math.round(Number(value));
+  return Number.isFinite(number) ? Math.min(maxCopies, Math.max(1, number)) : 1;
+};
+const basketCount = () => [...basket.values()].reduce((sum, entry) => sum + entry.copies, 0);
+
+try {
+  // Older saved baskets may contain plain ids without a copy count; they count as 1.
+  const saved = JSON.parse(localStorage.getItem(basketKey) || "[]");
+  if (Array.isArray(saved)) {
+    pendingBasket = saved.map((entry) => typeof entry === "string"
+      ? { id: entry, copies: 1 }
+      : { id: entry && entry.id, copies: clampCopies(entry && entry.copies) })
+      .filter((entry) => typeof entry.id === "string");
+  }
+} catch {
+  // An unreadable basket starts empty.
+}
+
+function saveBasket() {
+  try {
+    localStorage.setItem(basketKey, JSON.stringify([...basket.values()].map((entry) => ({ id: entry.motif.id, copies: entry.copies }))));
+  } catch {
+    // Keep the basket in memory when local storage is unavailable.
+  }
+}
+
+function makeStepper(name, value, onChange) {
+  const stepper = document.createElement("div");
+  stepper.className = "stepper";
+  stepper.setAttribute("role", "group");
+  stepper.setAttribute("aria-label", "Anzahl Kopien für " + name);
+  const minus = document.createElement("button");
+  minus.type = "button";
+  minus.className = "step step-minus";
+  minus.textContent = "−";
+  minus.setAttribute("aria-label", "Eine Kopie weniger");
+  const field = document.createElement("input");
+  field.type = "number";
+  field.inputMode = "numeric";
+  field.min = "1";
+  field.max = String(maxCopies);
+  field.className = "copies";
+  field.setAttribute("aria-label", "Kopien von " + name);
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.className = "step step-plus";
+  plus.textContent = "+";
+  plus.setAttribute("aria-label", "Eine Kopie mehr");
+  const unit = document.createElement("span");
+  unit.className = "copies-unit";
+  unit.setAttribute("aria-hidden", "true");
+  function set(next, notify = true) {
+    value = clampCopies(next);
+    field.value = String(value);
+    minus.disabled = value <= 1;
+    plus.disabled = value >= maxCopies;
+    unit.textContent = value === 1 ? "Kopie" : "Kopien";
+    if (notify) onChange(value);
+  }
+  minus.addEventListener("click", () => set(value - 1));
+  plus.addEventListener("click", () => set(value + 1));
+  field.addEventListener("change", () => set(field.value));
+  set(value, false);
+  stepper.append(minus, field, plus, unit);
+  stepper.setValue = (next) => set(next, false);
+  return stepper;
+}
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -121,6 +195,9 @@ async function openMotif(motif) {
   preview.alt = "";
   preview.src = thumbnailUrl(motif);
   printButton.disabled = true;
+  detailCopies = basket.get(motif.id)?.copies || 1;
+  detailStepper.setValue(detailCopies);
+  detailStepper.setAttribute("aria-label", "Anzahl Kopien für " + motif.name);
   updateBasketButton();
   download.hidden = true;
   download.removeAttribute("href");
@@ -147,15 +224,15 @@ async function openMotif(motif) {
 async function printMotifs(selection, status, button) {
   button.disabled = true;
   try {
-    const pages = await Promise.all(selection.map(async (motif) => {
+    const pages = await Promise.all(selection.map(async ({ motif, copies }) => {
       const page = new Image();
       page.className = "print-sheet";
       page.alt = "";
       page.src = imageUrl(motif);
       await page.decode();
-      return page;
+      return Array.from({ length: clampCopies(copies) }, (_, index) => index ? page.cloneNode() : page);
     }));
-    get("print-page").replaceChildren(...pages);
+    get("print-page").replaceChildren(...pages.flat());
     window.print();
   } catch {
     status.textContent = "Ein Druckbild konnte nicht geladen werden. Versuche es erneut.";
@@ -165,41 +242,70 @@ async function printMotifs(selection, status, button) {
 }
 
 function updateBasketButton() {
-  basketOpen.textContent = "Druckkorb (" + basket.size + ")";
-  basketAdd.disabled = basket.has(activeMotif?.id);
-  basketAdd.textContent = basketAdd.disabled ? "Im Druckkorb" : "In den Druckkorb";
+  const count = basketCount();
+  basketOpen.textContent = "Druckkorb (" + count + ")";
+  basketOpen.setAttribute("aria-label", "Druckkorb öffnen, " + count + (count === 1 ? " Blatt" : " Blätter"));
+  const entry = basket.get(activeMotif?.id);
+  basketAdd.disabled = Boolean(entry && entry.copies === detailCopies);
+  basketAdd.textContent = !entry ? "In den Druckkorb"
+    : basketAdd.disabled ? "Im Druckkorb ✓" : "Anzahl übernehmen";
 }
 
 function renderBasket() {
   const list = get("basket-list");
   list.replaceChildren();
-  for (const motif of basket.values()) {
+  for (const entry of basket.values()) {
+    const motif = entry.motif;
     const item = document.createElement("li");
+    const thumb = new Image();
+    thumb.className = "basket-thumb";
+    thumb.alt = "";
+    thumb.src = thumbnailUrl(motif);
     const name = document.createElement("span");
+    name.className = "basket-name";
     name.textContent = motif.name;
+    const stepper = makeStepper(motif.name, entry.copies, (copies) => {
+      entry.copies = copies;
+      saveBasket();
+      updateBasketButton();
+      updateBasketSummary();
+    });
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "chip";
+    remove.className = "chip remove";
     remove.textContent = "Entfernen";
     remove.setAttribute("aria-label", motif.name + " entfernen");
     remove.addEventListener("click", () => {
       basket.delete(motif.id);
+      saveBasket();
       updateBasketButton();
       renderBasket();
-      (list.querySelector("button") || basketDialog.querySelector(".close")).focus();
+      (list.querySelector(".remove") || basketDialog.querySelector(".close")).focus();
     });
-    item.append(name, remove);
+    item.append(thumb, name, stepper, remove);
     list.append(item);
   }
   basketPrint.disabled = !basket.size;
-  get("basket-status").textContent = basket.size ? "" : "Der Druckkorb ist leer.";
+  updateBasketSummary();
+}
+
+function updateBasketSummary() {
+  const count = basketCount();
+  get("basket-status").textContent = !basket.size ? "Der Druckkorb ist leer."
+    : basket.size + (basket.size === 1 ? " Motiv" : " Motive") + ", zusammen " + count + (count === 1 ? " Blatt" : " Blätter") + ".";
 }
 
 printButton.addEventListener("click", () => {
-  printMotifs([activeMotif], get("detail-status"), printButton);
+  printMotifs([{ motif: activeMotif, copies: detailCopies }], get("detail-status"), printButton);
 });
+const detailStepper = makeStepper("dieses Motiv", 1, (copies) => {
+  detailCopies = copies;
+  updateBasketButton();
+});
+get("detail-copies").append(detailStepper);
 basketAdd.addEventListener("click", () => {
-  basket.set(activeMotif.id, activeMotif);
+  basket.set(activeMotif.id, { motif: activeMotif, copies: detailCopies });
+  saveBasket();
   updateBasketButton();
 });
 basketOpen.addEventListener("click", () => {
@@ -252,6 +358,11 @@ async function start() {
     image.src = thumbnailUrl({ id });
     get("hero-art").append(image);
   }
+  const byId = new Map(motives.map((motif) => [motif.id, motif]));
+  for (const { id, copies } of pendingBasket) {
+    if (byId.has(id)) basket.set(id, { motif: byId.get(id), copies });
+  }
+  updateBasketButton();
   render();
 }
 

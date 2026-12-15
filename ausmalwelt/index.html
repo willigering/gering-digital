@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ausmalwelt von Gering Digital. Entdecke Ausmalbilder und drucke deine Lieblingsmotive aus.">
   <title>Ausmalwelt – Ausmalbilder zum Ausdrucken</title>
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script src="./gallery.js?v=2" defer></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script src="./gallery.js?v=3" defer></script>
 </head>
 <body>
   <header class="top">
@@ -25,7 +25,7 @@
       <div id="hero-art" class="hero-art" aria-hidden="true"></div>
     </section>
     <section id="motive" aria-labelledby="gallery-title">
-      <h2 id="gallery-title" class="sr-only">Ausmalbilder</h2>
+      <h2 id="gallery-title" class="gallery-title">Such dir ein Bild aus <span aria-hidden="true">✏️</span></h2>
       <div class="gallery-toolbar">
         <label class="search"><span class="sr-only">Motiv suchen</span><span class="search-icon" aria-hidden="true">⌕</span><input id="query" type="search" placeholder="z. B. Katze oder Weltraum"></label>
         <div class="detail-actions">
@@ -44,6 +44,7 @@
     <div class="detail-heading"><h2 id="detail-title"></h2><form method="dialog"><button class="close" aria-label="Vorschau schließen" autofocus>×</button></form></div>
     <p id="detail-status" role="status"></p>
     <img id="detail-image" alt="">
+    <div class="detail-copies-row"><span id="detail-copies-label">Wie oft drucken?</span><div id="detail-copies"></div></div>
     <div class="detail-actions"><button id="print" class="primary" type="button" disabled>Drucken</button><button id="basket-add" class="chip" type="button">In den Druckkorb</button><a id="download" class="chip" download>PNG herunterladen</a></div>
   </dialog>
   <dialog id="basket" aria-labelledby="basket-title">

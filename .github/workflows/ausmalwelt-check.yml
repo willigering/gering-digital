@@ -53,15 +53,22 @@ jobs:
             await p.locator('#detail .close').click();
             await p.locator('#basket-open').click();
             assert.equal(await p.locator('#basket-list li').count(),1);
+            await p.locator('#basket-list .step-plus').click();
+            assert.equal(await p.locator('#basket-open').textContent(),'Druckkorb (2)');
             await p.evaluate(()=>{window.print=()=>window.printCalled=true});
             await p.locator('#basket-print').click();
             await p.waitForFunction(()=>window.printCalled);
-            assert.equal(await p.locator('.print-sheet').count(),1);
-            await p.locator('#basket-list button').click();
+            assert.equal(await p.locator('.print-sheet').count(),2);
+            await p.evaluate(()=>localStorage.setItem('ausmalwelt.basket.v1',JSON.stringify(['affe_sitzt_auf_ast'])));
+            await p.reload();
+            await p.waitForSelector('.card');
+            assert.equal(await p.locator('#basket-open').textContent(),'Druckkorb (1)');
+            await p.locator('#basket-open').click();
+            await p.locator('#basket-list .remove').click();
             assert(await p.locator('#basket-print').isDisabled());
             assert.deepEqual(errors,[]);
             await b.close();
-            console.log('169 originals and thumbnails, responsive layouts, search, persistent favorites, preview, download and basket printing passed');
+            console.log('169 originals and thumbnails, responsive layouts, search, persistent favorites, preview, download and basket printing with copies passed');
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
       - uses: actions/upload-artifact@v4
