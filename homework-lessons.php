@@ -3,6 +3,7 @@ declare(strict_types=1);
 /** Install the supplied private workbook once, without replacing existing work. */
 function hw_install_lessons(PDO $db): void {
     hw_install_practice_exams($db);
+    hw_install_exam_guide($db);
     $id='it-v-lernbook';
     $source=__DIR__.'/homework-lessons/'.$id.'.php';
     if (!is_file($source)) return; // Compatible with a partially uploaded release.
@@ -206,4 +207,45 @@ for (int i = 0; i &lt;= ports.Length; i++)
 FROM switchgeraet;</pre></details></article></section><footer>Ende der Klausur · 100 Punkte · Kontrollieren Sie Ihre Antworten, bevor Sie die Musterlösungen öffnen.</footer></main></body></html>
 EXAM_SIX;
     throw new InvalidArgumentException('Unbekannte Klausur.');
+}
+
+/** Install the IT V exam guide "Besser spät als nie!" once; respect edits and deletions. */
+function hw_install_exam_guide(PDO $db): void {
+    $id='besser-spaet-als-nie';
+    $source=__DIR__.'/homework-lessons/'.$id.'.html';
+    if (!is_file($source)) return; // Compatible with a partially uploaded release.
+    $marker='installed:'.$id.':1';
+    $q=$db->prepare('SELECT 1 FROM homework WHERE id=?');
+    $q->execute([$marker]);
+    $installed=$q->fetchColumn();
+    $q->closeCursor();
+    if ($installed) return;
+    $dir=__DIR__.'/data/homework';
+    if (!is_dir($dir) && !mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('Lernhilfeordner fehlt.');
+    if (!is_file($dir.'/.htaccess') && file_put_contents($dir.'/.htaccess',"Require all denied\n",LOCK_EX)===false) throw new RuntimeException('Schutzregel fehlt.');
+    $db->beginTransaction();
+    try {
+        $db->exec("UPDATE homework SET value=value WHERE id='__lesson_lock__'");
+        $q->execute([$marker]);
+        $installed=$q->fetchColumn();
+        $q->closeCursor();
+        if (!$installed) {
+            $exists=$db->prepare('SELECT 1 FROM modules WHERE id=?');
+            $exists->execute([$id]);
+            if (!$exists->fetchColumn()) {
+                $target=$dir.'/'.$id.'.html';
+                if (!is_file($target)) {
+                    $temp=tempnam($dir,'.guide-');
+                    if ($temp===false) throw new RuntimeException('Lernhilfe konnte nicht vorbereitet werden.');
+                    try {
+                        if (!copy($source,$temp) || !chmod($temp,0600) || !rename($temp,$target)) throw new RuntimeException('Lernhilfe konnte nicht installiert werden.');
+                    } finally { if (is_file($temp)) unlink($temp); }
+                }
+                $insert=$db->prepare("INSERT OR IGNORE INTO modules(id,title,topic,date,status,filename,created,category_id) VALUES(?,?,?,?,'offen',?,?,?)");
+                $insert->execute([$id,'Besser spät als nie!','IT V · Lernhilfe zu Probe-EK 02/03. Besser spät als nie – schlechter wäre: gar nicht.','2026-12-15',$id.'.html',gmdate('c'),'it-5']);
+            }
+            $db->prepare('INSERT OR IGNORE INTO homework(id,value,updated) VALUES(?,?,?)')->execute([$marker,'done',gmdate('c')]);
+        }
+        $db->commit();
+    } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
 }
