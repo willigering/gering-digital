@@ -7,11 +7,11 @@ entspricht exakt dem bisherigen Inline-Skript.
 
 Inkrementell:
 - Nach jedem Deploy liegt unter <remote>/data/.gd-deploy-manifest.json eine Liste
-  aller Deploy-Dateien mit Groesse und SHA-256 des zuletzt hochgeladenen Inhalts.
+  aller Deploy-Dateien mit Groesse, SHA-256 und Remote-Zeitstempel des zuletzt hochgeladenen Inhalts.
   data/ ist per .htaccess gesperrt und wird selbst nie als Website-Datei deployt.
 - Beim naechsten Deploy werden nur Dateien hochgeladen, die im Manifest fehlen,
   deren Groesse/SHA-256 abweicht oder die auf dem Server fehlen bzw. eine andere
-  Groesse haben.
+  Groesse oder einen anderen Zeitstempel haben.
 - Waehrend des Uploads wird der Fortschritt regelmaessig im Manifest gesichert,
   damit ein abgebrochener Deploy beim naechsten Lauf fortgesetzt wird.
 - Fehlt das Manifest oder ist es unlesbar, werden alle Dateien hochgeladen.
@@ -216,7 +216,7 @@ class Deployer:
             'files': {name: list(entry) for name, entry in sorted(files.items())},
         }, sort_keys=True).encode('utf-8')
         data_dir = posixpath.dirname(self.manifest_path)
-        # Never create an unprotected manifest directory. Root data is already guarded.
+        # Never write deployment state into an unprotected directory.
         if self.stat_or_none(data_dir) is None:
             self.sftp.mkdir(data_dir)
         guard = posixpath.join(data_dir, '.htaccess')
@@ -299,7 +299,7 @@ class Deployer:
                 self.ensure_parent_dirs(relative)
                 target = self.remote(relative)
                 # Keep the existing file live until a complete upload can replace it.
-                tmp = posixpath.join(posixpath.dirname(target),
+                tmp = posixpath.join(posixpath.dirname(self.manifest_path),
                                      '.gd-deploy-' + hashlib.sha256(relative.encode()).hexdigest() + '.tmp')
                 self.sftp.put(str(local), tmp, confirm=True)
                 self.sftp.posix_rename(tmp, target)
