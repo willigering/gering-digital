@@ -33,7 +33,7 @@ import sys
 import tempfile
 import time
 
-MANIFEST_VERSION = 1
+MANIFEST_VERSION = 2
 MANIFEST_RELATIVE = 'data/.gd-deploy-manifest.json'
 CHECKPOINT_FILES = 25
 CHECKPOINT_SECONDS = 20
@@ -55,10 +55,12 @@ def truthy(value):
     return str(value or '').strip().lower() in ('1', 'true', 'yes', 'on')
 
 
-def collect_deploy_files():
+def collect_deploy_files(provider='STRATO'):
     # Never upload application-generated content, account data, or secrets.
     blocked_dirs = {'data', 'uploads', 'runtime', 'node_modules', '.git',
                     '.github', 'tests', 'test', '__pycache__', 'vendor'}
+    if provider == 'NETCUP':
+        blocked_dirs.update({'myground', 'netrix', 'tick-it'})
     blocked_suffixes = ('.sqlite', '.sqlite3', '.db', '.bak', '.log', '.sql',
                         '.pem', '.key', '.p12', '.pfx', '.zip', '.tar', '.gz')
     allowed_suffixes = {'.php', '.html', '.htm', '.css', '.js', '.mjs',
@@ -91,7 +93,8 @@ def collect_deploy_files():
     pdf_editor = pathlib.Path('assets/lib/pdf-lib.min.js')
     if not pdf_editor.is_file() or pdf_editor.stat().st_size < 100000:
         raise SystemExit('PDF library missing; refusing broken application deployment')
-    deploy_files.append((pdf_editor, pdf_editor.as_posix()))
+    if not any(relative == pdf_editor.as_posix() for _, relative in deploy_files):
+        deploy_files.append((pdf_editor, pdf_editor.as_posix()))
 
     # The NERD FM MP3 is losslessly assembled above from tracked parts; deploy it
     # alongside the tracked files while keeping the parts off the public server.
@@ -196,9 +199,10 @@ class Deployer:
                 return None, 'manifest has unknown format'
             files = {}
             for name, entry in data['files'].items():
-                if (isinstance(entry, list) and len(entry) == 2
-                        and isinstance(entry[0], int) and isinstance(entry[1], str)):
-                    files[name] = (entry[0], entry[1])
+                if (isinstance(entry, list) and len(entry) == 3
+                        and isinstance(entry[0], int) and isinstance(entry[1], str)
+                        and isinstance(entry[2], int)):
+                    files[name] = tuple(entry)
             return files, 'manifest loaded'
         except (ValueError, AttributeError, UnicodeDecodeError):
             return None, 'manifest unreadable'
@@ -209,45 +213,42 @@ class Deployer:
             'complete': bool(complete),
             'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
             'commit': os.environ.get('GITHUB_SHA', ''),
-            'files': {name: [size, digest] for name, (size, digest) in sorted(files.items())},
+            'files': {name: list(entry) for name, entry in sorted(files.items())},
         }, sort_keys=True).encode('utf-8')
         data_dir = posixpath.dirname(self.manifest_path)
+        # Never create an unprotected manifest directory. Root data is already guarded.
         if self.stat_or_none(data_dir) is None:
             self.sftp.mkdir(data_dir)
+        guard = posixpath.join(data_dir, '.htaccess')
+        if self.stat_or_none(guard) is None:
+            self.sftp.putfo(io.BytesIO(b'Require all denied\n'), guard, confirm=True)
+        with self.sftp.open(guard, 'rb') as handle:
+            rules = handle.read(65536)
+        if b'Require all denied' not in rules and b'Deny from all' not in rules:
+            raise RuntimeError('Deployment manifest directory is not protected')
         tmp = self.manifest_path + '.tmp'
         self.sftp.putfo(io.BytesIO(body), tmp, confirm=True)
-        try:
-            self.sftp.posix_rename(tmp, self.manifest_path)
-        except IOError:
-            # Fallback fuer Server ohne posix-rename: kurz nicht atomar.
-            if self.stat_or_none(self.manifest_path) is not None:
-                self.sftp.remove(self.manifest_path)
-            self.sftp.rename(tmp, self.manifest_path)
+        self.sftp.posix_rename(tmp, self.manifest_path)
 
-    def list_remote_files(self):
-        """One directory walk: {relative path: size} for regular files below root."""
+    def list_remote_files(self, deploy_files):
+        """List only directories containing managed files; never traverse private data."""
+        wanted = {}
+        for _, relative in deploy_files:
+            parent, name = posixpath.split(relative)
+            wanted.setdefault(parent, set()).add(name)
         found = {}
-        stack = ['']
-        while stack:
-            rel_dir = stack.pop()
-            path = self.remote(rel_dir) if rel_dir else self.remote_root
+        for parent, names in wanted.items():
             try:
-                entries = self.sftp.listdir_attr(path)
-            except (FileNotFoundError, IOError) as error:
-                if rel_dir == '':
-                    raise
-                log('Could not list remote directory, treating as empty:', rel_dir, '-', error)
+                entries = self.sftp.listdir_attr(self.remote(parent))
+            except FileNotFoundError:
                 continue
-            for attr in entries:
-                name = attr.filename
-                if name in ('.', '..'):
+            except IOError as error:
+                if getattr(error, 'errno', None) == 2:
                     continue
-                rel = posixpath.join(rel_dir, name) if rel_dir else name
-                mode = attr.st_mode or 0
-                if statmod.S_ISDIR(mode):
-                    stack.append(rel)
-                elif statmod.S_ISREG(mode) or mode == 0:
-                    found[rel] = attr.st_size
+                raise
+            for attr in entries:
+                if attr.filename in names and statmod.S_ISREG(attr.st_mode or 0):
+                    found[posixpath.join(parent, attr.filename)] = (attr.st_size, attr.st_mtime)
         return found
 
     # -- upload ------------------------------------------------------------
@@ -264,7 +265,7 @@ class Deployer:
 
         remote_files = None
         if not full:
-            remote_files = self.list_remote_files()
+            remote_files = self.list_remote_files(deploy_files)
             log(f'Listed {len(remote_files)} remote files.')
 
         # known = was laut Manifest sicher auf dem Server liegt (fuer Checkpoints).
@@ -274,14 +275,21 @@ class Deployer:
             size, digest = local_state[relative]
             if not full:
                 entry = previous.get(relative)
-                if (entry is not None and tuple(entry) == (size, digest)
-                        and remote_files.get(relative) == size):
-                    known[relative] = (size, digest)
+                if (entry is not None and entry[:2] == (size, digest)
+                        and remote_files.get(relative) == (size, entry[2])):
+                    known[relative] = entry
                     continue
             to_upload.append((local, relative))
 
         log(f'{len(deploy_files)} deployable files, {len(to_upload)} to upload, '
             f'{len(deploy_files) - len(to_upload)} unchanged.')
+
+        # Invalidate every pending path BEFORE changing any remote content.
+        # A hard kill or rollback cannot accidentally trust an old same-size file.
+        for _, relative in to_upload:
+            known.pop(relative, None)
+        if to_upload:
+            self.checkpoint(known)
 
         uploaded = 0
         last_checkpoint = time.monotonic()
@@ -289,8 +297,16 @@ class Deployer:
         try:
             for local, relative in to_upload:
                 self.ensure_parent_dirs(relative)
-                self.sftp.put(str(local), self.remote(relative), confirm=True)
-                known[relative] = local_state[relative]
+                target = self.remote(relative)
+                # Keep the existing file live until a complete upload can replace it.
+                tmp = posixpath.join(posixpath.dirname(target),
+                                     '.gd-deploy-' + hashlib.sha256(relative.encode()).hexdigest() + '.tmp')
+                self.sftp.put(str(local), tmp, confirm=True)
+                self.sftp.posix_rename(tmp, target)
+                attrs = self.sftp.stat(target)
+                if attrs.st_size != local_state[relative][0] or attrs.st_mtime is None:
+                    raise RuntimeError('Remote verification failed: ' + relative)
+                known[relative] = (*local_state[relative], attrs.st_mtime)
                 uploaded += 1
                 since_checkpoint += 1
                 log('Uploaded:', relative)
@@ -310,7 +326,7 @@ class Deployer:
 
         # Endgueltiges Manifest: nur Dateien dieses Deploys. Aus dem Repo entfernte
         # Dateien bleiben auf dem Server (wie bisher), verschwinden aber aus dem Manifest.
-        final = {relative: local_state[relative] for _, relative in deploy_files}
+        final = {relative: known[relative] for _, relative in deploy_files}
         self.save_manifest(final, complete=True)
         log(f'Uploaded {uploaded} files, skipped {len(deploy_files) - uploaded} unchanged files.')
         return uploaded
@@ -402,37 +418,35 @@ class Deployer:
             log(f'Removed {removed} retired website paths listed in automation/strato-remove-paths.txt.')
 
 
-def connect():
+def connect(provider='STRATO'):
     import paramiko
 
-    required = ('STRATO_HOST', 'STRATO_USER', 'STRATO_PASSWORD',
-                'STRATO_REMOTE_PATH', 'STRATO_KNOWN_HOSTS')
-    missing = [name for name in required if not os.environ.get(name, '').strip()]
+    def env(name):
+        return os.environ.get(provider + '_' + name, '')
+    required = ('HOST', 'USER', 'REMOTE_PATH', 'KNOWN_HOSTS',
+                'PASSWORD' if provider == 'STRATO' else 'SSH_KEY')
+    missing = [provider + '_' + name for name in required if not env(name).strip()]
     if missing:
         raise SystemExit('Missing GitHub Secrets: ' + ', '.join(missing))
-
-    remote_root = os.environ['STRATO_REMOTE_PATH'].strip().rstrip('/') or '/'
-    if not remote_root.startswith('/') or remote_root == '':
-        raise SystemExit('STRATO_REMOTE_PATH must be an absolute SFTP path')
-    port = int(os.environ.get('STRATO_PORT') or '22')
+    remote_root = env('REMOTE_PATH').strip().rstrip('/') or '/'
+    if not remote_root.startswith('/'):
+        raise SystemExit('Remote path must be absolute')
+    if provider == 'NETCUP' and remote_root != '/hosting257326.a9814.netcup.net/httpdocs':
+        raise SystemExit('Unexpected netcup destination; refusing upload')
+    port = int(env('PORT') or '22')
     if not 1 <= port <= 65535:
         raise SystemExit('Invalid SFTP port')
-
     known_file = tempfile.NamedTemporaryFile(mode='w', encoding='utf-8')
-    known_file.write(os.environ['STRATO_KNOWN_HOSTS'].strip() + '\n')
+    known_file.write(env('KNOWN_HOSTS').strip() + '\n')
     known_file.flush()
     ssh = paramiko.SSHClient()
     ssh.load_host_keys(known_file.name)
     ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
-    ssh.connect(
-        hostname=os.environ['STRATO_HOST'].strip(),
-        port=port,
-        username=os.environ['STRATO_USER'],
-        password=os.environ['STRATO_PASSWORD'],
-        look_for_keys=False,
-        allow_agent=False,
-        timeout=25,
-    )
+    auth = {'password': env('PASSWORD')} if provider == 'STRATO' else {
+        'pkey': paramiko.Ed25519Key.from_private_key(io.StringIO(env('SSH_KEY')),
+                                                  password=env('KEY_PASSPHRASE') or None)}
+    ssh.connect(hostname=env('HOST').strip(), port=port, username=env('USER'),
+                look_for_keys=False, allow_agent=False, timeout=25, **auth)
     return ssh, known_file, remote_root
 
 
@@ -443,9 +457,13 @@ def _on_terminate(signum, frame):
 
 def main():
     signal.signal(signal.SIGTERM, _on_terminate)
-    deploy_files = collect_deploy_files()
-    force_full = truthy(os.environ.get('STRATO_FULL_UPLOAD'))
-    ssh, known_file, remote_root = connect()
+    signal.signal(signal.SIGINT, _on_terminate)
+    provider = os.environ.get('GD_DEPLOY_PROVIDER', 'STRATO')
+    if provider not in ('STRATO', 'NETCUP'):
+        raise SystemExit('Unknown deployment provider')
+    deploy_files = collect_deploy_files(provider)
+    force_full = truthy(os.environ.get(provider + '_FULL_UPLOAD'))
+    ssh, known_file, remote_root = connect(provider)
     try:
         sftp = ssh.open_sftp()
         try:
@@ -459,7 +477,8 @@ def main():
             log(f'Deployed {len(deploy_files)} tracked website files.')
             deployer.write_turn_credentials()
             deployer.write_openai_credentials()
-            deployer.remove_retired_paths()
+            if provider == 'STRATO':
+                deployer.remove_retired_paths()
         finally:
             sftp.close()
     finally:
