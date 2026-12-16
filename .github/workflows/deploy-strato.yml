@@ -24,7 +24,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     environment: production
     env:
       STRATO_HOST: ${{ secrets.STRATO_HOST }}
@@ -79,6 +79,9 @@ jobs:
 
       - name: Verify private data isolation before STRATO upload
         run: python3 tests/guard_private_deploy.py
+
+      - name: Test incremental deploy with simulated SFTP
+        run: python3 -m unittest discover -s tests -p incremental_deploy_test.py
 
       - name: Upload tracked website files only (never delete remote files)
         shell: bash
