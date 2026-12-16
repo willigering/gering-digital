@@ -1,0 +1,30 @@
+name: Incremental SFTP deployment checks
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/strato_deploy.py'
+      - 'tests/incremental_deploy_test.py'
+      - '.github/workflows/deploy-*.yml'
+      - '.github/workflows/incremental-deploy-test.yml'
+      - 'tests/guard_private_deploy.py'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/strato_deploy.py'
+      - 'tests/incremental_deploy_test.py'
+      - '.github/workflows/deploy-*.yml'
+      - '.github/workflows/incremental-deploy-test.yml'
+      - 'tests/guard_private_deploy.py'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p incremental_deploy_test.py
+      - run: python3 tests/guard_private_deploy.py
