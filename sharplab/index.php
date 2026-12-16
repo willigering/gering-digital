@@ -105,19 +105,19 @@ $year=(int)date('Y');
           <h2 id="scan-title">Virenscan-Nachweis</h2>
         </div>
       </div>
-      <p class="sl-scan-intro">Die Prüfsummen gelten für Version 1.0.28 (Installer ca. 72&nbsp;MB, portable ZIP ca. 72,5&nbsp;MB). Die Virenscan-Berichte vom 20.11.2026 gelten für Version 1.0.5 (Installer damals ca. 7,8&nbsp;MB) und nicht für die aktuellen Dateien.</p>
+      <p class="sl-scan-intro">Die Prüfsummen gelten für Version 1.0.42 (Installer ca. 72&nbsp;MB, portable ZIP ca. 72,6&nbsp;MB). Die Virenscan-Berichte vom 20.11.2026 gelten für Version 1.0.5 (Installer damals ca. 7,8&nbsp;MB) und nicht für die aktuellen Dateien.</p>
       <div class="sl-scan-grid">
         <article class="sl-scan-card">
           <h3>SharpLab-Setup.exe</h3>
-          <p class="sl-scan-meta">Version 1.0.28 · ca. 72&nbsp;MB</p>
+          <p class="sl-scan-meta">Version 1.0.42 · ca. 72&nbsp;MB</p>
           <p>Virenscan von Version 1.0.5 (VirusTotal, 20.11.2026): 69 von 70 Scannern ohne Befund – 1 Heuristik-Meldung (Fehlalarm bei neuen, unsignierten Programmen). <a href="https://www.virustotal.com/gui/file/15b3cf6764902aa141cf30825403c1025faa9afc3e842cc5510e842701d15f1e" target="_blank" rel="noopener">Bericht zu Version 1.0.5 ↗</a></p>
-          <p class="sl-hash"><span>SHA-256 für Version 1.0.28</span> <code>ecf392fa8a709c90bdc1bb0a90f17c15033a9298b7db2d91c92fba6be64cf7ca</code></p>
+          <p class="sl-hash"><span>SHA-256 für Version 1.0.42</span> <code>f1e9bb9307399fd4ab2d463b5a6b6fb3c6a533c78a144a20e5bd5436deb087bf</code></p>
         </article>
         <article class="sl-scan-card">
           <h3>SharpLab-Windows.zip</h3>
-          <p class="sl-scan-meta">Portable Version · Version 1.0.28 · ca. 72,5&nbsp;MB</p>
+          <p class="sl-scan-meta">Portable Version · Version 1.0.42 · ca. 72,6&nbsp;MB</p>
           <p>Virenscan von Version 1.0.5 (VirusTotal, 20.11.2026): Kein Befund. <a href="https://www.virustotal.com/gui/file/152839c07bcb6413712435d7e258ca4db22f9c7916dcc177ac16bb959a61b28f" target="_blank" rel="noopener">Bericht zu Version 1.0.5 ↗</a></p>
-          <p class="sl-hash"><span>SHA-256 für Version 1.0.28</span> <code>b3b40ad5f4db3aad0cf904711cd22dfbf446a885e751d8d18e9aee59bf5136c1</code></p>
+          <p class="sl-hash"><span>SHA-256 für Version 1.0.42</span> <code>fe3fb03dcc204cb979920448aeb08827a3ac9fcf55beb8de2b5bf6f27f8d9d4a</code></p>
         </article>
       </div>
     </div>
