@@ -17,6 +17,13 @@ def read(path):
 root_rules = read(".htaccess")
 data_rules = read("data/.htaccess")
 workflow = read(".github/workflows/deploy-strato.yml")
+deploy_script = ROOT / "scripts/strato_deploy.py"
+if "scripts/strato_deploy.py" in workflow:
+    if not deploy_script.is_file():
+        errors.append("STRATO deploy script scripts/strato_deploy.py is missing.")
+    else:
+        # Der eigentliche Upload-Code liegt im Skript; Schutzregeln dort mitpruefen.
+        workflow += "\n" + deploy_script.read_text(encoding="utf-8")
 gitignore = read(".gitignore")
 
 if not any("RewriteRule ^data" in line and "[F" in line.upper()
