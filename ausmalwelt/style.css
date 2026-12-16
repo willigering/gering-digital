@@ -259,3 +259,14 @@ dialog::backdrop { background: #29213fb8; }
     .card:hover img, .card:focus-within img, .categories .chip:hover .category-icon { transform:none; }
   }
 }
+
+/* Kategorie-Icons: selbst gezeichnete SVGs statt Emojis */
+.category-icon .category-svg { display:block; width:1em; height:1em; overflow:visible; }
+.category-icon .f-paper { fill:#fffaf0; }
+.category-icon .f-sun { fill:#ffc94d; }
+.category-icon .f-peach { fill:#ff9f6b; }
+.category-icon .f-mint { fill:#8fd18a; }
+.category-icon .f-sky { fill:#7cc4f2; }
+.category-icon .f-lilac { fill:#d9a6f0; }
+.category-icon .f-ink { fill:#4a215f; }
+.category-icon .s-soft { stroke-width:1.5; }
