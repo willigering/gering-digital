@@ -49,6 +49,7 @@ function hw_install_practice_exams(PDO $db): void {
     $items = [
         ['probe-ek-05', 'Probe-EK 05 – IT-Support', 'IT V · Ticketverwaltung · 90 Minuten · 100 Punkte'],
         ['probe-ek-06', 'Probe-EK 06 – Netzwerkverwaltung', 'IT V · Switches und Racks · 90 Minuten · 100 Punkte'],
+        ['probe-ek-iv-trainer', 'Probe-EK IV – Syntax & Logik', 'IT V · Interaktiver Prüfungstrainer · 60 Aufgaben · 14 Diagramme · KI-Auswertung'],
     ];
     $markerQuery = $db->prepare('SELECT 1 FROM homework WHERE id=?');
     foreach ($items as [$id,$title,$topic]) {
@@ -56,7 +57,15 @@ function hw_install_practice_exams(PDO $db): void {
         $markerQuery->execute([$marker]);
         if ($markerQuery->fetchColumn()) continue;
         $markerQuery->closeCursor();
-        $html = hw_practice_exam_html($id);
+        if ($id === 'probe-ek-iv-trainer') {
+            $source = __DIR__.'/homework-lessons/'.$id.'.html';
+            // Incremental deploys may upload the installer before the workbook.
+            if (!is_file($source)) continue;
+            $html = file_get_contents($source);
+            if (!is_string($html) || substr_count($html, 'data-task=') !== 60) continue;
+        } else {
+            $html = hw_practice_exam_html($id);
+        }
         $dir=__DIR__.'/data/homework';
         if (!is_dir($dir) && !mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('Klausurordner fehlt.');
         if (!is_file($dir.'/.htaccess') && file_put_contents($dir.'/.htaccess',"Require all denied\n",LOCK_EX)===false) throw new RuntimeException('Schutzregel fehlt.');
