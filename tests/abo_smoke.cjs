@@ -23,7 +23,10 @@ assert.ok(!/border-radius\s*:\s*(?!0\b)[^;}]+/.test(css),"Kantige Optik: keine b
 assert.ok(php.includes("abos-private.sqlite"),"Eigene Abo-Datenbank");
 assert.ok(/RewriteRule \^data\(\?:\/\|\$\) - \[F/.test(htaccess),"data/ bleibt per .htaccess gesperrt");
 assert.ok(fs.readFileSync("data/.htaccess","utf8").includes("Deny from all"),"data/.htaccess sperrt");
-assert.ok(deploy.includes("'.sqlite'")&&/blocked_dirs = \{'data'/.test(deploy),"Deploy lädt weder data/ noch .sqlite hoch");
+// Der Upload-Code liegt seit dem inkrementellen Deploy in scripts/strato_deploy.py (vom Workflow aufgerufen).
+assert.ok(deploy.includes("scripts/strato_deploy.py"),"Workflow ruft das Deploy-Skript auf");
+const deployCode=deploy+"\n"+fs.readFileSync("scripts/strato_deploy.py","utf8");
+assert.ok(deployCode.includes("'.sqlite'")&&/blocked_dirs = \{'data'/.test(deployCode),"Deploy lädt weder data/ noch .sqlite hoch");
 
 // Sicherheit / gleiches Passwort wie die Bewerbungsliste, nur lesend.
 assert.ok(php.includes("bewerbungen-private.sqlite")&&php.includes("SQLITE_OPEN_READONLY"),"Passwort-Hash der Bewerbungsliste nur lesend");

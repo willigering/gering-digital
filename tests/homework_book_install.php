@@ -5,6 +5,7 @@ $dir=sys_get_temp_dir().'/hw-book-'.bin2hex(random_bytes(6));
 mkdir($dir.'/data',0700,true);mkdir($dir.'/homework-lessons',0700,true);
 foreach(['homework-storage.php','homework-workbook.php','homework-lessons.php'] as $name)copy($root.'/'.$name,$dir.'/'.$name);
 copy($root.'/homework-lessons/it-v-lernbook.php',$dir.'/homework-lessons/it-v-lernbook.php');
+foreach(['besser-spaet-als-nie.html'] as $extra)if(is_file($root.'/homework-lessons/'.$extra))copy($root.'/homework-lessons/'.$extra,$dir.'/homework-lessons/'.$extra);
 function check(bool $ok,string $message):void{if(!$ok)throw new RuntimeException($message);}
 try{
  require $dir.'/homework-storage.php';
@@ -21,7 +22,19 @@ try{
  check((int)$db->query("SELECT revision FROM workbook_state WHERE module_id='it-v-lernbook'")->fetchColumn()===3,'Answers overwritten');
  check(hash_file('sha256',$file)===$hash,'Source changed');
  $db->exec("DELETE FROM modules WHERE id='it-v-lernbook'");unlink($file);hw_install_lessons($db);
- check((int)$db->query('SELECT COUNT(*) FROM modules')->fetchColumn()===0&&!file_exists($file),'Deleted book reappeared');
+ // Beabsichtigte Seed-Logik: Das Lernbuch, die Probe-EKs 05/06 und die Lernhilfe
+ // "Besser spaet als nie!" werden jeweils genau einmal installiert (eigener Marker je Modul).
+ // Nach dem Loeschen des Lernbuchs darf es nicht wiederkommen; die anderen, einmalig
+ // installierten Module bleiben davon unberuehrt und duerfen vorhanden sein.
+ $ids=fn()=>$db->query('SELECT id FROM modules ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
+ $seeded=['besser-spaet-als-nie','csharp-klausur-syntax','probe-ek-05','probe-ek-06'];
+ check(!in_array('it-v-lernbook',$ids(),true)&&!file_exists($file),'Deleted book reappeared');
+ check(array_diff($ids(),$seeded)===[],'Unexpected module after deleting the book: '.implode(',',array_diff($ids(),$seeded)));
+ foreach($seeded as $seed)check((int)$db->query("SELECT COUNT(*) FROM homework WHERE id='installed:".$seed.":1'")->fetchColumn()===(in_array($seed,$ids(),true)?1:0),'Seed marker mismatch for '.$seed);
+ // Auch die anderen Seed-Module duerfen nach dem Loeschen nicht wiederkommen.
+ foreach($ids() as $other){$db->prepare('DELETE FROM modules WHERE id=?')->execute([$other]);@unlink($dir.'/data/homework/'.$other.'.html');}
+ hw_install_lessons($db);hw_install_lessons($db);
+ check($ids()===[],'Deleted seed modules reappeared: '.implode(',',$ids()));
  echo "Book installation, repeated installation, saved work and deletion checks passed.\n";
 }finally{
  $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::CHILD_FIRST);
