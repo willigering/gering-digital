@@ -245,6 +245,19 @@ $topicLabels=['subnet'=>'IP & Subnetting','netzwerk'=>'Netzwerke','sicherheit'=>
         <div class="module-footer"><span>Lernwerkstatt öffnen</span><b aria-hidden="true">↗</b></div>
       </div>
     </a>
+    <a class="module-card" style="--mod:#9ec8ff" href="csharp-blueprint.html" aria-label="C# Blueprint – Die Anatomie des Codes öffnen">
+      <div class="module-art unterricht-art">
+        <span class="unterricht-art-orbit" aria-hidden="true"></span>
+        <span class="module-art-symbol" aria-hidden="true">C<span>#</span></span>
+        <span class="unterricht-art-label">BLUEPRINT <b>08</b></span>
+      </div>
+      <div class="module-body">
+        <span class="module-category">C# · Blueprints</span>
+        <h2>C# BLUEPRINT – Die Anatomie des Codes</h2>
+        <p>Acht technische Lernzeichnungen: Codebestandteile entdecken, Schreibtischtests durchgehen und Syntax selbst zusammenbauen. Mit Mini-Prüfung.</p>
+        <div class="module-footer"><span>Blueprint öffnen</span><b aria-hidden="true">↗</b></div>
+      </div>
+    </a>
     <article class="module-card is-coming-soon" style="--mod:#e8b84a">
       <div class="module-art"><span class="module-art-symbol" aria-hidden="true">C#</span></div>
       <div class="module-body">
