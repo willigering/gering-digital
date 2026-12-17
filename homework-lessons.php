@@ -50,6 +50,7 @@ function hw_install_practice_exams(PDO $db): void {
         ['probe-ek-05', 'Probe-EK 05 – IT-Support', 'IT V · Ticketverwaltung · 90 Minuten · 100 Punkte'],
         ['probe-ek-06', 'Probe-EK 06 – Netzwerkverwaltung', 'IT V · Switches und Racks · 90 Minuten · 100 Punkte'],
         ['probe-ek-iv-trainer', 'Probe-EK IV – Syntax & Logik', 'IT V · Interaktiver Prüfungstrainer · 60 Aufgaben · 14 Diagramme · KI-Auswertung'],
+        ['letzte-probe-ek-05', 'LETZTE PROBE EK – Probe-EK 05', 'IT V · Kino und Sportverein · 90 Minuten · 100 Punkte · KI-Auswertung'],
     ];
     $markerQuery = $db->prepare('SELECT 1 FROM homework WHERE id=?');
     foreach ($items as [$id,$title,$topic]) {
@@ -57,12 +58,17 @@ function hw_install_practice_exams(PDO $db): void {
         $markerQuery->execute([$marker]);
         if ($markerQuery->fetchColumn()) continue;
         $markerQuery->closeCursor();
-        if ($id === 'probe-ek-iv-trainer') {
+        if (in_array($id, ['probe-ek-iv-trainer','letzte-probe-ek-05'], true)) {
             $source = __DIR__.'/homework-lessons/'.$id.'.html';
             // Incremental deploys may upload the installer before the workbook.
             if (!is_file($source)) continue;
             $html = file_get_contents($source);
-            if (!is_string($html) || substr_count($html, 'data-task=') !== 60) continue;
+            $expectedTasks = $id === 'letzte-probe-ek-05' ? 30 : 60;
+            if (!is_string($html) || substr_count($html, 'data-task=') !== $expectedTasks) continue;
+            if ($id === 'letzte-probe-ek-05') {
+                preg_match_all('/data-points="(\d+)"/', $html, $points);
+                if (count($points[1]) !== 30 || array_sum($points[1]) !== 100) continue;
+            }
         } else {
             $html = hw_practice_exam_html($id);
         }
@@ -88,7 +94,7 @@ function hw_install_practice_exams(PDO $db): void {
                         } finally { if (is_file($temp)) unlink($temp); }
                     }
                     $insert=$db->prepare("INSERT OR IGNORE INTO modules(id,title,topic,date,status,filename,created,category_id) VALUES(?,?,?,?,'offen',?,?,?)");
-                    $insert->execute([$id,$title,$topic,'2026-12-15',$id.'.html',gmdate('c'),'it-5']);
+                    $insert->execute([$id,$title,$topic,$id === 'letzte-probe-ek-05' ? '2026-12-17' : '2026-12-15',$id.'.html',gmdate('c'),'it-5']);
                 }
                 $db->prepare('INSERT OR IGNORE INTO homework(id,value,updated) VALUES(?,?,?)')->execute([$marker,'done',gmdate('c')]);
             }
