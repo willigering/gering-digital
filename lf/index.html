@@ -28,6 +28,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#7fd6ff5
 .item .t{font-weight:600}
 .item .d{color:var(--dim);font-size:.93rem;margin-top:2px}
 .tag{margin-left:auto;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;white-space:nowrap;border:1px solid}
+.test .t{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--acc,#7fd6ff);opacity:.7}.test .d{opacity:.7}.test .nr{background:#7fd6ff22;color:#7fd6ff}.test .tag{color:#7fd6ff;border-color:#7fd6ff55}
 .done .t{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--ok);opacity:.65}
 .done .d{opacity:.6}.done .nr{background:#6ee7a822;color:var(--ok)}
 .done .tag{color:var(--ok);border-color:#6ee7a855}
@@ -45,7 +46,7 @@ footer{text-align:center;color:var(--dim);font-size:.85rem;margin-top:50px}
 <h1>Last <span>Flight</span> 3D</h1><div class="sub">Entwicklungslog · Godot 4 · Stand <span id="stand"></span></div>
 <div class="stats"><div class="stat"><b id="sd">0</b>erledigt</div><div class="stat"><b id="so">0</b>offen</div><div class="stat"><b id="sa">0</b>gesamt</div></div>
 <div class="bar"><div id="pb"></div></div></header>
-<nav><button class="on" data-f="all">Alle</button><button data-f="open">Offen</button><button data-f="done">Erledigt</button></nav>
+<nav><button class="on" data-f="all">Alle</button><button data-f="open">Offen</button><button data-f="done">Erledigt</button><button data-f="test">Zu testen</button></nav>
 <div id="list"></div>
 <h2>Eindrücke</h2>
 <div class="gal">
@@ -58,28 +59,28 @@ footer{text-align:center;color:var(--dim);font-size:.85rem;margin-top:50px}
 </main>
 <script>
 // ===== Log-Daten: status = done | open | no ; einfach Einträge ergänzen =====
-const STAND="17.12.2026";
+const STAND="17.12.2026, Nachmittag";
 const LOG=[
 {g:"Runde 17.12.2026",items:[
 ["Treibstoff nur beim Gasgeben","Beim Gleiten wird nichts mehr verbraucht.","done"],
 ["Planeten zu nah beieinander","Größere Abstände zwischen Systemen und Einzelplaneten.","done"],
 ["Planeten sehen vom Boden anders aus als im Flug","Ursache noch zu suchen.","open"],
-["Atmosphäre: kleines Loch, weniger Kraftaufwand, unterschiedliche Dichte","Loch schließt sich wieder; Dichte je Planet.","open"],
-["Planeten drehen sich unterschiedlich schnell","Umlauf um die Sonne vorhanden; Eigendrehung offen.","open"],
-["Monde für große Planeten, mit Atmosphäre","Unterschiedliche Anzahl.","open"],
+["Atmosphäre: kleines Loch, weniger Kraftaufwand, unterschiedliche Dichte","Loch schließt sich wieder; Dichte je Planet beeinflusst Leuchten und Durchdringen.","test"],
+["Planeten drehen sich unterschiedlich schnell","Umlauf um die Sonne und Mondbahnen mit verschiedenen Tempi; Eigendrehung der Planeten noch offen.","open"],
+["Monde für große Planeten, mit Atmosphäre","1–3 Monde ab großem Radius, teils mit Lufthülle. Noch nicht landbar.","test"],
 ["UFO entfernen","","done"],
-["Wracks: selten, andocken, Schleuse, begehbar","Max. Annäherungsgeschwindigkeit und Abstand.","open"],
-["Rakete-Inhalt nach Verlust übernehmen","Speicherfunktion für das nächste Leben (machbar).","open"],
-["Gasriesen mit Kern, brennbare Gasplaneten","Landung, Kern ausschlachten, Feuer-Spektakel.","open"],
-["Blick durch Gasriesen, Sonne schimmert durch","","open"],
+["Wracks: selten, andocken, Schleuse, begehbar","Selten; Andocken nur nah und unter Tempo 30, Schleusenbrücke fährt aus. Begehbares Innere fehlt noch.","open"],
+["Rakete-Inhalt nach Verlust übernehmen","Letzte Fracht treibt als eigenes Wrack im nächsten Leben.","test"],
+["Gasriesen mit Kern, brennbare Gasplaneten","Kern lootbar, nie Wasser; selten brennbar (Kern qualmt ca. 1 Minute). Variante ganz ohne Kern fehlt.","test"],
+["Blick durch Gasriesen, Sonne schimmert durch","Gas wird dichter, Hintergrund schimmert am Rand durch.","test"],
 ["Zufällige Planetengrößen","Stufenlos statt fester Klassen.","done"],
-["Planeten mit Eispolen","","open"],
-["Polarlichter auf seltenen Planeten","","open"],
-["Stürme unterschiedlicher Stärke","","open"],
-["Noch zufälligere Welt: Farben, Konstellationen, Sternbilder, Galaxien","","open"],
-["Sonnen: schönere Stürme, Magnetfelder, größer, Hitzetod","Hitzeanzeige mit kritischem Bereich.","open"],
-["Zoom-out beim Verlieren: Planeten nicht plötzlich weg, neue ziehen vorbei","","open"],
-["Landebeine passen sich dem Gelände an, Bohrfüße","","open"]
+["Planeten mit Eispolen","","test"],
+["Polarlichter auf seltenen Planeten","","test"],
+["Stürme unterschiedlicher Stärke","Wirbelstürme in der Wolkenschicht.","test"],
+["Noch zufälligere Welt: Farben, Konstellationen, Sternbilder, Galaxien","Himmel, Sternfarben und Galaxien wechseln je Region; Sternbilder fehlen noch.","test"],
+["Sonnen: schönere Stürme, Magnetfelder, größer, Hitzetod","Magnetbögen, größere Kerne, Hitzeanzeige, Explosion bei zu langem Aufenthalt.","test"],
+["Zoom-out beim Verlieren: Planeten nicht plötzlich weg, neue ziehen vorbei","","test"],
+["Landebeine passen sich dem Gelände an, Bohrfüße","","test"]
 ]},
 {g:"Davor gebaut",items:[
 ["Sonnensysteme mit mehreren Planeten + Einzelplaneten","","done"],
@@ -91,13 +92,13 @@ const LOG=[
 let n=0;const list=document.getElementById('list');
 LOG.forEach(s=>{const h=document.createElement('h2');h.textContent=s.g;list.appendChild(h);
  s.items.forEach(i=>{n++;const d=document.createElement('div');d.className='item '+i[2];d.dataset.s=i[2];
-  d.innerHTML='<div class="nr">'+n+'</div><div><div class="t"></div><div class="d"></div></div><div class="tag">'+({done:'erledigt',open:'offen',no:'nicht machbar'})[i[2]]+'</div>';
+  d.innerHTML='<div class="nr">'+n+'</div><div><div class="t"></div><div class="d"></div></div><div class="tag">'+({done:'erledigt',test:'umgesetzt, ungetestet',open:'offen',no:'nicht machbar'})[i[2]]+'</div>';
   d.querySelector('.t').textContent=i[0];d.querySelector('.d').textContent=i[1];list.appendChild(d)})});
-const all=LOG.flatMap(s=>s.items),dn=all.filter(i=>i[2]=='done').length;
+const all=LOG.flatMap(s=>s.items),dn=all.filter(i=>i[2]=='done'||i[2]=='test').length;
 document.getElementById('sd').textContent=dn;document.getElementById('so').textContent=all.length-dn;document.getElementById('sa').textContent=all.length;
 document.getElementById('pb').style.width=(100*dn/all.length)+'%';document.getElementById('stand').textContent=STAND;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
- document.querySelectorAll('.item').forEach(e=>e.classList.toggle('hide',b.dataset.f!='all'&&e.dataset.s!=b.dataset.f))});
+ document.querySelectorAll('.item').forEach(e=>e.classList.toggle('hide',b.dataset.f!='all'&&e.dataset.s!=b.dataset.f&&!(b.dataset.f=='done'&&e.dataset.s=='test')))});
 // Sterne
 const c=document.getElementById('stars'),x=c.getContext('2d');let S=[];
 function rs(){c.width=innerWidth;c.height=innerHeight;S=Array.from({length:160},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+.2,p:Math.random()*6}))}
