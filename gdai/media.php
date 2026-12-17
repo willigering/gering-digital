@@ -1,20 +1,32 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__.'/auth.php';
+require_once __DIR__.'/chat-auth.php';
 gdai_headers();
-gdai_session();
-if (!gdai_authenticated()) {
-    http_response_code(401);
-    exit;
-}
-session_write_close();
-
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET','HEAD'], true)) {
     http_response_code(405);
     exit;
 }
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+$expires = filter_var($_GET['expires'] ?? '', FILTER_VALIDATE_INT);
+$signature = $_GET['signature'] ?? '';
+$signed = $id && $expires && $expires > time() && $expires <= time()+600
+    && is_string($signature) && preg_match('/^[a-f0-9]{64}$/D',$signature)
+    && gdai_password_hash() !== '' && hash_equals(gdai_chat_media_signature($id,$expires),$signature)
+    && gdai_query("SELECT 1 FROM files f JOIN jobs j ON j.id=f.job AND j.owner=f.owner
+        WHERE f.id=? AND f.owner=1 AND f.deleted=0 AND f.slot LIKE 'result:%'
+        AND f.mime LIKE 'video/%' AND j.request_id LIKE 'gdchat-%'", [$id])->fetchColumn();
+if ($signed) {
+    header('Referrer-Policy: no-referrer');
+    header('Cache-Control: private, no-store');
+} else {
+    gdai_session();
+    if (!gdai_authenticated()) {
+        http_response_code(401);
+        exit;
+    }
+    session_write_close();
+}
 $file = $id ? gdai_query('SELECT name,mime,storage FROM files WHERE owner=1 AND id=? AND deleted=0', [$id])->fetch() : false;
 $path = $file ? gdai_directory().'/media/'.$file['storage'] : '';
 if (!$path || !is_file($path) || !($stream = fopen($path, 'rb'))) {

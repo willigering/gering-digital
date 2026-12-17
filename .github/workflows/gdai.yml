@@ -35,6 +35,8 @@ jobs:
           node --check gdai/sw.js
           node --check gdai/pwa.js
           python3 tests/guard_private_deploy.py
+      - name: Test chat video quotes and OAuth refresh without KIE spending
+        run: GDAI_DATA_DIR="$RUNNER_TEMP/gdai-chat-test" php tests/gdai_chat.php
       - name: Test the password setup path with a dummy password
         run: python3 tests/gdai_password_test.py
       - name: Test studio login, uploads, media and project workflow without KIE spending

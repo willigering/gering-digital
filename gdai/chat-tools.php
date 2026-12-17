@@ -3,16 +3,25 @@ declare(strict_types=1);
 
 require_once __DIR__.'/actions.php';
 
-const GDAI_CHAT_MODEL = 'bytedance/seedance-2-mini';
+const GDAI_CHAT_MODEL = 'vidu-q4/reference-to-video';
+const GDAI_CHAT_SEEDANCE = 'bytedance/seedance-2-mini';
 const GDAI_CHAT_SCOPE = 'gdai.video';
 
-function gdai_chat_estimate(int $seconds): float
+function gdai_chat_video_settings(array $args): array
 {
-    if ($seconds < 4 || $seconds > 15) {
-        throw new GdaiError(422, 'Die Dauer muss zwischen 4 und 15 Sekunden liegen.');
+    $model = $args['model'] ?? GDAI_CHAT_MODEL;
+    $seconds = $args['seconds'] ?? null;
+    $vidu = $model === GDAI_CHAT_MODEL;
+    $resolution = $args['resolution'] ?? ($vidu ? '540p' : '480p');
+    $rates = $vidu ? ['540p'=>7.2,'720p'=>15.2] : ['480p'=>3.8];
+    if (!in_array($model, [GDAI_CHAT_MODEL, GDAI_CHAT_SEEDANCE], true)
+        || !is_int($seconds) || $seconds < ($vidu ? 3 : 4) || $seconds > ($vidu ? 16 : 15)
+        || !is_string($resolution) || !isset($rates[$resolution])) {
+        throw new GdaiError(422, 'Unzulässiges Modell, Format oder Dauer für Chat-Videos.');
     }
-    // KIE Seedance 2.0 Mini, 480p, without reference video.
-    return round($seconds * 3.8, 1);
+    $options = ['duration'=>$seconds,'resolution'=>$resolution,'aspect_ratio'=>$vidu ? '16:9' : '1:1'];
+    $options[$vidu ? 'audio' : 'generate_audio'] = false;
+    return [$model, $options, round($seconds * $rates[$resolution], 1)];
 }
 
 function gdai_chat_tools(): array
@@ -23,19 +32,23 @@ function gdai_chat_tools(): array
         'download_url'=>['type'=>'string'],'file_id'=>['type'=>'string'],
         'file_name'=>['type'=>'string'],'mime_type'=>['type'=>'string'],
     ], ['download_url','file_id']);
+    $settings = [
+        'seconds'=>['type'=>'integer','minimum'=>3,'maximum'=>16],
+        'model'=>['type'=>'string','enum'=>[GDAI_CHAT_MODEL,GDAI_CHAT_SEEDANCE]],
+        'resolution'=>['type'=>'string','enum'=>['480p','540p','720p']],
+    ];
     return [
         [
             'name'=>'quote_video','title'=>'KIE-Kosten für ein Video schätzen',
-            'description'=>'Berechnet die geschätzten Kosten für Seedance 2.0 Mini in 480p mit Bildreferenzen. Startet nichts.',
-            'inputSchema'=>$schema(['seconds'=>['type'=>'integer','minimum'=>4,'maximum'=>15]], ['seconds']),
+            'description'=>'Berechnet die geschätzten Kie-Kosten. Standard ist Vidu Q4 mit 540p im Querformat. Startet nichts.',
+            'inputSchema'=>$schema($settings, ['seconds']),
             'annotations'=>['readOnlyHint'=>true,'openWorldHint'=>false],
         ],
         [
             'name'=>'start_video','title'=>'Kostenpflichtiges KIE-Video starten',
-            'description'=>'Erst nach ausdrücklicher Nutzerfreigabe. Erstellt einen stummen quadratischen Seedance-2.0-Mini-Clip in 480p. Übergibt bis zu zwei ausgewählte Referenzbilder an KIE. Bei Wiederholung dieselbe request_id verwenden.',
-            'inputSchema'=>$schema([
+            'description'=>'Erst nach ausdrücklicher Nutzerfreigabe. Übergibt bis zu zwei Bildreferenzen an Kie. Modell, Auflösung und Dauer wie beim Angebot angeben. Bei Wiederholung dieselbe request_id verwenden.',
+            'inputSchema'=>$schema($settings + [
                 'prompt'=>['type'=>'string','minLength'=>3,'maxLength'=>20000],
-                'seconds'=>['type'=>'integer','minimum'=>4,'maximum'=>15],
                 'approved_credits'=>['type'=>'number','minimum'=>0],
                 'request_id'=>['type'=>'string','pattern'=>'^[a-zA-Z0-9-]{20,72}$'],
                 'images'=>['type'=>'array','items'=>$file,'minItems'=>1,'maxItems'=>2],
@@ -61,20 +74,31 @@ function gdai_chat_run(string $tool, array $args, array $config): array
         }
         gdai_pending(1);
         $job = gdai_job(1, $id);
-        return ['id'=>$id,'status'=>$job['status'],'message'=>$job['message'],'spent'=>$job['spent'],'studio'=>$config['studio']];
+        $result = ['id'=>$id,'status'=>$job['status'],'message'=>$job['message'],'spent'=>$job['spent'],'studio'=>$config['studio']];
+        $files = gdai_query("SELECT id,name,mime FROM files WHERE owner=1 AND job=?
+            AND slot LIKE 'result:%' AND deleted=0 AND mime LIKE 'video/%' ORDER BY id", [$id])->fetchAll();
+        $expires = time()+600;
+        $result['videos'] = array_map(static function (array $file) use ($config, $expires): array {
+            $id = (int)$file['id'];
+            $file['download_url'] = $config['studio'].'media.php?'.http_build_query([
+                'id'=>$id,'download'=>1,'expires'=>$expires,'signature'=>gdai_chat_media_signature($id,$expires),
+            ]);
+            return $file;
+        }, $files);
+        return $result;
     }
     if (!in_array($tool, ['quote_video','start_video'], true) || !is_int($args['seconds'] ?? null)) {
         throw new GdaiError(422, 'Tool oder Dauer ist ungültig.');
     }
-    $estimate = gdai_chat_estimate($args['seconds']);
+    [$model, $options, $estimate] = gdai_chat_video_settings($args);
     if ($tool === 'quote_video') {
-        return ['estimated_credits'=>$estimate,'currency'=>'KIE Credits','model'=>GDAI_CHAT_MODEL,'seconds'=>$args['seconds']];
+        return ['estimated_credits'=>$estimate,'currency'=>'KIE Credits','model'=>$model,'seconds'=>$args['seconds'],'resolution'=>$options['resolution']];
     }
     $budget = $args['approved_credits'] ?? null;
     $prompt = $args['prompt'] ?? null;
     $request = $args['request_id'] ?? null;
     $images = $args['images'] ?? null;
-    if ((!is_int($budget) && !is_float($budget)) || $budget < $estimate || $config['max_credits'] < $estimate) {
+    if ((!is_int($budget) && !is_float($budget)) || !is_finite((float)$budget) || $budget < $estimate || $config['max_credits'] < $estimate) {
         throw new GdaiError(422, 'Die Schätzung liegt über dem freigegebenen Limit.');
     }
     if (!is_string($prompt) || !preg_match('/^.{3,20000}$/suD', trim($prompt))
@@ -102,7 +126,7 @@ function gdai_chat_run(string $tool, array $args, array $config): array
             }
             $paths[] = $path;
             $mime = gdai_download($url, $path, 10 * 1024 * 1024, $config['file_hosts']);
-            $types = gdai_models()[GDAI_CHAT_MODEL]['references']['reference_image_urls']['types'];
+            $types = gdai_models()[$model]['references']['reference_image_urls']['types'];
             if (!isset($types[$mime]) || !@getimagesize($path)) {
                 throw new GdaiError(422, 'Die Referenz muss ein PNG-, JPEG- oder WebP-Bild sein.');
             }
@@ -110,8 +134,8 @@ function gdai_chat_run(string $tool, array $args, array $config): array
                 'name'=>'Chat-Bild '.count($paths).'.'.$types[$mime], 'upload'=>false];
         }
         $job = gdai_start(1, [
-            'model'=>GDAI_CHAT_MODEL,'prompt'=>$prompt,'request'=>$request,
-            'options'=>['duration'=>$args['seconds'],'resolution'=>'480p','aspect_ratio'=>'1:1','generate_audio'=>false],
+            'model'=>$model,'prompt'=>$prompt,'request'=>$request,
+            'options'=>$options,
         ], $references, $estimate);
         return ['id'=>$job['id'],'status'=>$job['status'],'estimated_credits'=>$estimate,'studio'=>$config['studio']];
     } finally {

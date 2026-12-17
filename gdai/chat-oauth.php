@@ -12,7 +12,7 @@ $scope = 'gdai.video';
 if ($endpoint === 'metadata' && $method === 'GET') {
     gdai_json([
         'issuer'=>$urls['issuer'],'authorization_endpoint'=>$base.'authorize','token_endpoint'=>$base.'token',
-        'scopes_supported'=>[$scope],'response_types_supported'=>['code'],'grant_types_supported'=>['authorization_code'],
+        'scopes_supported'=>[$scope],'response_types_supported'=>['code'],'grant_types_supported'=>['authorization_code','refresh_token'],
         'code_challenge_methods_supported'=>['S256'],
         'token_endpoint_auth_methods_supported'=>['client_secret_basic','client_secret_post'],
     ]);
@@ -31,16 +31,25 @@ if ($endpoint === 'token' && $method === 'POST') {
         header('WWW-Authenticate: Basic realm="GD AI Studio"');
         gdai_json(['error'=>'invalid_client'],401);
     }
-    if (($_POST['grant_type'] ?? '') !== 'authorization_code'
-        || ($_POST['redirect_uri'] ?? '') !== $config['redirect_uri']
-        || ($_POST['resource'] ?? $config['resource']) !== $config['resource']) {
+    header('Cache-Control: no-store');
+    if (($_POST['resource'] ?? $config['resource']) !== $config['resource']) {
+        gdai_json(['error'=>'invalid_target'],400);
+    }
+    $grant = $_POST['grant_type'] ?? '';
+    if ($grant === 'refresh_token') {
+        if (($_POST['scope'] ?? $scope) !== $scope) {
+            gdai_json(['error'=>'invalid_scope'],400);
+        }
+        $tokens = gdai_chat_refresh($config,(string)($_POST['refresh_token'] ?? ''));
+    } elseif ($grant === 'authorization_code' && ($_POST['redirect_uri'] ?? '') === $config['redirect_uri']) {
+        $tokens = gdai_chat_exchange($config,(string)($_POST['code'] ?? ''),(string)($_POST['code_verifier'] ?? ''));
+    } else {
+        $tokens = null;
+    }
+    if ($tokens === null) {
         gdai_json(['error'=>'invalid_grant'],400);
     }
-    $token = gdai_chat_exchange($config,(string)($_POST['code'] ?? ''),(string)($_POST['code_verifier'] ?? ''));
-    if ($token === null) {
-        gdai_json(['error'=>'invalid_grant'],400);
-    }
-    gdai_json(['access_token'=>$token,'token_type'=>'Bearer','expires_in'=>43200,'scope'=>$scope]);
+    gdai_json($tokens);
 }
 
 if ($endpoint !== 'authorize' || !in_array($method,['GET','POST'],true)) {
@@ -100,7 +109,7 @@ session_write_close();
 <main class="login">
   <form method="post" action="chat-oauth.php?endpoint=authorize">
     <h1>ChatGPT mit GD AI Studio verbinden</h1>
-    <p>Erlaubt Kostenschätzungen, Videoaufträge und deren Status für 12 Stunden.</p>
+    <p>Erlaubt Kostenschätzungen, freigegebene Videoaufträge und deren Ergebnisse. ChatGPT kann die Verbindung automatisch erneuern.</p>
     <?php if ($error !== ''): ?><p role="alert"><?= htmlspecialchars($error,ENT_QUOTES,'UTF-8') ?></p><?php endif ?>
     <input type="hidden" name="csrf" value="<?= $csrf ?>">
     <?php if (!$signedIn): ?>
