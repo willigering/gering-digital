@@ -12,11 +12,36 @@ if (scene) {
   scene.addEventListener("load", activateScene);
   if (scene.complete) activateScene();
 }
+// Selbst gezeichnete Kategorie-Icons (Inline-SVG, einheitlicher Strichstil)
+const svgOpen = '<svg class="category-svg" viewBox="0 0 32 32" width="1em" height="1em" aria-hidden="true" focusable="false" fill="none" stroke="#4a215f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+const svg = (body) => svgOpen + body + "</svg>";
 const categoryIcons = {
-  "": "✦", "Bauernhof": "🚜", "Dinosaurier": "🦕", "Fahrzeuge": "🚗",
-  "Fantasie": "🪄", "Landschaft": "🏔️", "Mila & Maja": "🎨",
-  "Mila, Maja und Fiona": "🧸", "Natur": "🍃", "Sonstiges": "⭐",
-  "Tiere": "🐾", "Weltraum & Technik": "🚀", "Winter": "❄️"
+  // Alle: kleiner Stapel Ausmalblätter mit Funkeln
+  "": svg('<path class="f-paper" d="M8.2 6.4 22.4 5.2l1.3 17.6L9.5 24z"/><path class="f-paper" d="M6 8.6 20.6 7.6l1 18.4L7.2 27z"/><path class="s-soft" d="m10.4 20.6 3-3.4 2.3 2.2 2.4-3 2.4 3.3"/><circle class="f-sun s-soft" cx="16.6" cy="12.4" r="1.5"/><path class="f-sun" d="M26.3 3.2c.4 2.2 1.1 2.9 3.2 3.3-2.1.4-2.8 1.1-3.2 3.3-.4-2.2-1.1-2.9-3.2-3.3 2.1-.4 2.8-1.1 3.2-3.3z"/>'),
+  // Bauernhof: Traktor
+  "Bauernhof": svg('<path class="f-peach" d="M11.4 15.6V8.2h6.3l1.9 7.4"/><path class="s-soft" d="M14.6 8.6v6.6"/><path d="M20.8 8.2V5.6"/><path class="f-sun" d="M4.6 20.4v-4.8h16.2v-3.1h4.1l2.2 4.2v3.7"/><circle class="f-paper" cx="10" cy="21.6" r="5"/><circle class="f-ink" cx="10" cy="21.6" r="1.5" stroke="none"/><circle class="f-paper" cx="23.4" cy="23" r="3.4"/><circle class="f-ink" cx="23.4" cy="23" r="1.1" stroke="none"/>'),
+  // Dinosaurier: Langhals
+  "Dinosaurier": svg('<path class="f-mint" d="M3.6 15.2c2.4 2.6 4.8 3.4 7.2 2.8.6-5.4 5.2-7.6 9.6-5.4 1.2-3.6 1-7.6 3.2-9.2 1.6-1.2 4.4-.4 4.6 1.6.2 1.8-1.6 2.6-3.2 2.4-.4 3.2-.6 6.2.4 8.8 1.2 3-.6 6.6-4.2 7.2H10.4c-3.6-.4-6-3.6-6.8-8.2z"/><path d="M12.6 23.2v3.6M19.4 23.4v3.4"/><circle class="f-ink" cx="25.4" cy="5.2" r=".9" stroke="none"/><circle class="f-sun s-soft" cx="17.4" cy="16.6" r="1.4"/><circle class="f-sun s-soft" cx="13.2" cy="18.6" r="1.1"/>'),
+  // Fahrzeuge: Auto
+  "Fahrzeuge": svg('<path class="f-sky" d="M3.8 21.6v-4.2c0-1 .6-1.7 1.6-1.9l3-.5 2.8-4.2c.4-.6 1-.9 1.7-.9h6.6c.7 0 1.3.3 1.7.9l2.9 4.3 2.6.6c1 .2 1.6.9 1.6 1.9v3.4c0 .6-.4 1-1 1H4.8c-.6 0-1-.4-1-1z"/><path class="f-paper" d="M11.2 15 13 11.9h2.6V15z"/><path class="f-paper" d="M17.4 11.9h2.2l2.1 3.1h-4.3z"/><circle class="f-paper" cx="9.6" cy="22.4" r="3"/><circle class="f-ink" cx="9.6" cy="22.4" r=".9" stroke="none"/><circle class="f-paper" cx="22.2" cy="22.4" r="3"/><circle class="f-ink" cx="22.2" cy="22.4" r=".9" stroke="none"/>'),
+  // Fantasie: Zauberstab mit Stern
+  "Fantasie": svg('<path class="f-peach" d="m5.2 27.2 12.6-12.6 2.2 2.2L7.4 29.4c-.6.6-1.6.6-2.2 0s-.6-1.6 0-2.2z"/><path class="s-soft" d="m14.6 17.8 2.2 2.2"/><path class="f-sun" d="m21.6 3.4 1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-1.9-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/><path class="f-lilac" d="M8.6 6.2c.3 1.5.8 2 2.3 2.3-1.5.3-2 .8-2.3 2.3-.3-1.5-.8-2-2.3-2.3 1.5-.3 2-.8 2.3-2.3z"/><circle class="f-sky" cx="27.2" cy="17.4" r="1.3"/>'),
+  // Landschaft: Berge mit Sonne
+  "Landschaft": svg('<circle class="f-sun" cx="23.4" cy="8.4" r="3.4"/><path class="f-mint" d="M2.8 25.4 11.6 9.6l5.2 8.2 2.4-3.4 9.9 11z"/><path class="f-paper" d="m9.2 14 2.4-4.4 2.5 4-1.6-.9-1.2 1.1z" stroke="none"/><path class="s-soft" d="M3.4 25.6h25.2"/>'),
+  // Mila & Maja: Farbpalette
+  "Mila & Maja": svg('<path class="f-paper" d="M16 4.6c6.8 0 12.2 4.6 12.2 10.4 0 3.4-2.6 4.6-4.8 4.6h-2c-1.4 0-2.2 1.4-1.4 2.6.8 1.4 0 3.4-2.4 3.6C10 26.4 3.8 21.6 3.8 15.4 3.8 9.4 9.2 4.6 16 4.6z"/><circle class="f-peach" cx="9.6" cy="12.4" r="1.8"/><circle class="f-sun" cx="15.4" cy="9.2" r="1.8"/><circle class="f-sky" cx="21.6" cy="11" r="1.8"/><circle class="f-mint" cx="9" cy="18.8" r="1.8"/>'),
+  // Mila, Maja und Fiona: Teddy
+  "Mila, Maja und Fiona": svg('<circle class="f-peach" cx="8.6" cy="8.4" r="3.4"/><circle class="f-peach" cx="23.4" cy="8.4" r="3.4"/><path class="f-peach" d="M16 5.2c5.2 0 8.6 3.6 8.6 8.2 0 4.8-3.6 8-8.6 8s-8.6-3.2-8.6-8c0-4.6 3.4-8.2 8.6-8.2z"/><ellipse class="f-paper" cx="16" cy="16.4" rx="3.8" ry="2.8"/><ellipse class="f-ink" cx="16" cy="15.2" rx="1.5" ry="1.1" stroke="none"/><circle class="f-ink" cx="12.2" cy="12.2" r="1" stroke="none"/><circle class="f-ink" cx="19.8" cy="12.2" r="1" stroke="none"/><path class="f-peach" d="M9.8 22.4c1.6-1.2 3.8-1.8 6.2-1.8s4.6.6 6.2 1.8c1 2 .8 4.6-.8 5.4H10.6c-1.6-.8-1.8-3.4-.8-5.4z"/><path class="f-paper s-soft" d="M16 22.4c1.6 0 2.6 1.2 2.6 2.7s-1 2.7-2.6 2.7-2.6-1.2-2.6-2.7 1-2.7 2.6-2.7z"/>'),
+  // Natur: Blatt
+  "Natur": svg('<path class="f-mint" d="M6.2 25.8C4.6 15.4 11.4 6.4 26.6 5.4c1 13.6-6.4 21.6-17.4 20.8z"/><path d="M4.6 28.2c4.4-5.6 9.6-10.4 16.2-14.6"/><path class="s-soft" d="m13.2 19.4.4-4.6M16.8 16.2l4.4.2"/>'),
+  // Sonstiges: Stern
+  "Sonstiges": svg('<path class="f-sun" d="m16 4.2 3.5 7.3 8 .9-5.9 5.5 1.6 7.9L16 21.9l-7.2 3.9 1.6-7.9-5.9-5.5 8-.9z"/>'),
+  // Tiere: Pfote
+  "Tiere": svg('<ellipse class="f-peach" cx="16" cy="21" rx="7" ry="5.6"/><ellipse class="f-peach" cx="7.4" cy="14.6" rx="2.6" ry="3.2" transform="rotate(-22 7.4 14.6)"/><ellipse class="f-peach" cx="12.4" cy="9" rx="2.6" ry="3.3" transform="rotate(-8 12.4 9)"/><ellipse class="f-peach" cx="19.6" cy="9" rx="2.6" ry="3.3" transform="rotate(8 19.6 9)"/><ellipse class="f-peach" cx="24.6" cy="14.6" rx="2.6" ry="3.2" transform="rotate(22 24.6 14.6)"/>'),
+  // Weltraum & Technik: Rakete
+  "Weltraum & Technik": svg('<path class="f-paper" d="M16 3.2c3.6 2.8 5.4 7.2 5.4 12.2l-.6 6.4h-9.6l-.6-6.4c0-5 1.8-9.4 5.4-12.2z"/><circle class="f-sky" cx="16" cy="12.4" r="2.6"/><path class="f-peach" d="M11 15.6 6.8 21.4l4.3-1M21 15.6l4.2 5.8-4.3-1"/><path class="f-sun" d="M13.4 21.8c.2 3 1 5.2 2.6 7 1.6-1.8 2.4-4 2.6-7z"/><path class="f-lilac" d="M5.6 6.4c.25 1.3.7 1.75 2 2-1.3.25-1.75.7-2 2-.25-1.3-.7-1.75-2-2 1.3-.25 1.75-.7 2-2z"/>'),
+  // Winter: Schneeflocke
+  "Winter": svg('<g class="s-ink" stroke="currentColor"><path d="M16 3.8v24.4M5.4 9.9l21.2 12.2M5.4 22.1l21.2-12.2"/><path d="m12.8 6.4 3.2 2.6 3.2-2.6M12.8 25.6l3.2-2.6 3.2 2.6M5.6 14.2l3.9-.8-.9-3.9M26.4 17.8l-3.9.8.9 3.9M8.6 22.5l.9-3.9-3.9-.8M23.4 9.5l-.9 3.9 3.9.8"/></g>')
 };
 const detail = get("detail");
 const preview = get("detail-image");
@@ -341,7 +366,8 @@ async function start() {
     const icon = document.createElement("span");
     icon.className = "category-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = categoryIcons[name] || "✦";
+    // Statisches, eigenes SVG-Markup, keine Nutzereingabe
+    icon.innerHTML = categoryIcons[name] || categoryIcons[""];
     const label = document.createElement("span");
     label.textContent = name || "Alle";
     button.append(icon, label);
