@@ -22,6 +22,17 @@ try {
     verify($error->status===422, 'Invalid quote approval status.');
 }
 
+foreach (['files.oaiusercontent.com','sdmntprnorth.oaiusercontent.com',
+    'oaisdmntprnorth.blob.core.windows.net','oaisdsorprnorth.blob.core.windows.net',
+    'oaisdmntprnorthaws.s3.us-east-1.amazonaws.com'] as $host) {
+    verify(gdai_chat_file_host($host,[]), 'A ChatGPT media host was rejected.');
+}
+foreach (['files.oaiusercontent.com.example.org','oaisdmntpr.blob.core.windows.net.example.org',
+    'unrelated.blob.core.windows.net','unrelated.s3.us-east-1.amazonaws.com','localhost'] as $host) {
+    verify(!gdai_chat_file_host($host,[]), 'Unrelated media host was accepted.');
+}
+verify(gdai_chat_file_host('files.example.org',['files.example.org']), 'Configured exact host was rejected.');
+
 $oauthConfig = [
     'client_id'=>'fixture-chat','client_secret_hash'=>hash('sha256','fixture-client-secret'),
     'resource'=>'https://example.com/gdai/mcp.php',

@@ -98,10 +98,10 @@ function gdai_public_target(string $url): array
     throw new RuntimeException('No public address for media');
 }
 
-function gdai_download(string $url, string $target, int $limit = 100 * 1024 * 1024, array $allowedHosts = []): string
+function gdai_download(string $url, string $target, int $limit = 100 * 1024 * 1024, ?callable $allowHost = null): string
 {
     for ($hop=0; $hop<4; $hop++) {
-        if ($allowedHosts && !in_array(strtolower((string)parse_url($url, PHP_URL_HOST)), $allowedHosts, true)) {
+        if ($allowHost !== null && !$allowHost(strtolower((string)parse_url($url, PHP_URL_HOST)))) {
             throw new RuntimeException('Unexpected media host');
         }
         [$host,$address] = gdai_public_target($url);
