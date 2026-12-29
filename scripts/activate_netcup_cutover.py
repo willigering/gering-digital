@@ -235,14 +235,16 @@ def main():
     root = source_root_path(os.environ['STRATO_REMOTE_PATH'])
     if os.environ['NETCUP_REMOTE_PATH'].strip().rstrip('/') != DEST_ROOT:
         raise RuntimeError('Unexpected destination root')
+    if args.mode == 'restore-source':
+        # Recovery must work even when netcup is unavailable.
+        with connect('STRATO') as a, a.open_sftp() as source:
+            data = p.join(root,'data')
+            unlock(source,root,p.join(data,SOURCE_BACKUP),data)
+        print('Source configuration restored or already original. Do not run after DNS move.')
+        return
     with connect('STRATO') as a, connect('NETCUP') as b:
         with a.open_sftp() as source, b.open_sftp() as target:
-            if args.mode == 'restore-source':
-                data = p.join(root,'data')
-                unlock(source,root,p.join(data,SOURCE_BACKUP),data)
-                print('Source configuration restored or already original. Do not run after DNS move.')
-            else:
-                activate(source,target,root)
+            activate(source,target,root)
 
 
 if __name__ == '__main__':
