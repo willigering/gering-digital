@@ -12,22 +12,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: strato-production-deploy
+  group: netcup-preview-deploy
   cancel-in-progress: false
 
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: production
+    environment: netcup
     timeout-minutes: 10
     env:
-      STRATO_HOST: ${{ secrets.STRATO_HOST }}
-      STRATO_PORT: ${{ secrets.STRATO_PORT }}
-      STRATO_USER: ${{ secrets.STRATO_USER }}
-      STRATO_PASSWORD: ${{ secrets.STRATO_PASSWORD }}
-      STRATO_REMOTE_PATH: ${{ secrets.STRATO_REMOTE_PATH }}
-      STRATO_KNOWN_HOSTS: ${{ secrets.STRATO_KNOWN_HOSTS }}
+      NETCUP_HOST: ${{ secrets.NETCUP_HOST }}
+      NETCUP_PORT: ${{ secrets.NETCUP_PORT }}
+      NETCUP_USER: ${{ secrets.NETCUP_USER }}
+      NETCUP_SSH_KEY: ${{ secrets.NETCUP_SSH_KEY }}
+      NETCUP_KEY_PASSPHRASE: ${{ secrets.NETCUP_KEY_PASSPHRASE }}
+      NETCUP_REMOTE_PATH: ${{ secrets.NETCUP_REMOTE_PATH }}
+      NETCUP_KNOWN_HOSTS: ${{ secrets.NETCUP_KNOWN_HOSTS }}
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -47,23 +48,24 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import hashlib, os, pathlib, posixpath, stat, tempfile, uuid
+          import hashlib, io, os, pathlib, posixpath, stat, tempfile, uuid
           import paramiko
-          required = ('STRATO_HOST','STRATO_USER','STRATO_PASSWORD','STRATO_REMOTE_PATH','STRATO_KNOWN_HOSTS')
+          required = ('NETCUP_HOST','NETCUP_USER','NETCUP_SSH_KEY','NETCUP_REMOTE_PATH','NETCUP_KNOWN_HOSTS')
           if any(not os.environ.get(x,'').strip() for x in required):
               raise SystemExit('Missing production deployment configuration')
-          root = os.environ['STRATO_REMOTE_PATH'].strip().rstrip('/') or '/'
-          if not root.startswith('/'):
-              raise SystemExit('Production root must be absolute')
-          port = int(os.environ.get('STRATO_PORT') or '22')
+          root = os.environ['NETCUP_REMOTE_PATH'].strip().rstrip('/') or '/'
+          if root != '/hosting257326.a9814.netcup.net/httpdocs':
+              raise SystemExit('Unexpected netcup production root')
+          port = int(os.environ.get('NETCUP_PORT') or '22')
           with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8') as known:
-              known.write(os.environ['STRATO_KNOWN_HOSTS'].strip()+'\n')
+              known.write(os.environ['NETCUP_KNOWN_HOSTS'].strip()+'\n')
               known.flush()
               ssh = paramiko.SSHClient()
               ssh.load_host_keys(known.name)
               ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
-              ssh.connect(hostname=os.environ['STRATO_HOST'].strip(), port=port,
-                          username=os.environ['STRATO_USER'], password=os.environ['STRATO_PASSWORD'],
+              ssh.connect(hostname=os.environ['NETCUP_HOST'].strip(), port=port,
+                          username=os.environ['NETCUP_USER'],
+                          pkey=paramiko.Ed25519Key.from_private_key(io.StringIO(os.environ['NETCUP_SSH_KEY']), password=os.environ.get('NETCUP_KEY_PASSPHRASE') or None),
                           look_for_keys=False, allow_agent=False, timeout=25)
               try:
                   sftp = ssh.open_sftp()

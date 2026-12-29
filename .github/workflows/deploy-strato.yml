@@ -1,16 +1,17 @@
-name: Deploy Gering Digital to STRATO (SFTP)
+name: Deploy Gering Digital to netcup (production, compatibility)
 
 on:
+  # Preserve legacy caller path, but never publish to STRATO again.
   workflow_call:
     inputs:
       full_upload:
-        description: Alle Website-Dateien erneut hochladen (sonst nur geaenderte)
+        description: Alle Website-Dateien erneut hochladen
         type: boolean
         default: false
   workflow_dispatch:
     inputs:
       full_upload:
-        description: Alle Website-Dateien erneut hochladen (sonst nur geaenderte)
+        description: Alle Website-Dateien erneut hochladen
         type: boolean
         default: false
 
@@ -18,25 +19,27 @@ permissions:
   contents: read
 
 concurrency:
-  group: strato-production-deploy
+  group: netcup-preview-deploy
   cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: production
+    environment: netcup
     env:
-      STRATO_HOST: ${{ secrets.STRATO_HOST }}
-      STRATO_PORT: ${{ secrets.STRATO_PORT }}
-      STRATO_USER: ${{ secrets.STRATO_USER }}
-      STRATO_PASSWORD: ${{ secrets.STRATO_PASSWORD }}
-      STRATO_REMOTE_PATH: ${{ secrets.STRATO_REMOTE_PATH }}
-      STRATO_KNOWN_HOSTS: ${{ secrets.STRATO_KNOWN_HOSTS }}
-      CF_TURN_ID: ${{ secrets.CF_TURN_ID }}
-      CF_TURN_KEY: ${{ secrets.CF_TURN_KEY }}
+      NETCUP_HOST: ${{ secrets.NETCUP_HOST }}
+      NETCUP_PORT: ${{ secrets.NETCUP_PORT }}
+      NETCUP_USER: ${{ secrets.NETCUP_USER }}
+      NETCUP_SSH_KEY: ${{ secrets.NETCUP_SSH_KEY }}
+      NETCUP_KEY_PASSPHRASE: ${{ secrets.NETCUP_KEY_PASSPHRASE }}
+      NETCUP_REMOTE_PATH: ${{ secrets.NETCUP_REMOTE_PATH }}
+      NETCUP_KNOWN_HOSTS: ${{ secrets.NETCUP_KNOWN_HOSTS }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+      CF_TURN_ID: ${{ secrets.CF_TURN_ID }}
+      CF_TURN_KEY: ${{ secrets.CF_TURN_KEY }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -77,26 +80,15 @@ jobs:
       - name: Install SFTP client
         run: python -m pip install --disable-pip-version-check 'paramiko>=3.4,<5'
 
-      - name: Verify private data isolation before STRATO upload
+      - name: Verify private data isolation before NETCUP upload
         run: python3 tests/guard_private_deploy.py
 
       - name: Test incremental deploy with simulated SFTP
         run: python3 -m unittest discover -s tests -p incremental_deploy_test.py
 
       - name: Upload tracked website files only (never delete remote files)
-        shell: bash
         env:
-          # Nur Dateien hochladen, deren Inhalt sich seit dem letzten Deploy geaendert hat.
-          # Vollstaendiger Upload: Manifest fehlt/unlesbar oder Eingabe full_upload=true.
-          STRATO_FULL_UPLOAD: ${{ inputs.full_upload && 'true' || 'false' }}
-        # Auswahl der Dateien: nur per 'git', 'ls-files' ermittelte Dateien; blocked_dirs
-        # enthaelt 'data', 'uploads', 'runtime' usw. Details in scripts/strato_deploy.py.
+          GD_DEPLOY_PROVIDER: NETCUP
+          NETCUP_FULL_UPLOAD: ${{ inputs.full_upload && 'true' || 'false' }}
         run: python -u scripts/strato_deploy.py
 
-      - name: Set up the studio password if requested
-        env:
-          GDAI_STUDIO_PASSWORD: ${{ secrets.GDAI_STUDIO_PASSWORD }}
-        run: |
-          if [ -n "$GDAI_STUDIO_PASSWORD" ]; then
-            python3 scripts/gdai_password_deploy.py --if-unset
-          fi

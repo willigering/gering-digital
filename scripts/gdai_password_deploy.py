@@ -78,29 +78,13 @@ def main():
         return
     payload = make_password_payload(password)
     del password
-    required = ("STRATO_HOST", "STRATO_USER", "STRATO_PASSWORD", "STRATO_REMOTE_PATH", "STRATO_KNOWN_HOSTS")
-    if any(not os.environ.get(key, "").strip() for key in required):
-        raise SystemExit("The production SFTP environment is incomplete.")
-    root = os.environ["STRATO_REMOTE_PATH"].strip().rstrip("/") or "/"
-    if not root.startswith("/") or root != posixpath.normpath(root):
-        raise SystemExit("The production SFTP path must be absolute and normalized.")
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as known_hosts:
-        known_hosts.write(os.environ["STRATO_KNOWN_HOSTS"].strip() + "\n")
-        known_hosts.flush()
-        with paramiko.SSHClient() as ssh:
-            ssh.load_host_keys(known_hosts.name)
-            ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
-            ssh.connect(
-                hostname=os.environ["STRATO_HOST"].strip(),
-                port=int(os.environ.get("STRATO_PORT") or 22),
-                username=os.environ["STRATO_USER"],
-                password=os.environ["STRATO_PASSWORD"],
-                look_for_keys=False,
-                allow_agent=False,
-                timeout=25,
-            )
-            with ssh.open_sftp() as sftp:
-                installed = upload_password(sftp, root, payload, initial_only)
+    from stage_netcup_data import DEST_ROOT, connect
+    root = os.environ.get("NETCUP_REMOTE_PATH", "").strip().rstrip("/")
+    if root != DEST_ROOT:
+        raise SystemExit("Unexpected netcup production SFTP root.")
+    with connect('NETCUP') as ssh:
+        with ssh.open_sftp() as sftp:
+            installed = upload_password(sftp, root, payload, initial_only)
     print("GD AI Studio password hash installed." if installed else "GD AI Studio password already set.")
 
 
