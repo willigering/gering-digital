@@ -1,0 +1,105 @@
+name: Final netcup data cutover preflight (read only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netcup-private-data-stage
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: netcup
+    timeout-minutes: 30
+    env:
+      STRATO_HOST: ${{ secrets.STRATO_HOST }}
+      STRATO_PORT: ${{ secrets.STRATO_PORT }}
+      STRATO_USER: ${{ secrets.STRATO_USER }}
+      STRATO_PASSWORD: ${{ secrets.STRATO_PASSWORD }}
+      STRATO_REMOTE_PATH: ${{ secrets.STRATO_REMOTE_PATH }}
+      STRATO_KNOWN_HOSTS: ${{ secrets.STRATO_KNOWN_HOSTS }}
+      NETCUP_HOST: ${{ secrets.NETCUP_HOST }}
+      NETCUP_PORT: ${{ secrets.NETCUP_PORT }}
+      NETCUP_USER: ${{ secrets.NETCUP_USER }}
+      NETCUP_SSH_KEY: ${{ secrets.NETCUP_SSH_KEY }}
+      NETCUP_KEY_PASSPHRASE: ${{ secrets.NETCUP_KEY_PASSPHRASE }}
+      NETCUP_REMOTE_PATH: ${{ secrets.NETCUP_REMOTE_PATH }}
+      NETCUP_KNOWN_HOSTS: ${{ secrets.NETCUP_KNOWN_HOSTS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install --disable-pip-version-check 'paramiko>=3.4,<5'
+      - name: Verify the current source against the staged netcup data
+        run: |
+          python - <<'PY'
+          import json, os, posixpath, re, stat
+          from scripts.stage_netcup_data import (
+              connect, source_root_path, inventory, digest_remote, DEST_ROOT
+          )
+          source_root = source_root_path(os.environ['STRATO_REMOTE_PATH'])
+          if os.environ['NETCUP_REMOTE_PATH'].strip().rstrip('/') != DEST_ROOT:
+              raise RuntimeError('Unexpected target root')
+          parent = posixpath.dirname(DEST_ROOT)
+          stage = posixpath.join(parent, 'migration-data-b7904bd40d4d49909faf20905664f8a0')
+          source_data = posixpath.join(source_root, 'data')
+          target_data = posixpath.join(DEST_ROOT, 'data')
+          with connect('STRATO') as a, connect('NETCUP') as b:
+              with a.open_sftp() as source, b.open_sftp() as target:
+                  for sftp, root in ((source, source_root), (target, DEST_ROOT)):
+                      for marker in ('index.php', 'lib.php', 'dau-to-pro'):
+                          sftp.stat(posixpath.join(root, marker))
+                  for path in (stage, target_data, posixpath.join(parent, 'gdai-private')):
+                      meta = target.lstat(path)
+                      if not stat.S_ISDIR(meta.st_mode) or stat.S_IMODE(meta.st_mode) != 0o700:
+                          raise RuntimeError('Expected owner-only directory missing')
+                  key = target.lstat(posixpath.join(parent, 'gdai-private', 'kie.key'))
+                  if not stat.S_ISREG(key.st_mode) or stat.S_IMODE(key.st_mode) != 0o600 or key.st_size != 33:
+                      raise RuntimeError('GD AI private configuration not ready')
+                  for filename in ('.htaccess', '.gd-deploy-manifest.json'):
+                      meta = target.lstat(posixpath.join(target_data, filename))
+                      if not stat.S_ISREG(meta.st_mode) or meta.st_size <= 0:
+                          raise RuntimeError('Target-specific metadata is absent')
+                  source_ht = source.lstat(posixpath.join(source_root, '.htaccess'))
+                  if not stat.S_ISREG(source_ht.st_mode) or source_ht.st_size <= 0:
+                      raise RuntimeError('Source maintenance entry point not found')
+                  manifest_path = posixpath.join(stage, 'migration-manifest.json')
+                  manifest_meta = target.lstat(manifest_path)
+                  if not stat.S_ISREG(manifest_meta.st_mode) or not 1 <= manifest_meta.st_size <= 1024**2:
+                      raise RuntimeError('Invalid staging manifest')
+                  with target.open(manifest_path, 'rb') as f:
+                      manifest = json.load(f)
+                  if manifest.get('status') != 'verified-staging-only':
+                      raise RuntimeError('Staging is not verified')
+                  files = manifest['files']
+                  before = inventory(source, source_data)
+                  staged = inventory(target, stage)
+                  staged.pop('migration-manifest.json', None)
+                  if files.keys() != before.keys() or files.keys() != staged.keys():
+                      raise RuntimeError('Source or staging inventory changed; restaging required')
+                  if not {'site.sqlite', 'bewerbungen-private.sqlite', 'homework-private.sqlite'} <= files.keys():
+                      raise RuntimeError('Required databases missing')
+                  changed = 0
+                  for i, (name, record) in enumerate(sorted(files.items()), 1):
+                      if not re.fullmatch('[0-9a-f]{64}', record['sha256']):
+                          raise RuntimeError('Invalid checksum')
+                      if before[name][0] != record['bytes'] or staged[name][0] != record['bytes']:
+                          changed += 1
+                      else:
+                          if digest_remote(source, posixpath.join(source_data, name)) != record['sha256']:
+                              changed += 1
+                          if digest_remote(target, posixpath.join(stage, name)) != record['sha256']:
+                              changed += 1
+                      if i % 25 == 0:
+                          print(f'Checked {i} of {len(files)} files', flush=True)
+                  if inventory(source, source_data) != before or inventory(target, stage) != {**staged, 'migration-manifest.json': (manifest_meta.st_size, manifest_meta.st_mtime)}:
+                      raise RuntimeError('Data changed during verification')
+                  if changed:
+                      raise RuntimeError(f'{changed} checksum/size mismatches: final staging required')
+                  print(f'Preflight verified {len(files)} current source and staged files; no files modified.')
+          PY
