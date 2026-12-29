@@ -19,10 +19,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: netcup-private-data-stage
-  cancel-in-progress: false
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -35,6 +31,9 @@ jobs:
   cutover:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.mode != 'test-only' && inputs.acknowledgement == 'CONFIRM-CUTOVER'
     needs: test
+    concurrency:
+      group: netcup-private-data-stage
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: netcup
