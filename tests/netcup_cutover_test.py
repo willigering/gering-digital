@@ -1,6 +1,8 @@
 """Offline synthetic cutover tests; never connect to actual hosting."""
 import hashlib
 import json
+import shutil
+import sqlite3
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -35,6 +37,10 @@ class LocalSFTP:
         handle.__enter__.return_value = handle
         handle.__exit__.side_effect = lambda *args: handle.close()
         return handle
+    def get(self, remote, local, max_concurrent_prefetch_requests=None):
+        shutil.copyfile(self.path(remote),local)
+    def put(self, local, remote, confirm=True):
+        shutil.copyfile(local,self.path(remote))
     def rename(self, old, new):
         if self.path(new).exists():
             raise FileExistsError(new)
@@ -58,7 +64,7 @@ class CutoverTests(unittest.TestCase):
         self.target_rules = b'Require all denied\n'
         self.source_rules = b'Deny from all\n'
         self.files = {name:(name+' current').encode() for name in
-                      ('site.sqlite','bewerbungen-private.sqlite','homework-private.sqlite','.gd-deploy-manifest.json')}
+                      ('site.sqlite','bewerbungen-private.sqlite','homework-private.sqlite','.gd-deploy-manifest.json','changed.json','retired.json')}
         for sftp,root in ((self.src,self.root),(self.dst,self.target)):
             sftp.path(root+'/data').mkdir(parents=True,mode=0o700)
             sftp.path(root+'/dau-to-pro').mkdir()
@@ -107,12 +113,26 @@ class CutoverTests(unittest.TestCase):
         self.assertEqual(self.dst.path(self.target+'/data/site.sqlite').read_bytes(),b'old-target')
         self.assertTrue(list(self.dst.path('/hosting').glob('data-candidate-retained-*')))
 
-    def test_source_data_changed_never_activates(self):
+    def test_invalid_new_sqlite_never_activates(self):
         self.src.path(self.root+'/data/site.sqlite').write_bytes(b'x'*len(self.files['site.sqlite']))
-        with self.assertRaisesRegex(RuntimeError,'checksum differs'):
+        with self.assertRaises(sqlite3.DatabaseError):
             cut.activate(self.src,self.dst,self.root)
         self.assertEqual(self.src.path(self.root+'/.htaccess').read_bytes(),self.orig)
         self.assertEqual(self.dst.path(self.target+'/data/site.sqlite').read_bytes(),b'old-target')
+
+    def test_final_delta_copies_changed_added_and_preserves_retired(self):
+        self.src.path(self.root+'/data/changed.json').write_bytes(b'current JSON revised')
+        self.src.path(self.root+'/data/retired.json').unlink()
+        self.src.path(self.root+'/data/added.json').write_bytes(b'new source data')
+        with patch.object(cut,'status',return_value=200):
+            cut.activate(self.src,self.dst,self.root)
+        self.assertEqual(self.dst.path(self.target+'/data/changed.json').read_bytes(),b'current JSON revised')
+        self.assertEqual(self.dst.path(self.target+'/data/added.json').read_bytes(),b'new source data')
+        self.assertFalse(self.dst.path(self.target+'/data/retired.json').exists())
+        meta=next(self.dst.path('/hosting').glob('migration-cutover-metadata-*'))
+        self.assertEqual((meta/'previous-stage-files'/'changed.json').read_bytes(),self.files['changed.json'])
+        self.assertEqual((meta/'previous-stage-files'/'retired.json').read_bytes(),self.files['retired.json'])
+        self.assertTrue((meta/'pre-final-sync-manifest.json').is_file())
 
     def test_unsupported_atomic_replace_leaves_source_live(self):
         self.src.fail_replace=True
