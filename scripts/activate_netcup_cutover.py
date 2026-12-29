@@ -1,5 +1,8 @@
 """Switch only the verified GD data directory; source and target receive reversible HTTP maintenance locks."""
 import argparse
+import hashlib
+from pathlib import Path
+import tempfile
 import hmac
 import json
 import os
@@ -11,7 +14,7 @@ import urllib.error
 import urllib.request
 import uuid
 from stage_netcup_data import (
-    DEST_ROOT, connect, digest_remote, inventory, source_root_path
+    DEST_ROOT, connect, digest_remote, inventory, source_root_path, verify_sqlite
 )
 
 STAGE_NAME = 'migration-data-b7904bd40d4d49909faf20905664f8a0'
@@ -129,6 +132,85 @@ def verify_inventory(sftp, root, files, manifest=False, hashes=True):
     return before
 
 
+def private_parents(sftp, root, rel):
+    current = root
+    for part in rel.split('/')[:-1]:
+        if not part or part in ('.','..'):
+            raise RuntimeError('Unsafe relative path')
+        current = p.join(current,part)
+        if not exists(sftp,current):
+            sftp.mkdir(current,0o700)
+            sftp.chmod(current,0o700)
+        private_dir(sftp,current)
+
+
+def refresh_frozen_stage(source,target,source_data,stage,old_files,metadata):
+    """Update only a verified private candidate. Preserve old versions and all live data."""
+    before = inventory(source,source_data)
+    if not {'site.sqlite','bewerbungen-private.sqlite','homework-private.sqlite','.gd-deploy-manifest.json'} <= before.keys():
+        raise RuntimeError('Required current source databases missing')
+    if 'migration-manifest.json' in before:
+        raise RuntimeError('Source contains reserved staging manifest path')
+    prior = p.join(metadata,'previous-stage-files')
+    target.mkdir(prior,0o700)
+    target.chmod(prior,0o700)
+    private_dir(target,prior)
+    removed = set(old_files)-set(before)
+    for name in sorted(removed):
+        private_parents(target,prior,name)
+        target.rename(p.join(stage,name),p.join(prior,name))
+    new_files = {}
+    changed = 0
+    with tempfile.TemporaryDirectory(prefix='gd-final-sync-') as tmp:
+        local = Path(tmp)/'snapshot'
+        for i,(name,(size,mtime)) in enumerate(sorted(before.items()),1):
+            src = p.join(source_data,name)
+            previous = old_files.get(name)
+            old_digest = previous['sha256'] if previous and previous['bytes']==size else None
+            if old_digest is not None and digest_remote(source,src)==old_digest:
+                new_files[name] = previous
+            else:
+                source.get(src,str(local),max_concurrent_prefetch_requests=32)
+                local.chmod(0o600)
+                if local.stat().st_size != size:
+                    raise RuntimeError('Source size changed during final download')
+                digest=hashlib.sha256()
+                with local.open('rb') as f:
+                    while block:=f.read(1024*1024):
+                        digest.update(block)
+                sha=digest.hexdigest()
+                if name.lower().endswith(('.sqlite','.sqlite3','.db')):
+                    verify_sqlite(local)
+                current=source.stat(src)
+                if (current.st_size,current.st_mtime)!=(size,mtime) or digest_remote(source,src)!=sha:
+                    raise RuntimeError('Source changed during final snapshot')
+                upload=p.join(metadata,'pending-'+uuid.uuid4().hex)
+                target.put(str(local),upload,confirm=True)
+                target.chmod(upload,0o600)
+                if digest_remote(target,upload)!=sha:
+                    raise RuntimeError('Final upload checksum mismatch')
+                if previous:
+                    private_parents(target,prior,name)
+                    target.rename(p.join(stage,name),p.join(prior,name))
+                private_parents(target,stage,name)
+                if exists(target,p.join(stage,name)):
+                    raise RuntimeError('Unexpected staged destination exists')
+                target.rename(upload,p.join(stage,name))
+                new_files[name]={'bytes':size,'sha256':sha}
+                changed+=1
+                local.unlink()
+            if i%25==0:
+                print(f'Final source check {i} of {len(before)} files',flush=True)
+    if inventory(source,source_data)!=before:
+        raise RuntimeError('Source changed despite maintenance; no activation')
+    target.rename(p.join(stage,'migration-manifest.json'),p.join(metadata,'pre-final-sync-manifest.json'))
+    write_new(target,p.join(stage,'migration-manifest.json'),json.dumps({
+       'status':'verified-staging-only','files':new_files},sort_keys=True).encode())
+    verify_inventory(target,stage,new_files,manifest=True,hashes=False)
+    print(f'Final private sync verified: {len(new_files)} files, {changed} added/updated, {len(removed)} retired to private backup.',flush=True)
+    return before,new_files
+
+
 def restore_target(target, active, backup, parent):
     if not exists(target, backup):
         return
@@ -169,7 +251,9 @@ def activate(source, target, root):
         raise RuntimeError('Previous migration lock backup exists; review before rerun')
     # Full target verification occurs before any downtime.
     verify_inventory(target,stage,files,manifest=True)
-    verify_inventory(source,source_data,files,hashes=False)
+    for filename in ('site.sqlite','bewerbungen-private.sqlite','homework-private.sqlite'):
+        if not stat.S_ISREG(source.lstat(p.join(source_data,filename)).st_mode):
+            raise RuntimeError('Current source database missing')
     metadata = p.join(parent,'migration-cutover-metadata-' + uuid.uuid4().hex)
     target.mkdir(metadata,0o700)
     target.chmod(metadata,0o700)
@@ -185,7 +269,7 @@ def activate(source, target, root):
         locked_site(SOURCE_URL)
         # Allow in-flight requests to finish before hashing the frozen source.
         time.sleep(20)
-        source_inv = verify_inventory(source,source_data,files)
+        source_inv, files = refresh_frozen_stage(source,target,source_data,stage,files,metadata)
         locked_site(SOURCE_URL)
         if inventory(source,source_data) != source_inv:
             raise RuntimeError('Source changed after maintenance check')
