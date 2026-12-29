@@ -260,13 +260,45 @@ dialog::backdrop { background: #29213fb8; }
   }
 }
 
-/* Kategorie-Icons: selbst gezeichnete SVGs statt Emojis */
-.category-icon .category-svg { display:block; width:1em; height:1em; overflow:visible; }
-.category-icon .f-paper { fill:#fffaf0; }
-.category-icon .f-sun { fill:#ffc94d; }
-.category-icon .f-peach { fill:#ff9f6b; }
-.category-icon .f-mint { fill:#8fd18a; }
-.category-icon .f-sky { fill:#7cc4f2; }
-.category-icon .f-lilac { fill:#d9a6f0; }
-.category-icon .f-ink { fill:#4a215f; }
-.category-icon .s-soft { stroke-width:1.5; }
+/* Kategorie-Icons: bunte, plastische Bilder wie in der Vorlage */
+@media screen {
+  .categories .chip {
+    justify-content:flex-start;
+    min-height:132px;
+    padding:.45rem .25rem .65rem;
+    gap:.3rem;
+    border-radius:1.35rem;
+    font-family:"Comic Sans MS","Segoe UI Rounded",system-ui,sans-serif;
+    font-weight:800;
+  }
+  .categories .category-icon {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    height:82px;
+    flex:0 0 82px;
+    line-height:1;
+  }
+  .categories .category-icon img {
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center bottom;
+    user-select:none;
+    -webkit-user-drag:none;
+  }
+  .categories .chip:hover .category-icon,
+  .categories .chip:focus-visible .category-icon {
+    transform:translateY(-2px) scale(1.04);
+  }
+  @media(max-width:650px) {
+    .categories .chip { min-height:112px; padding:.4rem .25rem .55rem; }
+    .categories .category-icon { height:64px; flex-basis:64px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .categories .chip:hover .category-icon,
+    .categories .chip:focus-visible .category-icon { transform:none; }
+  }
+}
