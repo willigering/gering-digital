@@ -164,6 +164,8 @@ def refresh_frozen_stage(source,target,source_data,stage,old_files,metadata):
     with tempfile.TemporaryDirectory(prefix='gd-final-sync-') as tmp:
         local = Path(tmp)/'snapshot'
         for i,(name,(size,mtime)) in enumerate(sorted(before.items()),1):
+            # Keep the target SFTP session active even if all source files are unchanged.
+            target.stat(stage)
             src = p.join(source_data,name)
             previous = old_files.get(name)
             old_digest = previous['sha256'] if previous and previous['bytes']==size else None
@@ -221,17 +223,14 @@ def restore_target(target, active, backup, parent):
     private_dir(target, active)
 
 
-def activate(source, target, root):
+def prepare_target(target):
     parent = p.dirname(DEST_ROOT)
     stage = p.join(parent, STAGE_NAME)
     active = p.join(DEST_ROOT,'data')
-    source_data = p.join(root,'data')
-    for sftp, base in ((source,root),(target,DEST_ROOT)):
-        for marker in ('index.php','lib.php','dau-to-pro'):
-            sftp.stat(p.join(base,marker))
+    for marker in ('index.php','lib.php','dau-to-pro'):
+        target.stat(p.join(DEST_ROOT,marker))
     private_dir(target,stage)
     private_dir(target,active)
-    protected_data_rules(source,p.join(source_data,'.htaccess'))
     active_rules = protected_data_rules(target,p.join(active,'.htaccess'))
     deploy_manifest = read_file(target,p.join(active,'.gd-deploy-manifest.json'))
     manifest = json.loads(read_file(target,p.join(stage,'migration-manifest.json')))
@@ -245,12 +244,29 @@ def activate(source, target, root):
     key_meta = target.lstat(p.join(key_dir,'kie.key'))
     if not stat.S_ISREG(key_meta.st_mode) or stat.S_IMODE(key_meta.st_mode) != 0o600 or key_meta.st_size != 33:
         raise RuntimeError('Verified private GD AI configuration missing')
+    if exists(target,p.join(parent,TARGET_BACKUP)):
+        raise RuntimeError('Previous migration lock backup exists; review before rerun')
+    # Full target verification occurs before any downtime or STRATO connection.
+    target_inventory = verify_inventory(target,stage,files,manifest=True)
+    print('Target checksum verification complete; establishing fresh source connection.',flush=True)
+    return active_rules,deploy_manifest,files,target_inventory
+
+
+def activate(source, target, root, prepared=None):
+    parent = p.dirname(DEST_ROOT)
+    stage = p.join(parent, STAGE_NAME)
+    active = p.join(DEST_ROOT,'data')
+    source_data = p.join(root,'data')
+    active_rules,deploy_manifest,files,target_inventory = prepare_target(target) if prepared is None else prepared
+    if inventory(target,stage) != target_inventory:
+        raise RuntimeError('Verified target inventory changed before source sync')
+    for marker in ('index.php','lib.php','dau-to-pro'):
+        source.stat(p.join(root,marker))
+    protected_data_rules(source,p.join(source_data,'.htaccess'))
     source_backup = p.join(source_data,SOURCE_BACKUP)
     target_backup = p.join(parent,TARGET_BACKUP)
     if exists(source,source_backup) or exists(target,target_backup):
         raise RuntimeError('Previous migration lock backup exists; review before rerun')
-    # Full target verification occurs before any downtime.
-    verify_inventory(target,stage,files,manifest=True)
     for filename in ('site.sqlite','bewerbungen-private.sqlite','homework-private.sqlite'):
         if not stat.S_ISREG(source.lstat(p.join(source_data,filename)).st_mode):
             raise RuntimeError('Current source database missing')
@@ -326,9 +342,14 @@ def main():
             unlock(source,root,p.join(data,SOURCE_BACKUP),data)
         print('Source configuration restored or already original. Do not run after DNS move.')
         return
-    with connect('STRATO') as a, connect('NETCUP') as b:
-        with a.open_sftp() as source, b.open_sftp() as target:
-            activate(source,target,root)
+    with connect('NETCUP') as b:
+        b.get_transport().set_keepalive(20)
+        with b.open_sftp() as target:
+            prepared = prepare_target(target)
+            with connect('STRATO') as a:
+                a.get_transport().set_keepalive(20)
+                with a.open_sftp() as source:
+                    activate(source,target,root,prepared)
 
 
 if __name__ == '__main__':
