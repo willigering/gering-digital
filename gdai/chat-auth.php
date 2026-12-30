@@ -93,19 +93,52 @@ function gdai_chat_grant(array $config, ?string $challenge, int $ttl): string
     return $value;
 }
 
-function gdai_chat_exchange(array $config, string $code, string $verifier): ?string
+function gdai_chat_exchange(array $config, string $code, string $verifier): ?array
 {
     if (!preg_match('/^[a-f0-9]{64}$/D',$code) || !preg_match('/^[a-zA-Z0-9._~-]{43,128}$/D',$verifier)) {
         return null;
     }
     $challenge = rtrim(strtr(base64_encode(hash('sha256',$verifier,true)), '+/', '-_'), '=');
     gdai_chat_database();
-    return gdai_transaction(function () use ($config,$code,$challenge): ?string {
+    return gdai_transaction(function () use ($config,$code,$challenge): ?array {
         $removed = gdai_query('DELETE FROM chat_grants WHERE digest=? AND client=? AND resource=?
             AND password_version=? AND challenge=? AND expires>?', [
                 hash('sha256',$code),$config['client_id'],$config['resource'],
                 gdai_chat_password_version($config),$challenge,time(),
             ])->rowCount();
-        return $removed === 1 ? gdai_chat_grant($config,null,43200) : null;
+        return $removed === 1 ? gdai_chat_token_pair($config) : null;
     });
+}
+
+function gdai_chat_token_pair(array $config): array
+{
+    return [
+        'access_token'=>gdai_chat_grant($config,null,43200),
+        'refresh_token'=>gdai_chat_grant($config,'refresh',30*86400),
+        'token_type'=>'Bearer',
+        'expires_in'=>43200,
+        'scope'=>'gdai.video',
+    ];
+}
+
+function gdai_chat_refresh(array $config, string $token): ?array
+{
+    if (!preg_match('/^[a-f0-9]{64}$/D',$token) || gdai_password_hash() === '') {
+        return null;
+    }
+    gdai_chat_database();
+    return gdai_transaction(function () use ($config,$token): ?array {
+        $removed = gdai_query("DELETE FROM chat_grants WHERE digest=? AND client=? AND resource=?
+            AND password_version=? AND challenge='refresh' AND expires>?", [
+                hash('sha256',$token),$config['client_id'],$config['resource'],
+                gdai_chat_password_version($config),time(),
+            ])->rowCount();
+        return $removed === 1 ? gdai_chat_token_pair($config) : null;
+    });
+}
+
+function gdai_chat_media_signature(int $id, int $expires): string
+{
+    $config = gdai_chat_config();
+    return hash_hmac('sha256', $config['resource'].'|chat-video|'.$id.'|'.$expires, gdai_chat_password_version($config));
 }
