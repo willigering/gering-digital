@@ -234,7 +234,7 @@ function hw_install_exam_guide(PDO $db): void {
     $q->execute([$marker]);
     $installed=$q->fetchColumn();
     $q->closeCursor();
-    if ($installed) return;
+    if ($installed) { hw_update_exam_guide_diagrams($db,$id,$source); return; }
     $dir=__DIR__.'/data/homework';
     if (!is_dir($dir) && !mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('Lernhilfeordner fehlt.');
     if (!is_file($dir.'/.htaccess') && file_put_contents($dir.'/.htaccess',"Require all denied\n",LOCK_EX)===false) throw new RuntimeException('Schutzregel fehlt.');
@@ -260,6 +260,45 @@ function hw_install_exam_guide(PDO $db): void {
                 $insert->execute([$id,'Besser spät als nie!','IT V · Lernhilfe zu Probe-EK 02/03. Besser spät als nie – schlechter wäre: gar nicht.','2026-12-15',$id.'.html',gmdate('c'),'it-5']);
             }
             $db->prepare('INSERT OR IGNORE INTO homework(id,value,updated) VALUES(?,?,?)')->execute([$marker,'done',gmdate('c')]);
+            // Fresh installs already contain the diagrams.
+            $db->prepare('INSERT OR IGNORE INTO homework(id,value,updated) VALUES(?,?,?)')->execute(['updated:'.$id.':diagramme:1','done',gmdate('c')]);
+        }
+        $db->commit();
+    } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+    if ($installed) hw_update_exam_guide_diagrams($db,$id,$source);
+}
+
+/**
+ * One-time update of an already installed guide: add the original activity diagrams.
+ * Replaces the installed file only if it is still exactly the previously delivered version.
+ * Edited files stay untouched, and a deleted module is never recreated.
+ */
+function hw_update_exam_guide_diagrams(PDO $db, string $id, string $source): void {
+    $previous='bbc19c75a7973afcd1f6ef88c11783cbaccc872758a3883edb4e92e08be37e9f';
+    $done='updated:'.$id.':diagramme:1';
+    $q=$db->prepare('SELECT 1 FROM homework WHERE id=?');
+    $q->execute([$done]);
+    $finished=$q->fetchColumn();
+    $q->closeCursor();
+    if ($finished) return;
+    $db->beginTransaction();
+    try {
+        $db->exec("UPDATE homework SET value=value WHERE id='__lesson_lock__'");
+        $q->execute([$done]);
+        $finished=$q->fetchColumn();
+        $q->closeCursor();
+        if (!$finished) {
+            $exists=$db->prepare('SELECT 1 FROM modules WHERE id=?');
+            $exists->execute([$id]);
+            $target=__DIR__.'/data/homework/'.$id.'.html';
+            if ($exists->fetchColumn() && is_file($target) && hash_file('sha256',$target)===$previous) {
+                $temp=tempnam(dirname($target),'.guide-');
+                if ($temp===false) throw new RuntimeException('Lernhilfe konnte nicht vorbereitet werden.');
+                try {
+                    if (!copy($source,$temp) || !chmod($temp,0600) || !rename($temp,$target)) throw new RuntimeException('Lernhilfe konnte nicht aktualisiert werden.');
+                } finally { if (is_file($temp)) unlink($temp); }
+            }
+            $db->prepare('INSERT OR IGNORE INTO homework(id,value,updated) VALUES(?,?,?)')->execute([$done,'done',gmdate('c')]);
         }
         $db->commit();
     } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
