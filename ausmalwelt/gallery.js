@@ -12,11 +12,21 @@ if (scene) {
   scene.addEventListener("load", activateScene);
   if (scene.complete) activateScene();
 }
+// Bunte, plastische Kategoriebilder aus der Gestaltungsvorlage der Ausmalwelt
 const categoryIcons = {
-  "": "✦", "Bauernhof": "🚜", "Dinosaurier": "🦕", "Fahrzeuge": "🚗",
-  "Fantasie": "🪄", "Landschaft": "🏔️", "Mila & Maja": "🎨",
-  "Mila, Maja und Fiona": "🧸", "Natur": "🍃", "Sonstiges": "⭐",
-  "Tiere": "🐾", "Weltraum & Technik": "🚀", "Winter": "❄️"
+  "": "alle",
+  "Bauernhof": "bauernhof",
+  "Dinosaurier": "dino",
+  "Fahrzeuge": "fahrzeuge",
+  "Fantasie": "fantasie",
+  "Landschaft": "landschaft",
+  "Mila & Maja": "mila2",
+  "Mila, Maja und Fiona": "mila3",
+  "Natur": "natur",
+  "Sonstiges": "sonstiges",
+  "Tiere": "tiere",
+  "Weltraum & Technik": "weltraum",
+  "Winter": "winter",
 };
 const detail = get("detail");
 const preview = get("detail-image");
@@ -341,7 +351,14 @@ async function start() {
     const icon = document.createElement("span");
     icon.className = "category-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = categoryIcons[name] || "✦";
+    const image = document.createElement("img");
+    const imageName = Object.prototype.hasOwnProperty.call(categoryIcons, name) ? categoryIcons[name] : categoryIcons[""];
+    image.src = `./kategorien/${imageName}.webp?v=5`;
+    image.alt = "";
+    image.width = 240;
+    image.height = 180;
+    image.decoding = "async";
+    icon.append(image);
     const label = document.createElement("span");
     label.textContent = name || "Alle";
     button.append(icon, label);
